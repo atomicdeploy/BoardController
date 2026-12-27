@@ -53,6 +53,10 @@ try{
   for(let i=0;i<12;i++) await run(exe,['--command','avr','settings'],{env});
   assert.equal(consumed,posts,'Every validated response consumed; settings do not exhaust slots');
   const before=posts;await assert.rejects(run(exe,['--command','avr','command','0x13'],{env}));assert.equal(posts,before);
+  for (const op of ['VIRTUAL_KEY_HOLD', '0x4b']) {
+    await assert.rejects(run(exe,['--command','avr','command',op,'01bc02'],{env}), e=>e.code===2);
+    assert.equal(posts,before,'Native key holds must never reach the physical AVR');
+  }
   await run(exe,['--command','avr','command','DISPLAY_TEXT','00'.repeat(48)],{env});
   for(const selector of ['02','050000','01']) await run(exe,['--command','avr','command','MACRO_STEP',selector],{env});
   for(const failure of ['wrong-ack','wrong-status']) {

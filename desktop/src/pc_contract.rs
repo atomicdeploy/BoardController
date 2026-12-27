@@ -20,6 +20,7 @@ pub fn expected_response(opcode: u8, payload: &[u8]) -> Option<u8> {
         wire::HOST_MENU_STATE_GET => Some(wire::HOST_MENU_STATE_RESPONSE),
         wire::AUTOMATION_LIST => Some(wire::AUTOMATION_LIST_RESPONSE),
         wire::AUTOMATION_PUT => Some(wire::AUTOMATION_RECORD_RESPONSE),
+        wire::VIRTUAL_KEY_HOLD => Some(wire::ACK),
         wire::MACRO_STEP if matches!(payload.first().copied(), Some(2 | 5)) => Some(wire::MACRO_STATUS_RESPONSE),
         wire::SET_STREAM_PERIOD | wire::SET_SETTINGS | wire::BUZZER | wire::PWM_SET | wire::PWM_ALL_OFF | wire::STATUS_RGB | wire::ADDRESSABLE_LED | wire::STATUS_EFFECT | wire::STATUS_PROFILE_SET | wire::RADIO_TRANSMIT | wire::RADIO_LEARN_START | wire::RADIO_LEARN_CANCEL | wire::RADIO_LEARN_CLEAR | wire::RADIO_LEARN_REMOVE | wire::MENU_ACTION | wire::RELAY_SET | wire::RELAY_SIDE | wire::RELAY_ALL_OFF | wire::RELAY_TEST | wire::RESET | wire::MENU_SET_PAGE | wire::DISPLAY_TEXT | wire::MACRO_START | wire::MACRO_CANCEL | wire::MACRO_STEP | wire::REMOTE_KEY_GESTURE | wire::RADIO_LEARN_REPLACE | wire::MENU_LAYOUT_SET | wire::HOST_MENU_DIRECTORY | wire::HOST_MENU_CONTENT | wire::PROGRAM_STATE | wire::AUTOMATION_REMOVE | wire::AUTOMATION_CLEAR => Some(wire::ACK),
         _ => None,
@@ -259,6 +260,10 @@ pub fn request(
     if payload.len() > 48 {
         return Err("PCController payload exceeds 48 bytes".into());
     }
+    // The native simulator acknowledges this operation. The physical AVR has no key leases.
+    if opcode == wire::VIRTUAL_KEY_HOLD {
+        return Err("Virtual key holds require a native controller; nothing sent".into());
+    }
     let expected = u64::from(expected_response(opcode, payload)
         .ok_or("Unknown controller response contract; nothing sent, no fallback")?);
     let value: Value = client
@@ -352,8 +357,9 @@ mod tests {
         for opcode in 0..=255_u8 {
             let request = registry["opcodes"].as_array().unwrap().iter().any(|row|
                 row["value"].as_u64() == Some(u64::from(opcode)) && opcode < 128);
-            assert_eq!(expected_response(opcode, &[]).is_some(), request);
+            assert_eq!(expected_response(opcode, &[]).is_some(), request, "opcode {opcode:#04x}");
         }
+        assert_eq!(expected_response(wire::VIRTUAL_KEY_HOLD, &[]), Some(wire::ACK));
         assert_eq!(expected_response(wire::MACRO_STEP, &[2]), Some(wire::MACRO_STATUS_RESPONSE));
         assert_eq!(expected_response(wire::MACRO_STEP, &[5]), Some(wire::MACRO_STATUS_RESPONSE));
         assert_eq!(expected_response(wire::MACRO_STEP, &[0]), Some(wire::ACK));
