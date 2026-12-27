@@ -1512,8 +1512,8 @@ Verdict: **scoped-improvement**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920
 
 Verdict: **scoped-improvement**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `fc37b6638aee7b3078b3822d8b221374066d68b40908d815968a06d0c3f351da`.
 
-- Target: `mobile/lib/discovery.dart:436 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=Future<DiscoveredDevice?> verifyDiscoveredDevice(]`.
-- Target: `mobile/lib/discovery.dart:50 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=bool sameBoard(DiscoveredDevice other)]`.
+- Target: `mobile/lib/discovery.dart:436 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=Future<DiscoveredDevice?> verifyDiscoveredDevice(]`.
+- Target: `mobile/lib/discovery.dart:50 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=bool sameBoard(DiscoveredDevice other)]`.
 - Target: `mobile/lib/devices_page.dart:61 [UTF8-LF sha256=98405a9f5ce2e7b6a12989ab1f32afa8caa3dbc1df6af6c919a2931eb0eb5492; anchor=String? preferredOrigin(ConnectionMethod method)]`.
 - Target: `mobile/lib/discovery_datagrams.dart:8 [UTF8-LF sha256=4a3a65c3e5227dbce188f3576dd9cee6a386594939cb3dac03ab52cacfb033a9; anchor=Future<void> collectDiscoveryDatagrams({]`.
 - Target: `mobile/lib/api.dart:3141 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<Set<String>> _discoverSsdp()]`.
@@ -1524,11 +1524,11 @@ Verdict: **scoped-improvement**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920
 - Omitted/replaced code: `Donor healthz and old PCController upnp/public.json directory fallback; pccontroller/pealayer/controller-mobile product list`. Disposition: **replaced**. Reason: Those are host/media service contracts, not Board ESP firmware endpoints. Require actual Board public XML identity or the acknowledged living board capability/status contract. Advertising a generic HTTP service does not create a compatible board.
 - Omitted/replaced code: `MNDP vendor product/API-port TLVs 0xff01/0xff02`. Disposition: **replaced**. Reason: The actual current Board MndpService advertises model TLV12=BoardController, MAC TLV1 and board ID TLV11 with its fixed HTTP port80 on both ESP builds. Parse only that product, not arbitrary router names. Do not pretend the donor's distinct host-service extension is already emitted by this firmware.
 - Omitted/replaced code: `localEndpoints exclusion for a self-advertised mobile service`. Disposition: **not-applicable**. Reason: Board Android's loopback-only bridge does not advertise a Board firmware description. Public compatibility filtering rejects it; discovery does not imply an app responder or a generic remote host service.
-- Test-code evidence: `mobile/test/discovery_transport_test.dart:144 [UTF8-LF sha256=004999352f8bcfa94b8f841a256fdeaa04c076589465622f9831fe2ea45740a3; anchor=Real read-only XML/status probes: no credentials, redirects or mutations]`.
+- Test-code evidence: `mobile/test/discovery_transport_test.dart:148 [UTF8-LF sha256=1d6dc533bbd2f2979c8c5e6c9a700027f95cf0e217b93ddf638f6b6c86cdabef; anchor=Real read-only XML/status probes: no credentials, redirects or mutations]`.
 - Test-code evidence: `mobile/test/discovery_datagrams_test.dart:11 [UTF8-LF sha256=9db83aaf97b5182eda9a8a58bf639c86dddd9230d31a042148cadb91c279f66e; anchor=UDP network unreachable is awaited and cleaned up: async=$asynchronous]`.
 - Test-code evidence: `mobile/test/devices_page_test.dart:115 [UTF8-LF sha256=913205d373fd1126817e5808c55d646757bd0bb959c978b3f5a64a89e8b32de6; anchor=Identity/IP/MAC merge preserves channels and saved names]`.
 - Test-code evidence: `mobile/test/devices_page_test.dart:245 [UTF8-LF sha256=913205d373fd1126817e5808c55d646757bd0bb959c978b3f5a64a89e8b32de6; anchor=Exact interface selection survives discovery]`.
-- Test-code evidence: `mobile/test/discovery_transport_test.dart:15 [UTF8-LF sha256=004999352f8bcfa94b8f841a256fdeaa04c076589465622f9831fe2ea45740a3; anchor=Saved multi-interface aliases are probed separately]`.
+- Test-code evidence: `mobile/test/discovery_transport_test.dart:15 [UTF8-LF sha256=1d6dc533bbd2f2979c8c5e6c9a700027f95cf0e217b93ddf638f6b6c86cdabef; anchor=Saved multi-interface aliases are probed separately]`.
 - Scoped advantage: One verified compatible-device catalog across discovery protocols, bounded secret-free probes, stale availability retirement and conflict-aware IP/MAC identity coalescing, with real HTTP and UI fixtures.
 - Remaining: Verify actual Android multicast/NSD, AP+STA/W5500 aliases, DHCP moves and routers; public XML is compatibility metadata, not cryptographic identity or command authorization. On-device installation and human acceptance remain open in issue2.
 
@@ -2556,7 +2556,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `4ca50ce622f998f1922a828350ad71aea5fa5dee7506069ca3df2e857536198e`.
 
-- Target: `mobile/lib/discovery.dart:183 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=class DeviceDiscovery]`.
+- Target: `mobile/lib/discovery.dart:183 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=class DeviceDiscovery]`.
 - Target: `mobile/android/app/src/main/kotlin/ir/digitalogic/boardcontroller/DiscoveryChannel.kt:15 [UTF8-LF sha256=783fab3f22cd42194b07c458ae629b703810ada1c71184b2f79390774365b0a2; anchor=class DiscoveryChannel]`.
 - Target: `mobile/lib/devices_page.dart:94 [UTF8-LF sha256=98405a9f5ce2e7b6a12989ab1f32afa8caa3dbc1df6af6c919a2931eb0eb5492; anchor=class DevicesPage]`.
 - Target: `desktop/src/platform/lan_discovery.rs:27 [UTF8-LF sha256=794fcd03cdd7e0f37395a716f86852c82933a186a2bcf5dc7db8aec6515ec965; anchor=pub struct Advertiser]`.
@@ -2580,7 +2580,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `6faf511e686c83114025020a25d2da6ff0960240c969dd3872c6cf18ff20baf3`.
 
 - Target: `desktop/src/platform/lan_discovery.rs:27 [UTF8-LF sha256=794fcd03cdd7e0f37395a716f86852c82933a186a2bcf5dc7db8aec6515ec965; anchor=pub struct Advertiser]`.
-- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=DiscoveredDevice? parseMndp]`.
+- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=DiscoveredDevice? parseMndp]`.
 - Retained: Read through EOF. Port actual big-endian MNDP vendor product/API-port TLVs, application-scoped locally administered virtual MAC, bounded records, 30s announcement and rate-limited query response to Rust. Dart consumes explicit API port and separate instance ID.
 - Omitted/replaced code: `Full multi-interface broadcast/IPv6/network-change acceptance`. Disposition: **pending**. Reason: Parser/socket fixture is not proof that real adapters, Windows firewall and Android multicast allow discovery across the actual LAN. Rebinding after adapter changes is not yet implemented.
 - Test-code evidence: `desktop/src/platform/lan_discovery.rs:756 [UTF8-LF sha256=794fcd03cdd7e0f37395a716f86852c82933a186a2bcf5dc7db8aec6515ec965; anchor=fn bridge_mndp_uses_explicit_application_port_not_guessed_port80]`.
@@ -2817,7 +2817,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 - Target: `mobile/lib/lan_resolver.dart:8 [UTF8-LF sha256=0dd6bae6e31632f2b526796cf4a67b5b31af978bac11d00bc932f3aef5576e92; anchor=class LanResolver]`.
 - Target: `mobile/lib/api.dart:181 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=final LanResolver resolver;]`.
-- Target: `mobile/lib/discovery.dart:122 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=class DiscoveryCatalog]`.
+- Target: `mobile/lib/discovery.dart:122 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=class DiscoveryCatalog]`.
 - Target: `mobile/lib/devices_page.dart:75 [UTF8-LF sha256=98405a9f5ce2e7b6a12989ab1f32afa8caa3dbc1df6af6c919a2931eb0eb5492; anchor=catalog]`.
 - Target: `desktop/src/peer_http.rs:339 [UTF8-LF sha256=f691e0b13981c8720a86a6752858ab427a3c2536506299ea1ed0345e53604048; anchor=pub fn device_client_builder]`.
 - Target: `desktop/src/main.rs:824 [UTF8-LF sha256=68e2694333821db9291ca02c3c34c681085a1b701683ffc6e15b8c2a99d9127d; anchor=peer_http::remember_address]`.
@@ -5475,7 +5475,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 - Target: `firmware/esp/src/Mndp.h:21 [UTF8-LF sha256=6cdd7d2bd974ab1a4d76d3c39ab47f1315c8ec8300193c6f73f346eeed04b4e9; anchor=class Packet]`.
 - Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9; anchor=class MndpService]`.
-- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=DiscoveredDevice? parseMndp]`.
+- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=DiscoveredDevice? parseMndp]`.
 - Target: `firmware/esp32s3/src/DiscoveryInterfacePolicy.h:12 [UTF8-LF sha256=9344ece2bef1d8a6b7616ef5554b26b305aff24506e44fcc80d4d39ef40367d8; anchor=struct DiscoveryInterfaces]`.
 - Target: `firmware/esp/src/ConfigurationChanges.h:24 [UTF8-LF sha256=07410946da9284a188e9112926e61b8d804ab07ebc732a63be415f84f4497342; anchor=class Journal]`.
 - Target: `firmware/esp/application.ino:2587 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=void serviceConfigurationChanges()]`.
@@ -5498,7 +5498,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 - Target: `firmware/esp/src/Mndp.h:21 [UTF8-LF sha256=6cdd7d2bd974ab1a4d76d3c39ab47f1315c8ec8300193c6f73f346eeed04b4e9; anchor=class Packet]`.
 - Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9; anchor=class MndpService]`.
-- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988; anchor=DiscoveredDevice? parseMndp]`.
+- Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=DiscoveredDevice? parseMndp]`.
 - Retained: Fully read header/implementation. Actual port 5678/group 224.0.0.88 and big-endian TLV type/length layout adapted into bounded packets; MAC, hostname, firmware version, platform, board, uptime, stable board ID and IPv4 metadata retained.
 - Retained: Integrated station lifecycle starts/stops MNDP alongside existing discovery, announces at 30 seconds and accepts only a rate-limited four-zero-byte query. Android scans/decodes defensive bounded TLVs without sending credentials. Packet overflow prevents any partial advertisement.
 - Omitted/replaced code: `Unbounded addTlv into 255-byte buffer; global UDP/ASA0002E header inclusion`. Disposition: **replaced**. Reason: Each copy checks the complete packet capacity and fails closed; module-owned socket state avoids donor globals/application header dependency. The header uses reserved/version bytes plus a bounded big-endian sequence, not a host-endian counter.

@@ -101,6 +101,10 @@ void main() {
     () {
       expect(boardXmlIdentity(description)?.$1, 'Studio & table');
       expect(
+        boardXmlIdentity(description.replaceFirst('Board Table', 'BoardController')),
+        boardXmlIdentity(description),
+      );
+      expect(
         boardXmlIdentity(
           description.replaceAll(
             '<modelURL>https://github.com/atomicdeploy/BoardController</modelURL>',

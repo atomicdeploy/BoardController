@@ -9559,7 +9559,7 @@
         {
           "path": "mobile/lib/discovery.dart",
           "anchor": "DiscoveredDevice? parseMndp",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988"
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b"
         }
       ],
       "omissions": [
@@ -14504,12 +14504,12 @@
       "targets": [
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "Future<DiscoveredDevice?> verifyDiscoveredDevice("
         },
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "bool sameBoard(DiscoveredDevice other)"
         },
         {
@@ -14531,7 +14531,7 @@
       "proof": [
         {
           "path": "mobile/test/discovery_transport_test.dart",
-          "sha256": "004999352f8bcfa94b8f841a256fdeaa04c076589465622f9831fe2ea45740a3",
+          "sha256": "1d6dc533bbd2f2979c8c5e6c9a700027f95cf0e217b93ddf638f6b6c86cdabef",
           "anchor": "Real read-only XML/status probes: no credentials, redirects or mutations"
         },
         {
@@ -14551,7 +14551,7 @@
         },
         {
           "path": "mobile/test/discovery_transport_test.dart",
-          "sha256": "004999352f8bcfa94b8f841a256fdeaa04c076589465622f9831fe2ea45740a3",
+          "sha256": "1d6dc533bbd2f2979c8c5e6c9a700027f95cf0e217b93ddf638f6b6c86cdabef",
           "anchor": "Saved multi-interface aliases are probed separately"
         }
       ],
@@ -15629,7 +15629,7 @@
       "targets": [
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "class DeviceDiscovery"
         },
         {
@@ -15734,7 +15734,7 @@
         },
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "DiscoveredDevice? parseMndp"
         },
         {
@@ -15823,7 +15823,7 @@
         },
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "DiscoveredDevice? parseMndp"
         }
       ],
@@ -24751,7 +24751,7 @@
         },
         {
           "path": "mobile/lib/discovery.dart",
-          "sha256": "30660a8d5c6b12daa5a23062dc03d9aef08770bb84b0156d7c8f59daf0d10988",
+          "sha256": "cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b",
           "anchor": "class DiscoveryCatalog"
         },
         {

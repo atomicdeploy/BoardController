@@ -633,7 +633,7 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
   }
 
   final model = tag('modelName'), name = tag('friendlyName'), udn = tag('UDN');
-  if (!{'BoardController', 'Board Table', 'BoardController'}.contains(model) ||
+  if (!{'BoardController', 'Board Table'}.contains(model) ||
       tag('manufacturer') != 'AtomicDeploy' ||
       (tag('modelURL') != null &&
           tag('modelURL') !=
