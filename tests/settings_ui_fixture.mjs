@@ -11,10 +11,10 @@ const run=promisify(execFile);
 const [exe,capture,output]=process.argv.slice(2);
 assert(exe&&capture&&output,'usage: node settings_ui_fixture.mjs <exe> <capture.exe> <evidence-directory>');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const profile=await mkdtemp(path.join(tmpdir(),'PakarController-settings-fixture-'));
+const profile=await mkdtemp(path.join(tmpdir(),'BoardController-settings-fixture-'));
 const requests=[];
 const network={station_enabled:true,ap_enabled:true,station_ssid:'SIMULATED network'};
-const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.example.invalid',mqtt_port:8883,mqtt_user:'fixture',mqtt_base_topic:'pakar/fixture',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'ws.example.invalid',websocket_port:443,websocket_path:'/controller',websocket_token_set:false,telemetry_seconds:30};
+const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.example.invalid',mqtt_port:8883,mqtt_user:'fixture',mqtt_base_topic:'board/fixture',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'ws.example.invalid',websocket_port:443,websocket_path:'/controller',websocket_token_set:false,telemetry_seconds:30};
 const server=http.createServer((req,res)=>{
   requests.push({method:req.method,path:req.url});
   if(req.method!=='GET'){res.writeHead(405);res.end('This visual fixture is read-only');return;}
@@ -30,8 +30,8 @@ const server=http.createServer((req,res)=>{
 server.on('upgrade',(_req,socket)=>socket.destroy());
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const endpoint='http://127.0.0.1:'+server.address().port;
-const env={...process.env,PAKAR_CONFIG_FILE:path.join(profile,'preferences.json'),PAKAR_ENDPOINT:endpoint,PAKAR_USER:'fixture',PAKAR_PASSWORD:'fixture-secret'};
-await writeFile(env.PAKAR_CONFIG_FILE,JSON.stringify({endpoint,user:'fixture',theme:'Dark',native_dialogs:true,single_instance:true}));
+const env={...process.env,BOARD_CONFIG_FILE:path.join(profile,'preferences.json'),BOARD_ENDPOINT:endpoint,BOARD_USER:'fixture',BOARD_PASSWORD:'fixture-secret'};
+await writeFile(env.BOARD_CONFIG_FILE,JSON.stringify({endpoint,user:'fixture',theme:'Dark',native_dialogs:true,single_instance:true}));
 let child;
 try{
   await assert.rejects(run(exe,['--app-status'],{env}), 'Close the existing app gracefully before running this owned fixture');
@@ -54,7 +54,7 @@ try{
     const value=await awaitState(s=>s.device_settings?.page===index&&s.device_settings?.open);
     await pause(500);
     const file=path.join(output,`settings-${page}-fixture.png`);
-    await run(capture,[file,'Device settings — PakarController']);
+    await run(capture,[file,'Device settings — BoardController']);
     captures.push({page,file,snapshot:value});
   }
   assert(requests.every(request=>request.method==='GET'),'Visual proof must not write to any peer');

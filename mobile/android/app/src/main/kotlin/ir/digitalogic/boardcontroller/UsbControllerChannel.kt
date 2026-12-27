@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.app.Activity
 import android.app.PendingIntent
@@ -25,8 +25,8 @@ class UsbControllerChannel(private val activity: Activity, messenger: BinaryMess
     private val main = Handler(Looper.getMainLooper())
     private val writes = Executors.newSingleThreadExecutor()
     private val reads = Executors.newSingleThreadExecutor()
-    private val methods = MethodChannel(messenger, "ir.digitalogic.pakar/usb")
-    private val events = EventChannel(messenger, "ir.digitalogic.pakar/usb-events")
+    private val methods = MethodChannel(messenger, "ir.digitalogic.board/usb")
+    private val events = EventChannel(messenger, "ir.digitalogic.board/usb-events")
     private val generation = AtomicLong(0)
     private val permissionAction = "${activity.packageName}.USB_PERMISSION"
     private var sink: EventChannel.EventSink? = null
@@ -48,7 +48,7 @@ class UsbControllerChannel(private val activity: Activity, messenger: BinaryMess
     // Only the owned TinyUSB S3 image is supported. CP210x/CH34x and arbitrary
     // CDC modems are deliberately not claimed by this minimal safe driver.
     private fun ports(device: UsbDevice): Ports? {
-        if (device.vendorId != 0x303a || device.productName != "PakarController") return null
+        if (device.vendorId != 0x303a || device.productName != "BoardController") return null
         for (i in 0 until device.interfaceCount) {
             val c = device.getInterface(i)
             if (c.interfaceClass != UsbConstants.USB_CLASS_COMM || c.interfaceSubclass != 2) continue

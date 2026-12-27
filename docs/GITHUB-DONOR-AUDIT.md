@@ -21,7 +21,7 @@ Evidence: `docs/FILE-COMPARISON.md`, `docs/file-comparison.csv`,
 - [x] Add CI checks rejecting stale/unbound comparison evidence and a strict completion gate.
 - [ ] Compare the remaining 1,842 inventoried paths; obtain/read all sparse source blobs.
 - [ ] Complete reviewed TM1637 recovery: import current PCController ACK sampling, detected state, cached-frame reconnect and periodic keepalive onto A4/A5; wire loop/telemetry; test actual reconnect.
-- [ ] Resolve Puzzles 50 ms versus Pakar 25 ms debounce, physical bit order and reusable key callback/state contract with tests and measurements.
+- [ ] Resolve Puzzles 50 ms versus Board 25 ms debounce, physical bit order and reusable key callback/state contract with tests and measurements.
 - [ ] Implement a bounded generic task scheduler preserving add/cancel behavior, fixing sentinel/rollover pitfalls.
 - [ ] Share Pealayer's actual appearance/parameter contract across native/Web/mobile; port donor contract tests rather than dropping them.
 - [ ] Make WS2811 chipset/channel order configurable; test separate R/G/B and all 480 pixels.

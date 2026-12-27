@@ -1,4 +1,4 @@
-// Actual donor backup-before-upload orchestration + actual Pakar downloader.
+// Actual donor backup-before-upload orchestration + actual Board downloader.
 // Fixture requests only; never contact a board or run a real updater.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile,lstat,unlink} from 'node:fs/promises';
@@ -27,11 +27,11 @@ try{
   const events=[];
   const request=async(_origin,path,options={})=>{
    requests++;const boot=rebooted?'b'.repeat(32):peer.boot;
-   const headers=scenario==='recovery-noheaders'?{'x-firmware-md5':md5}:{'x-pakar-board':peer.board,'x-pakar-boot':boot,'x-firmware-md5':md5};
+   const headers=scenario==='recovery-noheaders'?{'x-firmware-md5':md5}:{'x-board-board':peer.board,'x-board-boot':boot,'x-firmware-md5':md5};
    const response=(value,extra={})=>({status:200,remote:peer.address,headers,body:Buffer.from(JSON.stringify(value)),...extra});
    if(path==='/api/status'){
     statusReads++;
-    if(statusReads===2){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Pakar-Board'],peer.board);assert.equal(options.headers['X-Pakar-Boot'],peer.boot);}
+    if(statusReads===2){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Board-Board'],peer.board);assert.equal(options.headers['X-Board-Boot'],peer.boot);}
     if(scenario==='destination-race'&&statusReads===3)await writeFile(output,'occupied fixture',{flag:'wx'});
     return response({...base,version:!rebooted&&scenario==='recovery-noheaders'||scenario==='old-release'&&statusReads===2?'0.2.7':base.version,
       board_id:(scenario==='bad-peer'&&statusReads===2)||(scenario==='peer-after-backup'&&statusReads===4)?'another-board':peer.board,
@@ -40,8 +40,8 @@ try{
    if(path==='/api/auth'){authReads++;return response({enabled:scenario==='auth-changed'&&authReads===2});}
    if(path==='/')return response(null,{body:Buffer.from('<!doctype html><html>fixture</html>')});
    if(path==='/update/info'){
-    infoReads++;if(infoReads===2){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Pakar-Board'],peer.board);assert.equal(options.headers['X-Pakar-Boot'],peer.boot);assert.equal(options.headers.Authorization,undefined);}
-    return response({product:'PakarController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:1000000,
+    infoReads++;if(infoReads===2){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Board-Board'],peer.board);assert.equal(options.headers['X-Board-Boot'],peer.boot);assert.equal(options.headers.Authorization,undefined);}
+    return response({product:'BoardController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:1000000,
       upload:'/update',remote_fetch:'/api/firmware/fetch',remote_apply:'/api/firmware/apply',size:old.length,hash:scenario==='metadata-changed'&&infoReads===1?'0'.repeat(32):md5});
    }
    if(path==='/api/firmware/remote'){

@@ -144,7 +144,7 @@ void RemoteFirmware::begin(const String &boot,Prepare p,Program program,Finish f
 bool RemoteFirmware::queue(const String &url,const String &sha,uint8_t targets,
                            bool applyNow,bool downgrade,const String &bearer) {
   if(boot_.isEmpty() || busy() || id_==UINT32_MAX || targets<1 || targets>3 ||
-      !RemotePolicy::url(url.c_str(),PAKAR_ALLOW_HTTP_FIRMWARE) ||
+      !RemotePolicy::url(url.c_str(),BOARD_ALLOW_HTTP_FIRMWARE) ||
       !RemotePolicy::hash(sha.c_str()) || bearer.length()>256) {
     error_=F("Invalid endpoint/hash/target or an update is active"); return false;
   }
@@ -170,17 +170,17 @@ bool RemoteFirmware::stagePeer(JsonObjectConst source,const String &authorizatio
   using namespace BoardCore::PeerUpdatePolicy;
   const String host=source["hostname"]|"",address=source["address"]|"",board=source["board_id"]|"",boot=source["boot_id"]|"";
   const JsonObjectConst artifact=source["artifact"].as<JsonObjectConst>();
-  const Artifact local{PakarPeerArtifact::key(),BoardCore::BuildInfo::kVersion,"",0};
+  const Artifact local{BoardPeerArtifact::key(),BoardCore::BuildInfo::kVersion,"",0};
   const Artifact remote{artifact["family"]|"",artifact["version"]|"",artifact["sha256"]|"",artifact["bytes"]|0U};
   bool credentials=authorization.isEmpty()||authorization.startsWith("Basic ")||authorization.startsWith("Bearer ");
   if(compare(local,remote)==Relation::Incompatible){error_="Peer firmware family differs (role, pins, memory or compiled capabilities)";return false;}
   for(size_t i=0;i<authorization.length();++i)if(authorization[i]<32||authorization[i]>126)credentials=false;
-  if(boot_.isEmpty()||busy()||ownsEspStage()||id_==UINT32_MAX||!PakarPeerArtifact::transferable()||
+  if(boot_.isEmpty()||busy()||ownsEspStage()||id_==UINT32_MAX||!BoardPeerArtifact::transferable()||
       !hostname(host.c_str())||!privateIpv4(address.c_str())||!boardId(board.c_str())||!hexId(boot.c_str())||
       !peerPath(artifact["path"]|"")||!canStage(local,remote,FirmwarePlatform::otaCapacity())||
       !credentials||authorization.length()>512) {error_="Invalid/incompatible peer source or active update";return false;}
   // The protected manifest contains routing + integrity, never credentials.
-  JsonDocument d;d["product"]="PakarController";d["profile"]=FirmwarePlatform::profile();d["link_mode"]="buffered";
+  JsonDocument d;d["product"]="BoardController";d["profile"]=FirmwarePlatform::profile();d["link_mode"]="buffered";
   d["peer"]["family"]=remote.family;d["peer"]["hostname"]=host;d["peer"]["address"]=address;
   d["peer"]["board_id"]=board;d["peer"]["boot_id"]=boot;
   auto image=d["esp"].to<JsonObject>();image["url"]=String("http://")+host+"/firmware/download";
@@ -220,18 +220,18 @@ bool RemoteFirmware::openDownload(const String &url,uint32_t size,const String &
 #if defined(ARDUINO_ARCH_ESP32)
   peerDownload=peerSource_&&url==String("http://")+peerHost_+"/firmware/download";
 #endif
-  if(!peerDownload&&!RemotePolicy::url(url.c_str(),PAKAR_ALLOW_HTTP_FIRMWARE)) return reject("Download URL policy rejected");
+  if(!peerDownload&&!RemotePolicy::url(url.c_str(),BOARD_ALLOW_HTTP_FIRMWARE)) return reject("Download URL policy rejected");
   std::unique_ptr<WiFiClient> nextSocket;
   if(url.startsWith("https://")) {
     if(time(nullptr)<1700000000) return reject("Download requires a valid TLS clock");
     if(ESP.getFreeHeap()<18000) return reject("Download TLS heap below safety reserve");
 #if defined(ARDUINO_ARCH_ESP32)
     auto *secure=new WiFiClientSecure;
-    secure->setCACert(pakarTrustAnchorPem());
+    secure->setCACert(boardTrustAnchorPem());
     secure->setTimeout(5000);
 #else
     auto *secure=new BearSSL::WiFiClientSecure;
-    secure->setTrustAnchors(&pakarTrustAnchor());
+    secure->setTrustAnchors(&boardTrustAnchor());
     // Prefer general TLS records if sufficient contiguous heap is available.
     // Otherwise the publisher must support 4 KiB MFLN/small TLS records; an
     // oversized TLS record fails the download before any erase, never insecure.
@@ -259,16 +259,16 @@ bool RemoteFirmware::openDownload(const String &url,uint32_t size,const String &
   socket_=std::move(nextSocket);
   if(!bound) return reject("Download HTTP client binding failed");
   http_.setTimeout(5000);http_.setReuse(false);http_.useHTTP10(true);
-  http_.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion);
-  http_.addHeader("X-Pakar-Client","pakarcontroller-firmware");
-  if(!peerDownload)http_.addHeader("X-Pakar-Version",BoardCore::BuildInfo::kVersion);
-  http_.addHeader("X-Pakar-Client-Id",boot_);
+  http_.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion);
+  http_.addHeader("X-Board-Client","boardcontroller-firmware");
+  if(!peerDownload)http_.addHeader("X-Board-Version",BoardCore::BuildInfo::kVersion);
+  http_.addHeader("X-Board-Client-Id",boot_);
   // No redirects: credentials cannot leak to another authority. Publish direct URLs.
   http_.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
-  const char *headers[]={"Content-Encoding","Transfer-Encoding","X-Pakar-Board","X-Pakar-Boot"};
+  const char *headers[]={"Content-Encoding","Transfer-Encoding","X-Board-Board","X-Board-Boot"};
   http_.collectHeaders(headers,4);
 #if defined(ARDUINO_ARCH_ESP32)
-  if(peerDownload){http_.addHeader("X-Pakar-Board",peerBoard_);http_.addHeader("X-Pakar-Boot",peerBoot_);
+  if(peerDownload){http_.addHeader("X-Board-Board",peerBoard_);http_.addHeader("X-Board-Boot",peerBoot_);
     if(peerAuthorization_.length())http_.addHeader("Authorization",peerAuthorization_);}
 #endif
   if(bearer_.length() && origin(url)==credentialOrigin_)
@@ -290,7 +290,7 @@ bool RemoteFirmware::openDownload(const String &url,uint32_t size,const String &
   if(length<1 || (size && static_cast<uint32_t>(length)!=size) || (!size && length>4096))
     return reject("Download Content-Length missing or mismatched");
 #if defined(ARDUINO_ARCH_ESP32)
-  if(peerDownload&&(http_.header("X-Pakar-Board")!=peerBoard_||http_.header("X-Pakar-Boot")!=peerBoot_))
+  if(peerDownload&&(http_.header("X-Board-Board")!=peerBoard_||http_.header("X-Board-Boot")!=peerBoot_))
     return reject("Peer source identity/boot changed");
 #endif
   if(http_.header("Content-Encoding").length()) return reject("Download Content-Encoding is not identity");
@@ -339,11 +339,11 @@ bool RemoteFirmware::parseManifest() {
   File f=LittleFS.open(kManifest,"r");
   if(!f || f.size()>4096 || hashFile(f)!=manifestSha_) {if(f)f.close();return false;}
   f.seek(0,SeekSet);JsonDocument d;const bool parsed=!deserializeJson(d,f);f.close();
-  if(!parsed || !d.is<JsonObject>() || d[F("product")]!="PakarController" ||
+  if(!parsed || !d.is<JsonObject>() || d[F("product")]!="BoardController" ||
       d[F("profile")]!=FirmwarePlatform::profile()) return false;
 #if defined(ARDUINO_ARCH_ESP32)
   if(d[F("link_mode")]!="buffered") return false;
-#elif PAKAR_USE_BUSY_WIRE
+#elif BOARD_USE_BUSY_WIRE
   if(d[F("link_mode")]!="busy-wire") return false;
 #else
   if(d[F("link_mode")]!="polling") return false;
@@ -360,14 +360,14 @@ bool RemoteFirmware::parseManifest() {
     if(peerSource_) {
       const JsonObjectConst p=d["peer"].as<JsonObjectConst>();
       peerHost_=p["hostname"]|"";peerAddress_=p["address"]|"";peerBoard_=p["board_id"]|"";peerBoot_=p["boot_id"]|"";
-      peerUrl=esp&&plan_.targets==RemotePolicy::Esp&&p["family"]==PakarPeerArtifact::key()&&PakarPeerArtifact::transferable()&&
+      peerUrl=esp&&plan_.targets==RemotePolicy::Esp&&p["family"]==BoardPeerArtifact::key()&&BoardPeerArtifact::transferable()&&
           BoardCore::PeerRoutePolicy::hostname(peerHost_.c_str())&&BoardCore::PeerRoutePolicy::privateIpv4(peerAddress_.c_str())&&
           BoardCore::PeerRoutePolicy::boardId(peerBoard_.c_str())&&BoardCore::PeerRoutePolicy::hexId(peerBoot_.c_str())&&
           c.url==String("http://")+peerHost_+"/firmware/download";
       if(!peerUrl)return false;
     }
 #endif
-    if((!peerUrl&&!RemotePolicy::url(c.url.c_str(),PAKAR_ALLOW_HTTP_FIRMWARE)) ||
+    if((!peerUrl&&!RemotePolicy::url(c.url.c_str(),BOARD_ALLOW_HTTP_FIRMWARE)) ||
        !RemotePolicy::hash(c.sha.c_str()) || !RemotePolicy::version(c.version.c_str(),v) ||
        (!downgrade_ && RemotePolicy::compare(c.version.c_str(),BoardCore::BuildInfo::kVersion)<0)) return false;
     if(esp) return o[F("model")]==FirmwarePlatform::model() && c.size>=24 &&
@@ -422,8 +422,8 @@ bool RemoteFirmware::validateEspStage() {
   if(revision<header.min_chip_rev_full ||
      (header.max_chip_rev_full && header.max_chip_rev_full!=UINT16_MAX && revision>header.max_chip_rev_full)) return false;
   FirmwarePlatform::Sha256 c;uint8_t block[1024+128];size_t tailSize=0;
-  bool familyFound=!peerSource_,releaseFound=!peerSource_;const char *marker=PakarPeerArtifact::family();const size_t markerSize=strlen(marker);
-  const String releaseMarker=String("PAKAR-PEER-RELEASE:")+plan_.esp.version+":END";
+  bool familyFound=!peerSource_,releaseFound=!peerSource_;const char *marker=BoardPeerArtifact::family();const size_t markerSize=strlen(marker);
+  const String releaseMarker=String("BOARD-PEER-RELEASE:")+plan_.esp.version+":END";
   if(peerSource_&&(markerSize<2||markerSize>128||releaseMarker.length()>128))return false;
   for(uint32_t offset=0;offset<plan_.esp.size;offset+=1024) {
     const size_t bytes=min<uint32_t>(1024,plan_.esp.size-offset);

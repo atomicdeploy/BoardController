@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_support.dart';
-import 'package:pakarcontroller/app_updates_page.dart';
-import 'package:pakarcontroller/update_center.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_support.dart';
+import 'package:boardcontroller/app_updates_page.dart';
+import 'package:boardcontroller/update_center.dart';
 
 import 'update_pages_test.dart' show updatePageFixture;
 
@@ -15,7 +15,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final api = PakarApi();
+      final api = BoardApi();
       final apps = updatePageFixture();
       final support = AppSupportSession(
         api: () => api,

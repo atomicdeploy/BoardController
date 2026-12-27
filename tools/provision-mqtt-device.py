@@ -20,15 +20,15 @@ def provisioning_scope(device):
     if not isinstance(device, str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,19}', device):
         raise ValueError('Use a concrete lowercase device hostname, not a path or MQTT wildcard')
     return (device + '-mqtt.json',
-            {'device': 'pakar-' + device, 'control': 'pakar-' + device + '-control'},
-            'pakarcontroller/' + device)
+            {'device': 'board-' + device, 'control': 'board-' + device + '-control'},
+            'boardcontroller/' + device)
 
 
 def provision(device='ledboard'):
     credential_name, accounts, topic = provisioning_scope(device)
     if os.geteuid() != 0:
         raise SystemExit('Run only on the authorized Mosquitto broker as root')
-    directory = Path('/root/.config/pakarcontroller')
+    directory = Path('/root/.config/boardcontroller')
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     credentials = directory / credential_name
     passwd = Path('/etc/mosquitto/passwd')
@@ -51,7 +51,7 @@ def provision(device='ledboard'):
         with open(credentials, 'x', opener=lambda path, flags: os.open(path, flags, 0o600)) as output:
             json.dump(value, output)
     for file in (passwd, acl):
-        backup = file.with_name(file.name + '.pakar-' + device + '-before')
+        backup = file.with_name(file.name + '.board-' + device + '-before')
         if not backup.exists():
             shutil.copy2(file, backup)
             shutil.chown(backup, user=file.stat().st_uid, group=file.stat().st_gid)
@@ -65,12 +65,12 @@ def provision(device='ledboard'):
     for key, user in accounts.items():
         if ('user ' + user) in text.splitlines():
             continue
-        additions += '\n# PakarController ' + device + ' scoped ' + key + '\nuser ' + user + '\n'
+        additions += '\n# BoardController ' + device + ' scoped ' + key + '\nuser ' + user + '\n'
         for leaf in ('status', 'availability', 'event', 'telemetry/part'):
             additions += 'topic ' + ('write' if key == 'device' else 'read') + ' ' + value['topic'] + '/' + leaf + '\n'
         additions += 'topic ' + ('read' if key == 'device' else 'write') + ' ' + value['topic'] + '/command\n'
     if additions:
-        pending = acl.with_name(acl.name + '.pakar-' + device + '.pending')
+        pending = acl.with_name(acl.name + '.board-' + device + '.pending')
         with pending.open('x') as output:
             output.write(text + additions)
         os.chmod(pending, stat.S_IMODE(acl.stat().st_mode))

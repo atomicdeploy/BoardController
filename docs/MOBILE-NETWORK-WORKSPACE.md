@@ -85,7 +85,7 @@ path/values with `url`, lowercase manifest `sha256`, and `targets` (1 ESP, 2 AVR
 
 | Protocol | Android | Integrated ESP8266 source |
 |---|---|---|
-| mDNS / DNS-SD | Android NsdManager, serialized resolves, bounded scan, multicast lock cleanup | Existing HTTP/Pakar/stream/Telnet services |
+| mDNS / DNS-SD | Android NsdManager, serialized resolves, bounded scan, multicast lock cleanup | Existing HTTP/Board/stream/Telnet services |
 | SSDP | Bounded M-SEARCH scan and validated origin parsing | Existing responder and description |
 | MNDP | Bounded multicast/broadcast scan and defensive TLV parser | Added PU-derived bounded TLVs, 30-second announcement and rate-limited query response |
 

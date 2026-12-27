@@ -2,7 +2,7 @@
 //! Uses Pealayer's painted interaction targets and existing imported dialog/icons.
 use super::{dialog, icons};
 use super::dropdown::{ComboBox, DropdownUiExt};
-use crate::PakarControllerApp;
+use crate::BoardControllerApp;
 use eframe::egui::{self, Color32, Key, Modifiers, Pos2, Rect, Stroke};
 use std::{
     collections::{BTreeSet, VecDeque},
@@ -759,7 +759,7 @@ fn activation_key(ui: &egui::Ui, modifiers: Modifiers, key: Key) -> bool {
     let initial=ui.input(|i|i.events.iter().any(|event|matches!(event,egui::Event::Key{key:pressed,pressed:true,repeat:false,..} if *pressed==key)));
     initial && ui.input_mut(|i| i.consume_key(modifiers, key))
 }
-impl PakarControllerApp {
+impl BoardControllerApp {
     fn cell_order_controls(&mut self, ui: &mut egui::Ui) {
         let previous = (self.config.cell_shape, self.config.pixel_diagnostics);
         ComboBox::from_id_salt("cell-shape")
@@ -1575,7 +1575,7 @@ impl PakarControllerApp {
     }
 }
 
-impl PakarControllerApp {
+impl BoardControllerApp {
     fn cell_assignment_toolbar(&mut self, ui: &mut egui::Ui) {
         let Some(context) = self
             .presentation_context()

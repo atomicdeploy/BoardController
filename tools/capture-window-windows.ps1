@@ -17,7 +17,7 @@ if (-not $taskProcess -or -not $taskProcess.ExecutablePath) {throw 'Expected pro
 $taskExecutable=[IO.Path]::GetFullPath($taskProcess.ExecutablePath)
 if ($Backend -ne 'Win32') {
     try {
-        if ((Get-Item -LiteralPath $taskExecutable).VersionInfo.ProductName -ne 'PakarController') {throw 'This executable does not expose the Pakar capture contract.'}
+        if ((Get-Item -LiteralPath $taskExecutable).VersionInfo.ProductName -ne 'BoardController') {throw 'This executable does not expose the Board capture contract.'}
         $taskStatus=(& $taskExecutable --app-status | ConvertFrom-Json)
         if ($LASTEXITCODE -ne 0 -or $taskStatus.process_id -ne $ExpectedProcessId) {throw 'IPC target is not the expected process.'}
         if ($taskStatus.screenshot.backend -ne 'egui framebuffer') {throw 'Owner does not advertise internal screenshot capability.'}
@@ -59,7 +59,7 @@ Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-public static class PakarReadOnlyCapture {
+public static class BoardReadOnlyCapture {
     public delegate bool EnumProc(IntPtr hwnd,IntPtr state);
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left,Top,Right,Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
@@ -98,8 +98,8 @@ public static class PakarReadOnlyCapture {
     }
 }
 '@
-[void][PakarReadOnlyCapture]::SetProcessDpiAwarenessContext([IntPtr]::new(-4))
-$taskOldDpi=[PakarReadOnlyCapture]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
+[void][BoardReadOnlyCapture]::SetProcessDpiAwarenessContext([IntPtr]::new(-4))
+$taskOldDpi=[BoardReadOnlyCapture]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
 function Test-Blank([Drawing.Bitmap]$Bitmap) {
     $taskMin=255;$taskMax=0
     for($taskY=0;$taskY -lt $Bitmap.Height;$taskY+=[Math]::Max(1,[Math]::Floor($Bitmap.Height/20))) {
@@ -112,10 +112,10 @@ function Test-Blank([Drawing.Bitmap]$Bitmap) {
     return $taskMax -lt 12 -or ($taskMax-$taskMin) -lt 3
 }
 try {
-    $taskHandle=[PakarReadOnlyCapture]::Find([uint32]$ExpectedProcessId)
+    $taskHandle=[BoardReadOnlyCapture]::Find([uint32]$ExpectedProcessId)
     if ($taskHandle -eq [IntPtr]::Zero) {throw 'No visible non-minimized window for expected PID.'}
-    $taskRect=New-Object PakarReadOnlyCapture+Rect
-    if (-not [PakarReadOnlyCapture]::GetWindowRect($taskHandle,[ref]$taskRect)) {throw 'Cannot read window bounds.'}
+    $taskRect=New-Object BoardReadOnlyCapture+Rect
+    if (-not [BoardReadOnlyCapture]::GetWindowRect($taskHandle,[ref]$taskRect)) {throw 'Cannot read window bounds.'}
     $taskWidth=$taskRect.Right-$taskRect.Left;$taskHeight=$taskRect.Bottom-$taskRect.Top
     if($taskWidth -le 0 -or $taskHeight -le 0 -or $taskWidth -gt 8192 -or $taskHeight -gt 8192) {throw 'Invalid capture dimensions.'}
     $taskBitmap=New-Object Drawing.Bitmap $taskWidth,$taskHeight
@@ -123,32 +123,32 @@ try {
     try {
         $taskDc=$taskGraphics.GetHdc()
         try {
-            $taskPrinted=[PakarReadOnlyCapture]::PrintWindow($taskHandle,$taskDc,2)
+            $taskPrinted=[BoardReadOnlyCapture]::PrintWindow($taskHandle,$taskDc,2)
             $taskMethod='user32.PrintWindow(PW_RENDERFULLCONTENT)'
         } finally {$taskGraphics.ReleaseHdc($taskDc)}
             if (-not $taskPrinted -or (Test-Blank $taskBitmap)) {
-                $taskWindowDc=[PakarReadOnlyCapture]::GetWindowDC($taskHandle)
+                $taskWindowDc=[BoardReadOnlyCapture]::GetWindowDC($taskHandle)
                 if($taskWindowDc -ne [IntPtr]::Zero) {
                     $taskDc=$taskGraphics.GetHdc()
                     try {
-                        [void][PakarReadOnlyCapture]::BitBlt($taskDc,0,0,$taskWidth,$taskHeight,$taskWindowDc,0,0,0x40CC0020)
+                        [void][BoardReadOnlyCapture]::BitBlt($taskDc,0,0,$taskWidth,$taskHeight,$taskWindowDc,0,0,0x40CC0020)
                         $taskMethod='gdi32.BitBlt(window-dc)'
-                    } finally {$taskGraphics.ReleaseHdc($taskDc);[void][PakarReadOnlyCapture]::ReleaseDC($taskHandle,$taskWindowDc)}
+                    } finally {$taskGraphics.ReleaseHdc($taskDc);[void][BoardReadOnlyCapture]::ReleaseDC($taskHandle,$taskWindowDc)}
                 }
             }
         if(Test-Blank $taskBitmap) {
-            if(-not [PakarReadOnlyCapture]::ScreenSafe($taskHandle,$taskRect,[uint32]$ExpectedProcessId)) {
+            if(-not [BoardReadOnlyCapture]::ScreenSafe($taskHandle,$taskRect,[uint32]$ExpectedProcessId)) {
                 throw 'GPU window rejected read-only capture and foreground screen ownership is not safe; use internal framebuffer.'
             }
             $taskGraphics.CopyFromScreen($taskRect.Left,$taskRect.Top,0,0,$taskBitmap.Size)
             $taskMethod='System.Drawing.Graphics.CopyFromScreen(verified-target)'
         }
         if(Test-Blank $taskBitmap) {throw 'Blank capture rejected.'}
-        if(-not [PakarReadOnlyCapture]::Owns($taskHandle,[uint32]$ExpectedProcessId)) {throw 'Window owner changed; capture rejected.'}
+        if(-not [BoardReadOnlyCapture]::Owns($taskHandle,[uint32]$ExpectedProcessId)) {throw 'Window owner changed; capture rejected.'}
         $taskStream=[IO.File]::Open($taskOutput,[IO.FileMode]::CreateNew)
         try {$taskBitmap.Save($taskStream,[Drawing.Imaging.ImageFormat]::Png)} finally {$taskStream.Dispose()}
         [pscustomobject]@{ProcessId=$ExpectedProcessId;Width=$taskWidth;Height=$taskHeight;Method=$taskMethod;Path=$taskOutput}
     } finally {$taskGraphics.Dispose();$taskBitmap.Dispose()}
 } finally {
-    if($taskOldDpi -ne [IntPtr]::Zero) {[void][PakarReadOnlyCapture]::SetThreadDpiAwarenessContext($taskOldDpi)}
+    if($taskOldDpi -ne [IntPtr]::Zero) {[void][BoardReadOnlyCapture]::SetThreadDpiAwarenessContext($taskOldDpi)}
 }

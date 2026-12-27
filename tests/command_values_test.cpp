@@ -6,7 +6,7 @@
 #include "CommandValues.h"
 #include "CloudCommandGuard.h"
 
-using namespace PakarCommand;
+using namespace BoardCommand;
 static JsonDocument parse(const char *json){JsonDocument d;assert(!deserializeJson(d,json));return d;}
 static BoardCore::CloudCommand::Result admission(JsonObjectConst o){
   BoardCore::CloudCommand::Guard guard;

@@ -1,7 +1,7 @@
 #pragma once
 #include <BoardFeatures.h>
 #include <Protocol.h>
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
 #include <RCSwitch.h>
 #include <util/atomic.h>
 

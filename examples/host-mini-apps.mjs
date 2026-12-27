@@ -23,12 +23,12 @@ export async function runMiniApp({origin='http://ledcontroller.local',mode='snak
   if(!run)throw Error('Explicit --run required; this example temporarily changes visible LEDs.');
   if(!['snake','memory'].includes(mode)||!Number.isInteger(steps)||steps<1||steps>80)throw Error('Use snake or memory, steps1..80.');
   const url=deviceOrigin(origin);let peer=null,lease=null,uncertain=false,lastCommandMs=0;
-  const user=environment.PAKAR_USERNAME,password=environment.PAKAR_PASSWORD;
-  if((user===undefined)!==(password===undefined))throw Error('Set both PAKAR_USERNAME and PAKAR_PASSWORD, or neither.');
+  const user=environment.BOARD_USERNAME,password=environment.BOARD_PASSWORD;
+  if((user===undefined)!==(password===undefined))throw Error('Set both BOARD_USERNAME and BOARD_PASSWORD, or neither.');
   const authorization=user===undefined?{}:{Authorization:'Basic '+Buffer.from(user+':'+password).toString('base64')};
   const read=async(path,options={})=>{
     const response=await request(url,path,{...options,expectedAddress:peer?.address,
-      headers:{...authorization,...(peer?{'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot}:{}),...options.headers}});
+      headers:{...authorization,...(peer?{'X-Board-Board':peer.board,'X-Board-Boot':peer.boot}:{}),...options.headers}});
     if(response.status!==200)throw Error(`HTTP${response.status}; nothing replayed.`);
     const value=JSON.parse(response.body.toString('utf8'));
     if(peer&&(value.board_id!==peer.board||value.boot_id!==peer.boot))throw Error('Peer changed; nothing replayed.');

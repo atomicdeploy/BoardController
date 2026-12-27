@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const native=read('desktop/src/ui/screenshot.rs'),capture=read('tools/capture-window-windows.ps1');
-for(const token of ['ViewportCommand::Screenshot','Event::Screenshot','create_new(true)','Screenshot timed out','PAKAR_SCREENSHOT_PATH'])assert(native.includes(token),token);
+for(const token of ['ViewportCommand::Screenshot','Event::Screenshot','create_new(true)','Screenshot timed out','BOARD_SCREENSHOT_PATH'])assert(native.includes(token),token);
 for(const token of ['PrintWindow','BitBlt','ScreenSafe','ExpectedProcessId','CreateNew','SetThreadDpiAwarenessContext','Owner does not advertise']) {
  assert(capture.includes(token),token);
 }

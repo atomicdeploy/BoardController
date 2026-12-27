@@ -8,7 +8,7 @@ Each firmware build selects one business program:
 ```
 
 `-GameMode first-wins` selects the other program. Both processors in a pair
-must use the same role. Direct builds use `PAKAR_GAME_MODE=1` (table selection,
+must use the same role. Direct builds use `BOARD_GAME_MODE=1` (table selection,
 default) or `2` (first wins); other values fail compilation. The wrapper's normal
 flash/PSRAM/pin/link/backend parameters still apply. Changing role requires a new
 firmware build, not a runtime mode switch. Rainbow, streaming and pixel

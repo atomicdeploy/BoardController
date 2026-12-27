@@ -8,7 +8,7 @@ function cachedTelemetry(source,sketch) {
   assert.ok(begin>=0&&end>begin);
   const body=source.slice(begin,end);
   assert.doesNotMatch(body,/LittleFS\.(?:totalBytes|usedBytes|info)\s*\(|esp_littlefs_info\s*\(|readFilesystemTelemetry\s*\(|refreshFilesystemTelemetry\s*\(/);
-  assert.match(body,/PakarFilesystem::append\([\s\S]*?filesystemTelemetry.snapshot\(commandClock\(\)\)\)/);
+  assert.match(body,/BoardFilesystem::append\([\s\S]*?filesystemTelemetry.snapshot\(commandClock\(\)\)\)/);
   assert.match(source,/esp_littlefs_info\("spiffs",&capacity,&occupied\)/);
   const setup=sketch.indexOf('void setup()'),loop=sketch.indexOf('void loop()');
   const boot=sketch.slice(setup,loop);

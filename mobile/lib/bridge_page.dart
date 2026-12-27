@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -13,7 +14,7 @@ import 'workspace_widgets.dart';
 
 class BridgePage extends StatefulWidget {
   const BridgePage({super.key, required this.api, required this.observed});
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus? Function() observed;
   @override
   State<BridgePage> createState() => _BridgePageState();
@@ -22,7 +23,7 @@ class BridgePage extends StatefulWidget {
 class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
   late final bridge = AndroidBridge(widget.api, widget.observed);
   final broker = TextEditingController(),
-      topic = TextEditingController(text: 'pakar/bridge'),
+      topic = TextEditingController(text: 'board/bridge'),
       user = TextEditingController(),
       password = TextEditingController(),
       ws = TextEditingController(),
@@ -52,9 +53,9 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
   Future<void> restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('pakar.bridge.options');
-      final secret = await vault.read(key: 'pakar.bridge.password');
-      final remoteSecret = await vault.read(key: 'pakar.bridge.token');
+      final raw = prefs.getString('$storagePrefix.bridge.options');
+      final secret = await vault.read(key: '$storagePrefix.bridge.password');
+      final remoteSecret = await vault.read(key: '$storagePrefix.bridge.token');
       if (!mounted || working || bridge.running) return;
       if (raw != null) {
         final v = jsonDecode(raw) as Map<String, dynamic>;
@@ -104,11 +105,11 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
         qos: qos,
       );
       options.validate();
-      await vault.write(key: 'pakar.bridge.password', value: password.text);
-      await vault.write(key: 'pakar.bridge.token', value: token.text);
+      await vault.write(key: '$storagePrefix.bridge.password', value: password.text);
+      await vault.write(key: '$storagePrefix.bridge.token', value: token.text);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-        'pakar.bridge.options',
+        '$storagePrefix.bridge.options',
         jsonEncode({
           'broker': options.broker,
           'topic': options.topic,
@@ -155,10 +156,10 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
   Widget section(String title, List<Widget> children) => WorkspaceSection(
     title: title,
     icon: title.startsWith('MQTT')
-        ? PakarIcons.cloud
+        ? BoardIcons.cloud
         : title.startsWith('Routing')
-        ? PakarIcons.gear
-        : PakarIcons.link,
+        ? BoardIcons.gear
+        : BoardIcons.link,
     children: children,
   );
   @override
@@ -166,7 +167,7 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
     children: [
       WorkspaceHeader(
         title: 'Android bridge',
-        icon: PakarIcons.broadcast,
+        icon: BoardIcons.broadcast,
         subtitle: 'Advanced connections',
         actions: [
           WorkspaceBadge(
@@ -257,12 +258,12 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
               WorkspaceBadge(
                 'MQTT',
                 active: bridge.mqttConnected,
-                icon: PakarIcons.cloud,
+                icon: BoardIcons.cloud,
               ),
               WorkspaceBadge(
                 'WebSocket',
                 active: bridge.webSocketConnected,
-                icon: PakarIcons.link,
+                icon: BoardIcons.link,
               ),
               WorkspaceBadge(
                 bridge.subscriptionAcknowledged
@@ -287,7 +288,7 @@ class _BridgePageState extends State<BridgePage> with WidgetsBindingObserver {
             children: [
               FilledButton.icon(
                 onPressed: working || bridge.running ? null : start,
-                icon: const Icon(PakarIcons.play),
+                icon: const Icon(BoardIcons.play),
                 label: const Text('Start bridge'),
               ),
               OutlinedButton(

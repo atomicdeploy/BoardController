@@ -21,10 +21,10 @@ void PcControllerRuntime::begin(uint32_t now) {
   settings_.begin();
   page_ = settings_.values().defaultPage;
   hardware_.applySettings(settings_.values());
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
   ring_.initialize(6); // Donor ControllerEventType::Macro.
 #endif
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
   boardAutomations.begin(); // No implicit EEPROM provisioning on blank flash.
   automationEvent(AutomationEventKind::Boot, 0, now);
 #else
@@ -40,7 +40,7 @@ void PcControllerRuntime::gameOwner(bool enabled,uint16_t epoch) {
     // A new round must clear the old game's levels even if its confirmation
     // is lost. Retrying the same epoch returned above and cannot stop a round.
     bool stop = running_ || (gameOwned_ && gameEpoch_ != epoch);
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
     if (ring_.cancel(false)) macroDirty_ = true;
     stop = ring_.takeSafeStopRequest() || stop;
 #endif
@@ -64,7 +64,7 @@ void PcControllerRuntime::result(uint8_t sequence, uint8_t request, P::Error err
   if (sequence == 0xFE) {
     if (resultCount_ == 8) {
       if (lostEvents_ != UINT16_MAX) ++lostEvents_;
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
       ring_.cancel(false); macroDirty_ = true;
 #endif
       if (!gameOwned_) hardware_.safeStop();
@@ -185,7 +185,7 @@ P::Error PcControllerRuntime::dispatch(uint8_t op, uint8_t sequence,
         if (error != P::kNoError) return error;
       }
       break; // Board reset ACK precedes watchdog.
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
     case PC::MenuList: {
       if (n != 1 || p[0] >= 6) return P::kBadPayload;
       uint8_t response[40] = {1, 6, 0xFF, 0};
@@ -232,11 +232,11 @@ P::Error PcControllerRuntime::dispatch(uint8_t op, uint8_t sequence,
     case PC::HostMenuDirectory: case PC::HostMenuContent: case PC::HostMenuStateGet:
       return P::kUnsupported;
 #endif
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
     case PC::MacroStart: case PC::MacroCancel: case PC::MacroStep:
       return macro(op, sequence, p, n, nowUs);
 #endif
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
     case PC::AutomationList: {
       if (n != 1 || p[0] >= AutomationStore::Capacity) return P::kBadPayload;
       uint8_t response[42] = {AutomationStore::Schema, 0, 0, boardAutomations.count(), 0xFF, 0};
@@ -283,7 +283,7 @@ P::Error PcControllerRuntime::dispatch(uint8_t op, uint8_t sequence,
     case PC::I2cTransfer:
       return P::kHardwareUnavailable;
     case PC::RadioTransmit:
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
       {
         const auto error = hardware_.execute(op, p, n, now);
         if (error != P::kNoError) return error;
@@ -300,7 +300,7 @@ P::Error PcControllerRuntime::dispatch(uint8_t op, uint8_t sequence,
 }
 
 bool PcControllerRuntime::macroStatus(uint8_t opcode, uint8_t sequence) {
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
   const auto &state = ring_.status();
   return reply(opcode, sequence, reinterpret_cast<const uint8_t *>(&state), sizeof(state));
 #else
@@ -310,7 +310,7 @@ bool PcControllerRuntime::macroStatus(uint8_t opcode, uint8_t sequence) {
 }
 P::Error PcControllerRuntime::macro(uint8_t op, uint8_t sequence,
     const uint8_t *p, uint8_t n, uint32_t nowUs) {
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
   // Queries remain available, but no host macro may acquire or cancel the
   // game's outputs. Recorded replay also bypasses dispatch(), so gate here.
   if (gameOwned_ && !(op == PC::MacroStep && n && (p[0] == 2 || p[0] == 5)))
@@ -349,7 +349,7 @@ P::Error PcControllerRuntime::macro(uint8_t op, uint8_t sequence,
         reply(PC::MacroStatusResponse, sequence, response, count + 4); return P::kNoError;
       }
       case 6:
-        // Raw LED shift mask is a Pakar command, never a fake RelaySet adapter.
+        // Raw LED shift mask is a Board command, never a fake RelaySet adapter.
         if (n != 1 || !ring_.startRecorded(nowUs, P::kOutputMask)) return P::kBadPayload;
         macroDirty_ = true; break;
       case 7:
@@ -381,7 +381,7 @@ void PcControllerRuntime::key(uint8_t bit, KeyEvent gesture, uint8_t source,
                               uint32_t now, uint32_t nowUs) {
   (void)nowUs;
   lastKeyError_ = P::kNoError;
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
   if (gameOwned_ && page_ == 1 && bit >= 2 && bit < 4 &&
       keyEventRunsPrimaryAction(gesture)) {
     lastKeyError_ = P::kBusy;
@@ -392,7 +392,7 @@ void PcControllerRuntime::key(uint8_t bit, KeyEvent gesture, uint8_t source,
                                   static_cast<InputEventSource>(source), 0xFF);
   automationEvent(AutomationEventKind::Key,
                    static_cast<uint8_t>((bit << 4) | static_cast<uint8_t>(gesture)), now);
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
   if (espKey(bit, gesture, source, now)) return;
   if (bit == 8 && gesture == KeyEvent::DoubleClick) {
     menuActive_ = !menuActive_; menuOwnedByHost_ = false;
@@ -426,7 +426,7 @@ void PcControllerRuntime::key(uint8_t bit, KeyEvent gesture, uint8_t source,
 }
 
 bool PcControllerRuntime::observeEspPanel(const P::Frame &frame, uint32_t now) {
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
   const uint8_t *p = frame.payload;
   uint8_t offset = 0;
   const bool response = frame.opcode == P::kEspPanelResponse;
@@ -520,7 +520,7 @@ bool PcControllerRuntime::espKey(uint8_t bit, KeyEvent gesture, uint8_t source,
   return true; // Consumed ESP keys never mutate local board pages/settings.
 }
 void PcControllerRuntime::saveMenuPage(uint32_t now) {
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
   if (!hardware_.snapshot().programming && (settings_.values().flags & 4U) &&
       settings_.values().defaultPage != page_) {
     BoardSettings value = settings_.values(); value.defaultPage = page_;
@@ -554,7 +554,7 @@ bool PcControllerRuntime::automationAction(const AutomationRecord &r, void *cont
     uint8_t p[4]; put16(p, r.value); put16(p + 2, r.extra);
     success = self.hardware_.execute(PC::Buzzer, p, sizeof(p), self.actionNow_) == P::kNoError;
   }
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
   if (self.connected_) self.eventCodec_.automation(
       r.actionKind == static_cast<uint8_t>(AutomationActionKind::HostMacroRequest)
           ? ControllerAutomationState::HostMacroRequested
@@ -564,7 +564,7 @@ bool PcControllerRuntime::automationAction(const AutomationRecord &r, void *cont
   return success;
 }
 void PcControllerRuntime::automationEvent(AutomationEventKind kind, uint8_t value, uint32_t now) {
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
   actionNow_ = now;
   executor_.dispatch(kind, value, now);
 #else
@@ -588,7 +588,7 @@ void PcControllerRuntime::service(uint32_t now, uint32_t nowUs) {
   settings_.service(now, !s.programming);
   if (connected_ && static_cast<uint32_t>(now - lastHostAt_) >= 5000) {
     connected_ = false;
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
     const bool active = ring_.active();
     ring_.cancel(false);
     if (!gameOwned_ && (active || running_)) hardware_.safeStop();
@@ -605,7 +605,7 @@ void PcControllerRuntime::service(uint32_t now, uint32_t nowUs) {
     eventHead_ = eventCount_ = 0; // Stale events never replay as fresh after reconnect.
     resultHead_ = resultCount_ = 0;
   }
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
   if (s.programming && ring_.active()) { ring_.cancel(false); hardware_.safeStop(); macroDirty_ = true; }
   if (!s.programming && !gameOwned_) {
     ring_.recordRelay(s.outputs, nowUs);

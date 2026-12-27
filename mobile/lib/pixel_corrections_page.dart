@@ -27,7 +27,7 @@ class PixelCorrectionsPage extends StatefulWidget {
     this.active = true,
     this.livePreviewInitiallyEnabled,
   });
-  final PakarApi api;
+  final BoardApi api;
   final ValueChanged<bool> busyChanged;
   final PixelDiagnosticWorkspace? workspace;
 

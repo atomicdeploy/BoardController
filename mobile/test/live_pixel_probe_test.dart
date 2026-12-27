@@ -6,19 +6,19 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 void main() {
   test(
     'Explicit live 480-pixel command and full-frame readback',
     () async {
       final environment = Platform.environment;
-      final endpoint = environment['PAKAR_LIVE_ENDPOINT'];
-      final board = environment['PAKAR_LIVE_BOARD'];
-      final boot = environment['PAKAR_LIVE_BOOT'];
-      final path = environment['PAKAR_LIVE_RECEIPT'];
+      final endpoint = environment['BOARD_LIVE_ENDPOINT'];
+      final board = environment['BOARD_LIVE_BOARD'];
+      final boot = environment['BOARD_LIVE_BOOT'];
+      final path = environment['BOARD_LIVE_RECEIPT'];
       if (endpoint == null || board == null || boot == null || path == null) {
         fail(
           'Explicit endpoint, exact board/boot and new receipt are required.',
@@ -28,7 +28,7 @@ void main() {
       expect(receipt.isAbsolute, isTrue);
       expect(receipt.existsSync(), isFalse);
       receipt.createSync(exclusive: true);
-      final api = PakarApi(baseUrl: endpoint);
+      final api = BoardApi(baseUrl: endpoint);
       StreamSubscription<DeviceStatus>? live;
       final proof = <String, dynamic>{
         'scope': 'shipping-flutter-api-real-esp-not-android-or-optical',
@@ -113,7 +113,7 @@ void main() {
         await live?.cancel().timeout(const Duration(seconds: 1));
       }
     },
-    skip: Platform.environment['PAKAR_LIVE_PIXEL_TEST'] != '1',
+    skip: Platform.environment['BOARD_LIVE_PIXEL_TEST'] != '1',
     timeout: const Timeout(Duration(seconds: 75)),
   );
 }

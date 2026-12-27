@@ -14,7 +14,7 @@ $taskUsb=Join-Path $taskRoot 'build/native/host_usb_test.exe'
 foreach($taskMode in @(0,1,2)) {
   $taskUsbMode=if($taskMode -eq 2){0}else{1}
   $taskCdcBoot=if($taskMode -eq 2){0}else{1}
-  & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 "-DPAKAR_S3_HOST_TRANSPORT=$taskMode" "-DARDUINO_USB_MODE=$taskUsbMode" "-DARDUINO_USB_CDC_ON_BOOT=$taskCdcBoot" -I (Join-Path $taskRoot 'tests/host_usb_stubs') -I (Join-Path $taskRoot 'libraries/BoardCore/src') (Join-Path $taskRoot 'tests/host_usb_test.cpp') -o $taskUsb
+  & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 "-DBOARD_S3_HOST_TRANSPORT=$taskMode" "-DARDUINO_USB_MODE=$taskUsbMode" "-DARDUINO_USB_CDC_ON_BOOT=$taskCdcBoot" -I (Join-Path $taskRoot 'tests/host_usb_stubs') -I (Join-Path $taskRoot 'libraries/BoardCore/src') (Join-Path $taskRoot 'tests/host_usb_test.cpp') -o $taskUsb
   if($LASTEXITCODE){throw "Host USB mode $taskMode fixture compilation failed"}
   & $taskUsb
   if($LASTEXITCODE){throw "Host USB mode $taskMode fixture failed"}

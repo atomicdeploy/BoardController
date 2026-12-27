@@ -8,7 +8,7 @@
 #include <thread>
 #include <chrono>
 namespace {
-using namespace PakarS3;
+using namespace BoardS3;
 const uint8_t mac[]={2,0,0,0,0,7};
 std::vector<uint8_t> packet(uint16_t ttl=120) {
   std::vector<uint8_t> out(192);
@@ -69,7 +69,7 @@ void runtime() {
   attach(&owner,handle);snapshotEthernetLldp(&owner,status,1000);
   assert(status.receiveSupported&&!status.receiveActive&&!status.promiscuous);
   assert(ethernetSdk.inputs.at(handle).callback!=ethernetFixtureInput);
-  pakarTestMillis=1000;serviceEthernetLldp(&owner,true,mac,1000);
+  boardTestMillis=1000;serviceEthernetLldp(&owner,true,mac,1000);
   assert(ethernetSdk.txCalls==0&&ethernetSdk.pending);
   ethernetSdk.onTransmit=[&] {
     std::promise<void> finished;auto ready=finished.get_future();
@@ -82,27 +82,27 @@ void runtime() {
   assert(ethernetSdk.txCalls==1&&!ethernetSdk.promiscuous);
   auto bytes=packet();observe(handle,bytes);snapshotEthernetLldp(&owner,status,1000);assert(!status.received);
   assert(configureEthernetLldp(&owner,true,true));
-  pakarTestMillis=2000;serviceEthernetLldp(&owner,true,mac,2000);assert(!ethernetSdk.promiscuous);
+  boardTestMillis=2000;serviceEthernetLldp(&owner,true,mac,2000);assert(!ethernetSdk.promiscuous);
   ethernetSdk.drain();assert(ethernetSdk.promiscuous);
-  pakarTestMillis=2100;observe(handle,bytes);snapshotEthernetLldp(&owner,status,2100);
+  boardTestMillis=2100;observe(handle,bytes);snapshotEthernetLldp(&owner,status,2100);
   assert(status.receiveActive&&status.received==1&&status.neighborCount==1);
   observe(handle,bytes);snapshotEthernetLldp(&owner,status,2100);assert(status.received==1&&status.dropped>=1);
-  pakarTestMillis=2300;auto broken=bytes;broken[15]=0xff;observe(handle,broken);
+  boardTestMillis=2300;auto broken=bytes;broken[15]=0xff;observe(handle,broken);
   snapshotEthernetLldp(&owner,status,2300);assert(status.invalid==1&&status.neighborCount==1);
-  pakarTestMillis=2500;serviceEthernetLldp(&owner,false,mac,2500);
-  pakarTestMillis=2600;observe(handle,bytes);snapshotEthernetLldp(&owner,status,2600);
+  boardTestMillis=2500;serviceEthernetLldp(&owner,false,mac,2500);
+  boardTestMillis=2600;observe(handle,bytes);snapshotEthernetLldp(&owner,status,2600);
   assert(!status.receiveActive&&!status.neighborCount&&status.received==1); // Late RX on a lost link is not a new neighbor.
   serviceEthernetLldp(&owner,true,mac,2600);
   assert(configureEthernetLldp(&owner,true,false));snapshotEthernetLldp(&owner,status,2700);
   assert(!status.receiveActive&&!status.neighborCount&&status.promiscuous); // Desired vs actual filter ACK differs.
-  pakarTestMillis=3000;serviceEthernetLldp(&owner,true,mac,3000);ethernetSdk.drain();assert(!ethernetSdk.promiscuous);
-  ethernetSdk.queueResult=false;pakarTestMillis=34000;serviceEthernetLldp(&owner,true,mac,34000);
+  boardTestMillis=3000;serviceEthernetLldp(&owner,true,mac,3000);ethernetSdk.drain();assert(!ethernetSdk.promiscuous);
+  ethernetSdk.queueResult=false;boardTestMillis=34000;serviceEthernetLldp(&owner,true,mac,34000);
   const auto attempts=ethernetSdk.queueCalls;serviceEthernetLldp(&owner,true,mac,34001);assert(ethernetSdk.queueCalls==attempts);
-  ethernetSdk.queueResult=true;pakarTestMillis=35000;serviceEthernetLldp(&owner,true,mac,35000);
+  ethernetSdk.queueResult=true;boardTestMillis=35000;serviceEthernetLldp(&owner,true,mac,35000);
   assert(ethernetSdk.pending);const auto transmitted=ethernetSdk.txCalls;
   retire(&owner);attach(&other,&other);ethernetSdk.drain();assert(ethernetSdk.txCalls==transmitted); // Epoch revokes queued old-owner TX.
-  pakarTestMillis=36000;serviceEthernetLldp(&other,true,mac,36000);ethernetSdk.drain();assert(ethernetSdk.txCalls==transmitted+1);
-  assert(configureEthernetLldp(&other,false,false));pakarTestMillis=37000;
+  boardTestMillis=36000;serviceEthernetLldp(&other,true,mac,36000);ethernetSdk.drain();assert(ethernetSdk.txCalls==transmitted+1);
+  assert(configureEthernetLldp(&other,false,false));boardTestMillis=37000;
   serviceEthernetLldp(&other,true,mac,37000);ethernetSdk.drain();
   Lldp::Neighbor withdrawal;assert(Lldp::parse(ethernetSdk.transmitted.data(),ethernetSdk.transmitted.size(),37000,withdrawal)&&withdrawal.ttl==0);
   retire(&other);

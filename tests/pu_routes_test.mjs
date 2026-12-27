@@ -25,9 +25,9 @@ for(const row of value.routes){
  if(row.target){const text=read(row.target);assert.equal(hash(text),row.target_sha256_utf8_lf,row.target+' needs re-review');assert(text.split('\n')[row.target_line-1].includes(row.anchor));}
  else assert(['not-applicable','commented-business'].includes(row.status));
 }
-if(process.env.PAKAR_PU_DONOR_PATH){
- for(const [file,meta]of Object.entries(value.sources))assert.equal(hash(readFileSync(resolve(process.env.PAKAR_PU_DONOR_PATH,file))),meta.sha256);
- const src=readFileSync(resolve(process.env.PAKAR_PU_DONOR_PATH,'pu850-esp.ino'),'utf8');
+if(process.env.BOARD_PU_DONOR_PATH){
+ for(const [file,meta]of Object.entries(value.sources))assert.equal(hash(readFileSync(resolve(process.env.BOARD_PU_DONOR_PATH,file))),meta.sha256);
+ const src=readFileSync(resolve(process.env.BOARD_PU_DONOR_PATH,'pu850-esp.ino'),'utf8');
  const registrations=[...src.matchAll(/server->on\("(\/[^"\n]*)"/g)];
  assert.equal(registrations.length,value.routes.filter(r=>r.source==='pu850-esp.ino').length,'No route registration may be silently skipped');
  for(const match of registrations){const line=src.slice(0,match.index).split('\n').length;assert(identities.has('pu850-esp.ino:'+line));}

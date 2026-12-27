@@ -5,7 +5,7 @@
 #include <thread>
 #include <iostream>
 int main() {
-  using namespace PakarUpdate;
+  using namespace BoardUpdate;
   uint32_t size=99;
   for(const char *invalid:{"", "0", "-1", "12x", " 12", "4294967296", "65536", "00000000001"})
     assert(!imageSize(invalid,65536,size));
@@ -52,7 +52,7 @@ int main() {
   assert(panel.next(200,true,true,"P005",payload));
   // The integrated owner is now SemanticPanel, shared by updates and ordinary
   // notices. Exercise its actual lease bytes/admission, not only source tokens.
-  PakarPanel::Presenter semantic;
+  BoardPanel::Presenter semantic;
   semantic.persistent(true,"P042");
   assert(!semantic.frame(1000,false,false,payload));
   assert(!semantic.frame(1000,true,true,payload));
@@ -63,7 +63,7 @@ int main() {
   semantic.admitted(1001,payload);
   assert(!semantic.frame(1900,true,false,payload));
   assert(semantic.frame(1901,true,false,payload));
-  semantic.post(PakarPanel::Fault,"Err ",0,2000,95,PakarPanel::DoubleFast,6000);
+  semantic.post(BoardPanel::Fault,"Err ",0,2000,95,BoardPanel::DoubleFast,6000);
   semantic.view(2000,text);assert(!strcmp(text,"P042")); // Active update wins.
   semantic.persistent(false,nullptr);
   semantic.view(2000,text);assert(!strcmp(text,"Err "));

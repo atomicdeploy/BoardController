@@ -10,7 +10,7 @@
 // UPDATE-PROGRESS.md: bytes describe one stage, never whole-update success.
 // One serialized async writer publishes to the loop owner without a String,
 // UART call, flash read or display transaction in the TCP callback.
-namespace PakarUpdate {
+namespace BoardUpdate {
 enum class Phase : uint32_t { Idle, Receiving, Verifying, Rebooting, Failed, Aborted };
 inline const char *name(Phase phase) {
   switch (phase) {
@@ -150,4 +150,4 @@ inline void panelText(const Observation &value, char text[5]) {
   else if (value.known()) snprintf(text, 5, "P%03u", value.percent());
   else snprintf(text, 5, "UPdt");
 }
-}  // namespace PakarUpdate
+}  // namespace BoardUpdate

@@ -5,31 +5,31 @@
 
 // Release support, not an API generation or exact-build negotiation. Keep
 // routes/opcodes living and check capabilities independently of this policy.
-#ifndef PAKAR_ENFORCE_PEER_VERSIONS
-#define PAKAR_ENFORCE_PEER_VERSIONS 1
+#ifndef BOARD_ENFORCE_PEER_VERSIONS
+#define BOARD_ENFORCE_PEER_VERSIONS 1
 #endif
-#if PAKAR_ENFORCE_PEER_VERSIONS != 0 && PAKAR_ENFORCE_PEER_VERSIONS != 1
-#error "PAKAR_ENFORCE_PEER_VERSIONS must be 0 or 1"
+#if BOARD_ENFORCE_PEER_VERSIONS != 0 && BOARD_ENFORCE_PEER_VERSIONS != 1
+#error "BOARD_ENFORCE_PEER_VERSIONS must be 0 or 1"
 #endif
-#ifndef PAKAR_MIN_APP_VERSION
-#define PAKAR_MIN_APP_VERSION "0.2.8"
+#ifndef BOARD_MIN_APP_VERSION
+#define BOARD_MIN_APP_VERSION "0.2.8"
 #endif
-#ifndef PAKAR_MIN_BOARD_VERSION
-#define PAKAR_MIN_BOARD_VERSION "0.2.8"
+#ifndef BOARD_MIN_BOARD_VERSION
+#define BOARD_MIN_BOARD_VERSION "0.2.8"
 #endif
-#ifndef PAKAR_MAX_APP_VERSION
-#define PAKAR_MAX_APP_VERSION ""
+#ifndef BOARD_MAX_APP_VERSION
+#define BOARD_MAX_APP_VERSION ""
 #endif
-#ifndef PAKAR_MAX_BOARD_VERSION
-#define PAKAR_MAX_BOARD_VERSION ""
+#ifndef BOARD_MAX_BOARD_VERSION
+#define BOARD_MAX_BOARD_VERSION ""
 #endif
 
 namespace BoardCore { namespace PeerCompatibility {
-constexpr bool enforced = PAKAR_ENFORCE_PEER_VERSIONS != 0;
-constexpr char minimumApp[] = PAKAR_MIN_APP_VERSION;
-constexpr char minimumBoard[] = PAKAR_MIN_BOARD_VERSION;
-constexpr char maximumApp[] = PAKAR_MAX_APP_VERSION;
-constexpr char maximumBoard[] = PAKAR_MAX_BOARD_VERSION;
+constexpr bool enforced = BOARD_ENFORCE_PEER_VERSIONS != 0;
+constexpr char minimumApp[] = BOARD_MIN_APP_VERSION;
+constexpr char minimumBoard[] = BOARD_MIN_BOARD_VERSION;
+constexpr char maximumApp[] = BOARD_MAX_APP_VERSION;
+constexpr char maximumBoard[] = BOARD_MAX_BOARD_VERSION;
 struct NumericBound { uint32_t parts[3]{}; bool valid=false; };
 constexpr NumericBound numericBound(const char *text) {
   NumericBound value;

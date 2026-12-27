@@ -12,14 +12,14 @@ const document={title:'',querySelector:s=>s==='.app-logo'?images[0]:s==='.top h1
 const context=vm.createContext({document,TextEncoder,Uint8Array,DataView,atob});
 vm.runInContext(source.split('// BEGIN APPLICATION IDENTITY')[1].split('// END APPLICATION IDENTITY')[0],context);
 const run=s=>vm.runInContext(s,context);
-const peer={name:'Living room',hostname:'ledboard',application:{id:'board.table',name:'Pakar Table',title:'Table controller',icon_png_base64:master}};
+const peer={name:'Living room',hostname:'ledboard',application:{id:'board.table',name:'Board Table',title:'Table controller',icon_png_base64:master}};
 context.peer=peer;run('renderApplicationIdentity(peer)');
-assert.equal(heading.textContent,'Pakar Table');
+assert.equal(heading.textContent,'Board Table');
 assert.equal(document.title,'Table controller · Living room · ledboard.local');
-assert(images.every(img=>img.src===fallback&&img.alt==='Pakar Table application logo'));
+assert(images.every(img=>img.src===fallback&&img.alt==='Board Table application logo'));
 assert(links.every(link=>link.href===fallback));
-peer.application={...peer.application,id:'board.keys',name:'Pakar Keys',title:'Keypad controller'};
-run('renderApplicationIdentity(peer)');assert.equal(heading.textContent,'Pakar Keys');
+peer.application={...peer.application,id:'board.keys',name:'Board Keys',title:'Keypad controller'};
+run('renderApplicationIdentity(peer)');assert.equal(heading.textContent,'Board Keys');
 assert.match(info.textContent,/board.keys/);assert.match(document.title,/Keypad controller/);
 assert(run("validBoardName('David’s table')"));assert(!run("validBoardName('é'.repeat(32))"));
 for(const value of ['', ' leading','trailing ','line\nfeed','control\u0080']){
@@ -32,9 +32,9 @@ assert.equal(run('applicationArtwork(invalid)'),fallback,'No remote artwork requ
 const oversized=Buffer.from(master,'base64');oversized.writeUInt32BE(65535,16);
 context.invalid={...peer.application,icon_png_base64:oversized.toString('base64')};
 assert.equal(run('applicationArtwork(invalid)'),fallback,'Dimensions bounded before image decode');
-run('renderApplicationIdentity(null)');assert.equal(heading.textContent,'PakarController');
-assert(images.every(img=>img.alt==='PakarController application logo'));
-assert.equal(document.title,'PakarController · No acknowledged board');
+run('renderApplicationIdentity(null)');assert.equal(heading.textContent,'BoardController');
+assert(images.every(img=>img.alt==='BoardController application logo'));
+assert.equal(document.title,'BoardController · No acknowledged board');
 assert(read('desktop/src/main.rs').includes('SerialCommand::Identity'));
 assert(read('desktop/src/identity.rs').includes('Mixed or out-of-order identity response'));
 console.log('Actual Web application identity: title/header/icon/favicon, two applications, disconnect reset, UTF-8 bounds and invalid/remote artwork rejection passed. Native/USB runtime is separate.');

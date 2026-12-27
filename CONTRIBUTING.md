@@ -1,4 +1,4 @@
-# Contributing to PakarController
+# Contributing to BoardController
 
 Use the existing issue checklist; label the board, interface and verification
 scope. Source parity is not physical acceptance. Keep donor repositories read-only.

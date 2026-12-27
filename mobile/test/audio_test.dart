@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 

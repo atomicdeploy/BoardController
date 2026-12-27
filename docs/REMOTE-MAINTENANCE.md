@@ -1,6 +1,6 @@
 # Remote firmware and telemetry
 
-Version 0.2.7 contains one integrated updater for ESP8266 or ESP32-S3 and ATmega328P. This is a release candidate: compilation and host/emulator tests are not physical board, power-loss or production deployment proof. Actual S3 HTTPS Internet staging and a separate Apply through the ASUS PakarController CLI now pass for a changed image. The new boot reports the expected digest, completed job and VALID selected/running OTA slot. Three actual software crashes were diagnosed and fixed; intermittent HTTP read failures, recovery/concurrency/physical acceptance remain open. See the current deployment receipt before attempting a handoff.
+Version 0.2.7 contains one integrated updater for ESP8266 or ESP32-S3 and ATmega328P. This is a release candidate: compilation and host/emulator tests are not physical board, power-loss or production deployment proof. Actual S3 HTTPS Internet staging and a separate Apply through the ASUS BoardController CLI now pass for a changed image. The new boot reports the expected digest, completed job and VALID selected/running OTA slot. Three actual software crashes were diagnosed and fixed; intermittent HTTP read failures, recovery/concurrency/physical acceptance remain open. See the current deployment receipt before attempting a handoff.
 
 ## Owner workflow
 
@@ -135,14 +135,14 @@ Apply and postboot verification succeeded.
 Use Device settings → Firmware in the existing native application, the Web workspace's Verified remote update card, or the CLI/TUI commands below. Download & verify is stage-only. Apply is a separate confirmation tied to the observed job ID, ESP boot identity and trusted manifest SHA-256. Read actual phase/error/byte counters rather than treating an accepted request as completion.
 
 ```text
-PakarController.exe --command firmware status
-PakarController.exe --command firmware fetch https://updates.example.test/PakarController/manifest.json MANIFEST_SHA256 all
-PakarController.exe --command firmware apply JOB_ID BOOT_ID MANIFEST_SHA256
-PakarController.exe --command firmware cancel JOB_ID BOOT_ID MANIFEST_SHA256
-PakarController.exe --command telemetry
+BoardController.exe --command firmware status
+BoardController.exe --command firmware fetch https://updates.example.test/BoardController/manifest.json MANIFEST_SHA256 all
+BoardController.exe --command firmware apply JOB_ID BOOT_ID MANIFEST_SHA256
+BoardController.exe --command firmware cancel JOB_ID BOOT_ID MANIFEST_SHA256
+BoardController.exe --command telemetry
 ```
 
-The CLI/TUI uses PAKAR_ENDPOINT (prefer http://ledboard.local), PAKAR_USER and PAKAR_PASSWORD. Optional remote-server bearer credentials use PAKAR_FIRMWARE_TOKEN, not a command-line argument or query string. Native/Web token inputs are cleared when queued, and are not saved in preferences. The authenticated Telnet shell supports info, telemetry and the same firmware commands; its cancel syntax is firmware cancel JOB_ID BOOT_ID. Do not expose plaintext HTTP/Telnet outside a trusted LAN/VPN. JSON cloud commands travel through the configured authenticated MQTT command topic or outbound WebSocket connection, using command values firmware-fetch, firmware-status, firmware-apply and firmware-cancel.
+The CLI/TUI uses BOARD_ENDPOINT (prefer http://ledboard.local), BOARD_USER and BOARD_PASSWORD. Optional remote-server bearer credentials use BOARD_FIRMWARE_TOKEN, not a command-line argument or query string. Native/Web token inputs are cleared when queued, and are not saved in preferences. The authenticated Telnet shell supports info, telemetry and the same firmware commands; its cancel syntax is firmware cancel JOB_ID BOOT_ID. Do not expose plaintext HTTP/Telnet outside a trusted LAN/VPN. JSON cloud commands travel through the configured authenticated MQTT command topic or outbound WebSocket connection, using command values firmware-fetch, firmware-status, firmware-apply and firmware-cancel.
 
 ## Direct JSON API
 
@@ -165,17 +165,17 @@ Local WebSocket /ws accepts a read-only {"type":"telemetry"} request or JSON rem
 Create an immutable directory containing manifest.json, esp.bin and avr.bin. Deliver the manifest hash to the owner through a separately trusted channel. The manifest hash is mandatory; HTTPS alone is not a firmware signing scheme. No unpinned auto-update feed is enabled.
 
 ```text
-node tools/create-remote-manifest.mjs build/esp8266-busy-wire/esp8266.ino.bin build/avr-busy-wire/avr.ino.with_bootloader.bin https://updates.example.test/PakarController/ 0.2.7 busy-wire OUTPUT_DIRECTORY
+node tools/create-remote-manifest.mjs build/esp8266-busy-wire/esp8266.ino.bin build/avr-busy-wire/avr.ino.with_bootloader.bin https://updates.example.test/BoardController/ 0.2.7 busy-wire OUTPUT_DIRECTORY
 
 # S3 ESP-only commissioning; '-' deliberately omits the AVR component.
-node tools/create-remote-manifest.mjs build/esp32s3-buffered/esp32s3.ino.bin - https://updates.example.test/PakarController/ 0.2.7 buffered OUTPUT_DIRECTORY esp32s3
+node tools/create-remote-manifest.mjs build/esp32s3-buffered/esp32s3.ino.bin - https://updates.example.test/BoardController/ 0.2.7 buffered OUTPUT_DIRECTORY esp32s3
 ```
 
 For polling use the build/esp8266 and build/avr artifacts and link_mode polling. Do not serve one profile under the other profile's URLs. This tool generates checksums and copies publisher files; it neither deploys them nor flashes hardware. Replace the illustrative example.test URL before use. Never overwrite a live directory while a client is downloading.
 
-The living manifest requires product PakarController and the actual hardware profile: pakar-nodemcu-atmega328p with busy-wire/polling, or pakar-esp32s3-atmega328p with buffered. These are hardware identities, not API generations. Components declare url, size, lowercase sha256, version and model. The optional AVR component additionally declares signature 1E950F and bootloader_included=true. Its raw image is exactly 32768 bytes including Urboot; application-only HEX is rejected. S3 requires a hashed raw application image with chip ID9, not a merged flash dump. The ESP image must match the running flash mode and OTA capacity. Both versions must match for target all. Single-board updates are same-version repair only; explicit downgrades do not bypass identity, signature, digest, Prog, EEPROM or pair verification.
+The living manifest requires product BoardController and the actual hardware profile: board-nodemcu-atmega328p with busy-wire/polling, or board-esp32s3-atmega328p with buffered. These are hardware identities, not API generations. Components declare url, size, lowercase sha256, version and model. The optional AVR component additionally declares signature 1E950F and bootloader_included=true. Its raw image is exactly 32768 bytes including Urboot; application-only HEX is rejected. S3 requires a hashed raw application image with chip ID9, not a merged flash dump. The ESP image must match the running flash mode and OTA capacity. Both versions must match for target all. Single-board updates are same-version repair only; explicit downgrades do not bypass identity, signature, digest, Prog, EEPROM or pair verification.
 
-Publisher requirements: direct HTTPS URLs; a chain anchored in ISRG Root X1; correct device clock; positive exact Content-Length; no redirects, chunked transfer, compression or content encoding. Bearer authorization is sent only to the original manifest authority, never a different image host. Bounded endpoint URLs are 383 characters, manifest 4096 bytes; timeout is 20 seconds idle / 300 seconds for the complete download transaction. HTTP firmware fetching is disabled unless PAKAR_ALLOW_HTTP_FIRMWARE=1 is explicitly built (native/Web surfaces continue to prefer HTTPS).
+Publisher requirements: direct HTTPS URLs; a chain anchored in ISRG Root X1; correct device clock; positive exact Content-Length; no redirects, chunked transfer, compression or content encoding. Bearer authorization is sent only to the original manifest authority, never a different image host. Bounded endpoint URLs are 383 characters, manifest 4096 bytes; timeout is 20 seconds idle / 300 seconds for the complete download transaction. HTTP firmware fetching is disabled unless BOARD_ALLOW_HTTP_FIRMWARE=1 is explicitly built (native/Web surfaces continue to prefer HTTPS).
 
 ESP8266 TLS is memory-constrained: the fetcher uses 16 KiB records only with enough contiguous heap, otherwise 4 KiB receive records. The publisher must then support MFLN or limit TLS records to 4 KiB. Unsupported TLS/heap/clock/CA conditions fail before any board erase; there is no setInsecure fallback. Live endpoint compatibility and peak heap with many clients remain acceptance gates, not assumed from a PC HTTP test. ESP filesystem/recovery/auth storage is not replaced by this updater. Signed image query URLs can exist inside the stored pinned manifest; that manifest is not exposed by the artifact allowlist and should not be included in public exports.
 
@@ -193,7 +193,7 @@ If Prog is already armed, a new owner-requested recovery requires target both, s
 
 Two physical chips cannot be updated atomically. Power loss after erase or during EEPROM restoration can require manual ISP recovery from the retained snapshot. The system does not claim guaranteed rollback or guaranteed Prog preservation under arbitrary power loss. If a mutation is uncertain, inspect actual Prog/version/backups; do not repeatedly press Apply. A missing AVR UART/profile/backup refuses erase—even if SPI alone would answer. This conservative remote path is not blind recovery of an entirely unresponsive AVR.
 
-The explicitly built S3 quiet profile (`PAKAR_AVR_LINK_ENABLED=0`) permits ESP-only maintenance without AVR Prog, backup, UART or sound. It does not permit paired maintenance or pretend that AVR is present. Integrated profiles retain those gates. Ready S3 staging blocks competing local `/update` ownership and can be exported through the bounded `esp-staged` artifact reader. Apply selects the verified inactive partition only after a separate pinned confirmation; actual running SHA/version/integrity must pass after reboot. This is not an automatic rollback guarantee.
+The explicitly built S3 quiet profile (`BOARD_AVR_LINK_ENABLED=0`) permits ESP-only maintenance without AVR Prog, backup, UART or sound. It does not permit paired maintenance or pretend that AVR is present. Integrated profiles retain those gates. Ready S3 staging blocks competing local `/update` ownership and can be exported through the bounded `esp-staged` artifact reader. Apply selects the verified inactive partition only after a separate pinned confirmation; actual running SHA/version/integrity must pass after reboot. This is not an automatic rollback guarantee.
 
 ## Current deployment receipt
 
@@ -206,7 +206,7 @@ profile: AVR UART/reset/ISP/EEPROM/fuses and sound were not actuated.
 
 Internet job **7** fetched the pinned manifest and this complete image over
 HTTPS. A fresh exact-job/boot/hash/length preflight through the installed ASUS
-PakarController CLI observed Ready, then its separate Apply returned exit 0 and
+BoardController CLI observed Ready, then its separate Apply returned exit 0 and
 a positive prepare-phase acknowledgment. This final image was **not USB-flashed**.
 The ESP changed from boot `a7372ca8158212349c4e01295a351446` to
 `13acc69e049a90569d631f1bc7950281`; its journal reports job 7 complete and the
@@ -216,7 +216,7 @@ selected. These additive fields are absent from the previous app1 image.
 
 Trusted manifest SHA-256:
 `71cf1a19e786c27eaa0cc84f899cf40d0be070d5b20744ddbec0a551547e0035`.
-[Immutable publisher](https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/29fca3373f32e875ae7181e775ef9b4373b85c898f3ae5375a1d0af6d0cea15c/manifest.json).
+[Immutable publisher](https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/29fca3373f32e875ae7181e775ef9b4373b85c898f3ae5375a1d0af6d0cea15c/manifest.json).
 Current commissioning is ESP-only (`targets=1`, CLI target `esp`), not all.
 
 Three telemetry observations on that same final boot reached uptime 982638 ms,
@@ -293,12 +293,12 @@ internet-boundary-stage-hash.json (failed), internet-boundary-stage-readback.jso
 
 Trusted manifest SHA256
 `771059cb334ad09a73805fa2f003543b55ab64a9775033ffd2006d6405eca4b5`;
-[historical immutable publisher](https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/8acf99396902bec038d5da5503c9cd8338f778e8ff6c52ef27afa61d9ddf5a7e/manifest.json).
+[historical immutable publisher](https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/8acf99396902bec038d5da5503c9cd8338f778e8ff6c52ef27afa61d9ddf5a7e/manifest.json).
 That commissioning was **ESP-only** (`targets=1`, CLI target `esp`), not all.
 
 HTTP Apply lost its response. Read-only telemetry subsequently established the
 same exact job5/boot still Ready, not applying/complete. The installed ASUS
-PakarController CLI's fresh state-bound attempt also reported an unknown remote
+BoardController CLI's fresh state-bound attempt also reported an unknown remote
 request outcome; subsequent same-boot readback again stayed Ready. No Apply
 completion/reboot was claimed and no command was automatically replayed. That
 stage was later explicitly cancelled after the dispatch-race fix bootstrap.
@@ -314,7 +314,7 @@ The guarded 16 MB/OPI quiet S3 candidate is 1,850,096 bytes, SHA-256 `5b5d775a77
 
 Initial full streams failed, and a65536-byte range returned206 correctly in17.3 seconds. The later full HTTP200 application download completed in19.24seconds with all1850096bytes and the exact candidate SHA above. It was pinned to boot `dc2b802cd3318072494ae7282e8c9e46`; its telemetry independently reported candidate MD5/integrity and reset reason4 (panic). An uncertain earlier Internet fetch left no acknowledged/persisted job in that new boot. A bounded180second zero-transmission USB console capture during the successful download contained no new console output; this does not identify or clear the earlier panic. Do not declare the USB recovery path unnecessary.
 
-A content-addressed public HTTPS manifest is available at [the scoped publisher](https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/5b5d775a77e66d853566e56b4b1af8ccadaabfd30272e52845f0b4d5c4739f12/manifest.json), with separately recorded manifest SHA-256 `b828e7dfd3833461aa7e83bc1281761569f973828d69d7fb4f4aa08005e231c9`. Server file and HTTPS manifest hashes were checked; board-side fetch/apply remains separate acceptance. Broker/cloud-command acceptance is also separate.
+A content-addressed public HTTPS manifest is available at [the scoped publisher](https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/5b5d775a77e66d853566e56b4b1af8ccadaabfd30272e52845f0b4d5c4739f12/manifest.json), with separately recorded manifest SHA-256 `b828e7dfd3833461aa7e83bc1281761569f973828d69d7fb4f4aa08005e231c9`. Server file and HTTPS manifest hashes were checked; board-side fetch/apply remains separate acceptance. Broker/cloud-command acceptance is also separate.
 
 After fresh-transport recovery, Internet stage job1 was positively acknowledged in manifest phase with0 received bytes, ESP-only and apply=false. Boot `c900bd0d775661e6ab978a527590fba1` then recovered the journal as failed/interrupted, preserving its pinned manifest hash and never replaying it. No Apply was sent. This is actual interruption handling, not a successful HTTPS download. The previous pooled-client failures left boot/job unchanged; do not conflate that transport failure with this acknowledged on-device transaction. Obtain the actual crash dump before another download attempt.
 
@@ -349,7 +349,7 @@ network gateway192.168.1.1. The S3 DHCP DNS recovery policy preserves working
 resolvers/static configuration, promotes a usable IPv4 backup or uses that
 network's gateway only when no primary resolver is usable. It never installs a
 public resolver, changes AP settings or writes a settings record. It is
-build-disableable with `PAKAR_S3_DNS_GATEWAY_FALLBACK=0`. Live DNS/NTP and the
+build-disableable with `BOARD_S3_DNS_GATEWAY_FALLBACK=0`. Live DNS/NTP and the
 final candidate's delivery remain pending until explicitly recorded below.
 
 DNS recovery was actually observed on candidate
@@ -440,8 +440,8 @@ existing access configuration remains default-off; an explicitly protected saved
 record must be disabled through the existing owner settings, not bypassed by the
 updater. Corrupt storage continues to fail closed.
 
-Local uploads may supply `X-Pakar-Firmware-Size` (raw file bytes, never multipart
-Content-Length) and `X-Pakar-Firmware-MD5`. The tool also places the MD5 form field
+Local uploads may supply `X-Board-Firmware-Size` (raw file bytes, never multipart
+Content-Length) and `X-Board-Firmware-MD5`. The tool also places the MD5 form field
 before the firmware file. A declared short/oversized stream is aborted before
 boot commit. Uploads without an exact denominator remain indeterminate.
 `/api/status.update`, WebSocket status and `/update/info.update` expose the same
@@ -498,7 +498,7 @@ hardware certification follows from these metadata observations. AVR remained
 online; no AVR programming, fuse/EEPROM write or explicit reset was performed.
 
 ASUS's tunnel dropped during package transfer. On reconnection, the complete
-native candidate's hash/length was checked; no Pakar owner was running. The
+native candidate's hash/length was checked; no Board owner was running. The
 installed hash was checked, settings and prior binary preserved, replacement
 was atomic, and the existing Limited/Interactive production task launched it.
 Actual PID23128/session1 owner IPC reports USB selected/online and the new

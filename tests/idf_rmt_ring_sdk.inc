@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  * Unchanged function/type excerpts from ESP-IDF v5.5.5.
  * See idf_rmt_ring_provenance.json for exact source Git blobs and scopes.
- * Only the host peripheral/descriptor model is Pakar code.
+ * Only the host peripheral/descriptor model is Board code.
  */
 
 // Original: components/esp_driver_rmt/src/rmt_encoder_bytes.c

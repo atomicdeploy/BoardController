@@ -14,7 +14,7 @@ int main() {
   assert(inputs.activeInputs()==0 && inputs.activeOutputs()==0 && shifted==0xff);
   for(uint8_t bit=0;bit<8;++bit) {
     sampled=static_cast<uint8_t>(~(1U<<bit));inputs.service();
-    const auto expected=PAKAR_FIRST_WINS_ENABLED?bit:bit<4?3-bit:bit;
+    const auto expected=BOARD_FIRST_WINS_ENABLED?bit:bit<4?3-bit:bit;
     assert(inputs.activeInputs()==(1U<<expected));
   }
   sampled=255;inputs.service();

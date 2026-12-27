@@ -3,7 +3,7 @@
 // command dispatch, application bootstrap, or board-derived state.
 (function (root) {
   'use strict';
-  const storageKey='pakar-web-workspace-preferences';
+  const storageKey='board-web-workspace-preferences';
   const defaults={density:'comfortable',labels:'colors',autoHideErrors:true,httpFallback:true};
   function normalizePreferences(value){
     const v=value&&typeof value==='object'?value:{};
@@ -25,7 +25,7 @@
   }
   function install({getPanels=()=>[],revealPanel=()=>{},translate=v=>v,onPreferences=()=>{},storage}={}){
     const doc=root.document;if(!doc)return null;
-    if(doc.getElementById('applicationActivity'))return root.pakarApplicationUi||null;
+    if(doc.getElementById('applicationActivity'))return root.boardApplicationUi||null;
     if(storage===undefined)try{storage=root.localStorage;}catch{storage=null;}
     let preferences={...defaults},events=[],disposed=false,palette=null;
     try{preferences=normalizePreferences(JSON.parse(storage?.getItem(storageKey)||'null'));}catch{}
@@ -122,8 +122,8 @@
     const storageChanged=event=>{if(event.key!==storageKey)return;try{preferences=normalizePreferences(JSON.parse(event.newValue||'null'));apply();if(!doc.getElementById('appearanceDialog')?.open)syncFields();}catch{}};
     root.addEventListener?.('storage',storageChanged);apply();
     const api={record,confirmed,refreshLabels,showPalette,stateCaption:state=>translate(stateCaption(state,preferences.labels)),httpFallback:()=>preferences.httpFallback,
-      preferences:()=>({...preferences}),dispose(){if(disposed)return;disposed=true;palette?.close();doc.removeEventListener('keydown',shortcut);root.removeEventListener?.('storage',storageChanged);open?.removeEventListener('click',syncFields);form?.removeEventListener('submit',onSubmit);drawer.remove();fields?.remove();jump.remove();if(root.pakarApplicationUi===api)root.pakarApplicationUi=null;}};
-    root.pakarApplicationUi=api;return api;
+      preferences:()=>({...preferences}),dispose(){if(disposed)return;disposed=true;palette?.close();doc.removeEventListener('keydown',shortcut);root.removeEventListener?.('storage',storageChanged);open?.removeEventListener('click',syncFields);form?.removeEventListener('submit',onSubmit);drawer.remove();fields?.remove();jump.remove();if(root.boardApplicationUi===api)root.boardApplicationUi=null;}};
+    root.boardApplicationUi=api;return api;
   }
-  root.PakarApplicationUtilities=Object.freeze({normalizePreferences,stateCaption,appendActivity,install});
+  root.BoardApplicationUtilities=Object.freeze({normalizePreferences,stateCaption,appendActivity,install});
 })(globalThis);

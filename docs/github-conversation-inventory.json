@@ -1,7 +1,7 @@
 {
   "scope": "All states; fetched records include full paginated bodies, comments, reviews and threads. Unrefreshed records retain their last committed evidence. Only explicit hash-bound decisions attest manual review; fetching never promotes review state.",
   "repositories": [
-    "atomicdeploy/PakarController",
+    "atomicdeploy/BoardController",
     "atomicdeploy/PCController",
     "ToghrolTP/pealayer",
     "atomicdeploy/portable-shell",
@@ -9,11 +9,11 @@
   ],
   "records": [
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 1,
       "kind": "pull_request",
-      "title": "Integrate Pakar firmware, Pealayer native shell and Android preview",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/1",
+      "title": "Integrate Board firmware, Pealayer native shell and Android preview",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/1",
       "state": "closed",
       "content_sha256": "f0f1605d466efc4459a2e8afd5a8ab2a0beb27a5f9ff5b19aed2c45b5579dfc0",
       "comments": 24,
@@ -26,11 +26,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 2,
       "kind": "issue",
-      "title": "PakarController complete production acceptance and donor parity",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/2",
+      "title": "BoardController complete production acceptance and donor parity",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/2",
       "state": "open",
       "content_sha256": "05f4a7c4f50945c688b4c5eb5d5cb57d8d93fcf13521662d352b06d70c02609b",
       "comments": 166,
@@ -43,11 +43,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 3,
       "kind": "issue",
       "title": "File-by-file donor parity, exact mappings and justified omissions",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/3",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/3",
       "state": "open",
       "content_sha256": "a2a3ba6494f009ce9dd2098f268e2d015d0f3edd60e7a6367e76638f3a08603b",
       "comments": 58,
@@ -60,11 +60,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 4,
       "kind": "issue",
       "title": "Native device settings and hardware configuration acceptance",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/4",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/4",
       "state": "open",
       "content_sha256": "94404ff06a77e825b0e1755321a91d44c83f9f80ebda27a39274388d601c61b7",
       "comments": 13,
@@ -77,11 +77,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 5,
       "kind": "issue",
       "title": "Restore native Windows notifications and complete remaining Pealayer desktop parity",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/5",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/5",
       "state": "open",
       "content_sha256": "1f722b9fef6356eaa682a1877b21bffe7ae5b6e0b7c38ee5b5748dd1a7bb63e4",
       "comments": 10,
@@ -94,11 +94,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 6,
       "kind": "issue",
       "title": "Complete PCController current-hardware contracts and gated future hardware",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/6",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/6",
       "state": "open",
       "content_sha256": "df53df7f35ec2edd454a603c8328c207003e3b80104a86378ebd117b9999e2f1",
       "comments": 23,
@@ -111,11 +111,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 7,
       "kind": "issue",
       "title": "Remote firmware transaction, full operational telemetry and PU850 route acceptance",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/7",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/7",
       "state": "open",
       "content_sha256": "681b21db074a9c448f24d081fc8125e185440db9284239dbf101eef285470035",
       "comments": 27,
@@ -128,11 +128,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 8,
       "kind": "issue",
       "title": "Refine cell workspace and restore Pealayer panel/status menus with acceptance evidence",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/8",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/8",
       "state": "open",
       "content_sha256": "a9620d355e7ed1dd68bae6ae5097cda082ba050f23ff3f2aff3421abbd18ddfb",
       "comments": 10,
@@ -145,11 +145,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 9,
       "kind": "issue",
       "title": "Low-write build storage and bounded artifact retention",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/9",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/9",
       "state": "open",
       "content_sha256": "e0e06c206bec3d0ee2f392a3bf9ca9c1958e8856e99447369c03a532ec05102d",
       "comments": 6,
@@ -162,11 +162,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 10,
       "kind": "issue",
       "title": "Contextual board discovery and independently acknowledged UI",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/10",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/10",
       "state": "open",
       "content_sha256": "7a9320e42c2c3923d3518f5a2badbc6973a7167435ccb24247ba50c5e9d17fef",
       "comments": 19,
@@ -179,11 +179,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 11,
       "kind": "issue",
       "title": "Repository parity: Pealayer CI/CD, presentation and governance",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/11",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/11",
       "state": "open",
       "content_sha256": "4d2623ea43966e683626a419c3bb86e70bbf2077b3cdab54375762a4e679a7eb",
       "comments": 14,
@@ -196,11 +196,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 12,
       "kind": "pull_request",
       "title": "Publish repository presentation, labels and security governance",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/12",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/12",
       "state": "closed",
       "content_sha256": "a5dae47d834d56dac0a6b6c8d9b071a57e5c91e3b3392bfce902a3fb49db77f3",
       "comments": 0,
@@ -213,11 +213,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 13,
       "kind": "pull_request",
       "title": "Bump the cargo-dependencies group in /desktop with 2 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/13",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/13",
       "state": "closed",
       "content_sha256": "368be32ee5400a2501d3261c8d594551541345b52cab70db5f7c197d74c40900",
       "comments": 0,
@@ -230,11 +230,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 14,
       "kind": "pull_request",
       "title": "Bump cupertino_icons from 1.0.9 to 2.0.0 in /mobile in the mobile-dependencies group",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/14",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/14",
       "state": "closed",
       "content_sha256": "bbf6b8741daaf50f314b3b12350f3b78dd7f991a40193874c098a5583759a0be",
       "comments": 1,
@@ -247,11 +247,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 15,
       "kind": "pull_request",
       "title": "Bump the actions group with 6 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/15",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/15",
       "state": "closed",
       "content_sha256": "cd3f917d5cc02b834ff58a2f42544ebc220e928d8cf80b6fba66213a190fff27",
       "comments": 1,
@@ -264,11 +264,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 16,
       "kind": "issue",
       "title": "Apply the living unversioned API policy across firmware and all clients",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/16",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/16",
       "state": "open",
       "content_sha256": "a04324df53f0341d1462cc785e71b19655dfbac949a635b31bd70d3d911c031e",
       "comments": 0,
@@ -281,11 +281,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 17,
       "kind": "issue",
       "title": "Resolve blocked glib security update without dropping Linux tray features",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/17",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/17",
       "state": "open",
       "content_sha256": "35a394a249f7a1093fdff04502b11a9db5608076b4573da334b1690a80e610df",
       "comments": 1,
@@ -298,11 +298,11 @@
       "application": "Read the complete advisory issue and current investigation comment. Actual Linux reverse graph retains glib0.18.5 through GTK3/AppIndicator; current tray-icon KSNI source and menu dependencies were read for a separate migration. No dependency/security alert or Linux runtime gate is silently removed; issue remains open."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 18,
       "kind": "pull_request",
       "title": "Bump the cargo-dependencies group in /desktop with 3 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/18",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/18",
       "state": "closed",
       "content_sha256": "08fd3e1171d8f9af714a275eab5f861591492820e3c95c2b461f8aba66f8518a",
       "comments": 1,
@@ -315,11 +315,11 @@
       "application": "Read complete dependency diff, body, the integration comment, and every paginated review/thread record (none). Exact dependency head 106f403e8236901ac44561204cf60ce9357f05cd passed checks; normal merge 71d8f0f5153718fa4f6593ff95ca47b3a9574073. No completed Copilot review claimed. Current integrated Rust release and 214 tests passed independently; dependency CI is not current-tree deployment or physical acceptance."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 19,
       "kind": "issue",
       "title": "Optional ESP32-S3 TFT LCD and W5500: isolated buses, shared network stack and physical acceptance",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/19",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/19",
       "state": "open",
       "content_sha256": "ae163cbcd63de56e3d528c4e4ac39f09b9965676246cdc19a9a8ae4be728db42",
       "comments": 3,
@@ -332,11 +332,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 20,
       "kind": "issue",
       "title": "ESP32-S3 Bluetooth LE and Flutter offline control",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/20",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/20",
       "state": "open",
       "content_sha256": "fa9511ef385fad31dab7c04c12251846a5b50710a8fc8d09eebe18895271d779",
       "comments": 6,
@@ -349,11 +349,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 21,
       "kind": "pull_request",
       "title": "Bump the actions group with 4 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/21",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/21",
       "state": "closed",
       "content_sha256": "aaea95d5c7ff9d00b93a30730567b651574ff793f780f290add48378275ad4f6",
       "comments": 1,
@@ -366,11 +366,11 @@
       "application": "Complete dependency conversation/diff and unchanged post-merge body reviewed. Original workflow head is preserved by d112e02 and normal PR24 merge f4259db; GitHub confirms merged. Exact consolidated c1d2dd17 Build40508742014 and security checks pass. No permission/trust boundary was loosened, and source synchronization is not deployment."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 22,
       "kind": "pull_request",
       "title": "Bump the cargo-dependencies group in /desktop with 2 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/22",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/22",
       "state": "closed",
       "content_sha256": "f8f27cb070a7488cf203ac9a9fc79b57f3c371d1a5f2a3890a1940b58ffd6b06",
       "comments": 1,
@@ -383,11 +383,11 @@
       "application": "Complete dependency conversation/diff and unchanged post-merge body reviewed; GitHub confirms merged through 1c1fb59 and PR24. Original ancestry and mdns-sd0.21.6 retained. Explicitly deferred eframe0.37 because dock/icon/theme expose egui0.36 types; coherent0.36.2 and mixed-family negative guards remain. Final c1d2dd17 native tests/package pass. This is not an enabled0.37 migration or runtime deployment."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 23,
       "kind": "pull_request",
       "title": "Bump the mobile-dependencies group in /mobile with 3 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/23",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/23",
       "state": "closed",
       "content_sha256": "88a8ff704f1eee1b84ed986781d5d87077496a8cf718cd5377371267ea56e382",
       "comments": 1,
@@ -400,11 +400,11 @@
       "application": "Complete manifest/lock diff, release body and integration conversation reviewed; GitHub confirms merged through d9bdae7 and PR24. Original ancestry and archive4/MQTT/XML7 retained, with raw compressed stream, bounded inflate/CRC and namespaceUri adaptations. Final c1d2dd17 Android analysis/tests/APK pass. No tablet replacement or physical acceptance is inferred."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 24,
       "kind": "pull_request",
       "title": "Consolidate preserved firmware and client work for cross-device handoff",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/24",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/24",
       "state": "closed",
       "content_sha256": "13efb63ca141bb6bb5aa5e2e45895b40b729e64b11a9f23f798e34d6a7751bf5",
       "comments": 6,
@@ -417,11 +417,11 @@
       "application": "Complete consolidation conversation, six integration comments, all review summaries and seven resolved threads reviewed including final merged state and receipt. Candidate/report descriptor reads, exclusive fixture creation, script extraction and post-peer backup rehash are fixed; remaining intentional-transfer/test dispositions are scoped. Exact c1d2dd17 Build40508742014, CodeQL40508742015 and standalone finding check pass. Normal main merge f4259db preserves original source/dependency/temporary heads; all four PRs are merged and verified-merged branches removed. Copilot requests were rejected, not completed reviews. ESP8266 remains unfinished issue25; issues2/3 and physical/donor acceptance remain open. Follow-up metadata CI is separate from verified application code."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 25,
       "kind": "issue",
       "title": "Retained ESP8266 support: resolve full-image RAM and instruction-flash overflow",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/25",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/25",
       "state": "open",
       "content_sha256": "7bc8df2ff872d71e18b55432d9fa4bee22b36a59ba4f511299510005d4f957e9",
       "comments": 0,
@@ -434,11 +434,11 @@
       "application": "Read the complete owner-directed legacy scope and measured RAM/flash checklist; no comments/reviews/threads. ESP32-S3+AVR are release targets, legacy source/tooling preserved. Current ESP8266 full-image linking and physical/OTA acceptance remain explicitly unfinished; no limits enlarged and no device flashed."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 26,
       "kind": "issue",
       "title": "Fix client controls and unify host presentations",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/26",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/26",
       "state": "open",
       "content_sha256": "317e504f208809c1f883632e9d92deccdf95389b1d0082815b3007e56e98ff69",
       "comments": 5,
@@ -451,11 +451,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 27,
       "kind": "pull_request",
       "title": "Fix live controls, correction previews and host presentations",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/27",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/27",
       "state": "closed",
       "content_sha256": "4069a0fe72c22ec2d7fe70850e032747a9e998d4a543c2e2dcd602ff6207bef9",
       "comments": 13,
@@ -468,11 +468,11 @@
       "application": "Read the complete body, thirteen comments, seven review summaries and four resolved/outdated threads, plus the complete accumulated source diff. Final8102f04 passed Build40753861517 and CodeQL40753861444; normal merge e47b230 preserves all original source checkpoints.495 native and869 Flutter tests pass. No completed Copilot review or production acceptance claimed."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 28,
       "kind": "issue",
       "title": "Managed LittleFS file browser, integrity transfers and optional microSD",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/28",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/28",
       "state": "open",
       "content_sha256": "fec483b229324643bb2de69c096909ead235b757048dc9bf31fe0a1bae16f803",
       "comments": 1,
@@ -485,11 +485,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 29,
       "kind": "issue",
       "title": "Integrate pinned portable-shell source without regressing device ownership",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/29",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/29",
       "state": "open",
       "content_sha256": "6a381cc8fc55e21c589858e1ad9e5f683d6d845e34bd696c02203ba8bdba86ec",
       "comments": 11,
@@ -502,11 +502,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 30,
       "kind": "issue",
       "title": "External DRS-jSnake mini-app, hidden launchers and opt-in board engine",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/30",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/30",
       "state": "open",
       "content_sha256": "4a895e96f735237124148834209a9bf9b3172f30b2df2fb93dcca1eca8638e9e",
       "comments": 7,
@@ -519,11 +519,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 31,
       "kind": "issue",
       "title": "Host Wi-Fi join and management in Flutter and Rust connection setup",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/31",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/31",
       "state": "open",
       "content_sha256": "23e0a04ac332667904dcd52e0e1dc80db546780887e63970db3556f17820bc34",
       "comments": 3,
@@ -536,11 +536,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 32,
       "kind": "issue",
       "title": "Board-owned keycontroller minigames and runtime game selection",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/32",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/32",
       "state": "open",
       "content_sha256": "9aa289ec8a72c6d11d905345cecc3538c2c5ebb20b5a1eccb49b02febb40332f",
       "comments": 16,
@@ -553,11 +553,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 33,
       "kind": "issue",
       "title": "ESP32-S3 native SSH transport for the shared device shell",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/33",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/33",
       "state": "open",
       "content_sha256": "f3264eeb456457a60779c4d91bb90682d9a3ebc851682992973bcb3a1148238e",
       "comments": 4,
@@ -570,11 +570,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 34,
       "kind": "pull_request",
       "title": "Replace local terminal forks with canonical PortableShell components",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/34",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/34",
       "state": "closed",
       "content_sha256": "db92e234768984b620ac7522c6bfc691d92da34a41908a9a050d649ae86227cc",
       "comments": 2,
@@ -587,11 +587,11 @@
       "application": "Read complete body, both comments and all review/thread pages (none), and the full canonical four-header/adapters/manifest/tests diff. Finalccc061d passed Build40753870815 and CodeQL40753922292 plus standalone security check. Normal merge da12fde preserves exactly that code tree. No live shell/hardware acceptance or completed Copilot review inferred."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 35,
       "kind": "pull_request",
       "title": "build(deps): bump rustls from 0.23.45 to 0.23.46 in /desktop",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/35",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/35",
       "state": "closed",
       "content_sha256": "88cab724c75a9b2ad5c97f42acf493c70dd581c410c894c08fa6b166687cfd86",
       "comments": 1,
@@ -604,11 +604,11 @@
       "application": "Read full dependency body, bounded complete lock/receipt diff and the complete integration comment; no reviews or threads. Verified crates.io checksum and removed unrelated tempfile/getrandom churn. Finalbabf858 passed Build40760281674, CodeQL40760281681 and standalone security check; normal main merge335755a preserves original bot/source history.495 native tests and full local quality pass. No production deployment or glib advisory dismissal."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 36,
       "kind": "pull_request",
       "title": "Sync shared shell components after Ardush AVR/STM32 integration",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/36",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/36",
       "state": "closed",
       "content_sha256": "f8a69b3118fe3e935d0b4f03d96cc22210f127bf8aa71a017da4c2267d75e5ef",
       "comments": 2,
@@ -1519,7 +1519,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Controller-owned present-device discovery and board HELLO are authoritative; a secondary Win32_SerialPort inventory is incomplete and must not veto programming. Current Pakar lazy serialport inventory and explicit connected capabilities retained; SetupAPI identity enrichment/provider disagreement regressions and physical reconnect remain pending on issues6/10."
+      "application": "Controller-owned present-device discovery and board HELLO are authoritative; a secondary Win32_SerialPort inventory is incomplete and must not veto programming. Current Board lazy serialport inventory and explicit connected capabilities retained; SetupAPI identity enrichment/provider disagreement regressions and physical reconnect remain pending on issues6/10."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -4225,7 +4225,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-comment-scope",
-      "application": "Read both unresolved CodeQL thread bodies. Worker message controls must verify origin/sender before cache/lifecycle mutation. The earlier no-worker note is historical: canonical Pakar web/sw.js now restricts shell GETs to same origin and has no message-control handler. This does not certify full donor PWA import, complete PR/body review or cleared donor findings; do not resolve donor threads."
+      "application": "Read both unresolved CodeQL thread bodies. Worker message controls must verify origin/sender before cache/lifecycle mutation. The earlier no-worker note is historical: canonical Board web/sw.js now restricts shell GETs to same origin and has no message-control handler. This does not certify full donor PWA import, complete PR/body review or cleared donor findings; do not resolve donor threads."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -5568,7 +5568,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Shared scroll/cancel-safe instant and hold gesture semantics remain pending for all Pakar surfaces. Ordinary click controls are not equivalent to this primitive."
+      "application": "Shared scroll/cancel-safe instant and hold gesture semantics remain pending for all Board surfaces. Ordinary click controls are not equivalent to this primitive."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -7795,7 +7795,7 @@
       "copilot_messages": 1,
       "copilot_quota_notices": 1,
       "read_state": "reviewed-record",
-      "application": "Reachable host and acknowledged physical board are distinct identities and readiness states; keep truthful offline controls and no inferred peripheral data. Pakar existing ACK/capability gates retained; full bridge adapter and physical reconnect acceptance remain pending. Copilot quota notice is not a review or proof of cleared findings."
+      "application": "Reachable host and acknowledged physical board are distinct identities and readiness states; keep truthful offline controls and no inferred peripheral data. Board existing ACK/capability gates retained; full bridge adapter and physical reconnect acceptance remain pending. Copilot quota notice is not a review or proof of cleared findings."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -8441,7 +8441,7 @@
       "copilot_messages": 1,
       "copilot_quota_notices": 1,
       "read_state": "reviewed-record",
-      "application": "Batch newest status at the paint boundary while preserving ordered bounded telemetry samples; discard stale callbacks on transport replacement/disposal. Stable recovery script revalidation and content-hashed asset caching must remain separate. Pakar generic lifecycle/reducer and service-worker parity remain pending; do not copy public generation selectors or hand-merge generated bundles."
+      "application": "Batch newest status at the paint boundary while preserving ordered bounded telemetry samples; discard stale callbacks on transport replacement/disposal. Stable recovery script revalidation and content-hashed asset caching must remain separate. Board generic lifecycle/reducer and service-worker parity remain pending; do not copy public generation selectors or hand-merge generated bundles."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -10005,7 +10005,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Do not equate ACK with final actuator state. Settings and maintenance already verify readback/ownership; equivalent live output confirmation across all Pakar commands remains pending."
+      "application": "Do not equate ACK with final actuator state. Settings and maintenance already verify readback/ownership; equivalent live output confirmation across all Board commands remains pending."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -10277,7 +10277,7 @@
       "copilot_messages": 1,
       "copilot_quota_notices": 1,
       "read_state": "reviewed-record",
-      "application": "Disconnected recovery must have one authoritative lifecycle/retry/reason presentation, not duplicate filler or low-level identity dumps. Pakar current repeated offline HTTP/WS errors remain an explicit issue8 gap; preserve detailed identity in diagnostics and apply actual donor code before claiming fixed. No acceptance borrowed from donor deployment."
+      "application": "Disconnected recovery must have one authoritative lifecycle/retry/reason presentation, not duplicate filler or low-level identity dumps. Board current repeated offline HTTP/WS errors remain an explicit issue8 gap; preserve detailed identity in diagnostics and apply actual donor code before claiming fixed. No acceptance borrowed from donor deployment."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -10753,7 +10753,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Keep partial seven-segment authority distinct from exact full panel; low-rate authority edges should push snapshots to every subscriber, while high-rate segments use compact patches. Existing Pakar per-peripheral ACK gates retained; actual cross-client push reducer and board proof remain pending. Read body and both physical/browser acceptance comments, not the code diff."
+      "application": "Keep partial seven-segment authority distinct from exact full panel; low-rate authority edges should push snapshots to every subscriber, while high-rate segments use compact patches. Existing Board per-peripheral ACK gates retained; actual cross-client push reducer and board proof remain pending. Read body and both physical/browser acceptance comments, not the code diff."
     },
     {
       "repository": "atomicdeploy/PCController",
@@ -11875,7 +11875,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Contextual board identity, OS-discovered ports, no examples, no inferred capabilities. Existing Pakar context/identity gates retained. History, build branding and full physical/screenshot acceptance still require source comparison; not certified from this issue."
+      "application": "Contextual board identity, OS-discovered ports, no examples, no inferred capabilities. Existing Board context/identity gates retained. History, build branding and full physical/screenshot acceptance still require source comparison; not certified from this issue."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -12371,7 +12371,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "One dialog renderer/state model across embedded/native hosts, failure fallback preserving preference and drafts, shared validation/focus/localization/actions. Generic dialog migration remains useful and pending in Pakar issues4/5/8; do not duplicate controls or treat native creation failure as permission to erase settings. This issue review is not an imported renderer."
+      "application": "One dialog renderer/state model across embedded/native hosts, failure fallback preserving preference and drafts, shared validation/focus/localization/actions. Generic dialog migration remains useful and pending in Board issues4/5/8; do not duplicate controls or treat native creation failure as permission to erase settings. This issue review is not an imported renderer."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -12609,7 +12609,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Keep private artwork overrides private; distinguish build resource stamping before signing from live contextual icon configuration. Existing shared Pakar artwork retained; complete transition/configuration and resource-manifest acceptance remains pending. Conversation read is not code-diff or donor deployment acceptance."
+      "application": "Keep private artwork overrides private; distinguish build resource stamping before signing from live contextual icon configuration. Existing shared Board artwork retained; complete transition/configuration and resource-manifest acceptance remains pending. Conversation read is not code-diff or donor deployment acceptance."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -12745,7 +12745,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Branding updates must be transition/config-revision driven rather than cloning full configuration each frame; advance the revision even when artwork resolves unchanged. Generic Pakar frame/config performance remains pending, not certified by donor focused tests or CPU receipts."
+      "application": "Branding updates must be transition/config-revision driven rather than cloning full configuration each frame; advance the revision even when artwork resolves unchanged. Generic Board frame/config performance remains pending, not certified by donor focused tests or CPU receipts."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -12898,7 +12898,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Move native commands, device results and authoritative snapshots to App::logic so hidden/minimized windows process them without painting. Live Pakar reproduced the missing contract and actual donor lifecycle slice is adapted. Preserve preferences drafts and authority/ACK semantics; configurable generic disconnect safety remains pending. Media scrubbing and timeline intrinsic cue business are excluded, not generic effect timing. Full source file and physical timing remain unverified."
+      "application": "Move native commands, device results and authoritative snapshots to App::logic so hidden/minimized windows process them without painting. Live Board reproduced the missing contract and actual donor lifecycle slice is adapted. Preserve preferences drafts and authority/ACK semantics; configurable generic disconnect safety remains pending. Media scrubbing and timeline intrinsic cue business are excluded, not generic effect timing. Full source file and physical timing remain unverified."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13153,7 +13153,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Share root/wrapper/SVG button centering including portaled dialogs, avoid inline baseline spacer and per-transport geometry overrides; retain semantic colors, RTL order and commands. Pakar Web/native/mobile button parity and actual phone/tablet screenshots remain pending; donor builds and responsive checks are not our pixels."
+      "application": "Share root/wrapper/SVG button centering including portaled dialogs, avoid inline baseline spacer and per-transport geometry overrides; retain semantic colors, RTL order and commands. Board Web/native/mobile button parity and actual phone/tablet screenshots remain pending; donor builds and responsive checks are not our pixels."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13255,7 +13255,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Palette roles and typography must map to the live resolved theme, not replace host styling; preserve specialized inputs and distinguish source/theme fixtures from human visual acceptance. Pakar existing palette gate retained; broad Elegance/contract parity still pending. Conversation review only, not a PR diff certificate."
+      "application": "Palette roles and typography must map to the live resolved theme, not replace host styling; preserve specialized inputs and distinguish source/theme fixtures from human visual acceptance. Board existing palette gate retained; broad Elegance/contract parity still pending. Conversation review only, not a PR diff certificate."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13408,7 +13408,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Keep panel controls under Workspace/Panels and contextual empty-workspace guidance, not duplicate a Window menu. Pakar existing workspace controls retained; complete ordered-profile/menu persistence remains pending. Conversation review is not a complete source import."
+      "application": "Keep panel controls under Workspace/Panels and contextual empty-workspace guidance, not duplicate a Window menu. Board existing workspace controls retained; complete ordered-profile/menu persistence remains pending. Conversation review is not a complete source import."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13578,7 +13578,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "RTL right alignment must occupy a content-height row; hidden channels must not reserve synthetic space. Native geometry should cover theme/scale/narrow combinations and real menu interaction. Pakar full Hardware Monitor channel/disclosure contract remains pending; no media or donor deployment acceptance borrowed."
+      "application": "RTL right alignment must occupy a content-height row; hidden channels must not reserve synthetic space. Native geometry should cover theme/scale/narrow combinations and real menu interaction. Board full Hardware Monitor channel/disclosure contract remains pending; no media or donor deployment acceptance borrowed."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13629,7 +13629,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Actual complete dropdown/color modules and icon hooks now imported with full-width stable rows, keyboard/search ownership, Custom palette and bounded temporary recents. Retain donor tests; native Pakar execution and deployed capture must be independently verified. Complete Preferences/System accent and broader surface parity remain pending; no whole application equivalence."
+      "application": "Actual complete dropdown/color modules and icon hooks now imported with full-width stable rows, keyboard/search ownership, Custom palette and bounded temporary recents. Retain donor tests; native Board execution and deployed capture must be independently verified. Complete Preferences/System accent and broader surface parity remain pending; no whole application equivalence."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13833,7 +13833,7 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Reread current full body and all six comments after content hash drift, not the source diff. Explicit empty recorder selection, exact publish ACK, unrelated draft preservation, finite repeat and last-valid catalogue remain useful pending Pakar contracts; media/timeline business stays excluded. Newly added atomic bulk selection preserves unselected draft steps and resets stale index ownership on replacement/reorder. Do not erase old repeated operations to satisfy a new contract, bypass a command-tool smoke denial or borrow previous CI/runtime/physical acceptance. Current-head Windows passing checks do not resolve the recorded lifecycle failure or paired production semantics; PR remains with its owner."
+      "application": "Reread current full body and all six comments after content hash drift, not the source diff. Explicit empty recorder selection, exact publish ACK, unrelated draft preservation, finite repeat and last-valid catalogue remain useful pending Board contracts; media/timeline business stays excluded. Newly added atomic bulk selection preserves unselected draft steps and resets stale index ownership on replacement/reorder. Do not erase old repeated operations to satisfy a new contract, bypass a command-tool smoke denial or borrow previous CI/runtime/physical acceptance. Current-head Windows passing checks do not resolve the recorded lifecycle failure or paired production semantics; PR remains with its owner."
     },
     {
       "repository": "ToghrolTP/pealayer",
@@ -13850,14 +13850,14 @@
       "copilot_messages": 0,
       "copilot_quota_notices": 0,
       "read_state": "reviewed-record",
-      "application": "Runtime build/capture/readiness are separate, and a prior ACK is not current preview authority. Apply to the actual Pakar production receipt: exact executable/PID/capture/settings checked, offline board truth retained, caret/error/shell gaps recorded, no physical or all-green release claim. Private user state is not published. Documentation conversation review only, not donor code-diff review."
+      "application": "Runtime build/capture/readiness are separate, and a prior ACK is not current preview authority. Apply to the actual Board production receipt: exact executable/PID/capture/settings checked, offline board truth retained, caret/error/shell gaps recorded, no physical or all-green release claim. Private user state is not published. Documentation conversation review only, not donor code-diff review."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 37,
       "kind": "pull_request",
       "title": "Consolidate keycontroller games, clients, shell and remote recovery",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/37",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/37",
       "state": "closed",
       "content_sha256": "1bae1c54075a94cacc45983fd630168b075ecc4094a253c8fc1f1a4f1fa90a94",
       "comments": 6,
@@ -13870,11 +13870,11 @@
       "application": "Read complete updated body and all six comments; zero reviews or threads. Normally merged as5376d188 after combined3827676 passed Build40828106391, CodeQL40828106286 and standalone findings. SSH/theme and workspace fixture integration, BLE negative mutation repair, source history and all omission/physical gates retained. Full-record conversation scope is not whole-project, hardware or deployment acceptance; no completed Copilot review claimed."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 38,
       "kind": "pull_request",
       "title": "Make ESP terminal tables contextual with configured matrix colors and inline controls",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/38",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/38",
       "state": "closed",
       "content_sha256": "d3cc0d6b823a59657ed7157f3ef91babd7de351a071b50350f1f2ff2a76b1ca2",
       "comments": 2,
@@ -13887,11 +13887,11 @@
       "application": "Read full body and both comments; zero reviews or threads. Complete executable/source-pin/test diff independently reviewed. Normally merged as60722dcc after exact b44a1fb passed Build40796609099 and CodeQL40796609084. Combined3827676 retains command-only SSH behavior and models Exit fields; full integrated CI passes. Runtime memory, terminal slow-reader, specialized editors and board/physical gates remain open."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 39,
       "kind": "pull_request",
       "title": "Preserve donor audit evidence during targeted refreshes",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/39",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/39",
       "state": "closed",
       "content_sha256": "0c94346b82403f1ef65d5ad1e6c3961900549aa61f9f31d79724ed1803076a2d",
       "comments": 0,
@@ -13904,11 +13904,11 @@
       "application": "Read full body; no comments, reviews or threads. Complete audit-tool/test/projection diff reviewed. Normally merged as1dce537 after exact c2e1d909 passed Build40798880183 and CodeQL40798880271. Refreshed records merge by repository/number without deleting historical donor evidence or promoting fetched records to reviewed. Remaining source/conversation and physical acceptance stays pending."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 40,
       "kind": "pull_request",
       "title": "[codex] Fence Web correction preview ownership and background lifecycle",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/40",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/40",
       "state": "closed",
       "content_sha256": "801c853700161055adbcf2ef3affd7360b6d79ef90310119917ffaf1ff4e34cc",
       "comments": 0,
@@ -13921,11 +13921,11 @@
       "application": "Read complete body and all paginated conversations, reviews and threads; none contain findings. Reviewed source/test diff and canonical generated Web outputs separately. Exact fd6d31a Build41062411902 and CodeQL41062411910 pass, including S3/AVR, Android and Windows packages. Retain generation-pinned correction preview and foreground lifecycle; no board or rendered-browser acceptance inferred. The historical bytecode blocker in the body was subsequently cleared by normal native cleanup under renewed user authorization."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 41,
       "kind": "issue",
       "title": "Unify controller transports and preserve both histories for the future repository merger",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/41",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/41",
       "state": "open",
       "content_sha256": "9cf39e6b7ef537becf149f09f360c9429006919c2fbfaa220e392724c2fa34e5",
       "comments": 5,
@@ -13938,11 +13938,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 42,
       "kind": "pull_request",
       "title": "[codex] Align transport framing and track controller convergence",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/42",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/42",
       "state": "closed",
       "content_sha256": "1ae6d06d9e4953cfde878c81ea8aa36a2be1a6b2b42e97352b5bb545172ef2f2",
       "comments": 0,
@@ -13955,11 +13955,11 @@
       "application": "Read complete first-slice scope, verification limits and all paginated conversations, reviews and threads; no comments or findings. Preserve linked issue41 and PCController702, shared strict COBS fixtures and actual carrier distinctions. Exact-head CI remains a separate integration gate; neither conversation review nor this slice certifies whole-transport parity, MCU HAL ports, repository merger or hardware acceptance."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 43,
       "kind": "pull_request",
       "title": "fix(protocol): canonical opcode bindings and strict namespace admission",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/43",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/43",
       "state": "closed",
       "content_sha256": "001ed3e4086e0c67bf9351ec242b0e53338ad255e140b8099b12d7499ca4481d",
       "comments": 1,
@@ -13972,11 +13972,11 @@
       "application": "Read complete canonical-opcode body/diff, the Winsock fixture comment and every paginated review/thread record (none). Strict namespace/unknown-operation admission remains fail-closed. Exact-head CI and the combined candidate89a63b1 pass; normal merge83ec753 preserves the original head. Loopback tests are not device or carrier-parity acceptance."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 44,
       "kind": "pull_request",
       "title": "[codex] Publish verified AVR HEX and high-DPI application artwork",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/44",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/44",
       "state": "closed",
       "content_sha256": "df66f2c5118a431df9ce5db1269a5b96b703788e667b5ddc875980e527e3bda7",
       "comments": 0,
@@ -13989,11 +13989,11 @@
       "application": "Read complete HEX/artwork scope and source/test diff, inspect generated outputs and all paginated conversations (no comments/reviews/threads). Exact applicable CI passed before normal merge775edee. CI verifies AVR application/full-flash HEX and artwork packaging; neither firmware deployment nor installed-app/optical acceptance is inferred."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 45,
       "kind": "pull_request",
       "title": "build(deps): bump the cargo-dependencies group in /desktop with 5 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/45",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/45",
       "state": "closed",
       "content_sha256": "0b487289016ecc9a9d3a009413e0f0414ef65c1954f47832c4004c37589d179e",
       "comments": 1,
@@ -14006,11 +14006,11 @@
       "application": "Read full dependency release body, repaired manifest/lock diff, integration comment and paginated reviews/threads (none). Preserve original bot proposal in ancestry but retain coherentegui0.36 plus independentUUID/ZIP/XLSX updates. Exact repaired-head Build41944622574 and combined Build41945829235 pass. GitHub confirms indirect merge3e13d78 through PR49. Atomic0.37 migration remains explicitly deferred issue50, not implemented by this merge."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 46,
       "kind": "pull_request",
       "title": "build(deps): bump the mobile-dependencies group in /mobile with 2 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/46",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/46",
       "state": "closed",
       "content_sha256": "4f5f3efb819421f6bcdb64f805eb20ab2a251fa6441f331c819cfa9e84bc2003",
       "comments": 0,
@@ -14023,11 +14023,11 @@
       "application": "Read complete crypto/MQTT dependency diff and release body plus all paginated conversations (none). Exact applicable CI passed before normal merge4fbafaa; combined Android analysis/tests/APK pass independently. This does not update or certify an installed tablet."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 47,
       "kind": "pull_request",
       "title": "build(deps): bump the actions group with 2 updates",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/47",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/47",
       "state": "closed",
       "content_sha256": "7ad26bc7845d1bca6ef637a1d0b1a8c77cefbcdcd2df76a095385cbe1cdc72cc",
       "comments": 0,
@@ -14040,11 +14040,11 @@
       "application": "Read paired CodeQL4.39.1 workflow/release diff, inspected target-hash correction and full paginated conversation (none). Exact-head Build41944625753/CodeQL41944625839 and combined checks pass. GitHub confirms indirect merge89a63b1 through PR49; no security check was waived or workflow privilege broadened."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 48,
       "kind": "pull_request",
       "title": "Refresh PortableShell components and terminal integration",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/48",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/48",
       "state": "closed",
       "content_sha256": "8d43b7906f98adb26659699516f0f5333c8b5a4b3fcafeccd63f8cc11fd4c45e",
       "comments": 0,
@@ -14057,11 +14057,11 @@
       "application": "Read complete PortableShell/component/binding/test/map changes and paginated conversation (none). The two stale README consumer hashes were rereviewed and projections regenerated, not guard-bypassed. Exact-head Build41943698506/CodeQL41943698454 pass before normal mergeadf21fb. Existing hardware/auth/command ownership and unfinished command parity remain explicit; no live terminal or board acceptance claimed."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 49,
       "kind": "pull_request",
       "title": "Consolidate shell, native workspace and reviewed dependency checkpoints",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/49",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/49",
       "state": "closed",
       "content_sha256": "185691117c6690355653195f701c80b0b8e5a3e2acef37e541e2f57472f857a8",
       "comments": 2,
@@ -14074,11 +14074,11 @@
       "application": "Read complete combined diff, both scoped verification comments, final body and all paginated reviews/threads (none), including closed state. Exact candidate89a63b1 Build41945829235 and CodeQL41945828068 pass:515 native tests, Windows/Android packaging, S3/AVR and script/contract matrices. Normal main merge083de838 has the identical07994a2 tree and preserves all component heads. Donor comparisons explicitly use immutable9dfc54d3 plus incremental changed-hunk review; unread/newer donor work and documented product gaps remain pending. This is source/CI acceptance, not deployment or hardware proof."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 50,
       "kind": "issue",
       "title": "Upgrade the complete native egui family atomically without losing Dock/CraftUI behavior",
-      "url": "https://github.com/atomicdeploy/PakarController/issues/50",
+      "url": "https://github.com/atomicdeploy/BoardController/issues/50",
       "state": "open",
       "content_sha256": "28ebe6959c84bb4f9dcf28724951ae32de8a3ec98c2f472be21e9a5f9acee918",
       "comments": 0,
@@ -14091,11 +14091,11 @@
       "application": "Authored/read complete atomic-egui migration scope and paginated conversation (none). Retain the proposed0.37 history, one coherent active graph, both Dock/CraftUI compatibility and geometry/package gates. This is an open follow-up issue, not evidence the migration or outstanding product acceptance is complete."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 51,
       "kind": "pull_request",
       "title": "Record verified source consolidation and clean-handoff evidence",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/51",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/51",
       "state": "closed",
       "content_sha256": "9f3b033aa0083354665fe72deda2adef9b07111a23eb3ca740c5ae58ced32726",
       "comments": 0,
@@ -14108,11 +14108,11 @@
       "application": "Not evaluated; fetching does not certify an import or resolution."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 52,
       "kind": "pull_request",
       "title": "Refresh firmware terminal presentations and integrate external RGB input",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/52",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/52",
       "state": "closed",
       "content_sha256": "7b84f8df22021516fa45e76c9ee6ecde4d43fafbffb16b18a1cebd74a8a4a52b",
       "comments": 0,
@@ -14162,7 +14162,7 @@
       "repository": "atomicdeploy/portable-shell",
       "number": 3,
       "kind": "pull_request",
-      "title": "Consolidate Pakar editor, Telnet and device TUI as reusable components",
+      "title": "Consolidate Board editor, Telnet and device TUI as reusable components",
       "url": "https://github.com/atomicdeploy/portable-shell/pull/3",
       "state": "closed",
       "content_sha256": "7b93b42451c4e8a8d8592fedb0c81a1789885e43da0a8f50759eeb8c2ed44993",
@@ -15504,11 +15504,11 @@
       "application": "Read complete body and all paginated conversation records; no comments, reviews or review threads exist at this checkpoint. Reviewed implementation diffs and preserved all original branch histories in the integration candidate. Checks are pending; this record does not claim merge, deployment or physical acceptance."
     },
     {
-      "repository": "atomicdeploy/PakarController",
+      "repository": "atomicdeploy/BoardController",
       "number": 53,
       "kind": "pull_request",
       "title": "Integrate hash-bound Orbit firmware review and managed upload safety",
-      "url": "https://github.com/atomicdeploy/PakarController/pull/53",
+      "url": "https://github.com/atomicdeploy/BoardController/pull/53",
       "state": "open",
       "content_sha256": "3a088e404a42ee8279f5756a724db213fe29ee1f6d15ab416a2bd7d0d44913fc",
       "comments": 0,
@@ -15915,7 +15915,7 @@
       "repository": "DigitalogicIR/orbit",
       "number": 24,
       "kind": "issue",
-      "title": "Cross-review generic ESP firmware with PakarController using exhaustive hash-bound evidence",
+      "title": "Cross-review generic ESP firmware with BoardController using exhaustive hash-bound evidence",
       "url": "https://github.com/DigitalogicIR/orbit/issues/24",
       "state": "open",
       "content_sha256": "170c610f4d15efe796f44ffe4d950cbcba6e580d78025ea15620278e8828e935",

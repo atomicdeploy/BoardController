@@ -769,7 +769,7 @@ mod tests {
         assert!(
             requests[0]
                 .to_lowercase()
-                .contains(&format!("x-pakar-boot: {}", "a".repeat(32)))
+                .contains(&format!("x-board-boot: {}", "a".repeat(32)))
         );
     }
     #[test]

@@ -24,7 +24,7 @@ class UpdateCenter extends StatefulWidget {
     this.boardProductionHold = false,
     this.openBoard = false,
   });
-  final PakarApi api;
+  final BoardApi api;
   final AppUpdateCoordinator apps;
   final AppSupportSession support;
   final FirmwareAutomation? automation;
@@ -54,7 +54,7 @@ class _UpdateCenterState extends State<UpdateCenter> {
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 child: Tooltip(
                   message: 'Board auto-updates paused for production',
-                  child: Icon(PakarIcons.lock),
+                  child: Icon(BoardIcons.lock),
                 ),
               ),
           ],
@@ -134,7 +134,7 @@ class _SupportSectionState extends State<SupportSection> {
     animation: widget.session,
     builder: (context, _) => WorkspaceSection(
       title: 'Remote troubleshooting',
-      icon: PakarIcons.circuitry,
+      icon: BoardIcons.circuitry,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
@@ -154,7 +154,7 @@ class _SupportSectionState extends State<SupportSection> {
         ),
         OutlinedButton.icon(
           onPressed: working ? null : change,
-          icon: const Icon(PakarIcons.link),
+          icon: const Icon(BoardIcons.link),
           label: Text(
             widget.session.running
                 ? 'End support session'
@@ -226,7 +226,7 @@ class _PresentationUpdatesSectionState
     animation: presentationAssets,
     builder: (context, _) => WorkspaceSection(
       title: 'Presentation assets',
-      icon: PakarIcons.gridFour,
+      icon: BoardIcons.gridFour,
       children: [
         Text('Revision ${presentationAssets.revision} · no app reinstall'),
         SwitchListTile.adaptive(

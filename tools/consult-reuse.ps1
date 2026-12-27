@@ -73,7 +73,7 @@ $taskRows=@(foreach($taskRow in $taskSelected){
     $taskSpecialists=@($taskIndex.concerns | Where-Object {
         $_.id -ne 'donor-audit' -and $taskRow.origin -in $_.origins -and $taskRow.path -match $_.path_pattern
     })
-    $taskCurrentReview=$taskReview -and $taskReview.sha256 -eq $taskRow.sha256 -and (Test-PakarDonorSnapshot $taskRow $taskReview)
+    $taskCurrentReview=$taskReview -and $taskReview.sha256 -eq $taskRow.sha256 -and (Test-BoardDonorSnapshot $taskRow $taskReview)
     $taskLive='unavailable'
     if($taskAvailableRoots[$taskRow.origin]){
         $taskSourceRoot=[IO.Path]::GetFullPath($DonorRoots[$taskRow.origin]).TrimEnd('\','/')
@@ -103,7 +103,7 @@ if($Gate){
     foreach($taskKey in $taskRoute.required_reviews){
         $taskSource=$taskSeen[$taskKey]; $taskReview=$taskReviewed[$taskKey]
         if(-not $taskSource -or -not $taskReview -or $taskReview.source_read -ne 'complete' -or
-            -not (Test-PakarDonorSnapshot $taskSource $taskReview) -or $taskSource.sha256 -ne $taskReview.sha256 -or
+            -not (Test-BoardDonorSnapshot $taskSource $taskReview) -or $taskSource.sha256 -ne $taskReview.sha256 -or
             $taskReview.sha256 -notmatch '^[0-9a-f]{64}$' -or -not @($taskReview.targets).Count){throw "Required donor not fully reviewed/current: $taskKey"}
         $taskLiveRow=@($taskRows | Where-Object Key -eq $taskKey)
         if($taskLiveRow.Count -ne 1 -or $taskLiveRow[0].Live -in @('missing','changed')){throw "Required donor source drift: $taskKey"}

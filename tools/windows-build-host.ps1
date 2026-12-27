@@ -2,10 +2,10 @@
 # Host-selected cache/file identity retained; mpv resolution is intentionally absent.
 Set-StrictMode -Version Latest
 
-function Get-PakarWindowsHostPaths {
+function Get-BoardWindowsHostPaths {
     [CmdletBinding()]
     param([Parameter(Mandatory=$true)][string]$RepositoryRoot)
-    $programRoot = Join-Path $env:LOCALAPPDATA 'Programs\PakarController'
+    $programRoot = Join-Path $env:LOCALAPPDATA 'Programs\BoardController'
     [pscustomobject]@{
         ProgramRoot = $programRoot
         ProfileDirectory = Join-Path $programRoot 'config'
@@ -13,7 +13,7 @@ function Get-PakarWindowsHostPaths {
     }
 }
 
-function Get-PakarCargoTargetDirectory {
+function Get-BoardCargoTargetDirectory {
     [CmdletBinding()]
     param([Parameter(Mandatory=$true)][string]$RepositoryRoot)
     if (-not [string]::IsNullOrWhiteSpace($env:CARGO_TARGET_DIR)) {
@@ -28,7 +28,7 @@ function Get-PakarCargoTargetDirectory {
     return (Join-Path $RepositoryRoot 'desktop/target')
 }
 
-function Get-PakarFileIdentity {
+function Get-BoardFileIdentity {
     [CmdletBinding()]
     param([Parameter(Mandatory=$true)][string]$Path)
     $item = Get-Item -LiteralPath $Path -ErrorAction Stop
@@ -43,7 +43,7 @@ function Get-PakarFileIdentity {
 }
 
 # Actual Pealayer Test-PealayerFileContentEqual; only the product name changes.
-function Test-PakarFileContentEqual {
+function Test-BoardFileContentEqual {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string]$Left,
@@ -59,7 +59,7 @@ function Test-PakarFileContentEqual {
 }
 
 # Adapted actual source-stability check from Pealayer scripts/package-windows.ps1.
-function Assert-PakarPackageSourceStable([string]$RepositoryRoot, [string]$ExpectedCommit) {
+function Assert-BoardPackageSourceStable([string]$RepositoryRoot, [string]$ExpectedCommit) {
     $currentCommit = (& git -C $RepositoryRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $currentCommit -ne $ExpectedCommit) {
         throw 'Package source commit changed during the build; refusing publication.'

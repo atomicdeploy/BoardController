@@ -4,7 +4,7 @@
 #include <build/config/esp32s3/LedBackend.h>
 #endif
 
-namespace PakarS3 {
+namespace BoardS3 {
 
 // Onboard status pixel, never the GPIO4 matrix. The application supplies the
 // reviewed board pin and its RGB writer; this class does not probe GPIOs.
@@ -64,8 +64,8 @@ class StatusRgb {
   // A different board needs an explicit reviewed whitelist addition, not a
   // persisted arbitrary GPIO that could drive flash, UART, USB or AVR RESET.
   static bool supportedPin(int pin) {
-#ifdef PAKAR_S3_LED_DATA
-    if(pin == PAKAR_S3_LED_DATA)return false;
+#ifdef BOARD_S3_LED_DATA
+    if(pin == BOARD_S3_LED_DATA)return false;
 #endif
     return pin == 38 || pin == 48;
   }
@@ -263,4 +263,4 @@ class StatusRgb {
   uint8_t from_[3] = {}, progress_ = 255;
   uint32_t stateAt_ = 0, transitionAt_ = 0, lastServiceAt_ = 0;
 };
-} // namespace PakarS3
+} // namespace BoardS3

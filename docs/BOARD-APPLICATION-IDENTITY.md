@@ -8,8 +8,8 @@ Three different values now have separate owners:
 | DNS hostname | User, same persisted record | `hostname`; optional .local on input |
 | Application ID, name, title, PNG | Running firmware | Read-only `application`; APP_ID / APP_NAME / APP_TITLE / APP_ICON_PNG_BASE64 build macros |
 
-The table-selection build reports Pakar Table by default; the first-wins build
-reports Pakar Keys, with Pakar Controller as the generic non-Table fallback.
+The table-selection build reports Board Table by default; the first-wins build
+reports Board Keys, with BoardController as the generic non-Table fallback.
 APP_TITLE defaults to APP_NAME. No identity is inferred from
 hostname, LED count, previous selection or saved client preferences.
 
@@ -19,7 +19,7 @@ Web header, document title, application description, favicon and touch artwork
 follow that same manifest. Disconnect/auth loss/stale status resets to client
 fallback, not another board. The package/executable, update product ID, instance
 GUID/IPC ownership, installed shortcut and Windows app registration stay
-PakarController: changing these per selected peer would break single-instance
+BoardController: changing these per selected peer would break single-instance
 ownership and host update identity. They are explicitly the host, not board firmware.
 
 ## HTTP / CLI / shell
@@ -35,10 +35,10 @@ TXT and SSDP friendly/model names also report the appropriate owners; human
 names are XML-escaped in the description document.
 
 ```powershell
-PakarController.exe --command device identity
-PakarController.exe --command device rename ledboard.local
-PakarController.exe --command device label Living room table
-PakarController.exe --command device configure ledboard.local Living room table
+BoardController.exe --command device identity
+BoardController.exe --command device rename ledboard.local
+BoardController.exe --command device label Living room table
+BoardController.exe --command device configure ledboard.local Living room table
 ```
 
 Telnet: `device identity`, `device rename HOST`, `device label DISPLAY NAME`.

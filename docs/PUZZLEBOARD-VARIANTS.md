@@ -1,6 +1,6 @@
 # PuzzleBoard and 40LED source reconciliation
 
-Tracking: https://github.com/atomicdeploy/PakarController/issues/2.
+Tracking: https://github.com/atomicdeploy/BoardController/issues/2.
 Exact individual hashes are in `reuse-review-evidence.csv`; this is a partial
 integration, not the completed all-file donor audit.
 
@@ -59,7 +59,7 @@ cue names; framed USB uses opcode 0x11 and one byte. A 202 audio response means
 - [x] `.ino.new` has complete semantic coverage through the fully read base plus
   its complete two-hunk diff, so no unchanged region or changed line is skipped.
   Its disabled 165 scan becomes an explicit hardware-profile decision rather
-  than a shared-loop comment. Pakar preserves reset-to-zero events with a reset
+  than a shared-loop comment. Board preserves reset-to-zero events with a reset
   revision and makes reset audio idempotent instead of suppressing zero updates.
 - [x] Every PuzzleBoard XS/tools/client/server file now has an individual
   hash-bound read, integration/exclusion decision and target evidence. Hardware

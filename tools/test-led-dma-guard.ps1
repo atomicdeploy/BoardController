@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 $taskRoot=Split-Path -Parent $PSScriptRoot
 $taskOutput=Join-Path $taskRoot 'build/native/led_dma_guard_test.exe'
 foreach($taskProfile in @('supported','unsupported')){
-  $taskFlags=if($taskProfile -eq 'unsupported'){@('-DPAKAR_DMA_GUARD_UNSUPPORTED_TEST=1')}else{@()}
+  $taskFlags=if($taskProfile -eq 'unsupported'){@('-DBOARD_DMA_GUARD_UNSUPPORTED_TEST=1')}else{@()}
   $taskArgs=@('-std=c++17','-Wall','-Wextra','-Werror','-pthread')+$taskFlags+@(
     '-I',(Join-Path $taskRoot 'tests/led_dma_guard_stubs'),
     (Join-Path $taskRoot 'tests/led_dma_guard_test.cpp'),

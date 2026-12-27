@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <AccessPolicy.h>
-namespace PakarS3 {
+namespace BoardS3 {
 // Passive-only, binary, flat /user namespace. Network binding owns deadlines,
 // peer-matched data sockets and partial output. No active FTP/bounce/FXP path.
 template<class Files> class FtpSession {

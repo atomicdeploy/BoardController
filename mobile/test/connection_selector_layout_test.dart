@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/main.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/main.dart';
 
 import 'connection_lifecycle_test.dart' show LifecycleApi;
 

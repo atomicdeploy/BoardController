@@ -20,7 +20,7 @@ static String request(unsigned number=1){JsonDocument d;
   d["ap_ssid"]="keycontroller";d["ap_password"]="private-ap-password";d["ap_bssid"]="ba:1f:3f:bb:06:84";
   d["station_ssid"]="Infrastructure";d["station_password"]="private-station-password";return encode(d);
 }
-static String info(){return "{\"application\":\"PakarController\",\"version\":\"0.2.8\",\"board_id\":\"esp32s3-b81f3fbb0684\",\"boot_id\":\"1234567890abcdef1234567890abcdef\",\"hostname\":\"keycontroller\"}";}
+static String info(){return "{\"application\":\"BoardController\",\"version\":\"0.2.8\",\"board_id\":\"esp32s3-b81f3fbb0684\",\"boot_id\":\"1234567890abcdef1234567890abcdef\",\"hostname\":\"keycontroller\"}";}
 static void reply(const String &body,int code=200){TestReply r;r.body=body;r.code=code;replies.push_back(r);}
 static void goodPrelude(){reply(info());reply("{\"capabilities\":{\"role\":\"first-wins\"}}");reply("{\"station_enabled\":false,\"ap_enabled\":true,\"dhcp\":true,\"station_ssid\":\"\",\"password\":\"must-not-persist\"}");}
 static void clean(){requests.clear();replies.clear();joinCalls=restoreCalls=0;joinOk=joinReady=restoreOk=restoreReady=true;testNow=100;}
@@ -34,7 +34,7 @@ int main(){
     assert(joinCalls==0&&requests.empty()); // Acceptance alone never switches Wi-Fi.
     goodPrelude();reply("{\"accepted\":true}",202);reply("{\"station_enabled\":true,\"ap_enabled\":true,\"dhcp\":true,\"station_ssid\":\"Infrastructure\"}");run(job);
     auto result=decode(job.snapshot());assert(result["phase"]=="complete"&&result["settings_verified"]==true&&result["restore_ready"]==true);
-    assert(requests.size()==5&&requests[3].method=="POST"&&requests[3].headers["X-Pakar-Boot"]=="1234567890abcdef1234567890abcdef");
+    assert(requests.size()==5&&requests[3].method=="POST"&&requests[3].headers["X-Board-Boot"]=="1234567890abcdef1234567890abcdef");
     assert(requests[3].headers["Host"]=="keycontroller.local"&&requests[3].address=="192.168.4.1");
     assert(requests[3].body.find("password=%70%72%69%76%61%74%65")!=String::npos);
     assert(job.snapshot().find("private-")==String::npos&&job.snapshot().find("must-not-persist")==String::npos);

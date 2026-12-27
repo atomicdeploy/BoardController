@@ -1,10 +1,10 @@
 #include "EthernetPort.h"
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
 #include "EthernetLldp.h"
 #endif
 
-namespace PakarS3 {
-#if PAKAR_S3_ETHERNET_ENABLED
+namespace BoardS3 {
+#if BOARD_S3_ETHERNET_ENABLED
 namespace {
 bool validHostname(const char *value) {
   if (!value) return false;
@@ -40,7 +40,7 @@ bool validStatic(IPAddress address, IPAddress gateway, IPAddress subnet,
 
 bool EthernetPort::begin(const char *hostname) {
   error_ = String();
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (!validHostname(hostname)) { error_ = F("Invalid Ethernet hostname"); return false; }
   if (owned_) {
     if (!initialized_) { error_ = F("Ethernet driver requires explicit recovery before restart"); return false; }
@@ -50,14 +50,14 @@ bool EthernetPort::begin(const char *hostname) {
   if (ETH.handle() || ETH.netif()) {
     error_ = F("Native Ethernet interface already has another owner"); return false;
   }
-  if (!spi_.begin(PAKAR_S3_W5500_SCK, PAKAR_S3_W5500_MISO, PAKAR_S3_W5500_MOSI, -1)) {
+  if (!spi_.begin(BOARD_S3_W5500_SCK, BOARD_S3_W5500_MISO, BOARD_S3_W5500_MOSI, -1)) {
     error_ = F("Cannot start dedicated W5500 SPI3 bus"); return false;
   }
   busStarted_ = true;
   owned_ = true; // Also own cleanup of a partially initialized SDK driver.
   EthernetLldpSetup observer(this);
-  if (!ETH.begin(ETH_PHY_W5500, 1, PAKAR_S3_W5500_CS, PAKAR_S3_W5500_IRQ,
-                 PAKAR_S3_W5500_RESET, spi_, 20)) {
+  if (!ETH.begin(ETH_PHY_W5500, 1, BOARD_S3_W5500_CS, BOARD_S3_W5500_IRQ,
+                 BOARD_S3_W5500_RESET, spi_, 20)) {
     const bool released = end();
     error_ = released ? F("Native W5500 initialization failed") :
                        F("W5500 initialization failed; retained driver requires recovery");
@@ -83,7 +83,7 @@ bool EthernetPort::begin(const char *hostname) {
 }
 
 bool EthernetPort::initialized() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return owned_ && initialized_;
 #else
   return false;
@@ -91,7 +91,7 @@ bool EthernetPort::initialized() const {
 }
 
 bool EthernetPort::ensureInitialized(const char *hostname) {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (initialized()) return begin(hostname); // Rename only; never reset a healthy SPI driver.
   if (!end()) return false; // Never steal a driver whose cleanup was refused.
 #endif
@@ -100,7 +100,7 @@ bool EthernetPort::ensureInitialized(const char *hostname) {
 
 bool EthernetPort::configureAddressing(bool dhcp, IPAddress address,
     IPAddress gateway, IPAddress subnet, IPAddress dns1, IPAddress dns2) {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (!owned_ || !initialized_) { error_ = F("Ethernet driver is not initialized"); return false; }
   if (!dhcp && !validStatic(address, gateway, subnet, dns1, dns2)) {
     error_ = F("Invalid Ethernet static subnet, host, gateway or DNS"); return false;
@@ -115,7 +115,7 @@ bool EthernetPort::configureAddressing(bool dhcp, IPAddress address,
 }
 
 bool EthernetPort::end() {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (!owned_ && !busStarted_) return true;
   detachEthernetLldp(this);
   initialized_ = addressingReady_ = false;
@@ -138,7 +138,7 @@ bool EthernetPort::end() {
 void EthernetPort::service() {
   // SDK maintains link and DHCP asynchronously. Queries below read its current
   // status, never a synthetic connected flag or a loop-driven retry schedule.
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if(owned_&&initialized_&&ETH.handle()) {
     uint8_t mac[6]{};
     if(esp_eth_ioctl(ETH.handle(),ETH_CMD_G_MAC_ADDR,mac)!=ESP_OK)return;
@@ -147,7 +147,7 @@ void EthernetPort::service() {
 #endif
 }
 bool EthernetPort::setLldp(bool enabled,bool receive) {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if(owned_&&initialized_&&configureEthernetLldp(this,enabled,receive))return true;
   error_=F("LLDP receive hook unavailable or Ethernet uninitialized");
 #else
@@ -158,59 +158,59 @@ bool EthernetPort::setLldp(bool enabled,bool receive) {
 }
 void EthernetPort::lldpStatus(LldpStatus &status)const {
   status=LldpStatus{};
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   snapshotEthernetLldp(this,status,millis());
   if(!linkUp()){status.receiveActive=false;status.neighborCount=0;}
 #endif
 }
 bool EthernetPort::started() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return owned_ && initialized_ && ETH.started();
 #else
   return false;
 #endif
 }
 bool EthernetPort::linkUp() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return started() && ETH.connected() && ETH.linkUp();
 #else
   return false;
 #endif
 }
 bool EthernetPort::connected() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return addressingReady_ && linkUp() && ETH.hasIP() && nonzero(ETH.localIP());
 #else
   return false;
 #endif
 }
 bool EthernetPort::makeDefault() {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return connected() && ETH.setDefault();
 #else
   return false;
 #endif
 }
 IPAddress EthernetPort::localIP() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (connected()) return ETH.localIP();
 #endif
   return IPAddress();
 }
 IPAddress EthernetPort::gatewayIP() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (connected()) return ETH.gatewayIP();
 #endif
   return IPAddress();
 }
 IPAddress EthernetPort::subnetMask() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (connected()) return ETH.subnetMask();
 #endif
   return IPAddress();
 }
 IPAddress EthernetPort::dnsIP(uint8_t index) const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (connected() && index < 2) return ETH.dnsIP(index);
 #else
   (void)index;
@@ -218,22 +218,22 @@ IPAddress EthernetPort::dnsIP(uint8_t index) const {
   return IPAddress();
 }
 String EthernetPort::macAddress() const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if (owned_ && ETH.netif()) return ETH.macAddress();
 #endif
   return String();
 }
 uint16_t EthernetPort::linkSpeedMbps()const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   if(linkUp())return ETH.linkSpeed();
 #endif
   return 0;
 }
 bool EthernetPort::fullDuplex()const {
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   return linkUp()&&ETH.fullDuplex();
 #else
   return false;
 #endif
 }
-} // namespace PakarS3
+} // namespace BoardS3

@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {cliStatus,cliHeaders,assertCliIdentity} from './cli_peer_fixture.mjs';
 const run=promisify(execFile);
-const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/pakarcontroller.exe',import.meta.url));
+const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/boardcontroller.exe',import.meta.url));
 // Loopback HTTP fixture, not an actual device; exercises the built CLI request path.
 let requests=0,preflights=0,persisted=true,hostname='old-board',display_name='Fixture board';
 const server=http.createServer(async(req,res)=>{
@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
   res.end(JSON.stringify({hostname,display_name,apply_pending,persisted,accepted:req.method==='POST',fqdn:hostname+'.local'}));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const env={...process.env,PAKAR_ENDPOINT:'http://127.0.0.1:'+server.address().port,PAKAR_USER:'fixture',PAKAR_PASSWORD:'private-fixture-password'};
+const env={...process.env,BOARD_ENDPOINT:'http://127.0.0.1:'+server.address().port,BOARD_USER:'fixture',BOARD_PASSWORD:'private-fixture-password'};
 try {
   const info=await run(exe,['--command','device','name'],{env});assert.equal(JSON.parse(info.stdout).hostname,'old-board');
   const before=requests;

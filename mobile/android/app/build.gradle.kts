@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "ir.digitalogic.pakar.pakarcontroller"
+    namespace = "ir.digitalogic.boardcontroller"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ir.digitalogic.pakar.pakarcontroller"
+        // Android can upgrade in place only under the installed package and signing key.
+        applicationId = providers.environmentVariable("BOARD_ANDROID_PACKAGE")
+            .getOrElse("ir.digitalogic.boardcontroller")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

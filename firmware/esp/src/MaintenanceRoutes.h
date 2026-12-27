@@ -11,7 +11,7 @@ bool recordClientReport(const String &report,const String &peer,const String &ag
   return clientTelemetry.report(report,peer,millis(),agent,version);
 }
 bool bootIntegrity=false;
-PakarFilesystem::Observation filesystemTelemetry;
+BoardFilesystem::Observation filesystemTelemetry;
 bool readFilesystemTelemetry(uint32_t &total,uint32_t &used) {
 #if defined(ARDUINO_ARCH_ESP32)
   // Exactly one paired query of the partition mounted by LittleFS.begin(false).
@@ -33,14 +33,14 @@ void captureBootFilesystemTelemetry(bool mounted) {
 bool refreshFilesystemTelemetry(String &reason) {
   // Optional EXPLICIT maintenance call only. Never automatically called by
   // telemetry/status, and never scan even a static enabled output's repair loop.
-  const PakarFilesystem::RefreshSafety safety{grid.outputEnabled(),otaActive,
+  const BoardFilesystem::RefreshSafety safety{grid.outputEnabled(),otaActive,
       otaRebootAt!=0,remoteFirmware.busy(),artifactReaders!=0,bool(uploadFile),
       avrUploadOwner!=0,urbootBusy.get(),networkApplyPending,cloudApplyPending,cloudServices.ioActive()};
   const bool accepted=filesystemTelemetry.capture(filesystemTelemetry.mounted(),safety.idle(),
       commandClock,readFilesystemTelemetry);
   const auto state=filesystemTelemetry.snapshot(commandClock());
   if(accepted)reason=F("Filesystem observation refreshed");
-  else reason=PakarFilesystem::code(state.error);
+  else reason=BoardFilesystem::code(state.error);
   return accepted;
 }
 // Running-image identity is immutable until reboot. Capture once before cloud
@@ -142,14 +142,14 @@ String networkTelemetry() {
 String buildTelemetryJson() {
   JsonDocument d;
   const uint32_t now=millis();
-  d[F("type")]=F("telemetry");d[F("product")]=F("PakarController");
+  d[F("type")]=F("telemetry");d[F("product")]=F("BoardController");
   d[F("hostname")]=hostname;d[F("fqdn")]=hostname+".local";
   d[F("board_id")]=pcBoardId;d[F("boot_id")]=pcBootId;
   d[F("display_name")]=deviceIdentity.displayName();
   auto application=d[F("application")].to<JsonObject>();
   application[F("id")]=APP_ID;application[F("name")]=APP_NAME;application[F("title")]=APP_TITLE;
   d[F("version")]=BoardCore::BuildInfo::kVersion;
-  PakarPeer::compatibility(d["compatibility"].to<JsonObject>());
+  BoardPeer::compatibility(d["compatibility"].to<JsonObject>());
   auto e=d[F("esp")].to<JsonObject>();
   runtimeCpu.append(e["cpu_usage"].to<JsonObject>(),now);
   e[F("model")]=FirmwarePlatform::model();e[F("chip_id")]=SystemPlatform::chipId();
@@ -182,7 +182,7 @@ String buildTelemetryJson() {
   e[F("largest_heap_block_bytes")]=ESP.getMaxFreeBlockSize();e[F("heap_fragmentation_percent")]=ESP.getHeapFragmentation();
   e[F("reset_reason")]=ESP.getResetReason();e[F("reset_info")]=ESP.getResetInfo();
 #endif
-  PakarFilesystem::append(e[F("filesystem")].to<JsonObject>(),filesystemTelemetry.snapshot(commandClock()));
+  BoardFilesystem::append(e[F("filesystem")].to<JsonObject>(),filesystemTelemetry.snapshot(commandClock()));
   e[F("cpu_mhz")]=ESP.getCpuFreqMHz();e[F("flash_bytes")]=ESP.getFlashChipSize();
   e[F("flash_hz")]=bootTelemetryImage.flashHz;
   e[F("flash_mode")]=bootTelemetryImage.flashMode;
@@ -200,20 +200,20 @@ String buildTelemetryJson() {
   else e[F("free_heap_text")]=nullptr;
   e[F("uart_errors")]=link.errors();e[F("usb_errors")]=hostLink.errors();
 #if defined(ARDUINO_ARCH_ESP32)
-  e[F("hardware")][F("ws2811_pin")]=PAKAR_S3_LED_DATA;
-  e[F("hardware")][F("avr_rx")]=PAKAR_S3_AVR_RX;e[F("hardware")][F("avr_tx")]=PAKAR_S3_AVR_TX;
+  e[F("hardware")][F("ws2811_pin")]=BOARD_S3_LED_DATA;
+  e[F("hardware")][F("avr_rx")]=BOARD_S3_AVR_RX;e[F("hardware")][F("avr_tx")]=BOARD_S3_AVR_TX;
   e[F("hardware")][F("uart_baud")]=38400;e[F("hardware")][F("busy_pin")]=nullptr;
-  e[F("hardware")][F("isp_reset")]=PAKAR_S3_ISP_RESET;e[F("hardware")][F("isp_spi")]=F("GPIO11,GPIO13,GPIO12");
-  e[F("hardware")][F("isp_available")]=static_cast<bool>(PAKAR_S3_ISP_ELECTRICAL_VERIFIED);
+  e[F("hardware")][F("isp_reset")]=BOARD_S3_ISP_RESET;e[F("hardware")][F("isp_spi")]=F("GPIO11,GPIO13,GPIO12");
+  e[F("hardware")][F("isp_available")]=static_cast<bool>(BOARD_S3_ISP_ELECTRICAL_VERIFIED);
 #else
   e[F("hardware")][F("ws2811_pin")]=F("D2/GPIO4");
   e[F("hardware")][F("avr_rx")]=F("D4/GPIO2");e[F("hardware")][F("avr_tx")]=F("D0/GPIO16");
   e[F("hardware")][F("uart_baud")]=38400;e[F("hardware")][F("busy_pin")]=F("D3/GPIO0");
-  e[F("hardware")][F("busy_wire")]=static_cast<bool>(PAKAR_USE_BUSY_WIRE);
+  e[F("hardware")][F("busy_wire")]=static_cast<bool>(BOARD_USE_BUSY_WIRE);
   e[F("hardware")][F("isp_reset")]=F("D1/GPIO5");e[F("hardware")][F("isp_spi")]=F("D5,D6,D7");
 #endif
   e[F("hardware")][F("pixels")]=480;e[F("hardware")][F("cells")]=80;
-  e[F("hardware")][F("busy_wire")]=static_cast<bool>(PAKAR_USE_BUSY_WIRE);
+  e[F("hardware")][F("busy_wire")]=static_cast<bool>(BOARD_USE_BUSY_WIRE);
   e[F("hardware")][F("i2c_present")]=false;
   auto a=d[F("avr")].to<JsonObject>();a[F("online")]=avrOnline;a[F("version_known")]=avrVersionKnown;
   if(avrVersionKnown) a[F("version")]=avrVersionText();else a[F("version")]=nullptr;
@@ -577,7 +577,7 @@ void registerMaintenanceRoutes() {
     if(!text.length() || text.length()>40 || programmingLatched) {server.send(400,"text/plain",F("Text must be 1..40 characters; Prog must be off"));return;}
     uint8_t p[44]={0,4,1,static_cast<uint8_t>(text.length())}; // 260 ms, single pass
     for(size_t i=0;i<text.length();++i) {if(text[i]<32 || text[i]>126){server.send(400,"text/plain",F("ASCII display text required"));return;}p[4+i]=text[i];}
-    // Legacy Pakar kDisplayText accepts flags/scroll/brightness/length.
+    // Legacy Board kDisplayText accepts flags/scroll/brightness/length.
     const bool ok=requestAndWaitForAck(kDisplayText,p,text.length()+4);
     sendMaintenanceJson(ok?"{\"acknowledged\":true}":"{\"error\":\"avr_ack_missing\"}",ok?200:503);
   });
@@ -585,7 +585,7 @@ void registerMaintenanceRoutes() {
   for(const char *path:{"/debug/info","/debug/data","/eProcessState","/eResponseStatus"})
     server.on(path,HTTP_GET,[](){
       if(!authenticate())return;JsonDocument d;
-      d[F("remote_phase")]=remoteFirmware.phase();d[F("remote_error")]=remoteFirmware.error();d[F("manual_ota_phase")]=PakarUpdate::name(otaProgress.snapshot().phase);
+      d[F("remote_phase")]=remoteFirmware.phase();d[F("remote_error")]=remoteFirmware.error();d[F("manual_ota_phase")]=BoardUpdate::name(otaProgress.snapshot().phase);
       d[F("avr_online")]=avrOnline;d[F("prog")]=programmingLatched;d[F("uart_errors")]=link.errors();d[F("usb_errors")]=hostLink.errors();
       d[F("last_reply_seen")]=awaitedReplySeen;
       if(awaitedReplySeen) {d[F("request_opcode")]=awaitedOpcode;d[F("acknowledged")]=awaitedReplyOk;} else d[F("request_opcode")]=nullptr;

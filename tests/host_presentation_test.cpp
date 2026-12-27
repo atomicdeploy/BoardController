@@ -24,7 +24,7 @@ int main(){
   fs.files["/pixel-corrections.json"]=std::make_shared<std::string>(corrections);
   fs.files["/scene.bin"]=std::make_shared<std::string>(scene);
   auto request=parse(R"({"owner":"miniapp","revision":0,"group_layout_revision":0,"lifetime":"temporary","ttl_ms":250,"composite":"overlay","space":"cells","replace":true,"entries":[{"id":1,"rgb":65280}]})");
-  pakarTestMillis=UINT32_MAX-100;assert(!store.apply(request.as<JsonObjectConst>(),layout,millis()));
+  boardTestMillis=UINT32_MAX-100;assert(!store.apply(request.as<JsonObjectConst>(),layout,millis()));
   assert(store.model.lease==101&&fs.writes==0&&store.model.revision==1);
   Rgb pixels[24];for(auto&p:pixels)p=Rgb(255,0,0);const uint8_t mapping[]={4,3,2,1};
   store.model.compose(pixels,layout,mapping,millis());assert(pixels[18]==Rgb(0,255,0)&&pixels[0]==Rgb(255,0,0));
@@ -33,7 +33,7 @@ int main(){
   assert(store.apply(request.as<JsonObjectConst>(),layout,millis()));assert(store.model.revision==1);
   request["owner"]="miniapp";request["entries"][0]["rgb"]=0x1234567;
   assert(store.apply(request.as<JsonObjectConst>(),layout,millis()));assert(store.model.revision==1);
-  pakarTestMillis=149;assert(store.model.service(millis()));assert(!store.model.active()&&fs.writes==0);
+  boardTestMillis=149;assert(store.model.service(millis()));assert(!store.model.active()&&fs.writes==0);
   request["revision"]=2;request["lease_id"]=0;request["entries"][0]["rgb"]=0x00ff00;request["lifetime"]="persistent";
   assert(!store.apply(request.as<JsonObjectConst>(),layout,millis()));assert(fs.writes==1&&store.model.savedRevision==3);
   Store reboot;reboot.begin(fs,true,200);assert(reboot.model.saved.enabled&&reboot.model.revision==3);
@@ -56,7 +56,7 @@ int main(){
   request["frame_rgb"]=String(144,'z');assert(reboot.apply(request.as<JsonObjectConst>(),layout,millis()));
   request.remove("frame_rgb");request["replace"]=false;request["entries"].to<JsonArray>();
   const uint32_t frameStarted=reboot.model.temporaryAt;
-  pakarTestMillis+=10;assert(!reboot.apply(request.as<JsonObjectConst>(),layout,millis()));
+  boardTestMillis+=10;assert(!reboot.apply(request.as<JsonObjectConst>(),layout,millis()));
   assert(reboot.model.frameActive&&reboot.model.temporaryAt==frameStarted);
   reboot.model.compose(pixels,layout,mapping,millis());for(auto&p:pixels)assert(p==Rgb(0,255,0));
   request["revision"]=reboot.model.revision;

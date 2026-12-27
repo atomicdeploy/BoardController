@@ -16,12 +16,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output = env::args().nth(1).ok_or("usage: capture <output.png>")?;
     let title = env::args()
         .nth(2)
-        .unwrap_or_else(|| "PakarController".into());
+        .unwrap_or_else(|| "BoardController".into());
     let expected_pid = env::args().nth(3).map(|v| v.parse::<u32>()).transpose()?;
     for _ in 0..30 {
         for window in Window::all()? {
             let actual_title = window.title()?;
-            let matches = if title == "PakarController" {
+            let matches = if title == "BoardController" {
                 actual_title == title
             } else {
                 actual_title.contains(&title)

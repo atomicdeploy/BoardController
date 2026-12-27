@@ -1,5 +1,5 @@
 #pragma once
-// Pakar EEPROM ownership; not the donor's unrelated RF/status-profile image.
+// Board EEPROM ownership; not the donor's unrelated RF/status-profile image.
 // Settings, automation and reset-health journal are disjoint from Prog.
 namespace EepromLayout {
 constexpr int SettingsBankA = 32;

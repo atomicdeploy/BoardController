@@ -51,7 +51,7 @@
   "Device access storage is unavailable. USB recovery is required.": "ذخیره‌سازی دسترسی دستگاه در دسترس نیست. بازیابی با USB لازم است.",
   "Connection unavailable. Retry to read the device.": "اتصال در دسترس نیست. برای خواندن دستگاه دوباره تلاش کنید.",
   "Sign in to this device.": "به این دستگاه وارد شوید.",
-  "First login: admin / pakarcontroller. Change these in Device access after signing in.": "ورود نخست: admin / pakarcontroller. پس از ورود، این مقادیر را در بخش دسترسی دستگاه تغییر دهید.",
+  "First login: admin / boardcontroller. Change these in Device access after signing in.": "ورود نخست: admin / boardcontroller. پس از ورود، این مقادیر را در بخش دسترسی دستگاه تغییر دهید.",
   "AtomicDeploy control surface": "پنل کنترل AtomicDeploy",
   "WebSocket —": "وب‌سوکت —",
   "WebSocket retrying": "تلاش دوباره برای وب‌سوکت",

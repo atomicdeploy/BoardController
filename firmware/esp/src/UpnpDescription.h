@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-namespace PakarDiscovery {
+namespace BoardDiscovery {
 struct Description {
   const char *type,*name,*manufacturer,*manufacturerUrl,*model,*version,*modelUrl,*serial,*uuid,*presentation;
   unsigned iconWidth,iconHeight,iconDepth;

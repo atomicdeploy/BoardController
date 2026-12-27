@@ -46,7 +46,7 @@ Before: a choice value in the settings table. After: a centered numbered picker 
 
 ## Rebuild
 
-From the Pakar checkout, with GCC on PATH and a PortableShell checkout at the pinned component commit:
+From the Board checkout, with GCC on PATH and a PortableShell checkout at the pinned component commit:
 
 ```powershell
 ./tools/render-shell-previews.ps1 -PortableShellRoot /path/to/portable-shell

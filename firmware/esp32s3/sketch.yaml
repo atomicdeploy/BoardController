@@ -1,6 +1,6 @@
 profiles:
   s3:
-    notes: Integrated shared PakarController; confirm flash and PSRAM before deployment
+    notes: Integrated shared BoardController; confirm flash and PSRAM before deployment
     fqbn: esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=default_8MB,CDCOnBoot=cdc,USBMode=hwcdc
     platforms:
       - platform: esp32:esp32 (3.3.12)

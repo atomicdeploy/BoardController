@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -22,7 +23,7 @@ class SavedDevice {
     this.udn = '',
     this.addresses = const {},
     this.aliases = const {},
-  }) : endpoint = PakarApi.normalizeEndpoint(endpoint) {
+  }) : endpoint = BoardApi.normalizeEndpoint(endpoint) {
     if (!RegExp(r'^[a-z0-9-]{1,64}$').hasMatch(id) ||
         name.trim().isEmpty ||
         name.length > 96 ||
@@ -32,7 +33,7 @@ class SavedDevice {
         addresses.length > 16 ||
         aliases.length > 16 ||
         addresses.any((ip) => normalizeAddress(ip) == null) ||
-        aliases.any((origin) => PakarApi.normalizeEndpoint(origin) != origin) ||
+        aliases.any((origin) => BoardApi.normalizeEndpoint(origin) != origin) ||
         mac.isNotEmpty && normalizeMac(mac) == null) {
       throw const FormatException('Invalid saved device');
     }
@@ -95,7 +96,7 @@ String randomIdentifier() => List.generate(
 ).join();
 
 class DeviceRegistry {
-  static const key = 'pakar.devices';
+  static const key = '$storagePrefix.devices';
   static const vault = FlutterSecureStorage();
   Future<List<SavedDevice>> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -130,7 +131,7 @@ class DeviceRegistry {
       );
     }
     if (password != null) {
-      await vault.write(key: 'pakar.device.${device.id}', value: password);
+      await vault.write(key: '$storagePrefix.device.${device.id}', value: password);
     }
     if (i < 0) {
       list.add(device);
@@ -148,7 +149,7 @@ class DeviceRegistry {
   }
 
   Future<String?> password(SavedDevice device) =>
-      vault.read(key: 'pakar.device.${device.id}');
+      vault.read(key: '$storagePrefix.device.${device.id}');
   Future<void> remove(SavedDevice device) async {
     final list = await load();
     list.removeWhere((d) => d.id == device.id);
@@ -159,6 +160,6 @@ class DeviceRegistry {
     )) {
       throw StateError('Device was not removed');
     }
-    await vault.delete(key: 'pakar.device.${device.id}');
+    await vault.delete(key: '$storagePrefix.device.${device.id}');
   }
 }

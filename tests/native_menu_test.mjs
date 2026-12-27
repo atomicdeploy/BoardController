@@ -8,10 +8,10 @@ const source = read('desktop/src/ui/menu.rs');
 const helper = source.slice(source.indexOf('pub fn top_menu_button<R>'), source.indexOf('#[cfg(test)]'))
   .trim().replace(/^pub /, '').replace(/\s+/g, '');
 assert.equal(createHash('sha256').update(helper).digest('hex'),
-  '4fe943c0efa5b88bd612e61ccb0e2277f9861461f4ca433b12523d38a0b70a2b',
+  '7cf2bfc462fc41f961145926561f771020c6c2ce1bc642f379c53083070032fd',
   'actual donor helper must match after application ID/visibility/whitespace adaptation');
 const shell = read('desktop/src/ui/shell.rs');
-const menu = shell.split('egui::Panel::top("pakar-menu")')[1]
+const menu = shell.split('egui::Panel::top("board-menu")')[1]
   .split('ui.with_layout(egui::Layout::right_to_left')[0];
 assert.equal((menu.match(/menu::top_menu_button\(/g) || []).length, 4);
 assert.equal((menu.match(/\.shortcut_text\(/g) || []).length, 6);

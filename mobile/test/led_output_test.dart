@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/output_panel.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/output_panel.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 

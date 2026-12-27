@@ -1,4 +1,4 @@
-//! Pealayer WindowsQuickAction contract with PakarController launch actions.
+//! Pealayer WindowsQuickAction contract with BoardController launch actions.
 #![allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WindowsQuickAction {
@@ -50,13 +50,13 @@ pub const WINDOWS_QUICK_ACTIONS: [WindowsQuickAction; 8] = [
         icon_glyph: egui_phosphor::regular::TABS,
     },
     WindowsQuickAction {
-        title: "About PakarController",
+        title: "About BoardController",
         arguments: "--about",
         icon_resource_id: 104,
         icon_glyph: egui_phosphor::regular::INFO,
     },
     WindowsQuickAction {
-        title: "Exit PakarController",
+        title: "Exit BoardController",
         arguments: "--quit",
         icon_resource_id: 105,
         icon_glyph: egui_phosphor::regular::SIGN_OUT,

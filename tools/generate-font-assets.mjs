@@ -21,7 +21,7 @@ await sync('firmware/esp/src/FontAssets.h',header);
 let installArtwork='#pragma once\n#include <Arduino.h>\n';
 for(const [i,role] of ['keys','table'].entries()){
  const png=await readFile(new URL('assets/branding/'+role+'-256.png',root));
- installArtwork+=(i?'#else\n':'#if PAKAR_GAME_MODE == 2\n')+'static const uint8_t kWebAppPng[] PROGMEM={'+[...png].join(',')+'};\n';
+ installArtwork+=(i?'#else\n':'#if BOARD_GAME_MODE == 2\n')+'static const uint8_t kWebAppPng[] PROGMEM={'+[...png].join(',')+'};\n';
 }
 await sync('firmware/esp/src/WebInstallArtwork.h',installArtwork+'#endif\n');
 await sync('mobile/assets/fonts/Vazirmatn-Regular.ttf',font);
@@ -70,7 +70,7 @@ for(const[key,value]of Object.entries(controllerCopy)){
   dictionary[key]=value;
 }
 const dictionaryBegin='// BEGIN SHARED PERSIAN DICTIONARY',dictionaryEnd='// END SHARED PERSIAN DICTIONARY';
-js=js.slice(0,js.indexOf(dictionaryBegin)+dictionaryBegin.length)+'\nconst PAKAR_FA='+JSON.stringify(dictionary)+';\n'+js.slice(js.indexOf(dictionaryEnd));
+js=js.slice(0,js.indexOf(dictionaryBegin)+dictionaryBegin.length)+'\nconst BOARD_FA='+JSON.stringify(dictionary)+';\n'+js.slice(js.indexOf(dictionaryEnd));
 await sync('assets/web/localization.js',js);
 const begin='// BEGIN SHARED LOCALIZATION',end='// END SHARED LOCALIZATION';
 assert.equal(web.split(begin).length,2);assert.equal(web.split(end).length,2);

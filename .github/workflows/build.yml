@@ -1,6 +1,6 @@
 # Adapted from Pealayer CI/CD (MIT); see docs/licenses/Pealayer-MIT.txt.
 name: "🚀 Build · Test · Release"
-run-name: "🚀 PakarController · ${{ github.ref_name }} · ${{ github.event_name }}"
+run-name: "🚀 BoardController · ${{ github.ref_name }} · ${{ github.event_name }}"
 
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify pinned upstream controller opcode source
-        run: node interfaces/controller-wire/consumer.mjs --pakar --check --upstream
+        run: node interfaces/controller-wire/consumer.mjs --board --check --upstream
       - uses: arduino/setup-arduino-cli@81d310742121c928ea9c8bbd407b4217b432ae02 # v2
       - name: Install pinned host-test headers only (no board SDKs)
         shell: pwsh
@@ -157,7 +157,7 @@ jobs:
         run: |
           if run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty'); then
             if [[ -n "$run" ]]; then
-              if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name PakarController-resources --dir build/resource-baseline; then
+              if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name BoardController-resources --dir build/resource-baseline; then
                 echo 'No retained resource baseline available; absolute budgets still enforced.'
               fi
             fi
@@ -175,13 +175,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: PakarController-resources
+          name: BoardController-resources
           path: build/resource-report.json
           retention-days: 90
           if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: PakarController-firmware
+          name: BoardController-firmware
           retention-days: 7
           if-no-files-found: error
           path: |
@@ -221,15 +221,15 @@ jobs:
       - name: Test and build the mpv-free Windows client
         env:
           # Actual Pealayer CI isolation/backtrace policy; no user config access.
-          PAKAR_CONFIG_FILE: ${{ runner.temp }}/pakar-tests.json
+          BOARD_CONFIG_FILE: ${{ runner.temp }}/board-tests.json
           RUST_BACKTRACE: '1'
         run: node tools/ci-checks.mjs desktop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: PakarController-Windows
+          name: BoardController-Windows
           retention-days: 7
           if-no-files-found: error
-          path: desktop/target/release/pakarcontroller.exe
+          path: desktop/target/release/boardcontroller.exe
 
   android-preview:
     name: "🤖 Android · Preview"
@@ -263,7 +263,7 @@ jobs:
         run: flutter build apk --release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: PakarController-Android-preview
+          name: BoardController-Android-preview
           retention-days: 7
           if-no-files-found: error
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
@@ -271,7 +271,7 @@ jobs:
   release:
     name: "✨ Draft release · Attested packages"
     needs: [lint, quality, firmware, windows-desktop, android-preview]
-    if: github.repository == 'atomicdeploy/PakarController' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+    if: github.repository == 'atomicdeploy/BoardController' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -287,15 +287,15 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: PakarController-firmware
+          name: BoardController-firmware
           path: release-incoming/firmware
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: PakarController-Windows
+          name: BoardController-Windows
           path: release-incoming/windows
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: PakarController-Android-preview
+          name: BoardController-Android-preview
           path: release-incoming/android
       - name: Package matched board pairs and source provenance
         env:
@@ -325,10 +325,10 @@ jobs:
       - name: Create draft prerelease; never flash hardware
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$RELEASE_TAG" release-assets/*.* --title "PakarController $RELEASE_TAG" --notes-file release-assets/RELEASE-NOTES.md --target "$GITHUB_SHA" --draft --prerelease
+        run: gh release create "$RELEASE_TAG" release-assets/*.* --title "BoardController $RELEASE_TAG" --notes-file release-assets/RELEASE-NOTES.md --target "$GITHUB_SHA" --draft --prerelease
 
   complete:
-    name: "🚦 PakarController · Complete"
+    name: "🚦 BoardController · Complete"
     if: always()
     needs: [lint, tooling, quality, firmware, windows-desktop, android-preview, release]
     runs-on: ubuntu-24.04
@@ -348,7 +348,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo '# PakarController build verification'; echo
+            echo '# BoardController build verification'; echo
             echo '| Stage | Result |'; echo '|---|---|'
             echo "| Workflow syntax | $LINT |"
             echo "| Windows / Linux / macOS script plans | $TOOLING |"

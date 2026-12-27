@@ -1,6 +1,6 @@
 # Adapted from Pealayer .github/workflows/codeql.yml (MIT).
 name: "🛡️ Security · CodeQL"
-run-name: "🛡️ PakarController · ${{ github.ref_name }}"
+run-name: "🛡️ BoardController · ${{ github.ref_name }}"
 on:
   push:
     branches: [main]
@@ -49,7 +49,7 @@ jobs:
           RESULT: ${{ needs.analyze.result }}
         run: |
           {
-            echo '## PakarController security analysis'
+            echo '## BoardController security analysis'
             echo "Actions and JavaScript result: $RESULT"
             echo 'Rust and AVR/ESP C++ are not covered by this CodeQL configuration. Physical safety is a separate gate.'
           } >> "$GITHUB_STEP_SUMMARY"

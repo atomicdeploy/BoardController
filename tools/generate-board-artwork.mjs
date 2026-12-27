@@ -8,7 +8,7 @@ async function put(path,value){const url=new URL(path,root);let old;try{old=awai
 const icons={};
 for(const role of ['table','keys']){
  const path=`assets/branding/${role}.png.base64`;
- if(!check){const require=createRequire(import.meta.url);const sharp=require(process.env.PAKAR_SHARP_MODULE||'sharp');
+ if(!check){const require=createRequire(import.meta.url);const sharp=require(process.env.BOARD_SHARP_MODULE||'sharp');
   const svg=await readFile(new URL(`assets/branding/${role}.svg`,root));
   for(const size of [24,256]) await put(`assets/branding/${role}-${size}.png`,await sharp(svg).resize(size,size).png().toBuffer());
   const png=await sharp(svg).resize(64,64).png({palette:true,colours:64}).toBuffer();

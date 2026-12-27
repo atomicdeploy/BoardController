@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-namespace PakarS3::SshPolicy {
+namespace BoardS3::SshPolicy {
 constexpr uint32_t handshakeMs=15000,loginMs=30000,idleMs=1800000,drainMs=30000;
 constexpr size_t packetBytes=128;
 constexpr unsigned inputBudget=64;

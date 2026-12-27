@@ -73,7 +73,7 @@ int main(){
     assert(!BoardCore::CloudCommand::Guard::readOnly(command));
   fragmentStackBoundary();
   fs::FS filesystem;assert(cloudConfig.begin(filesystem));
-  assert(cloudConfig.setMqtt(true,false,"broker.local",1883,"","","pakar",true));
+  assert(cloudConfig.setMqtt(true,false,"broker.local",1883,"","","board",true));
   assert(cloudConfig.setWebSocket(true,false,"cloud.local",80,"/ws","",true));
   assert(cloudConfig.setTelemetrySeconds(3600)); // First snapshot must not wait an hour.
   cloudServices.begin("ledboard",handler,status,full,board,boot);
@@ -159,7 +159,7 @@ int main(){
   assert(ws.connectAttempts==previousWs&&!ws.isConnected());
   cloudServices.suspend();service(true,true,4000,false,false);
   assert(mqtt.connectAttempts==previousMqtt&&ws.connectAttempts==previousWs);
-  assert(mqtt.packets.back().topic=="pakar/ledboard/availability"&&mqtt.packets.back().payload=="offline"&&mqtt.packets.back().retained);
+  assert(mqtt.packets.back().topic=="board/ledboard/availability"&&mqtt.packets.back().payload=="offline"&&mqtt.packets.back().retained);
   service(true,true,12000,true,false);
   assert(mqtt.connectAttempts==previousMqtt+1&&ws.connectAttempts==previousWs+1);
   // A short stream is closed, never finished/replayed over the damaged session.
@@ -178,11 +178,11 @@ int main(){
   auto disconnects=mqtt.disconnects;
   cloudServices.renameDevice("renamed");
   assert(mqtt.disconnects==disconnects+1);
-  assert(mqtt.packets.back().topic=="pakar/ledboard/availability"&&mqtt.packets.back().payload=="offline");
+  assert(mqtt.packets.back().topic=="board/ledboard/availability"&&mqtt.packets.back().payload=="offline");
   service(true,true,highUptime+1000,true,false);assert(mqtt.connected());
   assert(cloudConfig.setMqtt(true,false,"broker.local",1883,"","","changed",false));
   cloudServices.applyConfiguration();
-  assert(mqtt.packets.back().topic=="pakar/renamed/availability"&&mqtt.packets.back().payload=="offline");
+  assert(mqtt.packets.back().topic=="board/renamed/availability"&&mqtt.packets.back().payload=="offline");
   service(true,true,highUptime+2000,true,false);assert(mqtt.connected());
   service(false,true,highUptime+3000,false,false);
   assert(mqtt.packets.back().topic=="changed/renamed/availability"&&mqtt.packets.back().payload=="offline");
@@ -224,7 +224,7 @@ int main(){
   mqtt.connectDurationMs=0;service(true,true,wrapComplete+10000U,true,false);
   assert(cloudServices.mqttConnectionStats().attempts==wrapAttempts+1);
 #if defined(ESP32)
-  assert(cloudConfig.setMqtt(true,true,"broker.local",8883,"","","pakar",true));
+  assert(cloudConfig.setMqtt(true,true,"broker.local",8883,"","","board",true));
   assert(cloudConfig.setWebSocket(false,false,"cloud.local",80,"/ws","",true));
   cloudServices.applyConfiguration();mqtt.connectResult=false;mqtt.connectDurationMs=321;
   cloudTestFreeReads=cloudTestLargestReads=0;
@@ -249,10 +249,10 @@ int main(){
   service(true,true,83000,true,false);
   assert(cloudServices.lastError()=="MQTT connect failed, state 4"&&WiFiClientSecure::errorReads==authReads);
   mqtt.failedState=-2;
-  assert(cloudConfig.setMqtt(true,false,"broker.local",1883,"","","pakar",true));
+  assert(cloudConfig.setMqtt(true,false,"broker.local",1883,"","","board",true));
   cloudServices.applyConfiguration();service(true,true,84000,true,false);
   assert(cloudServices.lastError()=="MQTT connect failed, state -2"&&WiFiClientSecure::errorReads==authReads);
-  assert(cloudConfig.setMqtt(true,true,"broker.local",8883,"","","pakar",true));
+  assert(cloudConfig.setMqtt(true,true,"broker.local",8883,"","","board",true));
   assert(cloudConfig.setWebSocket(true,false,"cloud.local",80,"/ws","",true));
   cloudServices.applyConfiguration();mqtt.connectResult=true;mqtt.connectDurationMs=0;
   service(true,true,100000,true,false);

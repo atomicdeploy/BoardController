@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/connection_preferences.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/connection_preferences.dart';
 
 import 'dart:convert';
 
@@ -23,7 +23,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'connection_method': 'network'});
     final prefs = await SharedPreferences.getInstance();
     final settings = ConnectionPreferences(prefs, secrets: TestSecrets());
-    final api = PakarApi()..connectionMethod = ConnectionMethod.usb;
+    final api = BoardApi()..connectionMethod = ConnectionMethod.usb;
     addTearDown(api.close);
     await settings.restore(api);
     expect(api.connectionMethod, ConnectionMethod.usb);
@@ -44,7 +44,7 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
     final settings = ConnectionPreferences(prefs, secrets: TestSecrets());
-    final api = PakarApi();
+    final api = BoardApi();
     addTearDown(api.close);
     await settings.restore(api);
     expect(api.networkRecovery, route);
@@ -60,7 +60,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final settings = ConnectionPreferences(prefs, secrets: TestSecrets());
-      final api = PakarApi();
+      final api = BoardApi();
       addTearDown(api.close);
       await settings.restore(api);
       expect(api.commandHttpFallback, true);
@@ -81,7 +81,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final secrets = TestSecrets()..fail = true;
     final settings = ConnectionPreferences(prefs, secrets: secrets);
-    final api = PakarApi();
+    final api = BoardApi();
     await expectLater(settings.restore(api), throwsStateError);
     expect(prefs.getString('password'), 'fixture-password');
     secrets.fail = false;
@@ -112,7 +112,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance(),
         secrets = TestSecrets();
     final settings = ConnectionPreferences(prefs, secrets: secrets),
-        api = PakarApi();
+        api = BoardApi();
     await settings.restore(api);
     expect(api.password, '');
     await settings.save('ledboard.local', '', '');

@@ -12,8 +12,27 @@ function normalizeBrowserAppearance(value){
     custom_accent_color:/^#[0-9a-f]{6}$/i.test(v.custom_accent_color??'')?v.custom_accent_color:null
   };
 }
+// Recover only same-origin display preferences and public workspace drafts.
+// Require the original application ID and storage prefix to agree, keep every
+// board separate, and never replace settings already saved under the new name.
+function migrateBoardPreferences(storage){
+  const keys=Object.keys(storage);
+  const workspaces=keys.map(key=>/^([a-z]{3,9})-workspace:atomicdeploy\.\1controller:([a-z0-9_-]{1,64})$/.exec(key))
+    .filter(match=>match&&match[1]!=='board');
+  const prefixes=new Set(workspaces.map(match=>match[1]));
+  if(prefixes.size!==1)return;
+  const [prefix]=prefixes;
+  const copy=(from,to)=>{
+    const value=storage.getItem(from);
+    if(value!==null&&storage.getItem(to)===null)storage.setItem(to,value);
+  };
+  for(const [key,,id] of workspaces)copy(key,'board-workspace:atomicdeploy.boardcontroller:'+id);
+  for(const suffix of ['appearance','locale','direction','haptics','table','stream','panels','web-workspace-preferences'])
+    copy(prefix+'-'+suffix,'board-'+suffix);
+}
+try{migrateBoardPreferences(localStorage)}catch{/* Restricted storage must not block startup. */}
 let browserAppearance=appearanceDefaults;
-try{browserAppearance=normalizeBrowserAppearance(JSON.parse(localStorage.getItem('pakar-appearance')||'null'))}catch{}
+try{browserAppearance=normalizeBrowserAppearance(JSON.parse(localStorage.getItem('board-appearance')||'null'))}catch{}
 let appearanceMedia=null,stopAppearanceController=null;
 function browserPrefersLight(){
   try{return globalThis.matchMedia?.('(prefers-color-scheme: light)').matches===true}catch{return false}
@@ -45,9 +64,9 @@ function startBrowserAppearanceController(){
   let stopped=false;
   const onChange=()=>{if(!stopped&&browserAppearance.theme==='system')applyBrowserAppearance()};
   const onStorage=event=>{
-    if(stopped||!['pakar-appearance',null].includes(event.key))return;
+    if(stopped||!['board-appearance',null].includes(event.key))return;
     try{
-      const encoded=event.key===null?localStorage.getItem('pakar-appearance'):event.newValue;
+      const encoded=event.key===null?localStorage.getItem('board-appearance'):event.newValue;
       browserAppearance=normalizeBrowserAppearance(JSON.parse(encoded||'null'));
       applyBrowserAppearance();
     }catch{} // Malformed/unavailable storage never breaks the running session.
@@ -66,10 +85,10 @@ function startBrowserAppearanceController(){
   return stop;
 }
 // Adapt theme-init's locale pre-paint without translating peer names or title.
-// Pakar's existing primary-browser-language rule and explicit direction win.
+// Board's existing primary-browser-language rule and explicit direction win.
 function applyPrepaintLocale(){
   let language='system',direction='auto';
-  try{language=localStorage.getItem('pakar-locale')||language;direction=localStorage.getItem('pakar-direction')||direction}catch{}
+  try{language=localStorage.getItem('board-locale')||language;direction=localStorage.getItem('board-direction')||direction}catch{}
   if(!['system','en','fa'].includes(language))language='system';
   if(!['auto','ltr','rtl'].includes(direction))direction='auto';
   const resolved=language==='system'

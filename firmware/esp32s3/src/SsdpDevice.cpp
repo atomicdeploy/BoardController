@@ -7,7 +7,7 @@
 #include <firmware/esp/src/BoardIconAsset.h>
 
 #include <new>
-namespace PakarS3 {
+namespace BoardS3 {
 
 SsdpDevice::SsdpDevice() :
 	m_server(0),
@@ -540,7 +540,7 @@ IPAddress SsdpDevice::interfaceForRemote(IPAddress remote) const {
 void SsdpDevice::refreshConfigId() {
 	const char* fields[]={"relative-icon-description",m_deviceType,m_friendlyName,m_serialNumber,
 		m_modelName,m_modelNumber,m_modelURL,m_manufacturer,m_manufacturerURL,m_uuid,m_presentationURL,kBoardIconEtag};
-	m_configId=PakarDiscovery::configId(fields,sizeof(fields)/sizeof(*fields));
+	m_configId=BoardDiscovery::configId(fields,sizeof(fields)/sizeof(*fields));
 }
 
 void SsdpDevice::schema(Print &client) const {
@@ -551,7 +551,7 @@ void SsdpDevice::schema(Print &client) const {
 		"Access-Control-Allow-Origin: *\r\n"
 		"\r\n"
 	));
-	PakarDiscovery::description(client,{m_deviceType,m_friendlyName,m_manufacturer,m_manufacturerURL,
+	BoardDiscovery::description(client,{m_deviceType,m_friendlyName,m_manufacturer,m_manufacturerURL,
 		m_modelName,m_modelNumber,m_modelURL,m_serialNumber,m_uuid,m_presentationURL,
 		kBoardIconWidth,kBoardIconHeight,kBoardIconDepth,m_configId});
 }
@@ -783,4 +783,4 @@ void SsdpDevice::setInterval(uint32_t interval) {
 	m_interval = interval;
 }
 
-} // namespace PakarS3
+} // namespace BoardS3

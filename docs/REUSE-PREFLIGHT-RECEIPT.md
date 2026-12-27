@@ -1,5 +1,22 @@
 # Donor-first preflight receipt
 
+## BoardController rename, issue 65
+
+The shared registry comes from PCController commit db0823ce. Its protected-base
+comparison checks the prior namespace and all published values. The physical
+AVR rejects the additional virtual-only key operation. The identity and
+repository-governance lookups retain their pending parity work. Eleven historic
+PCController inventory paths follow the renamed files, with the original Git
+blob IDs recorded alongside unchanged source hashes. The native menu import
+changed only its local state ID. The SDK excerpt changed one attribution comment.
+
+The Windows packaging fixture originally lacked the Unix zip command.
+The existing archive staging and verification steps now use 7-Zip on Windows.
+The protocol fixture uses the pinned ArduinoJson 7.4.3 headers. Source checks,
+package fixtures and build plans do not establish device or installed-client
+acceptance. See [installation identity](INSTALLATION-IDENTITY.md) for the
+separate activation and rollback requirements.
+
 ## Standalone peer exchange candidate, 2026-11-07
 
 Issue58 separates boards, Android apps and native apps as peers without an
@@ -189,7 +206,7 @@ Generic compact peer artwork still resolves by role rather than masking it.
 An initial lookup used a nonexistent branding concern; consult the existing
 application-identity route instead. The concurrent Pealayer owner's new tracked
 paths required a selective inventory refresh before consultation; new rows
-remain unreviewed, not accepted omissions. The existing Pakar PR43 Windows
+remain unreviewed, not accepted omissions. The existing Board PR43 Windows
 WebSocket-bootstrap test failure is separate from this icon/HEX work; its
 507-passing/one-failing run is not called all-green. No production runtime,
 pin/cache configuration or hardware state is changed in this pass.
@@ -214,15 +231,15 @@ pass after the explicit reviewed-pin preservation and changed-target rebinding.
 ## Canonical opcode ownership and namespace admission, 2026-10-30 (#41 / PC#702)
 
 Read the actual complete PCController contract generator and canonical registry,
-Pakar Protocol.h and active client routing slices, PC UART/Go dispatch boundaries,
+Board Protocol.h and active client routing slices, PC UART/Go dispatch boundaries,
 and Pealayer's complete native/compact decoder source. Reuse the donor generator
 as the shared portable source rather than create another hand-maintained table.
-Native opcodes remain byte-stable; Pakar's existing published assignments become
+Native opcodes remain byte-stable; Board's existing published assignments become
 an explicit second namespace in that same canonical source. Consumer source pins,
 generated C++/Rust/Dart and generated Go names prevent independent numeric drift.
 
 PC UART's advisory marker acceptance was an actual cross-namespace hazard:
-Pakar0x11 audio could reach PWM. PC firmware and Go now reject every foreign
+Board0x11 audio could reach PWM. PC firmware and Go now reject every foreign
 fixed marker; the actual C++ test exercises all255 and recovery to a valid frame.
 Pealayer's native decoder receives the same gate and generated command constants.
 Unknown operations inside the admitted namespace retain Unsupported semantics.
@@ -238,7 +255,7 @@ is still independent evidence. No production board, settings or runtime changed.
 
 The immutable four-file source pin was subsequently verified through authenticated
 GitHub API byte reads, with no downloaded code executed. Flutter analysis and14 USB
-tests pass; Pealayer's actual protocol suite passes11. Pakar's two compiled native
+tests pass; Pealayer's actual protocol suite passes11. Board's two compiled native
 namespace/response-coverage tests pass. Name/access provisioners now reuse the
 shared bounded serial owner rather than their duplicate decoders/loose ACK checks.
 Actual mock provisioning/RX tests pass without opening a serial device.
@@ -251,7 +268,7 @@ privacy assertions remain and the scoped demand tests pass; the earlier aborted
 large wrapper is not retroactively certified complete. Generated-symbol source
 guards were updated without removing the actual wire/rejection/no-replay tests.
 
-The broader compiled Pakar USB filter also passes all 49 tests, covering actual
+The broader compiled Board USB filter also passes all 49 tests, covering actual
 serial actor, correlated responses, settings, snapshots and subscriptions. The
 transport-convergence donor consultation passes with zero stale mapped sources.
 The Pealayer inventory was refreshed after publishing its canonical imports;
@@ -270,7 +287,7 @@ nonzero-exit rejection and the existing plan assertions unchanged.
 
 Read current repository instructions, transport and merge-readiness documents;
 consult avr-convergence and exact donor-audit Project/ProtocolCodec.h mappings.
-Read complete PC/Pakar C++ CRC/COBS primitives and current Go COBS, plus concrete
+Read complete PC/Board C++ CRC/COBS primitives and current Go COBS, plus concrete
 UART/header, UDP packet, Rust/Dart USB and Pealayer decoder slices. The latter
 are slice review, not whole-file donor certification. Added a transport-convergence
 index route so previously unindexed host UDP/framing sources remain visible.
@@ -296,7 +313,7 @@ installed apps, LAN loss/timing and hardware acceptance remain separate.
 
 PC checkpoint f2b1b3ff is pushed in PR703: stable-path Go native/UDP tests pass,
 canonical CMake firmware_protocol_codec_unit passes, and both MCU inventory
-tests pass without a toolchain invocation. Pakar's canonical Rust test passes
+tests pass without a toolchain invocation. Board's canonical Rust test passes
 shared_cobs_vectors; canonical mobile analysis reports no issues and all13 USB
 transport tests pass. The shared fixture SHA256 is81683deafa749b231e483d2b75e4c45cae2a3262cab014ad0a20c74a82b31694.
 The larger protocol wrapper passed its framing/renderer/storage/programming
@@ -308,7 +325,7 @@ Repository reconciliation is not complete: the initial refresh found ten PC
 PRs (before this new PR), including failing host/source checks on699, an unstable
 692, blocked688 and several active drafts; Pealayer has seven, including unstable
 drafts216/212. Owner worktrees are clean and preserved, along with22 PC and three
-Pealayer stashes. They are not discarded or blindly merged. Pakar40's stale route
+Pealayer stashes. They are not discarded or blindly merged. Board40's stale route
 gate is repaired; its final full CI is still independent from this transport pass.
 
 The full protocol wrapper's later isolated LLDP build then failed to find
@@ -336,7 +353,7 @@ shell, ignore entry, stash deletion or source/history loss was used.
 After that binding repair the complete canonical `node tools/ci-checks.mjs quality`
 runner exited0. The still-running runner was observed by its exact PID/command
 and its retained process handle reported the exit code; it was not rerun merely
-because earlier console output had scrolled away. Full paginated Pakar records
+because earlier console output had scrolled away. Full paginated Board records
 were refreshed with the existing auditor, and PR40/42 bodies and empty review/
 thread sets were read. PR40 merged normally as d5008bd after all exact-head checks
 passed; PR42 was retargeted to main. PC703's complete conversation is also empty
@@ -470,7 +487,7 @@ unchanged. The image is a build candidate, not encrypted/live SSH acceptance.
 ## PortableShell component consolidation, 2026-10-28 (issue #29)
 
 Read portable-shell, device-shell, terminal-ui and donor-audit mappings; read the
-complete live Pakar TelnetShell/PortableShellCore/ShellTui and bindings/tests at
+complete live Board TelnetShell/PortableShellCore/ShellTui and bindings/tests at
 b09650e3, and the canonical PortableShell C core. Upstreamed the reusable event
 editor, Telnet and snapshot/action view as bounded components, retaining all
 product dispatch/authentication and USB/SSH/transfer owners here. Source pin and
@@ -501,7 +518,7 @@ fixture reproduced the collision: a valid palette was treated as damaged host
 presentation storage, and a persistent host save could overwrite its bytes.
 Reconsulted games-streaming and pixel-group-layout; reread the actual PCController
 Project/SettingsStore.h/.cpp, including explicit EEPROM-region overlap assertions,
-validated load and unchanged-write ownership, plus both Pakar stores in full.
+validated load and unchanged-write ownership, plus both Board stores in full.
 
 Host layers now use distinct `/host-presentation.json` and staging paths, keeping
 the existing validated close/readback/rename implementation. There is no guessed
@@ -617,7 +634,7 @@ Read the complete actual PCController Android DiscoveryChannel.kt, verified
 original-byte SHA256 b4b829b34dfd99d1cadcd05b4d15b23e1277d6d8ffa82090f2abfd4843d48c5c.
 Its main-loop callback ownership and close-time cleanup inform HostWifiChannel;
 the donor contains no Wi-Fi join implementation. Android consent/network binding
-and Windows Native Wi-Fi profile calls are new OS adapters. Existing Pakar shared
+and Windows Native Wi-Fi profile calls are new OS adapters. Existing Board shared
 dialog/dropdown controls retain their fixed geometry. Re-read the touched device
 picker and native connection-modal sections; unrelated transport/authentication,
 workspace, firmware and document-picker behavior stays unchanged.
@@ -733,7 +750,7 @@ Its device-file download supports HEAD/ranges/date metadata but uses shared
 PU transfer state and serial-pumping callback loops. Those loops are not copied
 into public flash-asset serving or the isolated managed-file namespace.
 
-Pakar now shares one static service across seven exact public asset routes:
+Board now shares one static service across seven exact public asset routes:
 bounded ACK-safe flash snapshots, GET/HEAD, byte-derived strong ETags with weak
 If-None-Match matching, bodyless 304, revalidation, MIME/nosniff and explicit
 Accept-Encoding handling/Vary. Compressed-only page/font return 406 when gzip
@@ -982,7 +999,7 @@ before mutation: one branch, no stashes/worktrees beyond this checkout. Preserve
 all source in a623944 on handoff-consolidation / PR24; private outputs, firmware
 backups and Wi-Fi profiles remain untouched locally and are now ignored.
 The localhost8118 route failed; authorized SOCKS10808 restored actual GitHub
-read/fetch/push. Full paginated Pakar conversations were refreshed; dependency
+read/fetch/push. Full paginated Board conversations were refreshed; dependency
 PR21/22/23 had no comments, reviews or threads. Their diffs and release notes
 are reviewed separately; failed checks are not bypassed. Copilot reviewer
 requests were rejected (not a repository collaborator), not completed reviews.
@@ -1033,7 +1050,7 @@ recovery. This does not undo the earlier successfully published checkpoint.
 
 Using the previously authorized local HTTP proxy, verified prior comments then
 successfully published the circle, rule-window and pixel-tool persistence
-checkpoint: https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6405340227.
+checkpoint: https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6405340227.
 This resolves only the historical GitHub-comment publication blocker below.
 It does not publish the mixed source as a commit or deploy it to any board/app.
 Local ledger generation and focused tests/builds passed; expanded browser input,
@@ -1269,7 +1286,7 @@ reboot. The original updater's 64 KiB readback timed out; no firmware upload
 was repeated. The new read-only verifier checked all 2,279,280 running bytes
 using 140 bounded 16 KiB ranges with zero transport retries in 73.213 seconds.
 SHA256/MD5 match, selected/running slot 3407872 is VALID, and the same-board
-WebSocket snapshot completed in 98 ms. Receipt: outputs/PakarController/
+WebSocket snapshot completed in 98 ms. Receipt: outputs/BoardController/
 pixel-groups-running-image.json. Boot: 0a23bebe91f1b4c033bb637e21e9f94e.
 The verifier reuses existing peer, download-integrity and updater owners;
 23 mocked cases pass. It never writes firmware or an additional binary copy.
@@ -1312,7 +1329,7 @@ preview was sent for the visual inspection. The page is ready for David's test;
 this does not claim human acceptance or a physical preview-duration soak.
 
 David explicitly authorized discarding desktop drafts and replacing the exact
-ASUS PakarController process. Native release SHA256
+ASUS BoardController process. Native release SHA256
 `96844a47b27a568259bcba810caeab74f55d92174a1e1950611ee14134fb2048`
 passed the canonical release/stage/probe path and replaced only PID5592 after
 preserving its executable and saved profile. New PID23444/session2 reports ready
@@ -1337,7 +1354,7 @@ readback timed out; no write was replayed. Independent 140-range16 KiB readback
 verified the full image in78.187 seconds with zero retries and59 ms WebSocket
 status. Running/selected slot65536 is VALID; boot
 `ccfc1af16026c1e43132da93bcf53041`. Receipt:
-`outputs/PakarController/pixel-events-running-image.json`. Correction revision31,
+`outputs/BoardController/pixel-events-running-image.json`. Correction revision31,
 rules, all group counts/starts, saved assignments and RMT backend survived.
 Whole group JSON differs only in its expected boot identity after reboot.
 
@@ -1452,12 +1469,12 @@ preview ownership and semantic scene changes. It is registered in the existing
 CI quality phase. This test does not contact a device or replace the live receipt.
 
 The scoped checklist is recorded at
-https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6402359405.
+https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6402359405.
 Use that exact comment ID for follow-up; issue #2 remains open.
 
 ## Preserve the compact Flutter footer on phone and tablet
 
-Compared the actual previous Pakar NavigationBar before a7d69ce with the complete
+Compared the actual previous Board NavigationBar before a7d69ce with the complete
 canonical PCController mobile/lib/unified/workspace_chrome.dart, unchanged SHA256
 f00ed672c1f72f1a66fb65cff1cfe0a89dea5f7b6222f154db00a7c52c2e1a82.
 The reduced footer keeps that original Material design when labels and touch
@@ -1597,7 +1614,7 @@ Mobile specialist reread mobile/lib/bridge.dart and hostbridge/lifecycle.go;
 firmware specialist reread PU850 LocalLib/AsyncWebServer.cpp/.h completely.
 Their actual code supplies bounded typed events, exact receipt correlation,
 generation retirement and no replay. The donor fixed ContractID/product payload
-is replaced by Pakar's existing living packet, not copied as another API selector.
+is replaced by Board's existing living packet, not copied as another API selector.
 The authoritative ledger now routes and binds the new event source and affected
 native/mobile/Internet relay proof files; other unread donors remain pending.
 
@@ -1670,7 +1687,7 @@ WebAccess::bindSocket -> onWebSocketEvent -> AsyncWebSocket::_newClient.
 The installed SDK transfers request->clientRelease() before WS_EVT_CONNECT;
 dereferencing request->client() there is invalid. Consulted network-cloud and
 the exact PU850 LocalLib/AsyncWebServer.cpp donor, read through EOF; its connect
-handler correctly uses client->remoteIP(). Pakar now passes that live socket
+handler correctly uses client->remoteIP(). Board now passes that live socket
 address to admission while keeping request metadata/auth checks. The actual
 WebAccess fixture models the released request client and retains address/version.
 The first flash read at460800 was corrupt; a bounded115200 read completed with
@@ -1680,14 +1697,14 @@ their own receipts before this incident is considered recovered.
 
 ## Release reconciliation: browser fixture and live inventory
 
-Fresh GitHub enumeration found zero open Pakar PRs and only main locally/remotely;
+Fresh GitHub enumeration found zero open Board PRs and only main locally/remotely;
 no unique local commits, stashes or extra worktrees were discarded. Complete
 conversation enumeration was refreshed, with new bodies still pending review.
 Exact-head CI39216691834 failed in browser_console_test: the actual WebSocket
 handler now calls setUiText, but its isolated VM omitted the localization owner.
 Consulted error-management/web-presentation and the exact RayanLamp test path,
 reread browser-console.ts and browser-console.test.ts through EOF, and loaded
-the real Pakar rayanlamp/localization modules instead of adding a no-op stub.
+the real Board rayanlamp/localization modules instead of adding a no-op stub.
 English/Persian/language-switch and reconnect-label assertions pass alongside
 all existing incident, redaction, owner and no-replay assertions. Rebound only
 this reviewed test's four existing hashes; no production behavior was changed
@@ -1958,7 +1975,7 @@ without a specialist route; overall 292/4697 complete, 4405 pending, 233 gaps.
 
 Actual Go download/resume/range/all-hash/part/commit source and unchanged-file
 guard are ported into tools/download-firmware.mjs, its guarded PowerShell wrapper
-and existing pakar dispatcher. Default is a no-contact plan. Explicit operation
+and existing board dispatcher. Default is a no-contact plan. Explicit operation
 reads same-peer running firmware into a new backup; existing backup is never
 replaced. Partial/full length, all advertised hash metadata, full MD5/SHA256,
 same board/boot/TCP address, final status, release admission, changed partial,
@@ -2085,7 +2102,7 @@ effect cadence and audible 590 ms verification remain live hardware gates.
 `XS/40LED.ino.new` received complete semantic coverage using that fully read
 base plus its complete two-hunk no-index diff; no unchanged region or changed
 line was skipped. Its disabled 74HC165 scan/direct-button remap is an explicit
-hardware-profile choice in Pakar rather than a shared-loop comment. Its
+hardware-profile choice in Board rather than a shared-loop comment. Its
 suppressed zero-value notices are replaced by authoritative winner-zero and
 reset-revision events, and reset audio is semantic/idempotent: ready-to-ready
 retries repair state without replaying a cue. The newly connected four-box
@@ -2339,7 +2356,7 @@ Read the complete actual PCController mobile/lib/discovery.dart and
 Tools/Controller/internal/lanresolver/resolver.go at b0111ae0; original hashes
 fc37b663... and8dec2b65... match the existing source ledger. Consulted the
 mobile-network slice and exhaustive exact discovery-file mapping. The donor
-retains exact probe endpoints; Pakar's added identity coalescing incorrectly let
+retains exact probe endpoints; Board's added identity coalescing incorrectly let
 Connect choose the first merged alias, ignoring a saved AP/STA/Ethernet origin.
 
 Keep one board identity, but retain exact IP/scheme/port routes and current-sweep
@@ -2452,7 +2469,7 @@ support floor0.2.8, so the previously shipped0.2.7 builds are actually distingui
 No exact-build adapters or numbered routes were added. PCController's actual
 complete discovery_metadata.go supplies the existing bounded nonsecret,
 push-fed metadata discipline; RayanLamp's complete api.ts supplies the existing
-HTTP identity/fence/error wrapper. Release-range admission itself is a new Pakar
+HTTP identity/fence/error wrapper. Release-range admission itself is a new Board
 requirement, not a claim that either donor already enforced it. The missing
 generic `http` lookup was routed as `peer-identity` in the SAME capability index.
 
@@ -2675,7 +2692,7 @@ open. No broad suite/CI wait or long soak substitutes for those gates.
 ## Native Windows identity and console correction
 
 Confirmed the missed import from actual Pealayer5a6961ce: its complete six-line
-src/main.rs declares the Windows GUI subsystem, whereas Pakar's entrypoint did
+src/main.rs declares the Windows GUI subsystem, whereas Board's entrypoint did
 not. The previous installed local executable really has PE subsystem3 and
 CompanyName=Digitalogic; this was not merely a screenshot or naming assumption.
 Read the complete152-line6485-byte src/diagnostics.rs and actual process-control
@@ -2683,7 +2700,7 @@ child-spawn policy. Import GUI subsystem and fallible stdout/stderr writers;
 keep updater CREATE_NO_WINDOW, explicit existing-terminal-only CLI/TUI attachment,
 inherited pipe/file handles and buffered TUI output. No console is allocated.
 
-One PakarController constant now supplies native resources, initial GUI name,
+One BoardController constant now supplies native resources, initial GUI name,
 AppUserModelID and Jump List; install the shell identity before the first HWND.
 The new windows-startup route reaches previously unrouted main.rs, diagnostics,
 startup and process_control. Required reviewed entrypoint/output slices gate
@@ -2694,7 +2711,7 @@ Guarded final release and five focused native tests pass. Real PE/resources,
 redirected help/version/helper stderr, invalid-PE/console/wrong-brand rejection,
 loopback TUI rejection and remote CLI/no-replay fixtures pass. No broad local
 suite, firmware/APK build, SDK clean or board command was run for this fix.
-Actual isolated GUI PID205048/session1 had title PakarController · No board
+Actual isolated GUI PID205048/session1 had title BoardController · No board
 connected; an independent Windows AttachConsole probe returned INVALID_HANDLE6,
 confirming no attached console. Protected settings and fixture profile remained
 byte-identical. Internal capture did not complete; actual imported Win32 fallback
@@ -2709,7 +2726,7 @@ or unexpectedly launched. Its settings stayed byte-identical.
 ASUS localhost:8022 initially reset SSH, then returned with the trusted identity.
 Actual same-session draft/pending-operation checks passed, old PID15928 exited
 through IPC, and the verified existing production task launched PID20976/session1.
-All four native resource fields equal PakarController and the independent
+All four native resource fields equal BoardController and the independent
 same-session console probe returned detached:6. Settings stayed byte-identical;
 old executable and settings rollback remain. A real egui1920x991 framebuffer
 was retrieved and visually inspected; SHA256
@@ -2847,7 +2864,7 @@ compact requested row reserves its height, avoiding expiry-induced layout jumps.
 Focused semantic/AVR presentation/inactivity and both TM bus variants passed.
 Native panel3/raw-segment2 and Flutter panel3/real WS2 fixtures passed; Flutter
 analyzer clean. The first real S3 compile exposed Effect/Network name collisions
-with existing protocol/SDK owners; explicit PakarPanel qualification fixes them,
+with existing protocol/SDK owners; explicit BoardPanel qualification fixes them,
 and the same cached profile now builds. No dependency changes or clean rebuild.
 S3 image2045120bytes SHA f513b4fe4adc18874b9fce6735a179120adfac68e49dbe3bb766013f0d061202;
 AVR application32168/32384bytes, SRAM1477/2048 (571bytes stack/local budget),
@@ -3119,7 +3136,7 @@ EEPROM/fuse write, sound or PBX call occurred in this mobile slice.
 
 ASUS transfer completed through the trusted8022 tunnel; checksum and length were
 verified before promoting the pending APK to
-C:\Users\David\Documents\PakarController\staging\PakarController.apk.
+C:\Users\David\Documents\BoardController\staging\BoardController.apk.
 Actual host DAVID-ASUS readback matches the same57,346,153 bytes and
 a60d7f968276d81ca3bd792ba9ad8911d6463ab635491f27d41846e7ff06b6fe SHA256.
 Its existing Android rollback is preserved. This is staged, installed=false;
@@ -3608,7 +3625,7 @@ protocols, and actual ASUS interactive owner IPC confirms USB selected/online.
 ## Operational Flutter pixel diagnostics
 
 Reread canonical PCController Project/AddressableLeds.cpp and .h at recorded
-43417181/a28009e6 hashes, peripheral-availability.ts, and Pakar's actual native
+43417181/a28009e6 hashes, peripheral-availability.ts, and Board's actual native
 diagnostic/frame path. Retain the donor clear/stage/show transaction on the ESP;
 do not copy AVR timing/registers or its100-pixel limit. The prior Flutter path
 required a live socket, separately switched modes, sent two unacknowledged raw
@@ -3741,7 +3758,7 @@ and organization guide; its mapped source hash remains unchanged. Same ledger
 rows now bind the native full-record editor, transaction and tests. No new
 whole-donor completion certification or incompatible donor EEPROM layout copy.
 
-Device Settings / AVR & inputs now offers all supported saved Pakar fields with
+Device Settings / AVR & inputs now offers all supported saved Board fields with
 explicit draft/save, validation, conflict/readback and pending-close ownership.
 Both selected USB and fenced HTTP use the same GET/SET/GET transaction. Fresh
 baseline disagreement refuses SET; exact ACK and persistent full readback are
@@ -3844,7 +3861,7 @@ service/dialplan change. Prepared separate RMT/GPIO visual prompts with
 1=stable/correct,2=flicker,3=wrong mapping,4=no output, for use after deployment.
 Private task-local PBX query adapter/prompts are outside shipping source.
 
-Tracking: https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6246618912.
+Tracking: https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6246618912.
 Source remains the preserved uncommitted worktree based on2dc319fb; no release,
 complete CI or physical flicker-fix claim. Both exact-image deployments, pixel
 readbacks and driver-specific PBX/DTMF visual acceptance remain open.
@@ -3908,7 +3925,7 @@ Actual warm-cache SDK builds pass, source versions0.2.7:
 - Native Release build passed (3m13s, existing seven warnings), executable
   26200064 bytes, SHA256
   8561faf3a8970aa83c72452bf7a75389122cb18d8f5e668cbead95a52b896037.
-  CLI-only --version probe returned PakarController 0.2.7 with exit code 0.
+  CLI-only --version probe returned BoardController 0.2.7 with exit code 0.
   It was not launched/replaced as a GUI or accepted visually.
 
 ASUS SSHlocalhost:8022 refuses. No board write, phone install, audible cue,
@@ -3928,8 +3945,8 @@ The separate23-file mapping test still rejects pre-existing Protocol/EepromLayou
 PcLedContract target drift; did not blindly refresh it. Existing PU route-audit
 drift also remains. Full-project quality is not certified by focused audio passes.
 
-GitHub tracking: [implementation and focused proof](https://github.com/atomicdeploy/PakarController/issues/6#issuecomment-6246432940)
-and [final candidate identities and deployment hold](https://github.com/atomicdeploy/PakarController/issues/6#issuecomment-6246468378).
+GitHub tracking: [implementation and focused proof](https://github.com/atomicdeploy/BoardController/issues/6#issuecomment-6246432940)
+and [final candidate identities and deployment hold](https://github.com/atomicdeploy/BoardController/issues/6#issuecomment-6246468378).
 Issue #6 remains open for actual paired-board/phone acoustic acceptance and the
 native/Web host-speaker consumers; no production checklist was closed.
 
@@ -3947,7 +3964,7 @@ existing canonical comparison ledger; no second source inventory was created.
 Imported/adapted actual PU logger/sanitizer/exit categories, HashSet component
 selection, Write-Step/Assert-Executable/Invoke-Native/scoped directory/elapsed
 helpers, registry-index check/apply flow and staged artifact/deployment concepts.
-Root Windows/Bash build/upgrade aliases and pakar.cmd/pakar.sh now share one
+Root Windows/Bash build/upgrade aliases and board.cmd/board.sh now share one
 Node owner and existing reviewed PowerShell build/update policies. No default
 clean, SDK/npm installation, beep, debug artifacts, host-config reset or flash.
 See docs/SCRIPT-TOOLING.md for commands, activation/platform limits and concrete
@@ -4012,9 +4029,9 @@ do not sweep unrelated app/firmware work into a tooling commit. Watch/resume/
 verified CLI backup/export, full donor case/native-package parity, actual OS CI
 execution and physical acceptance remain open in #11/#2.
 Source/fixture checkpoint recorded on GitHub:
-https://github.com/atomicdeploy/PakarController/issues/11#issuecomment-6246254783
+https://github.com/atomicdeploy/BoardController/issues/11#issuecomment-6246254783
 and master pointer:
-https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6246257339 .
+https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6246257339 .
 Remaining diagnostic checks (comparison negatives, versions0.2.7, donor routing,
 storage dispatch/hygiene, crate boundary, README artwork and governance) passed.
 This does not change the full-quality PU route audit failure above.
@@ -4024,7 +4041,7 @@ This does not change the full-quality PU route audit failure above.
 Reconsulted remote-ota, updates-telemetry and tm1637-display, then exact donor
 audit rows. Read actual PU850 AsyncOTA.h/.cpp and FirmwareTransfer.h/.cpp through
 EOF, canonical PCController docs/UPDATE-PROGRESS.md through EOF and the existing
-Pakar AVR FrontPanel.h/.cpp. Original-byte SHA matches the recorded PU updater
+Board AVR FrontPanel.h/.cpp. Original-byte SHA matches the recorded PU updater
 and PC progress document. Reused measured stage counters/unknown progress and
 explicit completion, not PU-specific UART callbacks or watchdog disabling.
 
@@ -4311,7 +4328,7 @@ ESP/app images, rollback, settings, unknown edits and donor trees remain untouch
 
 Read the installed Arduino-ESP32 3.3.12 NetworkManager/WiFi startup implementation:
 the global default is generated as chip target plus MAC suffix, and mode() copies
-it into the new station netif. Pakar applied setHostname after mode(), leaving
+it into the new station netif. Board applied setHostname after mode(), leaving
 DHCP with the SDK name. Reviewed ASA0002E WiFi_Setup and onValueUpdate HostName
 slices: saved identity is applied before enabling interfaces and reused by
 discovery. Shared NetworkConfig now restores that order, applies/checks the
@@ -4352,7 +4369,7 @@ was updated from obsolete per-cell progress wording to the actual current atomic
 batch readback message, retaining the exact Persian assertion.
 
 Native Check and Release passed using the canonical warm release cache. Staging
-PakarController.exe is checksum-verified and CLI-probed, SHA256:
+BoardController.exe is checksum-verified and CLI-probed, SHA256:
 bac4c656aa1633c3464c93656388dbe8620d2b691a1c203c482d2e945a632361.
 Production executable, rollback and settings were not replaced.
 S3 firmware compilation passed with the existing buffered UART, 16 MB flash,
@@ -4402,14 +4419,14 @@ diff checks pass; no SDK build, dependency installation or powered test occurred
 Read the referenced Merge PCController PRs for Pealayer chat, including its
 actual ISP/UART reply, rather than inferring from its title. ISP pins agree:
 MOSI11, MISO13, SCK12, RESET-control10 through a voltage-safe external driver.
-Its conventional TX17/RX18 differed from Pakar's provisional RX17/TX18 defaults.
+Its conventional TX17/RX18 differed from Board's provisional RX17/TX18 defaults.
 Both are routable, but mixed code/wiring would fail communication. Standardized
-Pakar's defaults and migration table to TX17 -> AVR D0/RXD and AVR D1/TXD -> RX18.
+Board's defaults and migration table to TX17 -> AVR D0/RXD and AVR D1/TXD -> RX18.
 The old chat answer/table is superseded; no AVR peripheral assignments changed.
 
 Consulted uart-flow-control and literal donor-audit; fully reread actual current
 PCController Project/UartProtocol.h, SHA287a95a65a9b9655e64a15ece051bc792a06564b648a1b53eed4f373c564e458,
-and actual Pakar BoardPins/AvrUart. Existing frame/hardware UART behavior is
+and actual Controller BoardPins/AvrUart. Existing frame/hardware UART behavior is
 unchanged. Official Arduino-ESP32 begin() documentation confirms RX-before-TX
 argument order. Added a lightweight S3 source-wiring guard to existing CI; changed
 CI target proof hash after rereviewing the added command and unchanged fail-closed
@@ -4480,7 +4497,7 @@ audio consumers/optional bridge note forwarding remain open in issue #2.
 ## Web streaming pacing
 
 Started from clean 5b54e4d; Build38154906733 and CodeQL38154906685 passed.
-No open Pakar PR or new completed Copilot review. ASUS1022 refused and
+No open Board PR or new completed Copilot review. ASUS1022 refused and
 ledboard.local did not resolve. Preserved live native process/settings/rollback.
 Consulted all 77 games-streaming rows and exact donor-audit rows; the two
 PCController status-frame-batcher files were unrouted and not yet compared.
@@ -4503,13 +4520,13 @@ scheduler gate passed. New board-mirroring paths remain unreviewed; current owne
 dirty work was hashed, never edited or called committed source. Totals4282/106
 manual/4176 pending/73 gaps. English/Persian live stream receipts are fixture-tested.
 Production executable and preferences hashes are unchanged. Initial GUI PID58400
-was absent at final check, with no Pakar process found; this turn did not terminate,
+was absent at final check, with no Board process found; this turn did not terminate,
 replace or launch it. Do not present preserved executable bytes as a running GUI.
 
 ## Web board/boot adoption
 
 Started from clean b3e9d19 with Build38150481947 and CodeQL38150481964 green;
-no open Pakar PR or new completed Copilot review. ASUS1022 remains refused and
+no open Board PR or new completed Copilot review. ASUS1022 remains refused and
 ledboard.local unresolved. Current GUI/settings/rollback are preserved.
 Consulted web-presentation, exact RayanLamp api.ts and peer-binding ownership.
 api.ts and api.test.ts were reread through EOF; live source hashes match inventory.
@@ -4543,7 +4560,7 @@ these fixture results.
 ## HTTP board/boot fence continuation
 
 Started from clean pushed d450866; Build38147533498 and CodeQL38147533441
-both succeeded, no open Pakar PR or new Copilot review was observed. ASUS
+both succeeded, no open Board PR or new Copilot review was observed. ASUS
 localhost1022 refused and ledboard.local did not resolve; no physical write.
 
 Consulted donor-audit/device-context; session.go lookup caught PC inventory
@@ -4705,7 +4722,7 @@ key/transition/menu/tone test import remains pending. No production-complete cla
 PR14 and PR15 merged normally; only main remains on GitHub and locally. Read all
 their current diff/conversation/review-thread pages. Copilot requests are posted;
 no completed review is claimed. PR15's stale workflow target hashes were rebound
-only after rereading complete actual Pealayer CI/CD and CodeQL and Pakar workflows.
+only after rereading complete actual Pealayer CI/CD and CodeQL and Board workflows.
 Repository governance and comparison Check passed, without a protection bypass.
 
 Read Pealayer REVIEW-COMMENT-AUDIT.md completely and adapted its actual procedure
@@ -4713,11 +4730,11 @@ into tools/audit-github-conversations.mjs: every issue/PR/review/thread/comment 
 incomplete-response rejection, one stable ignored snapshot, unchanged-write skip,
 separate hash-bound manual scope, and no closed-to-resolved promotion. First complete
 792-record collection contains 142 Pealayer and 634 PCController records plus 16
-Pakar records. All four unresolved donor thread bodies read; only five complete
+Board records. All four unresolved donor thread bodies read; only five complete
 donor issue records and those two comment scopes are marked reviewed. The rest
 are pending. Rayan has no verified GitHub repo; asked for URL, read its live chat
 and retained filesystem donor. Did not mutate other projects or their comments.
-Final Pakar-only refresh includes security issue17: 17 Pakar records, 793 total.
+Final Board-only refresh includes security issue17: 17 Board records, 793 total.
 Donor snapshots were retained rather than downloaded again; manual review scope
 remains five complete donor records and two review-comment scopes.
 
@@ -4846,7 +4863,7 @@ four actual files through EOF and verify source bytes. api.test.ts is a full rea
 not a completed import: authenticated host/config/hotkey/audio/registration tests
 remain pending their adapted implementations. App.tsx lifecycle slice was read
 as context only, not certified. Three exact new comparisons bind imported
-subcontracts, not whole-file feature parity. Readback-before-open uses Pakar's
+subcontracts, not whole-file feature parity. Readback-before-open uses Board's
 cookie-authorized status GET, not the donor Go /app/session CSRF mutation.
 
 Import actual exponential base 500 ms, cap 10 s, 0.8..1.2 jitter, failed preparation
@@ -5046,7 +5063,7 @@ scripts/run-windows.ps1 and complete .github/workflows/ci-cd.yml; live hashes ma
 Locked egui/elegance registry code was inspected for active theme, menu IDs and
 next-pass font installation. No donor/dependency change or new whole-file review.
 Pealayer actually runs all native tests with --test-threads=1 because process-wide
-application state is shared. Pakar omitted this; --jobs only limits compilation.
+application state is shared. Board omitted this; --jobs only limits compilation.
 config::live is process-wide and preference tests mutate it, so concurrent tests
 can race. This does not yet prove the cause of all three failures or the abort.
 
@@ -5359,7 +5376,7 @@ due indentation; inspected actual JSON before rebinding eight changed targets.
 The source-comparison gate correctly rejected moving donor hashes; complete
 rereads and named omissions replaced stale equivalence, not blind hash updates.
 Browser viewport override was reset and owned simulated tab/fixture closed.
-Final inspected Wi-Fi image is outputs/PakarController/web-parity/settings-wifi.png.
+Final inspected Wi-Fi image is outputs/BoardController/web-parity/settings-wifi.png.
 
 ## Front-panel WebSocket/USB dropdown continuation
 
@@ -5409,7 +5426,7 @@ New C++ tests compile actual APP macros for Table, non-Table and custom app.
 Rust source parses as edition 2024; unit tests/USB write ACK/readback/CLI/native
 tray remain unexecuted because donor-gated build Test refuses 13.49 GiB canonical
 cache against 8 GiB policy. Read actual donor scripts/storage-hygiene.ps1 and
-Pakar storage report after this block; no prune, policy bypass, duplicate Cargo
+Board storage report after this block; no prune, policy bypass, duplicate Cargo
 cache, SDK removal, native build/stage or running-app replacement occurred.
 Existing production PID 62448 was freshly observed, not attributed this source.
 
@@ -5424,7 +5441,7 @@ corrected from exact source. Invalid rg glob/guessed cli/stub/workflow/muda path
 were resolved from inventories; no skipped functionality was justified by them.
 
 Computer-use skill selected read-only browser verification of the actual embedded
-Web served by a visibly SIMULATED controller fixture. Verified Pakar Keys header,
+Web served by a visibly SIMULATED controller fixture. Verified Board Keys header,
 Keypad controller title, application descriptor, separately populated full-width
 board-name/hostname fields and real artwork. Saved/inspected no-overwrite images;
 identity-settings.png is final alignment, identity-controller.png preserves the
@@ -5482,7 +5499,7 @@ Executed locally:
 - Live build-storage lookup with Gate and RequireLive: ten matching files,
   all live hashes match refreshed inventory, four pending comparisons and five
   reviewed gaps remain visible. Consultation does not certify them complete.
-- Imported Process helper runs existing Pakar --help successfully. Optional stage
+- Imported Process helper runs existing Board --help successfully. Optional stage
   -Probe on identical current artifact returns Changed=false/Written=false.
 - Build storage plans/parser tests, reuse/ledger comparison adversarial tests,
   screenshot source guards and version checks pass. No compiler or firmware
@@ -5529,7 +5546,7 @@ Actual recovery source consulted fully in this follow-up:
 - Pealayer scripts/check-crate-boundary.mjs: adapted into
   tools/check-crate-boundary.mjs, not merely copied into a plan. Its actual
   module ownership/thin executable/resource guards now execute before native
-  builds and in CI. The original assumes a library; Pakar detects optional
+  builds and in CI. The original assumes a library; Board detects optional
   lib.rs, applies shared ownership guards when present, and checks duplicate
   declarations/resources today. Exact source/target/test hashes and reasons
   replace this file's previous pending comparison in the same manifest.
@@ -5568,7 +5585,7 @@ script and all changed libmpv-windows, package-windows and hygiene sources throu
 EOF, then explicitly refreshed their individual source/mapping/test evidence.
 
 New actual imports: Get-DirectorySummary and Test-PealayerFileContentEqual
-(Pakar-named), called by read-only storage inventory and candidate staging.
+(Board-named), called by read-only storage inventory and candidate staging.
 Delete-destination-first copying is replaced by verified pending-copy/rename;
 mutable compiler output is not hardlinked. Cache-inside-checkout rejection needs
 an owned nonduplicating migration of the existing sole cache. Prune remains
@@ -5609,12 +5626,12 @@ performed for these imports; only the affected ESP compile was requested.
 Read full Pealayer src/ui/menu.rs and src/ui/mod.rs at 3d5f7ae. Read egui
 0.36.2 shortcut atoms/menu_style/Spacing dependency code; both apps share that
 version. Actual top_menu_button helper imported with only state ID/visibility
-changes. All six current Pakar accelerators now use the donor shortcut_text
+changes. All six current Board accelerators now use the donor shortcut_text
 idiom, not spaces in primary labels. Four root headings use active-menu hover
 switching. Three native regression tests cover actual painted right edges/weak
 colors, popup switching/closure/context isolation and production call sites.
 
-Height diagnosis is documented separately: Pakar minimum 28 / vertical spacing
+Height diagnosis is documented separately: Board minimum 28 / vertical spacing
 6 / font cap 13 versus Pealayer default minimum 18 / spacing 3 / font cap 12.
 Popup padding is overridden by egui, not the explanation for that difference.
 No documented requirement justified the divergence. Height/font/spacing/zoom
@@ -5645,7 +5662,7 @@ tinted a font glyph; Web hardcoded a diamond and omitted application favicon.
 Read all of actual Pealayer src/branding.rs, build.rs, assets/icons/README.md,
 HeaderBar.tsx and webPlatform.ts before adapting the resolver/image binding.
 Imported icon_data_from_bytes unchanged and actual seven-frame ICO conversion
-with its shell-derivative test adapted to Pakar's PNG-only decoder. One 740-byte
+with its shell-derivative test adapted to Board's PNG-only decoder. One 740-byte
 lossless PNG master preserves the verified existing native glyph pixels; native
 PE/window/tray/header/About and Web header/login/favicon/touch consume it.
 No per-surface recoloring, new drawing, donor build, compiler or icon disk cache.
@@ -6010,7 +6027,7 @@ guard was disabled, no unread comparison promoted, no blind retry/cleanup bypass
 Warm APK SHA256 8b01492724b48daf0d42ed3666f82144c6e7d6aa55d26614eabd25502f00f596;
 version 0.2.7, existing debug signing template, preview only. Prior preview hash
 4aabc188bdab5f984b064e17ec417f85e467436d8e08d0eb94eaf984fbbeb1b4 is retained at
-outputs/PakarController/mobile/PakarController-preview-previous.apk, not deleted.
+outputs/BoardController/mobile/BoardController-preview-previous.apk, not deleted.
 Mobile cache 1.021 to 1.027 GiB. No SDK/download/dependency upgrade, duplicate
 cache, unrelated native/firmware build, physical flash, running-app replacement
 or CI wait. Full omissions/acceptance and screenshots: MOBILE-SETTINGS.md.
@@ -6018,7 +6035,7 @@ or CI wait. Full omissions/acceptance and screenshots: MOBILE-SETTINGS.md.
 ## Mobile firmware / picker continuation
 
 Reconsulted updates-telemetry and exact exhaustive picker/helper rows. Fully read
-Pealayer ServerFilePicker.tsx and preferenceFiles.ts, native Pakar maintenance,
+Pealayer ServerFilePicker.tsx and preferenceFiles.ts, native Board maintenance,
 actual ESP routes/upload/RemoteFirmware JSON and Android MainActivity/manifest.
 Added specialist mobile-firmware routing and gate after the audit-only rows were
 identified. Actual .bin suffix logic is imported; SAF user-granted navigation
@@ -6064,7 +6081,7 @@ register branches. The CLI imports donor help/version formatting and early-exit
 contracts; saved hostname/user defaults are shared with GUI configuration.
 
 Unexpected staging failure: the original package probe invoked --help, which
-Pakar mistakenly treated as GUI startup. It timed out, and the surrounding shell
+Board mistakenly treated as GUI startup. It timed out, and the surrounding shell
 sequence failed to inspect the child staging exit code before using old staging
 bytes. Consequently the initial production replacement was NOT a latest-build
 deployment. No settings or older rollback files were removed. The mistakenly
@@ -6080,7 +6097,7 @@ SHA256 is 828d499745c93b580c0cc2b1096bef012017f9b2b280ddb4a04a5d348de5edeb.
 Actual bounded --help and --version probes both exited successfully without
 creating an app. Then verified current production and the existing rollback
 matched one another, verified no owner was running, copied a checksum-verified
-pending candidate and renamed only production/PakarController.exe. No extra
+pending candidate and renamed only production/BoardController.exe. No extra
 rollback rotation or package directory copy. Preferences were byte-identical
 before and after launch.
 
@@ -6088,7 +6105,7 @@ Live production PID 81396 reports version 0.2.7, single_instance=true,
 configured_endpoint=http://ledboard.local, no Preferences/settings write draft,
 and no acknowledged connected board. --version and --app-status secondary
 processes retained that one owner. Internal framebuffer capture completed for
-that exact production PID; outputs/PakarController/desktop-current-cli.png was
+that exact production PID; outputs/BoardController/desktop-current-cli.png was
 actually inspected. It truthfully hides table/peripheral/mode cards offline.
 It also exposes uncorrected caret glyph boxes, repeated disconnected transport
 errors and a Windows-shell initialization error. Those are useful native parity
@@ -6146,11 +6163,11 @@ file-comparison-evidence.json. Dynamic System accent and complete shared
 Preferences/menu/board adapters remain pending, not excluded business.
 
 Fresh GitHub enumeration fetched every body/comment/review/thread page for
-Pakar17, Pealayer143 and PCController634 records. Read eight additional full
+Board17, Pealayer143 and PCController634 records. Read eight additional full
 UI/state conversations and rechecked all four unresolved donor threads;
 seventeen complete-record and two partial-comment decisions are hash-bound.
 Collection of the other records is not semantic review or PR-diff acceptance.
-Pakar/PCController have zero open PRs; Pealayer #142 remains under its owner
+Board/PCController have zero open PRs; Pealayer #142 remains under its owner
 with conversation read but full diff/readiness not certified here.
 Current committed b6bd876 Windows/firmware/Android workflow and CodeQL both
 completed successfully. New uncommitted native imports are separate.
@@ -6188,7 +6205,7 @@ Five existing/unused-helper warnings are not claimed fixed.
 Reread the drifted Pealayer #142 body and all six comments; refreshed only its
 conversation decision hash. All seventeen reviewed-record and two comment-scope
 decisions now match the refreshed corpus; 775 records remain semantically pending.
-Pakar #3 current counts updated without marking runtime acceptance prematurely.
+Board #3 current counts updated without marking runtime acceptance prematurely.
 Fresh ASUS SSH1022 still refuses and ledboard.local still fails DNS.
 
 ## S3 flow-control lookup and provisional DevKit clarification
@@ -6388,7 +6405,7 @@ Final output Native-HTTP-Ownership.json records actual replacement/capture statu
 
 ## ISP GET ownership boundary
 
-Fresh c1517b2 Build and CodeQL both succeeded; Pakar open PR listing was empty.
+Fresh c1517b2 Build and CodeQL both succeeded; Board open PR listing was empty.
 ASUS localhost:1022 still refused SSH and ledboard.local did not resolve. Actual
 desktop PID79784 was left running unchanged; no draft, settings, rollback or
 physical firmware replacement occurred.
@@ -6430,7 +6447,7 @@ bounded safety adaptation is not complete donor parity or production acceptance.
 ## Cooperative Tasks and Prog reset ownership
 
 Fresh exact79c28571 Build38166374087 and CodeQL38166373952 both completed
-successfully. Pakar open PR listing was empty. SSHlocalhost:1022 refused and
+successfully. Board open PR listing was empty. SSHlocalhost:1022 refused and
 ledboard.local did not resolve; no board action or app replacement occurred.
 
 Consulted firmware-hardware and exact donor-audit Tasks rows, then fully read
@@ -6475,7 +6492,7 @@ Physical stress/reset/Prog acceptance and remaining production issue2 stay open.
 ## GUID-bound tray tooltip recovery
 
 Exact9ac741ab Build38170618852 and CodeQL38170618787 completed successfully;
-fresh Pakar PR listing is empty. ASUS SSH1022 refuses and ledboard.local is
+fresh Board PR listing is empty. ASUS SSH1022 refuses and ledboard.local is
 unresolved. Actual production PID79784 remains; current IPC reports Preferences
 closed/not dirty, mapping/settings closed and no pending settings/maintenance.
 
@@ -6524,7 +6541,7 @@ IO.GetFullPath/OrdinalIgnoreCase to both verified identities, rechecked current
 draft/pending state and gracefully quit PID79784; verified exit, no forced kill.
 Atomic File.Replace moved the staged payload to production and preserved old
 4440B2B24C622A5BF58B5C466369FB621F453870A2E5BCA1D567B0C4DF81E435 executable
-as PakarController.before-tray-recovery.exe. Saved preferences remain unchanged
+as BoardController.before-tray-recovery.exe. Saved preferences remain unchanged
 22F8AEED4BF0CEBC3116C670F681D90A3D1B1B833ECE3DE23A491D0D896A8711.
 Older rollback packages remain untouched; staging executable no longer exists.
 
@@ -6539,7 +6556,7 @@ Captured and visually inspected actual PID framebuffer1999x1453. Screenshot
 SHA256 B292582543B369A3E17972CA382D0AC9E610C705BC8C98C722A2E9C5DAAA9910:
 offline Events workspace shows separate HTTP DNS/timeout and repeated WebSocket
 DNS, no tray startup error or invented board cards. Small user-facing
-outputs/PakarController/Tray-Recovery.json records source/package/capture proof.
+outputs/BoardController/Tray-Recovery.json records source/package/capture proof.
 No simulated or screenshot observation is physical board acceptance. New CI
 remains asynchronous; production issue2 and visible shell gates stay open.
 
@@ -6612,7 +6629,7 @@ added to the existing PCController session.go ledger entry, not a second ledger.
 After the same-host safety addition, the final guarded analyze and complete
 80-test mobile suite passed. Final guarded release APK passed (55215657 bytes),
 SHA256 e11c9b392a9856f5fbd2d7d20c4cb97c5809bfdd1b4848a0fd1514ab0b6bb850;
-identical delivered outputs/PakarController/mobile/PakarController.apk verified.
+identical delivered outputs/BoardController/mobile/BoardController.apk verified.
 Package contains assets/flutter_assets/NOTICES.Z. This is debug-key-signed preview,
 not production signing or an installed phone test. Simulated screenshot86160bytes,
 SHA2566ad4ade13a464c4a29a92fc0818a04dc36604aaba373eee07f2feec50fd140b2,
@@ -6646,7 +6663,7 @@ Actual changed compared sources were fully reread rather than bulk-stamped:
 native dropdown/color-picker/icons, dialog/menu, i18n, branding, status-bar,
 Web appearance/i18n/Preferences/file-picker/header/browser-platform, Windows
 package script and workspace hygiene guidance. The status/front-panel agent
-completely reread dialog/menu and their actual Pakar targets; network and status
+completely reread dialog/menu and their actual Board targets; network and status
 agents completely reread the physical RGB status-bar donor. Existing source
 comparisons and target/test meanings survive. New generic behavior is explicitly
 pending, including density-aware controls, bounded diagnostic details, native
@@ -6713,7 +6730,7 @@ candidate/save/commit with staged secret retirement. Current reviewed main is
 Network agent's separate guarded native receipt: Check passed, 169 Rust tests
 passed with zero failures, Release passed from the single warm release cache,
 stage-desktop.ps1 -Probe passed and candidate --version reports0.2.7. Staged
-candidate outputs/PakarController/staging/PakarController.exe is25549312bytes,
+candidate outputs/BoardController/staging/BoardController.exe is25549312bytes,
 SHA2567666716054c1d3e5fabe38a8ca468e356e95a72af17d5f6eb13ff09e6fef8dc9.
 This is actual native build/test/stage evidence, not a production GUI replacement,
 live peer test, screenshot acceptance or physical board proof. The SDK build and
@@ -6883,7 +6900,7 @@ visible. It was not deployed and does not replace final quiet-S3 build evidence.
 After the preceding design review, root explicitly approved the new narrow
 firmware/esp32s3/src/PassiveAvrRx.h owner and pure production-helper test, not
 main/Protocol changes or hardware access. The adapter exists only for S3 quiet
-builds with PAKAR_AVR_LINK_ENABLED=0 and references spare Serial2/UART2. Its
+builds with BOARD_AVR_LINK_ENABLED=0 and references spare Serial2/UART2. Its
 constructor starts no driver/GPIO. Explicit begin accepts38400/115200 only;
 requires unowned RX/TX/flow-control assignments and GPIO17 input/output-disabled
 readback, disables optional RX pull before attachment, uses RX18/TX-1 only after
@@ -6957,7 +6974,7 @@ All PBX calls and unsolicited test audio remain stopped.
 Reviewed tools/build-firmware.ps1
 ee572248013c49c6cc2690c1256ac337ff581809ed2b46255007c52895400700:
 the new S3IspElectricalVerified switch is false by default, rejects every non-S3
-target before build setup, and adds PAKAR_S3_ISP_ELECTRICAL_VERIFIED=1 only when
+target before build setup, and adds BOARD_S3_ISP_ELECTRICAL_VERIFIED=1 only when
 explicitly requested in the S3 branch. The source macro still defaults to0 and
 the quiet passive adapter has not gained any reset or transmit operation.
 Actual Plan execution confirmed non-S3 rejection and both C/C++ recipe flags
@@ -7174,7 +7191,7 @@ the unresolved repeating welcome report still requires silence and causal
 diagnosis, not more actuation. Credentials were process-scoped and cleared.
 
 The original private evidence remains byte-preserved on ASUS staging and local
-outputs/PakarController/verification/S3-network-discovery-proof.json, SHA256
+outputs/BoardController/verification/S3-network-discovery-proof.json, SHA256
 e56d9ddb4ec253de0291e5271594cefb526226a8a7e815a30596e0a7c3725f3c.
 Its actual helper source was cf19bfd4568048f52a44ba5b547362aed14158e7e9046cc08a0cd851c6f5c465.
 Raw query/response datagrams are retained as Base64, filtered to the one resolved
@@ -7186,7 +7203,7 @@ board address10.252.139.27; this is actual LAN evidence, not a loopback fixture.
   and was corrected after reading the original wire proof. DNS-SD remains open.
 - Direct unicast SSDP M-SEARCH returned three actual root/basic/UUID responses,
   with interface-correct LOCATION http://10.252.139.27:80/description.xml and
-  PakarController0.2.7 identity. Multicast M-SEARCH yielded zero responses within
+  BoardController0.2.7 identity. Multicast M-SEARCH yielded zero responses within
   the bounded window; this is not full multicast-discovery acceptance.
 - A four-zero-byte MNDP query received one valid TLV reply: station MAC
   90:70:69:ea:c8:00, identity ledboard, ESP32-S3, version0.2.7, station address
@@ -7223,7 +7240,7 @@ Fully reread current Pealayer src/ui/preferences.rs through all2308 lines,
 SHA1fa2482a389fee84c79eef3d69ad8cc0ecb922c319fd222219af3e90d7e6f965,
 after consulting Preferences and exact donor-audit entries. The actual
 sync_external_appearance three-baseline merge is now adapted to the live
-connection owner, not merely copied as styling. Reviewed frozen Pakar Preferences
+connection owner, not merely copied as styling. Reviewed frozen Board Preferences
 c5356e250994432a76e9bc3533e482d3c9903dd5db73864c1479f5c7d1b81739:
 selected-method summary delegates to the canonical dialog only from a clean
 draft; incoming owner fields refresh config/saved/previewed together; unrelated
@@ -7336,7 +7353,7 @@ matches the installed SDK brownout enum, not AVR reset cause. Current AVR
 telemetry has no MCUSR field; welcome can also replay on game/key/mode/Prog
 actions without a CPU reboot. Donor ResetTelemetry's early capture/watchdog
 disable is useful pending work, but its EEPROM journal336..719 would overlap
-Pakar automation storage270..411 if transplanted unchanged. Actual AVR image,
+Board automation storage270..411 if transplanted unchanged. Actual AVR image,
 bootloader/fuses, ISP signature and verified recovery backup remain unproven.
 No firmware-cause diagnosis or working paired-programmer claim is made.
 
@@ -7588,7 +7605,7 @@ has a valid23332byte ELF/CRC record. The preserved matching eeffe49a fault ELF
 resolves the call chain through HTTPClient::setTimeout → openDownload → service.
 PC0 and the installed SDK source establish a dangling client on the transition
 from manifest to image: end() leaves _client set if already disconnected, but
-Pakar destroyed the socket before begin/setTimeout reused that pointer.
+Board destroyed the socket before begin/setTimeout reused that pointer.
 
 Read actual ESP32 HTTPClient begin/end/disconnect/connected/setTimeout/destructor
 and the corresponding ESP8266 ownership implementation. Keep the stopped client
@@ -7694,7 +7711,7 @@ No server configuration/service/account change. No Wi-Fi secrets in this ledger.
 
 After explicit cancellation of obsolete stages5/6, Internet job7 fetched this
 different image. Its observer lost a read late in transfer; no Fetch was replayed.
-The installed ASUS PakarController e63c1bb0... CLI independently observed exact
+The installed ASUS BoardController e63c1bb0... CLI independently observed exact
 Ready job/boot/manifest/image/length, then sent one explicit Apply and returned
 exit0 with prepare-phase acknowledgment. New boot13acc69e049a90569d631f1bc7950281
 reports Complete job7/expectedSHA, actual running_offset=boot_offset=65536 and
@@ -7749,7 +7766,7 @@ actual Puzzles LocalLib/WS2811.h/.cpp and verified original hashes39509602... /
 0f7fec78... against the ledger. Retain its255 brightness and TypicalLEDStrip
 correction; not its AVR D6/eleven-pixel buffer or BRG order. Independent channel/
 480-address/optical testing remains required, not a declared donor exclusion.
-Also fully read current PCController Tasks.h/.cpp and Pakar's existing adapted
+Also fully read current PCController Tasks.h/.cpp and Board's existing adapted
 Tasks: those loop-only cooperative callbacks cannot isolate seconds-long DNS/
 TLS work or synchronize an AsyncTCP producer; no duplicate scheduler was copied.
 
@@ -7842,7 +7859,7 @@ rebound reviewed changed targets only and retained every original donor hash.
 
 The user then explicitly requested reconnect and pixel/mapping fixes plus a
 red/blue swap. S3 wire encoding now defaults to BGR, configurable at build time
-with PAKAR_S3_LED_SWAP_RED_BLUE=0 for RGB. Logical API/effect/preview RGB values
+with BOARD_S3_LED_SWAP_RED_BLUE=0 for RGB. Logical API/effect/preview RGB values
 and per-logical-channel correction remain unchanged. Actual worker fixtures
 pass functional/timeout/stop-failure in both profiles. A rerun exposed a fixture
 race: its live flag could identify an already-completing frame rather than a
@@ -8100,7 +8117,7 @@ This is live protocol evidence, not confirmation of physical placement/color.
 The final UI adds readable semantic state circles when individual RGB is unknown;
 the user clarified logical11 is right/half below1. Native and mobile now interleave
 paired logical rows for presentation only; physical mapping and API IDs stay intact.
-Actual final framebuffer capture: outputs/PakarController/native-usb-ready.png.
+Actual final framebuffer capture: outputs/BoardController/native-usb-ready.png.
 The old browser shortcut was preserved in staging and replaced by a native shortcut.
 Settings, original executable and the working USB rollback remain preserved.
 
@@ -8147,7 +8164,7 @@ Neither new candidate is deployed: ASUS tunnel8022 alternated banner timeout/res
 then lost its listener/refused connections. The existing USB app remains the
 previous4c49835d candidate; the final rainbow retry was only IPC-accepted before
 confirmation became unavailable. Do not claim current optical effect success.
-The owned untriggered PakarControllerUsbControl task still holds that last explicit
+The owned untriggered BoardControllerUsbControl task still holds that last explicit
 rainbow-and-status action; inspect and reset to status-only before any blind start
 after reconnect. No automatic replay or new PBX call is authorized by this note.
 
@@ -8191,7 +8208,7 @@ visible colors, all480 pixels and the user's original logical mapping remain ope
 ### Explicit RMT-DMA run
 
 The user then requested rainbow using RMT and DMA. Added canonical wrapper option
-`-S3LedBackend rmt-dma`, passing PAKAR_S3_LED_USE_DMA=1 to the paired S3 build.
+`-S3LedBackend rmt-dma`, passing BOARD_S3_LED_USE_DMA=1 to the paired S3 build.
 Static remains the default; other targets reject this S3-specific selection.
 The same cache/output path is reused without clean. Added Plan assertions for
 the explicit flag/default/target restriction; that broader script suite is
@@ -8233,7 +8250,7 @@ prove completion of a fade or physical light output.
 Flutter adds Select all, Invert and Clear using the same normalized Find
 selection, transition choice and live AVR-advertised melody chooser. Snake is
 hidden across clients and excluded from the default firmware mode manifest;
-implementation remains behind PAKAR_SNAKE_ENABLED. Successful hostname addresses
+implementation remains behind BOARD_SNAKE_ENABLED. Successful hostname addresses
 survive reconnect/transport retirement; real lookup failure, not HTTP/auth errors,
 evicts a route. Missed discovery scans retain explicitly unverified records.
 Actual PCController lanresolver and netpolicy/proxy source/tests were read fully,
@@ -8266,11 +8283,11 @@ Comparison generation/Check and configured mobile-network gate pass. The broad
 firmware-hardware lookup has no acceptance gate configured and correctly refuses
 `-Gate`; it is routing, not a claim that all hardware donor parity is certified.
 
-Checksum-verified candidates in outputs/PakarController/staging:
+Checksum-verified candidates in outputs/BoardController/staging:
 
-- PakarController.exe:8f176ca8ad5d0c71ee2b4094125adf5681b7c630cdb5072101a70192cf138084.
-- PakarController.apk:1070e6c34ae6216ed010ef5da7bbab949c63a6cf5a4be85b248ba3b13860be19.
-- PakarController-esp32s3.bin:75f2b18280fc494d8a251d33bc691244f1669c555f68cde97950095f7eca4aef.
+- BoardController.exe:8f176ca8ad5d0c71ee2b4094125adf5681b7c630cdb5072101a70192cf138084.
+- BoardController.apk:1070e6c34ae6216ed010ef5da7bbab949c63a6cf5a4be85b248ba3b13860be19.
+- BoardController-esp32s3.bin:75f2b18280fc494d8a251d33bc691244f1669c555f68cde97950095f7eca4aef.
 
 These remain preserved-working-tree candidates, not clean-main/release promotion.
 ASUS SSH8022 refuses connections and ledboard.local is unavailable here; no
@@ -8363,11 +8380,11 @@ release, staged Wi-Fi-only replacement or a deployed board image. Native/mobile
 packages, settings, rollbacks and warm caches were preserved; no unrelated build.
 
 Office broker TLS certificate verification, operator MQTT authentication and
-ledboard status subscription pass. Only three Pakar telemetry/part ACL grants
+ledboard status subscription pass. Only three Board telemetry/part ACL grants
 were added after exact baseline hash comparison, isolated config parse validation
 and rollback preservation. Broker remains active after HUP. Active ACL SHA256:
 65efddef57a02bb6d5dfb584fcf34a8ea83fb4d948d86de2845098e250bd962f;
-rollback /etc/mosquitto/acl.pakar-standalone-rollback retains2991371e... .
+rollback /etc/mosquitto/acl.board-standalone-rollback retains2991371e... .
 Temporary validation config was hash-verified then removed; passwords unchanged.
 Mosquitto2.0.22 warns shared passwd/ACL ownership will need future migration;
 no unrelated ownership/service upgrade was performed.
@@ -8412,11 +8429,11 @@ Reviewed source SHA256 (UTF8-LF):
 - mobile/test/table_layout_test.dart:00e5e159745a24dd53771a7a65a004a25cb0d9185b9ecc42534f3521f40a6647.
 - mobile/lib/main.dart:2b4b39772724d58c38d51bc0e3ebf36e2711ea91ea06d33b1fc966bb128945f3.
 
-Simulated outputs/PakarController/mobile/table-stagger.png SHA256:
+Simulated outputs/BoardController/mobile/table-stagger.png SHA256:
 075205e9f984d2cb894a5e75cdbb07069f6da91973b0ed82ef28819c9cc4e408.
 Warm release-mode preview APK build passed in50seconds;55,494,457 bytes, SHA256:
 ba89236aa89dfe1409a19b5e9fc80daddee6d6748a591a43e9db6a946605c749.
-Updated only the owned stable staging/PakarController.apk after donor storage
+Updated only the owned stable staging/BoardController.apk after donor storage
 gate, exact previous/candidate hashes and verified pending-copy/rename. Existing
 production/rollback APKs, settings and warm caches remain untouched. This is a
 debug-signed working-tree preview, not a clean-head production release.
@@ -8429,7 +8446,7 @@ issue2 remain open. No AVR, audio, PBX, broker or firmware mutation this pass.
 
 Read the actual complete PCController mobile/lib/discovery.dart and
 mobile/lib/devices_page.dart, its complete discovery.go, the complete Pealayer
-PreferencesTab.tsx, current Pakar client/profile/NSD/XML/MNDP implementations and
+PreferencesTab.tsx, current Board client/profile/NSD/XML/MNDP implementations and
 affected fixtures. The existing ledger now maps both additional donor files,
 their concrete replaced contracts, exact target/test hashes and remaining live
 acceptance:145 comparisons,4528 pending and107 known parity gaps. This is not
@@ -8449,9 +8466,9 @@ dim while remaining manually selectable. Search, All/Available/Saved filtering,
 compact source/status badges and icon-labelled profile actions share one list.
 
 Adapted the donor's four-worker/deadline/source-pinned public verification to
-Pakar's actual description.xml and capability-bearing status, not host healthz.
-Generic HTTP/router MNDP records are filtered; MNDP must carry the actual Pakar
-model/MAC fields. DNS-SD restricts generic HTTP to the advertised Pakar app ID.
+Board's actual description.xml and capability-bearing status, not host healthz.
+Generic HTTP/router MNDP records are filtered; MNDP must carry the actual Board
+model/MAC fields. DNS-SD restricts generic HTTP to the advertised Board app ID.
 XML/status probes send no credentials, follow no redirects, cap response size
 and time, and never mutate. XML metadata verifies compatibility, NOT crypto
 identity or hardware presence; fresh hostname/capability/board/boot checks still
@@ -8484,14 +8501,14 @@ formatter-only changes to generated assets/settings were exactly reversed;
 canonical generator checks pass, no donor source was edited and no full suite
 or CI wait was introduced.
 
-Actual simulated captures under outputs/PakarController/mobile:
+Actual simulated captures under outputs/BoardController/mobile:
 - devices-phone.png SHA256:37d3de6e23f1fc5bd6eaea30a0b1f1c5d4f9748fcab60243aa0922110507a863.
 - bridge-workspace.png SHA256:5e7e2c060aea581116af4a75bc3f471955875bbc4081fda803d233c34da34bcd.
 
 Final warm release-mode APK build passed in40seconds after the additional
 DNS-SD alias regression. Preview55,723,909 bytes, SHA256:
 d624597060b2fb5094c454eea702da84b38dadfb68188c577de72ccf2815833d.
-Checksum-promoted once to the owned stable staging/PakarController.apk using
+Checksum-promoted once to the owned stable staging/BoardController.apk using
 the donor storage gate and verified pending-copy/rename, replacing only the old
 staging candidate. No extra archived APK, cache clean, SDK install or unrelated
 firmware/native build. Existing production/rollback/settings remain untouched.
@@ -8658,7 +8675,7 @@ partition table plus CRC-valid VALID OTA records selected0x340000; full prior
 New1903488-byte ESP image8bc0cd92dd00e8b78f5ce40187d549095859470f32d95ea372521b45a9f75558
 was written/verified; the same MAC returned with a new boot and80 USB mappings.
 AVR was not programmed. Private stage/flash/IPC receipts remain under the
-existing outputs/PakarController/verification and ASUS deploy directories.
+existing outputs/BoardController/verification and ASUS deploy directories.
 LAN/TLS/update reliability and the unrelated existing ESP8266 CI failure are
 not fixed or accepted by this USB checkpoint. Production issue2 remains open.
 
@@ -8862,7 +8879,7 @@ fictional completed soak. No scene, AVR, buzzer or settings rewrite was performe
 Consulted the actual PU850-ESP WiFi_Setup at unchanged75d5492a hash, the installed
 Arduino-ESP32 WiFiGeneric.cpp setSleep/getSleep and STA.cpp startup hook, plus
 Espressif's power-save latency documentation. S3 now explicitly requests awake
-Wi-Fi before/after startup, with opt-in PAKAR_S3_WIFI_MODEM_SLEEP and actual
+Wi-Fi before/after startup, with opt-in BOARD_S3_WIFI_MODEM_SLEEP and actual
 esp_wifi_get_ps status readback. This is an SDK adaptation of donor wake ownership,
 not a claim that power saving alone caused every observed network failure.
 ESP8266 behavior and persisted network layout are unchanged. Default/opt-in and
@@ -9093,7 +9110,7 @@ copy now names the missing board update, display frame or firmware job progress.
 Reread canonical PCController `mobile/lib/unified/transport.dart` through EOF,
 SHA256 `5263044d7abac3865b6dcc8887fa6c11ad9a1c89b8c4e2374ffcd3bcc72014c5`.
 Its generation-bound full-state acceptance and single-flight refresh are retained.
-Pakar previously joined a stalled background HTTP status read even after fresh
+Board previously joined a stalled background HTTP status read even after fresh
 same-boot WebSocket status arrived; the command could wait for a six-second read
 failure without dispatch. Command admission now accepts that fresh live status,
 retains the original two-second clock/identity/foreground/authorization gates,
@@ -9195,7 +9212,7 @@ command-admission real-loopback3, diagnostic transport6 (live-board probe skippe
 and diagnostic UI15 passed. Canonical maintenance APK0.2.8+20 built in52.8s with
 BoardProductionHold. apksigner verified debug-preview signer
 cb2620ad0c885fffd5e1ee7df0bbef8ff3262729e4e880888e9001fbbfb83e26;
-aapt verified package ir.digitalogic.pakar.pakarcontroller/code20/minSDK24.
+aapt verified package ir.digitalogic.boardcontroller/code20/minSDK24.
 APK60689161bytes/SHA2565148fcc293e0e30baf63c24083aefe917ae20c6c9385f72fd71aa4b3d0d20f3e
 is published in the existing office static Android candidate store under that
 content hash. Server-side full hash/size and HTTPS200/Content-Length/range support
@@ -9249,8 +9266,8 @@ human/physical command acceptance remain pending, not certified by the endpoint
 or package checks. No production board was contacted or changed.
 
 Publication completed from source ca50045f0d618dca146b127deb148b6d33719fbd:
-the canonical publisher registered Android build21 at the immutable /pakar/packages/
-4aff174e7f5ebfa5d59366b81fb4357ca20787628c9c66c9027f87e8822f22f3/PakarController.apk.
+the canonical publisher registered Android build21 at the immutable /board/packages/
+4aff174e7f5ebfa5d59366b81fb4357ca20787628c9c66c9027f87e8822f22f3/BoardController.apk.
 verify-client-service.mjs downloaded and hashed the full60754697bytes through
 actual public HTTPS and received the exact package/session-bound WSS offer.
 Presentation HTTPS/WSS verification passed independently. Public Windows artifact
@@ -9334,7 +9351,7 @@ RF reception, transmission, wiring or end-to-end client delivery.
 
 User requested another LED pin after GPIO4 remained white with both RMT/DMA and
 the static transmitter. The common DevKitC-1 GPIO47 (J3-17) mapping was reviewed
-against Espressif's pin table and Pakar's UART/ISP/W5500/LCD/reset/RGB ownership.
+against Espressif's pin table and Board's UART/ISP/W5500/LCD/reset/RGB ownership.
 The existing transmitter is retained; `-S3LedDataPin 47` selects only its output,
 with GPIO4 still the default. The application-only header preserves SDK cache
 flags. Driver telemetry now reports `data_gpio`.
@@ -9364,7 +9381,7 @@ The new ESP32-S3 first-wins build accepts a bounded initial key mask so a fresh
 four-box controller can boot with boxes one through four enabled instead of the
 nine-box default. The first focused storage test correctly stopped at its
 hash-bound Pealayer `scripts/run-windows.ps1` proof after the test file changed.
-Re-read `docs/REUSE-PREFLIGHT.md`, the complete donor runner and Pakar's complete
+Re-read `docs/REUSE-PREFLIGHT.md`, the complete donor runner and Board's complete
 `tools/build-desktop.ps1`; retained the donor's canonical locked-cache/explicit
 build-mode contract and added only plan-time assertions for game role, mask 15
 and the unique `keycontroller4` hostname. Updated the four exact proof hashes;
@@ -9373,14 +9390,14 @@ no build cache, compiler output, board firmware or deployed application changed.
 ## Puzzles shift-register review and first-wins latency
 
 Read the complete ControllerBoardMini/Puzzles LocalLib/ShiftRegisters.h/.cpp,
-Puzzles call sites, Pakar BoardPins.h, and both complete Pakar shift-register
+Puzzles call sites, Controller BoardPins.h, and both complete Board shift-register
 sources. The first attempted test patch failed because the expected tail had
 already gained virtual-input coverage; it made no change. Re-read the actual
 file and extended that existing fixture instead of overwriting it. The executable
 fixture now covers both game-role input orders, virtual inputs, invalid indices,
 active-low single/batch outputs and the exact shifted byte.
 
-The donor serviced the shared register every loop, while Pakar imposed a 5 ms
+The donor serviced the shared register every loop, while Board imposed a 5 ms
 interval. First-wins now uses a 1 ms interval before its existing debounce/UART
 path; the table role retains 5 ms. Source guards and both role fixtures pass.
 Added exact hash-bound comparisons for the two donor files: Puzzles pending
@@ -9510,7 +9527,7 @@ Both role renderer fixtures pass again, including requested flash boundaries,
 loser colors, disabled groups and non-restarting presentation on settings refresh.
 Full comparison report generation remains blocked by a pre-existing changed
 desktop/src/bridge_events.rs mapping; no blind whole-ledger refresh performed.
-Issue #2 checkpoint: https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6336793222
+Issue #2 checkpoint: https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6336793222
 
 Client/network deployment attempt: actual ASUS keycontroller was reachable by
 hostname, but old build23 Keys pixel preview was stale. Added explicit on-demand
@@ -9533,12 +9550,12 @@ or game-presentation. Current ASUS PID5416 remains old; final observation had
 network/WS offline despite board HTTP working, and stale pixel preview. No claim
 that the requested runtime repair is deployed or production accepted.
 
-Verified ASUS staged APK: staging/key-presentation/PakarController.apk,
+Verified ASUS staged APK: staging/key-presentation/BoardController.apk,
 61246653 bytes, SHA256 a932b71ad114b08b275a187e5fc97f87ed8dc4fe46fe809248e689a01abbc4e1.
 Verified staged ESP: esp32s3.ino.bin,2324336 bytes,
 SHA256 be34c0fec48b88f73ae7c25c0fdadc8b5f91087e9d9d276515b6e42062215a4d.
 Native staged release SHA256 3f507719c4e84bf72b275f656994d34e676703f3f0d1846f442db1178894ec56,
-31897088 bytes, also verified at office HTTPS /pakarcontroller/pakarcontroller-presentation.exe.
+31897088 bytes, also verified at office HTTPS /boardcontroller/boardcontroller-presentation.exe.
 ASUS and local ADB listed no authorized device. Android install/launch and actual
 client network command/live-pixel acceptance remain open; user action requested.
 
@@ -9640,7 +9657,7 @@ JSON endpoint), not a second HTTP server. Fragmented-body regression in
 web_access_fence_test.cpp and async queue tests passed. Corrected S3 build and
 OTA followed; full image readback SHA256 independently matched after the inline
 updater readback timed out. ASUS AP reassociation recovered post-reboot access.
-Evidence: outputs/PakarController/recovery/keycontroller/peer-deployment.json.
+Evidence: outputs/BoardController/recovery/keycontroller/peer-deployment.json.
 Keycontroller relayed identity/status GETs to the actual ledcontroller, whose
 AVR was online. No cross-board actuation, reverse relay, BLE, ESP-NOW, USB-host,
 file forwarding or physical LED acceptance is claimed.
@@ -9658,7 +9675,7 @@ The accompanying hardware-status-interaction verification explains the observed
 two-point caption-height shift. These are scoped donor function/history reviews;
 they do not certify the complete Designer or every native control consumer.
 
-Pakar adapts those invariants in `desktop/src/ui/dialog.rs`, `palette.rs` and
+Board adapts those invariants in `desktop/src/ui/dialog.rs`, `palette.rs` and
 `control_density.rs`: hover/press/focus change color, not allocated geometry, and
 semantic actions respect a zero-stroke menu context. The new production-helper
 regressions live in `button_geometry_tests.rs`; its checkpoint SHA256 is
@@ -9668,7 +9685,7 @@ The contextual key workspace now delegates to `desktop/src/ui/key_boxes.rs`.
 Its drag grab-point/source-rectangle mechanics adapt Pealayer `layout.rs`
 `remember_drag_offset_on_press` and `drag_translation`, traced through history
 `e47f77392c35cb8f5d8177445c688c345ca5fa63` and
-`d71c88d6dfa670339dbfc808c9724c52ac12c821`. Pakar keeps its own per-board
+`d71c88d6dfa670339dbfc808c9724c52ac12c821`. Board keeps its own per-board
 normalized layout owner and game authorization: fixed inside strokes, snapped
 nonoverlapping cards, pointer-distance grid illumination, valid/invalid drop
 previews, release-only persistence, keyboard nudging, Escape cancellation and
@@ -9737,7 +9754,7 @@ all drafts closed before gracefully retiring PID 19500 (old executable SHA256
 `489404dc08fd3d04e527d86252bc05dc6504ca0d9d36231272c93c3b9334ca4e`).
 New PID 23104 is ready with the candidate hash above. Settings and the previous
 executable were preserved. Evidence is in the task workspace's
-`outputs/PakarController/verification/key-grid-replacement.json`.
+`outputs/BoardController/verification/key-grid-replacement.json`.
 
 The first observation helper incorrectly treated the UI-launch CLI acceptance
 line as JSON. The failed observation was preserved; the helper was corrected
@@ -9835,7 +9852,7 @@ is `6aaa098338d44d47a4a10b1af08d6e4f31ac2b8a385028947633cf0dfcda370e`.
 The preserved dirty working tree is based on
 `8ce8f29eee01a979bbd42e7d3573a6e3ace9eba2`; this is not a new clean-commit claim.
 ASUS staging completed at
-`C:\Users\David\Documents\PakarController\staging\PakarController.apk`;
+`C:\Users\David\Documents\BoardController\staging\BoardController.apk`;
 the remote 61723797-byte candidate matched the complete local SHA256 before
 replacing the previous staging candidate. The final ADB inventory still listed
 only phone `R5CT44LZ42K`, not tablet `R52T60C6V9B`. Nothing was installed on the
@@ -9928,7 +9945,7 @@ to PID 2452, preserving the prior executable and preferences. The saved
 preference and actual app-status readback both report lamp backgrounds enabled;
 Wi-Fi and WebSocket are online with zero active diagnostic incidents. The
 workspace-root receipts
-`outputs/PakarController/verification/lamp-background-replacement.json` and
+`outputs/BoardController/verification/lamp-background-replacement.json` and
 `lamp-background-applied.json` were reread for these values. The actual
 1920x991 framebuffer `lamp-background-after.png`, SHA256
 `d9667ae334c43d0ca18c2252b7b44e7539fbb562392c572e4db76dd196a78b29`,
@@ -9954,7 +9971,7 @@ normalization is under investigation. No byte-exact layout preservation claim
 is made.
 
 The actual tablet captures at workspace-root
-`outputs/PakarController/flutter-tablet-corrections-updated.png` and
+`outputs/BoardController/flutter-tablet-corrections-updated.png` and
 `flutter-tablet-pixel-menu.png` were viewed. They show the retained 80-cell
 selection and canonical `1-80` search, checkmarked tonal White action versus
 solid Red/Green actions, the compact status footer, and both Pixel diagnostics
@@ -10080,7 +10097,7 @@ SHA256 is `ece795def39cd4e56bb00e3a7a5fc19aba8f9f68cc03c3f51b3ae320d15d8606`.
 These are source/widget results; installed tablet and physical board acceptance
 remain distinct.
 
-The new `outputs/PakarController/mobile-panel-parity-front-tablet-controls-first.png`
+The new `outputs/BoardController/mobile-panel-parity-front-tablet-controls-first.png`
 (1200x1100) and `mobile-panel-parity-front-phone-controls-first.png` (390x1500)
 were opened and visually inspected. Their visible SIMULATED fixture banner is
 retained. They show number/text/melody controls before mirror preferences,
@@ -10262,7 +10279,7 @@ Tablet-only delivery then completed on authorized device `R52T60C6V9B`:
 installed `base.apk` SHA256 exactly matched final candidate
 `6149e8a52595e29bde315c9be201b398d96a56e397fe032defd658479a3aec8d`.
 The canonical Android helper launched it after verifying an unsecured swipe
-lock. Actual `outputs/PakarController/tablet-panels-live-launch.png` was opened:
+lock. Actual `outputs/BoardController/tablet-panels-live-launch.png` was opened:
 the landscape shell is visible, but it reports no acknowledged board and waits
 for fresh state. This is installed-package/foreground evidence only, not proof
 that connected panels, commands or physical LEDs work. No board mutation,
@@ -10318,7 +10335,7 @@ replacement package is still required to close that visual defect.
 Canonical ASUS replacement succeeded after owner/draft checks: old PID2452 was
 replaced by PID5592 in session2, executable SHA256
 `69f8c41c8f450d99c66af1e833b60a367d1bdcb32cf523f622d74536a11245d2`.
-The receipt `outputs/PakarController/panel-review-replacement.json` reports
+The receipt `outputs/BoardController/panel-review-replacement.json` reports
 `replaced=true`, `error=null` and `ready=true`; old executable `876ad595...` and
 settings backup were preserved. This establishes safe runtime replacement and
 startup, not connected-state or physical acceptance. Final native framebuffer
@@ -10328,14 +10345,14 @@ The replaced native process subsequently reported Wi-Fi online and the same
 retained layout SHA256 before/after replacement:
 `48c3650257a585e835b2122fd70b8ad512530390a41f319565ee926533b94091`.
 An output-folder inspection wrapper initially expected JSON from `--panel`, but
-the actual app branch returns `Forwarded to active PakarController`. The root
+the actual app branch returns `Forwarded to active BoardController`. The root
 reconsulted the capture gate and donor package probe, then corrected only that
 wrapper's exact text acknowledgement handling and rechecks the owner. A panel
 acknowledgement is not screenshot completion: correlated request/path/result
 and image inspection remain required. No application rebuild or claim that
 Windows capture is unavailable was used to work around this tooling mismatch.
 
-Actual final native `outputs/PakarController/panel-review-hardware.png` and
+Actual final native `outputs/BoardController/panel-review-hardware.png` and
 `panel-review-native-hardware.json` were verified and the PNG opened. Capture
 SHA256 is `f1ae80946994c34cab69ca7825c57b110eb13d337044071807945c47405628a3`;
 owner PID5592 runs executable `69f8c41c...`, Wi-Fi is online to
@@ -10371,7 +10388,7 @@ above must not be described as a pushed or published source checkpoint.
 Final native Hardware and EffectControls fixtures used exact executable
 `69f8c41c...` through the repository harness; both exited 0 and their owned
 PIDs142672/246692 were absent afterwards. Both PNGs were opened:
-`outputs/PakarController/panel-parity-review/hardware-final/startup.png`, SHA256
+`outputs/BoardController/panel-parity-review/hardware-final/startup.png`, SHA256
 `33f35674793e7ba3629749d1425614d090998663b51955d44fcc00db2f907da2`, shows every
 acknowledged capability chip fitting as a complete single-line slot with aligned
 Controller details; `effects-final/startup.png`, SHA256
@@ -10419,7 +10436,7 @@ ASUS SSH and tablet R52T60C6V9B (SM-X906B) were rechecked. Final install -r and
 launch succeeded for 0.2.8/build23; installed base.apk and local release SHA256
 both equal `503d443f9e3f57f761be090b8eff3a40b4be3b213948be79ff3393827c73a638`.
 User settings/data retained, phone untouched. Actual tablet screenshots under
-outputs/PakarController show the live Connected footer, hidden fresh refresh,
+outputs/BoardController show the live Connected footer, hidden fresh refresh,
 and connection modal without disconnecting ledcontroller.local. Initial editor
 capture revealed excessive tablet row height; this was corrected and rebuilt.
 This is client/runtime evidence, not physical output or full donor parity.
@@ -10444,7 +10461,7 @@ updates. Fit and bounded +/- controls complement pinch and Ctrl-wheel. Mobile
 ordinary wheel input remains page scrolling; pinch must not activate cells.
 Web wrapper consumers and marquee geometry now account for transformed bounds.
 Final browser inspection confirmed compact square zoom buttons and all80 cells
-visible after Fit; outputs/PakarController/web-table-fit.png is explicitly a
+visible after Fit; outputs/BoardController/web-table-fit.png is explicitly a
 read-only simulated UI screenshot, not device evidence.
 
 Canonical verification: Rust two scene/footer tests plus23 cell-table tests;
@@ -10502,7 +10519,7 @@ matched SHA256
 `368830460dcb587a4c535a62415787fa8f9b53b03df7df9f0ce158129fd451c6`.
 Android reported install Success, version0.2.8/build23. Existing preferences
 and80 selected cells survived. Actual screenshots inspected:
-`outputs/PakarController/tablet-chrome-before.png`,
+`outputs/BoardController/tablet-chrome-before.png`,
 `tablet-chrome-settled.png`, `tablet-chrome-menu.png` and
 `tablet-chrome-tabs.png` in the parent task's outputs directory. They show
 trailing header/footer alignment, grouped overflow and both outlined tab icons.
@@ -10681,7 +10698,7 @@ extends the previously reviewed rows. It records 35 new target/proof references;
 all current anchors and normalized target hashes were checked. This is scoped
 reuse, **not** certification that every feature of either donor is imported.
 
-| Donor source | Pakar adaptation |
+| Donor source | Board adaptation |
 | --- | --- |
 | Pealayer `src/ui/controls.rs` | Fixed editor/icon slots, contextual availability and dispatch in `desktop/src/ui/cell_table.rs`; full-width Find row and fit geometry in `shell.rs`. |
 | Pealayer `src/ui/preferences.rs`, `dialog.rs`, `dropdown.rs` | Bottom-first footer allocation, shared actions and category controls; one bounded body for embedded/native Preferences. |
@@ -10735,16 +10752,16 @@ the global CSV/Markdown reports are not claimed fully regenerated or complete.
 
 Final native Release compiled and canonical stage/probe passed:32680960 bytes,
 SHA256 `ff8119940f15f0309ff4f432720d32600ac63516f7bfa34bc0de6233ba17de0b`.
-The stable candidate is `../../outputs/PakarController/staging/PakarController.exe`.
+The stable candidate is `../../outputs/BoardController/staging/BoardController.exe`.
 No installed production executable was replaced. Current local screenshot proof:
-`../../outputs/PakarController/ui-table-final.png`,
+`../../outputs/BoardController/ui-table-final.png`,
 `ui-preferences-final.png`, `ui-web-controls-final.png`,
 `ui-web-mobile-final.png`, and `ui-web-persian-phone-final.png` in that same output
 directory. Final native captures bind the exact candidate hash in each adjacent
 fixture receipt. All owned fixture processes exited after capture.
 
 Owning production issue remains open; scoped progress and explicit remaining
-gates posted at https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6401766350.
+gates posted at https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6401766350.
 Use that explicit comment ID for follow-up edits. The CLI's `--edit-last` selected
 older comment6259946867; its exact prior body was recovered from GitHub edit
 record `UCE_lALOVDBl_c8AAAABdR81c88AAAABNVql9A`, restored and equality-verified.
@@ -10851,13 +10868,13 @@ main source SHA256 is
 Canonical Release and `stage-desktop.ps1 -Probe` passed. Both built and staged
 executables are 32647680 bytes, SHA256
 `02505274f29498991b2f9e693274f73e4b4cbe7b44738d1d03e2a547e3e00aab`.
-Candidate: `../../outputs/PakarController/staging/PakarController.exe`.
+Candidate: `../../outputs/BoardController/staging/BoardController.exe`.
 The warm release cache was reused; no obsolete artifact cleanup or dependency
 reinstallation was needed. The build contains the preserved concurrent working
 tree on base `8ce8f29`, not a claimed new published commit.
 
 Final actual native-renderer captures, all inspected, are under
-`../../outputs/PakarController/`:
+`../../outputs/BoardController/`:
 
 | Capture | Logical viewport | PNG SHA256 |
 | --- | --- | --- |
@@ -10874,7 +10891,7 @@ device was contacted, no installed Windows app was replaced, and no Android,
 firmware, physical LED or human acceptance is claimed by this UI checkpoint.
 
 Scoped checklist published at
-https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6401982849;
+https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6401982849;
 the production issue remains open. Use this exact comment ID for any follow-up
 edit, not the CLI's ambiguous last-comment selection.
 
@@ -10885,7 +10902,7 @@ Reviewed existing `PanelInventory` (adapted PCController retained peer catalog),
 Pealayer `src/platform/interop.rs` named-pipe implementation, the imported
 `package-probe-windows.ps1` and guarded desktop replacement, and the PU telemetry
 route binding. Pealayer's client also uses a 64 KiB reply buffer; copying that
-unchanged cannot accommodate Pakar's expanded device snapshots. The native reply
+unchanged cannot accommodate Board's expanded device snapshots. The native reply
 budget is now bounded at 1 MiB, with a complete error response on overflow.
 Replacement uses the hash-verified candidate's reader while retaining the exact
 running PID/path/session, old/new hashes, draft and pending-operation checks.
@@ -10937,7 +10954,7 @@ shared overflow menus, icons.rs submenu, peer_browser.rs copy menu,
 media_inspector.rs copy menu, open_url.rs text-edit menu and dialog.rs numeric
 menu. Actual icons::submenu implementation is imported into ui/menu.rs. Box
 menus adapt card-owned popup, icon/label groups, muted subtitle, explicit actions
-and selected-target preservation using Pakar's already imported dropdown engine.
+and selected-target preservation using Board's already imported dropdown engine.
 Selection uses the existing cell_table::Selection rather than a second model.
 Per-board workspace snapshots retain selected IDs; click-to-trigger is an explicit
 session opt-in, never restored automatically. Existing individual-card grid drag
@@ -10987,14 +11004,14 @@ also failed DNS resolution; tunnel retry refused before authentication.
 
 PR CI exposed original trailing whitespace in the immutable portable-shell
 snapshot from the earlier integration. A path-specific whitespace attribute
-preserves donor trailing spaces/EOF lines; all Pakar adaptations retain normal
+preserves donor trailing spaces/EOF lines; all Board adaptations retain normal
 checks. The 17-file original byte/hash test still passes. This is not an exception
 to code checks for the production shell or to the snapshot integrity guard.
 
 ## Flutter keycontroller Game workspace, 2026-10-27
 
 Reconsulted device-context and the PCController peripheral-availability donor
-mapping, reading the actual TypeScript ready-and-advertised helper and Pakar's
+mapping, reading the actual TypeScript ready-and-advertised helper and Board's
 PeerContext, PanelInventory, command/observation pipeline and OutputPanel. Tests
 exposed the functional cause: knownFeatures omitted game-press and
 game-presentation, although their consumers required those capabilities. Both
@@ -11078,7 +11095,7 @@ The ledger fixture now supplies its own DRS-jSnake root, avoiding an unavailable
 developer drive on CI. No unresolved import is promoted to completion.
 
 Read actual Pealayer `scripts/storage-hygiene.ps1` and its entire safety test.
-Pakar's imported `Get-DirectorySummary` still failed for an empty directory under
+Board's imported `Get-DirectorySummary` still failed for an empty directory under
 Windows PowerShell 5.1: Measure-Object can emit no object, not merely a null Sum.
 Added a null-measurement guard and an empty-directory regression, verified in
 both Windows PowerShell 5.1 and PowerShell 7. Read errors still fail; no real
@@ -11158,7 +11175,7 @@ firmware/app deployment, GPIO/color command or cloud change occurred.
 Full/onboard Web assets share revision
 fe7608229fd89223b505c64720d187ff1b68081b26228b5bd559c736c75f3b34,
 147889 gzip HTML bytes. Only Web assets rebuilt, using unchanged-write skipping.
-Screenshot: outputs/PakarController/staging/web-correction-discard-20261027.png
+Screenshot: outputs/BoardController/staging/web-correction-discard-20261027.png
 under the task parent; current local preview remains localhost:63200.
 The nested map/rules scroll regions remain cramped when both are expanded at
 720px height; layout refinement and phone/tablet/RTL acceptance remain open.
@@ -11229,7 +11246,7 @@ preserved independently. No production board or running app was modified.
 ### Windows selected-device taskbar artwork — 2026-10-28
 
 The current winit Windows set_window_icon path updates ICON_SMALL only; its
-separate set_taskbar_icon owns ICON_BIG. Pakar's egui viewport update therefore
+separate set_taskbar_icon owns ICON_BIG. Board's egui viewport update therefore
 changed the caption but left the taskbar on the executable icon. Read the entire
 current Pealayer src/platform/window_icons.rs (SHA256
 63bbaa244728a2fb4bd53ad5c35f7ff4b95790e70358d47c34ae704ea79d4a4e), its
@@ -11248,7 +11265,7 @@ native icon call; dropdown, table, menu and status functions/anchors are intact.
 Their existing exact target hashes and the GDI feature-only Cargo change were
 rebound without promoting unrelated donor behavior. The guarded Release build
 passed and tools/stage-desktop.ps1 -Probe verified/staged the candidate at the
-existing outputs/PakarController/staging/PakarController.exe location, SHA256
+existing outputs/BoardController/staging/BoardController.exe location, SHA256
 1efe869b32ab3f6523f2ca3839723c0187e38448edd63bce6bdc6a7ae3291ff2.
 No installed/running app was replaced. Actual Explorer taskbar appearance remains
 acceptance after installation; the successful tests inspect the real Win32 slots.
@@ -11585,7 +11602,7 @@ service fixture passes for ESP32 and ESP8266. These are not ESP network tests.
 Two implementation failures were addressed, not bypassed: OpenSSH creation
 permissions differ from the fixed stored permissions (apply a safe creation
 policy, reject unsupported later chmod); including protocol headers inside the
-sketch owner created a shadow PakarS3 namespace (move them to ShellBuild's actual
+sketch owner created a shadow BoardS3 namespace (move them to ShellBuild's actual
 global include layer). All three canonical SDK builds then passed: ordinary
 2,387,744-byte image / 140,156-byte static RAM; FTP-only 2,401,440 / 144,748;
 SSH/SCP/SFTP/FTP 2,694,000 / 147,556. Full inclusion fits 80.60% of the OTA slot.
@@ -11612,7 +11629,7 @@ analysis passes; its four signal-widget tests initially exposed a 13-pixel menu
 overflow. Flexible labels fix that overflow, and the rerun passes all four cases.
 No installed app or production board was changed by this reconciliation.
 
-Fresh complete Pakar conversation enumeration found PR27 alone open, with three
+Fresh complete Board conversation enumeration found PR27 alone open, with three
 unresolved CodeQL threads. Read its body, every comment, review and thread,
 including outdated state. Two guide-checker path check/reopen findings are fixed
 using the actual descriptor ownership pattern from the fully reread PCController
@@ -12018,7 +12035,7 @@ retain the non-root JSON bound. Ethernet-live and updater fixture suites pass;
 these are not device OTA or physical acceptance.
 
 Both current ESP application candidates and pinned manifests were published in
-new immutable HTTPS directories under office.digitalogic.ir/pakarcontroller/
+new immutable HTTPS directories under office.digitalogic.ir/boardcontroller/
 firmware/esp32s3/, with server-side image/manifest SHA checks and direct200,
 exact Content-Length for the ledcontroller image. This prepares an Internet
 download source, not an installed image or autonomous remote command channel.
@@ -12299,7 +12316,7 @@ assertions; no production transport code or command admission changes.
 Consulted peer-binding's three mapped PCController session/admission sources
 and outstanding lifecycle gaps, plus the actual netpolicy HTTP URL and public
 transport tests. Those Go tests retain explicit route assertions, but their
-net.Pipe/Go runtime does not supply a Rust/Winsock socket-mode fix. Keep Pakar's
+net.Pipe/Go runtime does not supply a Rust/Winsock socket-mode fix. Keep Board's
 existing bounded loopback fixture rather than replace production resolution.
 
 The canonical focused native-test wrapper was attempted and refused before
@@ -12371,7 +12388,7 @@ companion workspace/typography change imports this navigation design while
 retaining its existing palette and live OS-theme owner.
 
 Consulted preferences and exhaustive Pealayer donor inventory. The changed
-Pakar targets retain their update, connection, keyboard, color/density and board
+Board targets retain their update, connection, keyboard, color/density and board
 dispatch functions; only grouping, translations, one config field and its draft
 regression were added. Rebound those four target/proof hashes after reviewing
 the narrow diffs; no donor source-read claims were advanced. The two preexisting
@@ -12390,7 +12407,7 @@ only CraftUI, then the same gated wrapper passed.
 The user clarified that both products offer both presentations. Read the entire
 Pealayer `src/ui/egui_dock.rs` adapter and CraftUI's egui 0.36 docking model,
 renderer entry points and action semantics. Adapt its read-only tree projection
-but dispatch gestures into Pakar's existing DockState rather than reconstructing
+but dispatch gestures into Board's existing DockState rather than reconstructing
 the durable workspace. Existing capability filtering/hidden-panel ownership,
 panel body/menu renderers and native palette are retained. No UI-family upgrade,
 duplicate settings writer or hardware command path was added. See
@@ -12467,7 +12484,7 @@ and requested that live project/typography drafts remain untouched. Inventory
 all693 committed paths from exact Git blobs rather than attributing working-tree
 draft bytes to that commit. For seventeen changed reviewed files, bind the prior
 complete-source read to its exact original Git object, then manually inspect
-every changed hunk and affected Pakar consumer. Record the method, previous hash
+every changed hunk and affected Board consumer. Record the method, previous hash
 and revision in the existing comparison entries. Unchanged source sections are
 bound by that verified Git identity; no claim of newly rereading every unchanged
 line is made. Separately inspected uncommitted donor changes are excluded.
@@ -12488,7 +12505,7 @@ source comparison or CI package is not a deployment or hardware acceptance.
 
 Reviewed PortableShell's DeviceView, table, editor, terminal, style and policy
 changes through 6d07087f1ad5bffe76dd68903bbb7f6705a78448. The canonical headers
-are copied byte-for-byte; Pakar retains property admission, authentication,
+are copied byte-for-byte; Board retains property admission, authentication,
 observations and hardware dispatch. A centered choice picker and observed/draft
 modal reuse the existing action validator. Terminal-only layout controls do not
 write board settings. No settings/commands or physical ownership were removed.
@@ -12537,11 +12554,11 @@ branch publication succeeded. No trust bypass or hardware operation occurred.
 
 Actual local Orbit host tests:29 HTTP validator checks,39 Web-space checks,
 21 event-space checks, verified-write fault assertions and source-wiring tests
-pass. Pakar metadata rejection/exclusion fixtures and pinned-record idempotence
+pass. Board metadata rejection/exclusion fixtures and pinned-record idempotence
 pass. Its managed-file wrapper stopped before compilation on pre-existing live
 Pealayer inventory drift. The guard was preserved, not rerouted to direct g++.
 
-Pakar source checkpoint5ff4bae is local and committed, but publication is blocked:
+Board source checkpoint5ff4bae is local and committed, but publication is blocked:
 GitHub receive-pack returns `fatal error in commit_refs` for upstream and fork,
 including explicit CLI credentials and a verified write-permitted fork owner.
 Readback shows no new branch/PR; no force operation was used. An independent API
@@ -12555,7 +12572,7 @@ The preceding receive-pack failure is historical, not the current publication
 state. A verified bundle preserving the exact d7a4f9f source history was copied
 to the trusted office host. Its stored GitHub credential was invalid; an
 authorized process-scoped credential from this PC published the unchanged branch
-without modifying stored credentials or SSH trust. Pakar PR53 now runs CI.
+without modifying stored credentials or SSH trust. Board PR53 now runs CI.
 
 CI correctly rejected the five PU850 route bindings to the changed application
 file. Reread the actual AsyncOTA, WebSocket and SSDP donors, update/info and info
@@ -12584,13 +12601,13 @@ features and useful next transfers. The same file ledger remains authoritative.
 
 Completely reread Orbit EspLoad.h, RuntimePerf.h, StorageFiles.h,
 storage-telemetry.js and remote-tools.js. Adapt actual five-second runtime-counter
-sampling to Pakar's loop owner, cached telemetry and Web CPU/memory monitor.
+sampling to Board's loop owner, cached telemetry and Web CPU/memory monitor.
 Compare per-task/component timers separately; do not call those imported.
-Reciprocally adapt Pakar user-files.js create/draw/list into Orbit, retaining its
+Reciprocally adapt Board user-files.js create/draw/list into Orbit, retaining its
 existing storage API and transfer owner. Actual DOM fixtures cover filtering,
 actions, confirmations, stable live rendering and peer changes.
 
-Pakar full/onboard Web generation and both canonical-source/gzip checks pass;
+Board full/onboard Web generation and both canonical-source/gzip checks pass;
 the first single-source test correctly rejected the old full-profile output
 after only onboard had been rebuilt. Rebuilding the affected full Web profile
 resolved it; no guard was relaxed. CPU monitor/feature-workspace/source tests

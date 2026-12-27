@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
-import 'package:pakarcontroller/cell_search.dart';
+import 'package:boardcontroller/cell_search.dart';
 
 void main() {
   test('Logical IDs lists ranges and duplicates are exact', () {

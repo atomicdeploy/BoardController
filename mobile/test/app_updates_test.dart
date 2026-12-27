@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_updates.dart';
-import 'package:pakarcontroller/app_updates_peer.dart';
+import 'package:boardcontroller/app_updates.dart';
+import 'package:boardcontroller/app_updates_peer.dart';
 
 const signer =
     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 Map<String, dynamic> manifest(Uint8List bytes, {int version = 8}) => {
-  'package': 'ir.digitalogic.pakar.pakarcontroller',
+  'package': 'ir.digitalogic.boardcontroller',
   'version_code': version,
   'version_name': 'fixture',
   'bytes': bytes.length,
@@ -163,7 +163,7 @@ void main() {
   );
   test('only local HTTP or remote HTTPS and direct peer origins', () {
     expect(
-      validateAppUpdateUrl('http://ledboard.local/PakarController.apk').host,
+      validateAppUpdateUrl('http://ledboard.local/BoardController.apk').host,
       'ledboard.local',
     );
     expect(
@@ -409,7 +409,7 @@ void main() {
         request.response.write(
           jsonEncode({
             'status': 'ok',
-            'service': 'pakarcontroller-mobile',
+            'service': 'boardcontroller-mobile',
             'version': '0.2.8',
           }),
         );

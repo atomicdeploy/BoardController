@@ -1,5 +1,5 @@
 //! Runtime-only external lighting input. Adapted from PCController's bounded
-//! receiver/serial owner; output stays in Pakar's existing WebSocket worker.
+//! receiver/serial owner; output stays in Board's existing WebSocket worker.
 pub mod protocol;
 #[cfg(test)]
 mod tests;

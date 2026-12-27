@@ -1,6 +1,6 @@
 # Device naming
 
-The project remains **PakarController**. This board's intended network name is
+The project remains **BoardController**. This board's intended network name is
 **ledboard.local**, stored as the DNS label `ledboard`. There are no chip IDs,
 dates or random suffixes in its hostname.
 
@@ -11,7 +11,7 @@ SSDP friendly name/presentation URL and MQTT client/topic identity follow the
 new label. SSDP's hardware UUID stays unchanged. Outbound WebSocket reconnects
 and introduces the new device name. The old MQTT availability topic is marked
 offline if connected. Broker ACLs must allow the new name's topic paths.
-The office broker now has the exact `pakarcontroller/ledboard/...` permissions
+The office broker now has the exact `boardcontroller/ledboard/...` permissions
 for the existing device account, preserving its old paths for migration.
 See `deployment/mqtt/README.md`; positive ESP authentication and the physical
 rename itself are not yet verified while the board is unreachable.
@@ -22,22 +22,22 @@ Run the supplied executable from this directory. Use the **current** board URL
 for the rename request, not its new name before it has been applied:
 
 ```powershell
-$env:PAKAR_ENDPOINT = 'http://pakarcontroller.local'
-$env:PAKAR_USER = 'admin' # or your configured username
+$env:BOARD_ENDPOINT = 'http://boardcontroller.local'
+$env:BOARD_USER = 'admin' # or your configured username
 # For a configured password, enter it privately rather than placing it in argv:
-$credential = Get-Credential -UserName $env:PAKAR_USER
-$env:PAKAR_PASSWORD = $credential.GetNetworkCredential().Password
+$credential = Get-Credential -UserName $env:BOARD_USER
+$env:BOARD_PASSWORD = $credential.GetNetworkCredential().Password
 try {
-    .\PakarController.exe --command device name
-    .\PakarController.exe --command device rename ledboard.local
-    $env:PAKAR_ENDPOINT = 'http://ledboard.local'
+    .\BoardController.exe --command device name
+    .\BoardController.exe --command device rename ledboard.local
+    $env:BOARD_ENDPOINT = 'http://ledboard.local'
     Start-Sleep -Seconds 3
-    .\PakarController.exe --command device name
-    .\PakarController.exe --status
-} finally { Remove-Item Env:PAKAR_PASSWORD -ErrorAction SilentlyContinue }
+    .\BoardController.exe --command device name
+    .\BoardController.exe --status
+} finally { Remove-Item Env:BOARD_PASSWORD -ErrorAction SilentlyContinue }
 ```
 
-CLI defaults are `admin` / `pakarcontroller` only when no credentials were
+CLI defaults are `admin` / `boardcontroller` only when no credentials were
 configured; they are not guaranteed to match your running board. Use
 `--command auth info` to see advertised username/default status (no password).
 If mDNS is unavailable during recovery, use the current known IP *only* as the
@@ -46,13 +46,13 @@ initial endpoint. This does not repair multicast routing across SSH/proxies.
 For later changes:
 
 ```powershell
-$env:PAKAR_ENDPOINT = 'http://ledboard.local'
-.\PakarController.exe --command device rename newname.local
+$env:BOARD_ENDPOINT = 'http://ledboard.local'
+.\BoardController.exe --command device rename newname.local
 ```
 
-The TUI (`.\PakarController.exe --tui`, then `:`) accepts `device name` and
+The TUI (`.\BoardController.exe --tui`, then `:`) accepts `device name` and
 `device rename newname.local`. It switches its own endpoint after confirmed
-success. CLI invocations are separate processes: update `PAKAR_ENDPOINT` yourself.
+success. CLI invocations are separate processes: update `BOARD_ENDPOINT` yourself.
 Network → Device name in the native app offers the same setting and switches
 that app's saved endpoint only after a confirmed persistent rename. The Web UI
 provides a new-address link after success; sign in again at the new origin.
@@ -69,7 +69,7 @@ POST body is **application/x-www-form-urlencoded**, field `hostname`:
 ```powershell
 curl.exe --noproxy '*' --user admin `
     --data-urlencode 'hostname=ledboard.local' `
-    'http://pakarcontroller.local/api/device/name'
+    'http://boardcontroller.local/api/device/name'
 # --user admin prompts for its password, keeping it out of command arguments.
 curl.exe --noproxy '*' --user admin 'http://ledboard.local/api/device/name'
 ```
@@ -81,7 +81,7 @@ rename route is not public. HTTP on the LAN is not encrypted.
 Expected POST response: HTTP 202 and, for this target,
 
 ```json
-{"hostname":"ledboard","fqdn":"ledboard.local","canonical_url":"http://ledboard.local","active_hostname":"pakarcontroller","persisted":true,"accepted":true,"apply_pending":true,"apply_after_ms":1000,"error":""}
+{"hostname":"ledboard","fqdn":"ledboard.local","canonical_url":"http://ledboard.local","active_hostname":"boardcontroller","persisted":true,"accepted":true,"apply_pending":true,"apply_after_ms":1000,"error":""}
 ```
 
 `active_hostname` is the current name before deferred reconfiguration; do not
@@ -120,7 +120,7 @@ Authenticated Telnet on port 23 also accepts `device name` and
 
 ## Initial-instance build
 
-Generic firmware keeps the factory default `pakarcontroller`. For this board:
+Generic firmware keeps the factory default `boardcontroller`. For this board:
 
 ```powershell
 .\build.cmd -LinkMode busy-wire -DeviceName ledboard -Jobs 2

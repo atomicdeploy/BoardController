@@ -7,7 +7,7 @@
 // Deliberately NOT STK500/Arduino: modern Urboot uses byte addresses, short
 // lengths and device-specific response bytes. No chip erase,
 // boot-region write, fuse command or write retry exists here.
-namespace PakarUrboot {
+namespace BoardUrboot {
 template<class Port> class Protocol {
  public:
   explicit Protocol(Port &port):port_(port){}

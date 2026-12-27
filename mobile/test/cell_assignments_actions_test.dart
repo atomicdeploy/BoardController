@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/cell_assignments.dart';
-import 'package:pakarcontroller/cell_assignments_actions.dart';
-import 'package:pakarcontroller/documents.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/cell_assignments.dart';
+import 'package:boardcontroller/cell_assignments_actions.dart';
+import 'package:boardcontroller/documents.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -279,7 +279,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(reads, 1);
       expect(calls.map((call) => call.method), ['create', 'write']);
-      expect(calls.first.arguments['name'], 'pakar-cells.xlsx');
+      expect(calls.first.arguments['name'], 'board-cells.xlsx');
       final bytes = calls.last.arguments['bytes'] as Uint8List;
       expect(CellAssignments.decode('cells.xlsx', bytes).values.length, 80);
     },

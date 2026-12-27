@@ -26,7 +26,7 @@ void realCheckImage(esp_image_load_mode_t mode,const esp_partition_pos_t *pos,es
   assert(holds.load()>0 && mode==ESP_IMAGE_VERIFY_SILENT && pos==&position && data==&metadata);++realCalls;
 }
 }
-namespace PakarS3 {
+namespace BoardS3 {
 bool acquireLedFlashPause(){using namespace FlashGuardFixture;++acquired;if(!allow.load())return false;++holds;return true;}
 void releaseLedFlashPause(){using namespace FlashGuardFixture;assert(holds.fetch_sub(1)>0);++released;}
 }
@@ -95,10 +95,10 @@ int main(){
   assert(esp_image_verify(ESP_IMAGE_VERIFY_SILENT,&position,&metadata)==ESP_OK);
   assert(realCalls==calls+2 && released==releases+2 && holds==0);
   {
-    PakarS3::ScopedLedFlashPause outer;assert(outer && holds==1);readAndVerify();assert(holds==1);
+    BoardS3::ScopedLedFlashPause outer;assert(outer && holds==1);readAndVerify();assert(holds==1);
   }
   assert(holds==0);allow=false;{
-    PakarS3::ScopedLedFlashPause denied;assert(!denied && holds==0);
+    BoardS3::ScopedLedFlashPause denied;assert(!denied && holds==0);
   }allow=true;assert(holds==0);
   std::thread reader([&]{for(unsigned i=0;i<1000;++i)readAndVerify();});
   std::thread verifier([&]{for(unsigned i=0;i<1000;++i)readAndVerify();});

@@ -10,8 +10,8 @@
 #include <BuildInfo.h>
 #include "Mndp.h"
 
-#ifndef PAKAR_ENABLE_MNDP
-#define PAKAR_ENABLE_MNDP 1
+#ifndef BOARD_ENABLE_MNDP
+#define BOARD_ENABLE_MNDP 1
 #endif
 
 class MndpService {
@@ -28,7 +28,7 @@ class MndpService {
 #if defined(ESP32)
     refreshInterfaces();
 #else
-    running_=PAKAR_ENABLE_MNDP && udp_.begin(5678);
+    running_=BOARD_ENABLE_MNDP && udp_.begin(5678);
 #endif
     return running_;
   }
@@ -63,15 +63,15 @@ class MndpService {
   void send(const char *hostname,const char *boardId,const IPAddress &target,uint16_t port,bool multicast,bool forceAp=false) {
 #if defined(ESP32)
     (void)forceAp;
-    const auto interfaces=PakarS3::activeDiscoveryInterfaces();
+    const auto interfaces=BoardS3::activeDiscoveryInterfaces();
     if (multicast) {
       for (uint8_t i=0;i<interfaces.count;++i)
         sendInterface(hostname,boardId,target,port,true,interfaces.entries[i]);
-    } else if (const auto *selected=interfaces.forRemote(PakarS3::discoveryAddress(target))) {
+    } else if (const auto *selected=interfaces.forRemote(BoardS3::discoveryAddress(target))) {
       sendInterface(hostname,boardId,target,port,false,*selected);
     }
 #else
-    PakarMndp::Packet packet(sequence_++);
+    BoardMndp::Packet packet(sequence_++);
     const IPAddress ap=WiFi.softAPIP();
     bool targetOnAp = !multicast && ap != IPAddress();
     for(unsigned i=0;targetOnAp && i<3;++i)targetOnAp=target[i]==ap[i];
@@ -85,7 +85,7 @@ class MndpService {
 #else
     packet.text(8,"ESP8266");
 #endif
-    packet.text(12,"PakarController");
+    packet.text(12,"BoardController");
     packet.text(11,boardId);packet.text(16,station ? "station" : "access-point");
     const uint32_t seconds=millis()/1000;
     const uint8_t uptime[4]={static_cast<uint8_t>(seconds),static_cast<uint8_t>(seconds>>8),
@@ -99,7 +99,7 @@ class MndpService {
   }
 #if defined(ESP32)
   void refreshInterfaces() {
-    const auto interfaces=PakarS3::activeDiscoveryInterfaces();
+    const auto interfaces=BoardS3::activeDiscoveryInterfaces();
     bool changed=seenCount_!=interfaces.count;
     for (uint8_t i=0;i<interfaces.count;++i)
       if (seen_[i]!=interfaces.entries[i].address) changed=true;
@@ -108,21 +108,21 @@ class MndpService {
       udp_.stop();running_=false;seenCount_=interfaces.count;retryAt_=0;
       for (uint8_t i=0;i<3;++i) {seen_[i]=i<interfaces.count?interfaces.entries[i].address:0;joined_[i]=false;}
     }
-    if (!PAKAR_ENABLE_MNDP || !interfaces.count) return;
+    if (!BOARD_ENABLE_MNDP || !interfaces.count) return;
     const uint32_t now=millis();
     if (retryAt_ && static_cast<int32_t>(now-retryAt_)<0) return;
     if (!running_) running_=udp_.begin(5678);
     bool retry=!running_;
     if (running_) for (uint8_t i=0;i<interfaces.count;++i) {
       if (!joined_[i]) joined_[i]=udp_.joinMulticast(
-          PakarS3::discoveryAddress(interfaces.entries[i].address),IPAddress(224,0,0,88));
+          BoardS3::discoveryAddress(interfaces.entries[i].address),IPAddress(224,0,0,88));
       if (!joined_[i]) retry=true;
     }
     retryAt_=retry?now+1000UL:0;
   }
   void sendInterface(const char *hostname,const char *boardId,const IPAddress &target,
-      uint16_t port,bool multicast,const PakarS3::DiscoveryInterface &interface) {
-    PakarMndp::Packet packet(sequence_++);
+      uint16_t port,bool multicast,const BoardS3::DiscoveryInterface &interface) {
+    BoardMndp::Packet packet(sequence_++);
     packet.tlv(1,interface.mac,6); packet.text(5,hostname);
     packet.text(7,BoardCore::BuildInfo::kVersion);
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -130,12 +130,12 @@ class MndpService {
 #else
     packet.text(8,"ESP32");
 #endif
-    packet.text(12,"PakarController");packet.text(11,boardId);packet.text(16,interface.kind);
+    packet.text(12,"BoardController");packet.text(11,boardId);packet.text(16,interface.kind);
     const uint32_t seconds=millis()/1000;
     const uint8_t uptime[4]={static_cast<uint8_t>(seconds),static_cast<uint8_t>(seconds>>8),
       static_cast<uint8_t>(seconds>>16),static_cast<uint8_t>(seconds>>24)};
     packet.tlv(10,uptime,4);
-    const IPAddress ip=PakarS3::discoveryAddress(interface.address);
+    const IPAddress ip=BoardS3::discoveryAddress(interface.address);
     const uint8_t address[4]={ip[0],ip[1],ip[2],ip[3]};packet.tlv(17,address,4);
     if(!packet.size())return;
     const bool opened=multicast?udp_.beginPacketMulticast(target,port,ip):udp_.beginPacket(target,port);
@@ -144,10 +144,10 @@ class MndpService {
   uint32_t seen_[3]{},retryAt_=0;
   uint8_t seenCount_=0;
   bool joined_[3]{};
-  PakarS3::SsdpUdp udp_;
+  BoardS3::SsdpUdp udp_;
 #else
   WiFiUDP udp_;
 #endif
   bool running_=false;uint16_t sequence_=0;uint32_t replyAt_=0;
-  PakarMndp::AnnouncementSchedule announcements_;
+  BoardMndp::AnnouncementSchedule announcements_;
 };

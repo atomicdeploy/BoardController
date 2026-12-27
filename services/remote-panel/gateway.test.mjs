@@ -79,7 +79,7 @@ test('HTTP panel is private, never returns credentials, and rejects cross-origin
     const status=await fetch(base+'/api/status',{headers:{authorization}});assert.equal(status.status,200);assert.equal((await status.json()).board_id,board);
     const before=client.sent.length;
     const bad=await fetch(base+'/api/cells',{method:'POST',headers:{authorization,Origin:'https://foreign.invalid'},body:'ids=1&state=red'});assert.equal(bad.status,403);assert.equal(client.sent.length,before);
-    const missingPin=await fetch(base+'/api/cells',{method:'POST',headers:{authorization,'X-Pakar-Version':release.version},body:'ids=1&state=red'});assert.equal(missingPin.status,409);
+    const missingPin=await fetch(base+'/api/cells',{method:'POST',headers:{authorization,'X-Board-Version':release.version},body:'ids=1&state=red'});assert.equal(missingPin.status,409);
     const map=await (await fetch(base+'/api/cells/mapping',{headers:{authorization}})).json();assert.deepEqual(map.physical,[]);assert.equal(map.available,false);
   }finally{await panel.close()}
 });
@@ -104,7 +104,7 @@ test('Real HTTP mutation receives one board ACK/readback; WebSocket remains same
       if(p.value.command==='cells')queueMicrotask(()=>packet(client,'event',{request_id:p.value.request_id,accepted:true,code:'accepted',message:'cell set accepted atomically'}));
       if(p.value.command==='telemetry')queueMicrotask(()=>packet(client,'status',{...snapshot(),cells:['red',...Array(79).fill('white')]}));
     };
-    const response=await fetch(base+'/api/cells',{method:'POST',headers:{authorization,Origin:origin,'X-Pakar-Board':board,'X-Pakar-Boot':boot},body:'ids=1&state=red&effect=immediate'});
+    const response=await fetch(base+'/api/cells',{method:'POST',headers:{authorization,Origin:origin,'X-Board-Board':board,'X-Board-Boot':boot},body:'ids=1&state=red&effect=immediate'});
     assert.equal(response.status,200);assert.equal((await response.json()).count,1);await pushed;
     assert.equal(client.sent.filter(p=>p.value.command==='cells').length,1);
     assert.equal((await (await fetch(base+'/api/status',{headers:{authorization}})).json()).cells[0],'red');

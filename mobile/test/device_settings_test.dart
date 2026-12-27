@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/device_settings.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/device_settings.dart';
 
 import 'peer_fixture.dart';
 import 'settings_fixture.dart';
@@ -80,7 +80,7 @@ void main() {
   });
   test('Only public edits restore after a fresh read, secrets and pending writes never do', () async {
     final cache = DeviceSettingsWorkspace();
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (request) async => http.Response(
           jsonEncode(
@@ -189,7 +189,7 @@ void main() {
       {'mqtt_port': 0},
       {'telemetry_seconds': 3601},
       {'mqtt_host': 'https://example.invalid'},
-      {'mqtt_base_topic': 'pakar/#'},
+      {'mqtt_base_topic': 'board/#'},
       {'websocket_path': 'path'},
       {'mqtt_user': 'quote"'},
       {'websocket_path': r'/back\slash'},
@@ -308,7 +308,7 @@ void main() {
       () async {
         var saved = Map<String, dynamic>.from(simulatedCloud), posts = 0;
         Map<String, String>? posted;
-        final api = PakarApi(
+        final api = BoardApi(
           client: MockClient((request) async {
             if (request.url.path.endsWith('/status')) {
               return http.Response(jsonEncode(peerFixture().json), 200);
@@ -380,7 +380,7 @@ void main() {
     );
   }
   test('Keep omits secret keys; Replace/Clear and network open choice have distinct wire semantics', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (request) async => http.Response(
           jsonEncode(
@@ -432,7 +432,7 @@ void main() {
     'Late read cannot overwrite a newer read, disposed owner or write epoch',
     () async {
       final replies = <Completer<http.Response>>[];
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) {
           if (request.url.path == '/api/status') {
             return Future.value(
@@ -472,7 +472,7 @@ void main() {
   test('Changed owner or lost ACK cannot dispatch a previously authorized settings POST', () async {
     var authorized = true, posts = 0;
     final preflight = Completer<http.Response>();
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') {
           posts++;

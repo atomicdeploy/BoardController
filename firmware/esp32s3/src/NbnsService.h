@@ -6,7 +6,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // PU850's NBNS begin/hostname lifecycle is retained, not its unused blocking
 // NetDiscovery sample. Three nonblocking, interface-bound sockets replace the
 // SDK callback parser: IP_PKTINFO is OFF in the shipping S3 SDK. SO_BINDTODEVICE
@@ -19,7 +19,7 @@ class NbnsService {
   ~NbnsService(){end();}
   bool begin(const char* hostname){
     end();
-    if(!PakarNbns::hostname(hostname,name_)){state_="invalid-or-long-hostname";return false;}
+    if(!BoardNbns::hostname(hostname,name_)){state_="invalid-or-long-hostname";return false;}
     configured_=true;refresh();return running();
   }
   void end(){
@@ -37,7 +37,7 @@ class NbnsService {
     refresh();
     for(uint8_t i=0;i<seen_.count;++i){
       auto& slot=slots_[i];if(slot.fd<0)continue;
-      uint8_t query[PakarNbns::kQuestionBytes+1],reply[PakarNbns::kMaximumReply];
+      uint8_t query[BoardNbns::kQuestionBytes+1],reply[BoardNbns::kMaximumReply];
       sockaddr_in peer{};socklen_t peerSize=sizeof(peer);
       // Exactly one datagram/interface/pass; truncation never becomes a query.
       const int size=recvfrom(slot.fd,query,sizeof(query),MSG_DONTWAIT,reinterpret_cast<sockaddr*>(&peer),&peerSize);
@@ -46,7 +46,7 @@ class NbnsService {
       const uint32_t elapsed=now-slot.refillAt;
       if(elapsed>=100U){slot.credit=uint8_t(std::min<uint32_t>(2U,slot.credit+elapsed/100U));slot.refillAt=now;}
       if(peer.sin_family!=AF_INET||!ntohs(peer.sin_port)||!localPeer(remote,interface)||!slot.credit){++rejected_;continue;}
-      const size_t bytes=PakarNbns::answer(query,size,name_,interface.address,interface.mac,reply,sizeof(reply));
+      const size_t bytes=BoardNbns::answer(query,size,name_,interface.address,interface.mac,reply,sizeof(reply));
       if(!bytes){++rejected_;continue;}
       --slot.credit; // A query + NBSTAT burst is allowed, not unlimited reflection.
       // Preserve request source port; never broadcast answers or route through
@@ -66,7 +66,7 @@ class NbnsService {
   }
   void closeSlots(){for(auto& slot:slots_){if(slot.fd>=0)close(slot.fd);slot=Slot{};}}
   static String deviceName(const char* kind){
-#if defined(PAKAR_S3_ETHERNET_ENABLED) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(BOARD_S3_ETHERNET_ENABLED) && BOARD_S3_ETHERNET_ENABLED
     if(!strcmp(kind,"ethernet"))return ETH.impl_name();
 #endif
     return !strcmp(kind,"station")?WiFi.STA.impl_name():!strcmp(kind,"access-point")?WiFi.AP.impl_name():String();
@@ -114,4 +114,4 @@ class NbnsService {
   bool configured_=false;const char* state_="stopped";
   uint32_t replies_=0,rejected_=0,sendFailures_=0;
 };
-} // namespace PakarS3
+} // namespace BoardS3

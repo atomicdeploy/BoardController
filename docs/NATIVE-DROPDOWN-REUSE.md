@@ -12,16 +12,16 @@ authoritative file-comparison ledger, not inferred from similar styling.
 
 Preferences, device settings, shell selectors and both connection dropdowns
 use that shared implementation. The actual Pealayer Preferences Accent branch
-was adapted to Pakar's existing persisted RGB-string draft; it is NOT a completed
+was adapted to Board's existing persisted RGB-string draft; it is NOT a completed
 comparison of the entire Preferences file. Recent colors are temporary egui
 state and do not write the SSD.
 
 ## Concrete adaptations and boundaries
 
-- Product-only context IDs, palette path and colors heading adapted to Pakar.
+- Product-only context IDs, palette path and colors heading adapted to Board.
   No generic source helper was excluded from the two new modules.
 - Labeled ComboBoxes retain the locked egui trigger ID via its actual from_label
-  factory. Donor and Pakar both use egui 0.36.2; no dependency/cache churn.
+  factory. Donor and Board both use egui 0.36.2; no dependency/cache churn.
 - Shared selectors keep donor 32px choice rows. This does not change top-menu
   heights, accelerator policy or claim that every menu consumer was migrated.
 - WebSocket/USB headings use the actual Phosphor CARET_DOWN, replacing an

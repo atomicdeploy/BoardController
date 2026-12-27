@@ -1,4 +1,4 @@
-// Actual RayanLamp i18n.test.tsx contracts adapted to the shipped Pakar module.
+// Actual RayanLamp i18n.test.tsx contracts adapted to the shipped Board module.
 // Node/VM replaces Preact/Vitest; protocol names and saved drafts are not UI copy.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -13,7 +13,7 @@ class Events {
   emit(type,event={}){for(const listener of [...this.listeners.get(type)||[]])listener(event)}
 }
 function fixture({languages=['en-US'],language='system',direction='auto',blocked=false}={}){
-  const events=new Events(),storage=new Map([['pakar-locale',language],['pakar-direction',direction]]);
+  const events=new Events(),storage=new Map([['board-locale',language],['board-direction',direction]]);
   let writes=0,requests=0;
   const owned={nodeValue:' Connect ',isConnected:true,parentElement:{closest:()=>false}};
   const peer={nodeValue:'Connect',isConnected:true,parentElement:{closest:()=>true}};
@@ -34,7 +34,7 @@ function fixture({languages=['en-US'],language='system',direction='auto',blocked
     change(langs){context.navigator.languages=langs;events.emit('languagechange')},
     select(lang,dir='auto'){controls.uiLanguage.value=lang;controls.uiDirection.value=dir;run('saveLocalization()')}};
 }
-test('Actual donor normalization and Persian-only detection with Pakar primary-language policy',()=>{
+test('Actual donor normalization and Persian-only detection with Board primary-language policy',()=>{
   const f=fixture();
   for(const [value,expected]of [['system','system'],['en','en'],['fa','fa'],[undefined,'system'],['auto','system'],['fa-IR','system']])assert.equal(f.run('normalizeUiLanguagePreference('+JSON.stringify(value)+')'),expected);
   assert.equal(f.run("resolveUiLanguage('system',['fa-IR','en-US'])"),'fa');
@@ -56,7 +56,7 @@ test('Automatic locale reacts to OS changes without preference writes, peer tran
   const f=fixture();f.change(['fa-IR']);
   assert.equal(f.root.dir,'rtl');assert.equal(f.owned.nodeValue,' اتصال ');assert.equal(f.peer.nodeValue,'Connect');
   assert.equal(f.context.document.title,'ACK Board Connect · ledboard.local');assert.equal(f.draft.value,'Secret ۱۲۳');
-  assert.equal(f.writes,0);assert.equal(f.requests,0);assert.equal(f.storage.get('pakar-locale'),'system');
+  assert.equal(f.writes,0);assert.equal(f.requests,0);assert.equal(f.storage.get('board-locale'),'system');
   f.change(['en-US']);assert.equal(f.owned.nodeValue,' Connect ');
 });
 test('Explicit language and direction stay stable; saved selection skips identical writes',()=>{

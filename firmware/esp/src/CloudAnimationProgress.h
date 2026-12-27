@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-namespace PakarLed {
+namespace BoardLed {
 // Same loop-owned renderer and capacity-one output mailbox, never a second
 // effects task/engine. Cloud IO calls this only between complete bounded writes;
 // individual SDK socket calls may still block and remain a separate metric.

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/semantic_cells.dart';
-import 'package:pakarcontroller/cell_assignments.dart';
+import 'package:boardcontroller/semantic_cells.dart';
+import 'package:boardcontroller/cell_assignments.dart';
 
 void main() {
   test('state identity ignores rendered colors and prefers semantic observation', () {

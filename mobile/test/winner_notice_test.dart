@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/winner_notice.dart';
-import 'package:pakarcontroller/key_pixel_preview.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/winner_notice.dart';
+import 'package:boardcontroller/key_pixel_preview.dart';
 import 'peer_fixture.dart';
 DeviceStatus game(int winner,{String boot='boot'}) {
   final base=peerFixture();

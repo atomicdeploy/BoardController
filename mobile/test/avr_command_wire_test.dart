@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/command_failure.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/command_failure.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 

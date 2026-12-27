@@ -1,5 +1,5 @@
 #pragma once
-#define PAKAR_ETHERNET_STUB_INCLUDED 1
+#define BOARD_ETHERNET_STUB_INCLUDED 1
 #define CONFIG_ETH_ENABLED 1
 #define CONFIG_ETH_SPI_ETHERNET_W5500 1
 #include "Arduino.h"

@@ -4,7 +4,7 @@
 
 // PCController UPDATE-PROGRESS stage truth + PU AsyncOTA finite notices.
 // Loop-owned presentation only: no command replay, EEPROM or flash admission.
-namespace PakarUpdate {
+namespace BoardUpdate {
 enum class Source : uint8_t { None, Local, Remote, Avr };
 enum class Visual : uint8_t { None, Startup, Progress, Shutdown, Success, Failure };
 inline const char *sourceName(Source source) {

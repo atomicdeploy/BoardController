@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/app_update_coordinator.dart';
-import 'package:pakarcontroller/app_updates_page.dart';
-import 'package:pakarcontroller/firmware_automation.dart';
-import 'package:pakarcontroller/firmware_automation_page.dart';
-import 'package:pakarcontroller/firmware_feed.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/app_update_coordinator.dart';
+import 'package:boardcontroller/app_updates_page.dart';
+import 'package:boardcontroller/firmware_automation.dart';
+import 'package:boardcontroller/firmware_automation_page.dart';
+import 'package:boardcontroller/firmware_feed.dart';
 
 import 'app_update_coordinator_test.dart'
     show PackageUpdates, PackageDiscovery, package;
@@ -25,7 +25,7 @@ FirmwareAutomation automationPageFixture(FirmwareApi api) => FirmwareAutomation(
   initial: {
     'policy': const FirmwareAutomationPolicy(
       boardId: 'ledboard-fixture',
-      applicationId: 'pakar.table',
+      applicationId: 'board.table',
     ).toJson(),
     'consumed': <String>[],
   },

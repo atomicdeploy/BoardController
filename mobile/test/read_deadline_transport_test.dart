@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
+import 'package:boardcontroller/api.dart';
 
 // Real IOClient/socket tests, deliberately separate from widget HTTP overrides.
 class StalledPeer {
@@ -74,7 +74,7 @@ void main() {
           await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
           stage,
         );
-        final api = PakarApi(
+        final api = BoardApi(
           baseUrl: peer.origin,
           readTimeout: const Duration(milliseconds: 250),
         );
@@ -100,7 +100,7 @@ void main() {
       await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
       'body',
     );
-    final api = PakarApi(baseUrl: peer.origin);
+    final api = BoardApi(baseUrl: peer.origin);
     try {
       final read = api.status();
       final rejected = expectLater(read, throwsA(isA<StaleConnection>()));
@@ -122,7 +122,7 @@ void main() {
         await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
         'oversize',
       );
-      final api = PakarApi(baseUrl: peer.origin);
+      final api = BoardApi(baseUrl: peer.origin);
       try {
         await expectLater(api.status(), throwsFormatException);
         await peer.waitFor(() => peer.sockets.isEmpty);

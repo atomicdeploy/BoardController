@@ -13,7 +13,7 @@ spec.loader.exec_module(module)
 class ProvisioningScopeTest(unittest.TestCase):
     def test_existing_default_preserved(self):
         self.assertEqual(module.provisioning_scope('ledboard'), ('ledboard-mqtt.json',
-            {'device': 'pakar-ledboard', 'control': 'pakar-ledboard-control'}, 'pakarcontroller/ledboard'))
+            {'device': 'board-ledboard', 'control': 'board-ledboard-control'}, 'boardcontroller/ledboard'))
 
     def test_boards_have_independent_principals_and_topics(self):
         scopes = [module.provisioning_scope(name) for name in ['ledcontroller', 'keycontroller']]

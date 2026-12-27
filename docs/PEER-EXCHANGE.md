@@ -55,7 +55,7 @@ Unreachable/auth-required/unsupported/stale peers retain distinct states.
 
 ## Implemented candidate endpoints and ownership
 
-Tracked by [issue 58](https://github.com/atomicdeploy/PakarController/issues/58).
+Tracked by [issue 58](https://github.com/atomicdeploy/BoardController/issues/58).
 This is source-candidate documentation, not a claim of deployed acceptance.
 
 | Operation | Endpoint | Effect |

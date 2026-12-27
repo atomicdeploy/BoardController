@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/cell_assignments.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/cell_assignments.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 

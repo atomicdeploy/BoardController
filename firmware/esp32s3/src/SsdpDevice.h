@@ -9,7 +9,7 @@
 
 #include "DiscoveryConfig.h"
 
-namespace PakarS3 {
+namespace BoardS3 {
 
 #define SSDP_INTERVAL_SECONDS      FW_UPNP_CACHE_MAX_AGE_SECONDS
 #define SSDP_PORT                  1900
@@ -198,4 +198,4 @@ protected:
 	ssdp_send_parameters_t m_queue[SSDP_QUEUE_SIZE];
 };
 
-} // namespace PakarS3
+} // namespace BoardS3

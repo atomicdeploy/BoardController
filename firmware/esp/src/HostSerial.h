@@ -1,13 +1,13 @@
 #pragma once
 #include <Arduino.h>
 #include "HostDemand.h"
-#ifndef PAKAR_S3_HOST_TRANSPORT
-#define PAKAR_S3_HOST_TRANSPORT 0
+#ifndef BOARD_S3_HOST_TRANSPORT
+#define BOARD_S3_HOST_TRANSPORT 0
 #endif
-#if PAKAR_S3_HOST_TRANSPORT < 0 || PAKAR_S3_HOST_TRANSPORT > 2
-#error "PAKAR_S3_HOST_TRANSPORT must be UART0(0), hardware CDC(1), or TinyUSB CDC(2)"
+#if BOARD_S3_HOST_TRANSPORT < 0 || BOARD_S3_HOST_TRANSPORT > 2
+#error "BOARD_S3_HOST_TRANSPORT must be UART0(0), hardware CDC(1), or TinyUSB CDC(2)"
 #endif
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_HOST_TRANSPORT == 2
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_HOST_TRANSPORT == 2
 #include <USB.h>
 #include <USBCDC.h>
 #include <esp32-hal-tinyusb.h>
@@ -16,19 +16,19 @@
 #endif
 #endif
 
-namespace PakarHost {
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_HOST_TRANSPORT == 2
+namespace BoardHost {
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_HOST_TRANSPORT == 2
 inline USBCDC &port(){static USBCDC value(0);return value;}
 inline const char *transport(){return "otg";}
 inline bool connected(){return tud_cdc_n_connected(0);}
 inline void begin(){
   auto &serial=port();
   serial.enableReboot(false); // BEFORE CDC/USB starts: no DTR or1200-baud reboot.
-  USB.productName("PakarController"); // Explicit owned descriptor, SDK VID/PID untouched.
+  USB.productName("BoardController"); // Explicit owned descriptor, SDK VID/PID untouched.
   serial.setRxBufferSize(1024);serial.setTxTimeoutMs(0);serial.begin(115200);
   USB.begin();
 }
-#elif defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_HOST_TRANSPORT == 1
+#elif defined(ARDUINO_ARCH_ESP32) && BOARD_S3_HOST_TRANSPORT == 1
 inline auto &port(){return Serial;}
 inline const char *transport(){return "hwcdc";}
 inline bool connected(){return bool(Serial);}
@@ -43,5 +43,5 @@ inline const char *transport(){return "uart0";}
 inline bool connected(){return true;} // Bridge DTR/VBUS is not visible at UART0.
 inline void begin(){port().begin(115200);}
 #endif
-inline bool native(){return PAKAR_S3_HOST_TRANSPORT!=0;}
+inline bool native(){return BOARD_S3_HOST_TRANSPORT!=0;}
 }

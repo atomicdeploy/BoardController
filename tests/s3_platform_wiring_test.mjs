@@ -11,8 +11,8 @@ const remoteHeader = read('RemoteFirmware.h');
 const automationStore = readFileSync(new URL('../libraries/BoardCore/src/pccontroller/AutomationStore.cpp', import.meta.url), 'utf8');
 const sketch = readFileSync(new URL('../firmware/esp/application.ino', import.meta.url), 'utf8');
 const pins=readFileSync(new URL('../firmware/esp32s3/src/BoardPins.h',import.meta.url),'utf8');
-assert.match(pins,/#if PAKAR_FIRST_WINS_ENABLED\s+#define PAKAR_S3_GAME_RESET_PIN 21\s+#else\s+#define PAKAR_S3_GAME_RESET_PIN -1/);
-assert.match(sketch,/pinMode\(PAKAR_S3_GAME_RESET_PIN, INPUT_PULLUP\)/);
+assert.match(pins,/#if BOARD_FIRST_WINS_ENABLED\s+#define BOARD_S3_GAME_RESET_PIN 21\s+#else\s+#define BOARD_S3_GAME_RESET_PIN -1/);
+assert.match(sketch,/pinMode\(BOARD_S3_GAME_RESET_PIN, INPUT_PULLUP\)/);
 assert.match(sketch,/if\(event==KeyEvent::Down\)physicalResetRequested=true/);
 assert.match(sketch,/physicalResetPending && frame.sequence==physicalResetSequence/);
 assert.match(sketch,/physicalResetPending=sendToAvr\(kGameReset,physicalResetSequence,nullptr,0\)/);
@@ -33,9 +33,9 @@ assert.match(readFileSync(new URL('../firmware/esp32s3/src/SharedNtfyService.cpp
   /#include <firmware\/esp\/src\/NtfyService.cpp>/,'The shared ntfy service must actually link on S3');
 
 assert.match(ispHeader, /SPIClass spi_\{FSPI\}/);
-assert.match(ispHeader, /#define PAKAR_S3_ISP_ELECTRICAL_VERIFIED 0/);
-assert.match(isp, /if \(!PAKAR_S3_ISP_ELECTRICAL_VERIFIED\)/);
-assert.match(isp, /spi_\.begin\(PAKAR_S3_ISP_SCK, PAKAR_S3_ISP_MISO, PAKAR_S3_ISP_MOSI, -1\)/);
+assert.match(ispHeader, /#define BOARD_S3_ISP_ELECTRICAL_VERIFIED 0/);
+assert.match(isp, /if \(!BOARD_S3_ISP_ELECTRICAL_VERIFIED\)/);
+assert.match(isp, /spi_\.begin\(BOARD_S3_ISP_SCK, BOARD_S3_ISP_MISO, BOARD_S3_ISP_MOSI, -1\)/);
 assert.doesNotMatch(isp, /\bSPI\.(begin|end|transfer)/);
 assert.match(platform, /esp_partition_read\(running,offset,out,size\)/);
 assert.match(platform, /next->address!=running->address/);
@@ -53,7 +53,7 @@ assert.match(read('FirmwareReadResponse.h'),/return RESPONSE_TRY_AGAIN/);
 assert.match(read('FirmwareReadResponse.h'),/window_\.valid\(\)/);
 assert.match(remote, /header\.chip_id==ESP_CHIP_ID_ESP32S3/);
 assert.match(remote, /FirmwarePlatform::abortUpdate\(\)/);
-assert.match(remote, /setCACert\(pakarTrustAnchorPem\(\)\)/);
+assert.match(remote, /setCACert\(boardTrustAnchorPem\(\)\)/);
 assert.match(remoteHeader, /#include <WiFiClient\.h>/);
 const otaStage = readFileSync(new URL('../firmware/esp32s3/src/OtaStage.h', import.meta.url), 'utf8');
 assert.match(otaStage, /OTA_WITH_SEQUENTIAL_WRITES/);
@@ -73,11 +73,11 @@ const dnsRecovery=readFileSync(new URL('../firmware/esp32s3/src/DnsRecovery.h',i
 function checkDnsPath(main,path,recovery) {
   const ntp = main.slice(main.indexOf('void configureNtp() {'), main.indexOf('bool applyStreamPacket('));
   const dns = ntp.indexOf('NetworkPath::serviceDns(millis(), !ntpConfigured);');
-  const configured = ntp.indexOf('if (!PAKAR_NETWORK_ENABLED || ntpConfigured) return;');
+  const configured = ntp.indexOf('if (!BOARD_NETWORK_ENABLED || ntpConfigured) return;');
   assert(dns >= 0 && configured > dns, 'DNS recovery runs before the configured-SNTP fast return, after any first-boot TCP/IP initialization');
   assert.match(main, /if\(remoteFirmware.needsDownloadConnection\(\)\)\s+NetworkPath::serviceDns\(millis\(\),true\)/);
-  assert.match(path, /if \(state\(\).selected == Interface::Wifi\)\s+PakarS3::serviceDhcpDns\(now, networkConfig.dhcpEnabled\(\), immediate\)/);
-  assert.match(path, /#if PAKAR_S3_ETHERNET_ENABLED && PAKAR_S3_DNS_GATEWAY_FALLBACK/);
+  assert.match(path, /if \(state\(\).selected == Interface::Wifi\)\s+BoardS3::serviceDhcpDns\(now, networkConfig.dhcpEnabled\(\), immediate\)/);
+  assert.match(path, /#if BOARD_S3_ETHERNET_ENABLED && BOARD_S3_DNS_GATEWAY_FALLBACK/);
   assert.match(path, /if \(state\(\).selected == Interface::Ethernet && state\(\).ethernetDhcp\) \{/);
   assert.match(path, /if \(!usable\(ETH.dnsIP\(0\)\)\) \{[\s\S]*?usable\(backup\) \? backup : ETH.gatewayIP\(\);\s+if \(usable\(candidate\)\) ETH.dnsIP\(0, candidate\)/);
   assert.match(recovery, /if\(!dhcp \|\| WiFi.status\(\)!=WL_CONNECTED\) return false/);
@@ -91,9 +91,9 @@ assert.match(readFileSync(new URL('../tools/build-firmware.ps1', import.meta.url
 assert.match(maintenance, /if\(plan.targets==RemotePolicy::Esp && !programmingLatched\) return true/);
 assert.match(automationStore, /#if !defined\(ESP8266\) && !defined\(ARDUINO_ARCH_ESP8266\) && \\\r?\n\s*!defined\(ESP32\) && !defined\(ARDUINO_ARCH_ESP32\)/);
 assert.match(remote, /link_mode"\)\]!="buffered"/);
-assert.match(read('LedGrid.cpp'), /kLedDataPin = PAKAR_S3_LED_DATA/);
+assert.match(read('LedGrid.cpp'), /kLedDataPin = BOARD_S3_LED_DATA/);
 assert.match(read('LedGrid.cpp'), /FastLED\.addLeds<WS2811, kLedDataPin, RGB>/);
-assert.match(read('LedGrid.h'), /#define PAKAR_LED_FRAME_INTERVAL_MS 0/);
+assert.match(read('LedGrid.h'), /#define BOARD_LED_FRAME_INTERVAL_MS 0/);
 const output=readFileSync(new URL('../firmware/esp32s3/src/LedOutput.cpp',import.meta.url),'utf8');
 const outputHeader=readFileSync(new URL('../firmware/esp32s3/src/LedOutput.h',import.meta.url),'utf8');
 function checkLedMailbox(source,header) {
@@ -132,11 +132,11 @@ assert.throws(()=>checkLedMailbox(output.replaceAll('xQueueReceive(queue_,&curre
 assert.throws(()=>checkLedMailbox(output.replace('if(!initialBlack && xQueueReceive','if(xQueueReceive'),outputHeader));
 assert.throws(()=>checkLedMailbox(output.replace('xQueueReceive(queue_,&current_,0)','xQueueReceive(queue_,&current_,1)'),outputHeader));
 assert.match(output,/config.flags.with_dma=true/);
-assert.match(output,/xTaskCreatePinnedToCore\(run,"pakar-led",4096,this,2,nullptr,1\)/);
+assert.match(output,/xTaskCreatePinnedToCore\(run,"board-led",4096,this,2,nullptr,1\)/);
 assert.match(output,/rmt_tx_wait_all_done\(channel_,100\)/);
-assert.match(outputHeader,/#define PAKAR_S3_LED_GPIO_ENABLED 0/);
-assert.match(outputHeader,/#define PAKAR_S3_LED_RMT_ENABLED 0/);
-assert.doesNotMatch(output+outputHeader,/PAKAR_S3_LED_USE_DMA/);
+assert.match(outputHeader,/#define BOARD_S3_LED_GPIO_ENABLED 0/);
+assert.match(outputHeader,/#define BOARD_S3_LED_RMT_ENABLED 0/);
+assert.doesNotMatch(output+outputHeader,/BOARD_S3_LED_USE_DMA/);
 const driverRelease=output.slice(output.indexOf('int LedOutput::releaseDriver(){'),output.indexOf('void LedOutput::work(){'));
 for(const marker of ['capture_.quiesce()','rmt_disable(channel_)','rmt_del_encoder(encoder_)','rmt_del_channel(channel_)','heap_caps_free(payload_)','gpio_reset_pin('])assert(driverRelease.includes(marker));
 assert(driverRelease.indexOf('rmt_disable(channel_)')<driverRelease.indexOf('rmt_del_encoder(encoder_)'));
@@ -154,25 +154,25 @@ assert.match(sketch, /esp_efuse_mac_get_default\(stationMac\)/,
 assert.match(sketch, /available &= ~BoardCore::Context::Isp/,
   'Disabled ISP must not appear among acknowledged feature IDs');
 assert.match(sketch, /body \+= F\("buffered"\)/);
-assert.match(sketch, /if \(!PAKAR_AVR_LINK_ENABLED \|\| urbootRawOwned\) return false/,
+assert.match(sketch, /if \(!BOARD_AVR_LINK_ENABLED \|\| urbootRawOwned\) return false/,
   'Quiet commissioning and exclusive raw bootloader ownership cannot send framed AVR requests');
 assert.match(sketch, /avrUart\.begin\(onAvrFrame\)/);
-assert.match(sketch, /PakarS3::AvrUart avrUart/);
-assert.match(sketch,/BoardCore::Context::modes\(available\), static_cast<uint8_t>\(PAKAR_TABLE_SELECTION\)/,
+assert.match(sketch, /BoardS3::AvrUart avrUart/);
+assert.match(sketch,/BoardCore::Context::modes\(available\), static_cast<uint8_t>\(BOARD_TABLE_SELECTION\)/,
   'USB status must advertise Table geometry only for the baked table-selection role');
-assert.match(sketch,/body \+= PAKAR_FIRST_WINS_ENABLED \? F\("keys"\) :\s*\(PAKAR_TABLE_SELECTION \? F\("table"\) : F\("controller"\)\)/,
+assert.match(sketch,/body \+= BOARD_FIRST_WINS_ENABLED \? F\("keys"\) :\s*\(BOARD_TABLE_SELECTION \? F\("table"\) : F\("controller"\)\)/,
   'HTTP capability identity must expose a first-wins board as Keys, never as the 80-cell Table');
 const gameLink=sketch.slice(sketch.indexOf('void serviceGameLink(uint32_t now) {'),sketch.indexOf('void loop() {'));
 const keyMaskSend=gameLink.slice(gameLink.indexOf('if(sendToAvr(kKeyMask'),gameLink.indexOf('if(offlineBootResetPending'));
-assert.match(keyMaskSend,/#if defined\(ARDUINO_ARCH_ESP32\) && PAKAR_UART_BUFFERED[\s\S]*?while\(!keyMaskApplied &&[\s\S]*?static_cast<uint32_t>\(millis\(\)-confirmationStartedAt\)<30U\) \{\s*avrLink\.service\(\);delay\(1\);yield\(\);\s*\}/,
+assert.match(keyMaskSend,/#if defined\(ARDUINO_ARCH_ESP32\) && BOARD_UART_BUFFERED[\s\S]*?while\(!keyMaskApplied &&[\s\S]*?static_cast<uint32_t>\(millis\(\)-confirmationStartedAt\)<30U\) \{\s*avrLink\.service\(\);delay\(1\);yield\(\);\s*\}/,
   'A freshly provisioned buffered S3 must consume the AVR KeyMask ACK and authoritative GameState before returning to network work');
 assert.equal((keyMaskSend.match(/sendToAvr\(kKeyMask/g)||[]).length,1,
   'The bounded confirmation drain must never replay the already-sent KeyMask mutation');
 const avrDrainStart=sketch.indexOf('void serviceAvrFor(uint32_t durationMs) {');
 const avrDrain=sketch.slice(avrDrainStart,sketch.indexOf('bool requestAndWaitForAck(',avrDrainStart));
-assert.match(avrDrain,/if \(!PAKAR_AVR_LINK_ENABLED\) return;/,
+assert.match(avrDrain,/if \(!BOARD_AVR_LINK_ENABLED\) return;/,
   'Disabled AVR must return before time measurement, UART service, delays or yields; no download pacing tax');
-assert.match(avrDrain,/#if defined\(ARDUINO_ARCH_ESP32\) && PAKAR_UART_BUFFERED[\s\S]*?link\.service\(\);\s+return;\s+#else/,
+assert.match(avrDrain,/#if defined\(ARDUINO_ARCH_ESP32\) && BOARD_UART_BUFFERED[\s\S]*?link\.service\(\);\s+return;\s+#else/,
   'Buffered S3 drains once without imposing the legacy per-chunk sleep');
 assert.match(avrDrain,/link\.service\(\);\s+delay\(1\);\s+yield\(\);/,
   'Enabled AVR retains its existing bounded UART drain behavior');
@@ -183,6 +183,6 @@ assert.doesNotMatch(passive, /Serial2\.(write|print|printf)\s*\(/);
 assert.doesNotMatch(passive, /digitalWrite\s*\(|pinMode\s*\(/);
 assert.match(passive, /uart_get_TxPin\(2\) == -1/);
 assert.match(passive, /GPIO_NUM_17/);
-assert.match(passive, /!PAKAR_AVR_LINK_ENABLED/);
+assert.match(passive, /!BOARD_AVR_LINK_ENABLED/);
 
 console.log('S3 platform source guards passed: isolated gated ISP, partition-relative downloads, explicit OTA abort, TLS roots and shared uncapped LED engine. Not a firmware compile or physical test.');

@@ -29,7 +29,7 @@ export function selectPath(mode,info,hasManifest) {
 function requestOptions(origin,peer,headers={}) {
   return {agent:false,family:4,
     lookup:(_host,options,done)=>done(null,options.all?[{address:peer.address,family:4}]:peer.address,4),
-    headers:toolHeaders({'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot,...headers})};
+    headers:toolHeaders({'X-Board-Board':peer.board,'X-Board-Boot':peer.boot,...headers})};
 }
 function transientReadError(error) {
   for(let current=error,depth=0;current&&depth<3;current=current.cause,depth++) {
@@ -71,14 +71,14 @@ function failedJobReceipt(job,id,peer,identity,expectedManifest) {
 export function uploadImage(origin,peer,bytes,identity,{timeoutSeconds=180,uploadRate=0}={}) {
   if(!Number.isInteger(timeoutSeconds)||timeoutSeconds<10||timeoutSeconds>600)throw Error('Upload timeout must be10..600 seconds');
   if(!Number.isSafeInteger(uploadRate)||uploadRate<0||uploadRate>16*1024*1024)throw Error('Upload rate must be0..16777216 bytes/second');
-  const boundary='Pakar'+randomBytes(16).toString('hex');
+  const boundary='Board'+randomBytes(16).toString('hex');
   const start=Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="MD5"\r\n\r\n${identity.md5}\r\n--${boundary}\r\nContent-Disposition: form-data; name="firmware"; filename="esp.bin"\r\nContent-Type: application/octet-stream\r\n\r\n`);
   const end=Buffer.from(`\r\n--${boundary}--\r\n`);
   return new Promise((resolve,reject)=>{
     const client=origin.protocol==='https:'?https:http;
     const req=client.request(new URL('/update',origin),{method:'POST',...requestOptions(origin,peer,{
       'Content-Type':'multipart/form-data; boundary='+boundary,'Content-Length':start.length+bytes.length+end.length,
-      'X-Pakar-Firmware-Size':String(bytes.length),'X-Pakar-Firmware-MD5':identity.md5})},res=>{
+      'X-Board-Firmware-Size':String(bytes.length),'X-Board-Firmware-MD5':identity.md5})},res=>{
       let result=Buffer.alloc(0);
       if(res.socket.remoteAddress?.replace(/^::ffff:/,'')!==peer.address){req.destroy(Error('TCP peer changed'));return;}
       res.on('data',chunk=>{if(result.length+chunk.length>16384){req.destroy(Error('Oversized update reply'));return;}result=Buffer.concat([result,chunk]);});
@@ -246,7 +246,7 @@ export async function updateFirmware({origin='http://ledboard.local',image,mode=
   const read=async(path,{unfenced=false,resolveHostname=false,...options}={})=>{
     log({stage:'request',method:options.form?'POST':options.method||'GET',path:path.split('?')[0]});
     const response=await boundedReadRequest(request,url,path,{...options,expectedAddress:resolveHostname?undefined:peer?.address,
-      headers:{...(peer&&!unfenced?{'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot}:{}),...options.headers}},log);
+      headers:{...(peer&&!unfenced?{'X-Board-Board':peer.board,'X-Board-Boot':peer.boot}:{}),...options.headers}},log);
     if(response.status<200||response.status>=300)throw Error('Device rejected '+path.split('?')[0]+' (HTTP '+response.status+'); no retry');
     return response;
   };
@@ -259,7 +259,7 @@ export async function updateFirmware({origin='http://ledboard.local',image,mode=
   // The installed S3's existing `free` field is ESP.getFreeSketchSpace(): the
   // next OTA partition size. The explicit field is additive, not a generation.
   const capacity=info.ota_capacity_bytes??info.free;
-  if(info.product!=='PakarController'||info.framework!=='ESPAsyncWebServer'||!info.model?.startsWith('esp32s3')||
+  if(info.product!=='BoardController'||info.framework!=='ESPAsyncWebServer'||!info.model?.startsWith('esp32s3')||
     !Number.isSafeInteger(capacity)||!(identity.size<capacity))throw Error('S3 Async HTTP product/capacity not verified; use inventoried USB bootstrap if metadata is unavailable');
   if(first.value.programming_latch!==false)throw Error('AVR programming latch is active/unknown; no ESP-only update');
   const previous=(await json('/api/firmware/remote')).value;

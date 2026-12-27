@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -74,19 +75,19 @@ Future<void> main() async {
       'screen_height': view.physicalSize.height.round(),
     });
   }
-  runApp(const PakarControllerApp());
+  runApp(const BoardControllerApp());
 }
 
-class PakarControllerApp extends StatelessWidget {
-  const PakarControllerApp({super.key, this.api});
-  final PakarApi? api;
+class BoardControllerApp extends StatelessWidget {
+  const BoardControllerApp({super.key, this.api});
+  final BoardApi? api;
 
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<Map<String, int>>(
         valueListenable: presentationAssets,
         builder: (context, palette, _) => MaterialApp(
-          title: 'PakarController',
+          title: 'BoardController',
           debugShowCheckedModeBanner: false,
           themeMode: ThemeMode.dark,
           darkTheme: studioTheme(palette: palette),
@@ -106,7 +107,7 @@ typedef VerifiedCommand = Future<bool> Function(
 
 class ControlShell extends StatefulWidget {
   const ControlShell({super.key, this.api, this.discovery});
-  final PakarApi? api;
+  final BoardApi? api;
   final DeviceDiscovery? discovery;
   @override
   State<ControlShell> createState() => _ControlShellState();
@@ -114,7 +115,7 @@ class ControlShell extends StatefulWidget {
 
 class _ControlShellState extends State<ControlShell>
     with WidgetsBindingObserver {
-  late final api = widget.api ?? PakarApi();
+  late final api = widget.api ?? BoardApi();
   late final discovery =
       widget.discovery ?? DeviceDiscovery(catalog: DiscoveryCatalog());
   late final automatic = AutomaticBoardConnector(api, discovery);
@@ -264,13 +265,13 @@ class _ControlShellState extends State<ControlShell>
   Future<void> _restoreFirmwareAutomation() async {
     // Maintenance client delivery must not start a saved board update job
     // while this installation is serving an active production board.
-    if (const bool.fromEnvironment('PAKAR_BOARD_PRODUCTION_HOLD')) return;
+    if (const bool.fromEnvironment('BOARD_BOARD_PRODUCTION_HOLD')) return;
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     Map<String, dynamic>? initial;
     try {
       final raw = jsonDecode(
-        prefs.getString('pakar.firmware_automation') ?? '{}',
+        prefs.getString('$storagePrefix.firmware_automation') ?? '{}',
       );
       if (raw is Map<String, dynamic>) initial = raw;
     } on Object {
@@ -286,7 +287,7 @@ class _ControlShellState extends State<ControlShell>
           api.latestStatus?.peer.has(feature) == true,
       save: (value) async {
         if (!await prefs.setString(
-          'pakar.firmware_automation',
+          '$storagePrefix.firmware_automation',
           jsonEncode(value),
         )) {
           throw StateError('Firmware preferences could not be saved');
@@ -1465,19 +1466,19 @@ class _ControlShellState extends State<ControlShell>
     }
 
     final pages = <(String, String, IconData)>[
-      ('overview', 'Overview', PakarIcons.broadcast),
+      ('overview', 'Overview', BoardIcons.broadcast),
       if (panelInventory.tableSelection)
-        ('table', 'Table', PakarIcons.gridFour),
-      if (panelInventory.game) ('game', 'Game', PakarIcons.play),
-      if (panelInventory.output) ('output', 'Output', PakarIcons.gauge),
+        ('table', 'Table', BoardIcons.gridFour),
+      if (panelInventory.game) ('game', 'Game', BoardIcons.play),
+      if (panelInventory.output) ('output', 'Output', BoardIcons.gauge),
       if (panelInventory.frontPanel)
-        ('front-panel', 'Front panel', PakarIcons.gauge),
+        ('front-panel', 'Front panel', BoardIcons.gauge),
       if (panelInventory.known &&
           (panelInventory.features.isNotEmpty || panelInventory.avrObserved))
-        ('hardware', 'Hardware', PakarIcons.circuitry),
-      if (peer.known) ('device-settings', 'Device settings', PakarIcons.gear),
-      ('connection', 'Connection', PakarIcons.gear),
-      ('devices', 'Devices', PakarIcons.broadcast),
+        ('hardware', 'Hardware', BoardIcons.circuitry),
+      if (peer.known) ('device-settings', 'Device settings', BoardIcons.gear),
+      ('connection', 'Connection', BoardIcons.gear),
+      ('devices', 'Devices', BoardIcons.broadcast),
     ];
     final active = pages.indexWhere((item) => item.$1 == page);
     final index = active < 0 ? 0 : active;
@@ -1654,7 +1655,7 @@ class _ControlShellState extends State<ControlShell>
                               automation: firmwareAutomation,
                               openBoard: true,
                               boardProductionHold: const bool.fromEnvironment(
-                                'PAKAR_BOARD_PRODUCTION_HOLD',
+                                'BOARD_BOARD_PRODUCTION_HOLD',
                               ),
                               boardAvailable:
                                   peer.has('isp') || peer.has('ota'),
@@ -1739,7 +1740,7 @@ class _ControlShellState extends State<ControlShell>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                peer.application?.title ?? 'PakarController',
+                peer.application?.title ?? 'BoardController',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -1799,7 +1800,7 @@ class _ControlShellState extends State<ControlShell>
                         support: support,
                         automation: firmwareAutomation,
                         boardProductionHold: const bool.fromEnvironment(
-                          'PAKAR_BOARD_PRODUCTION_HOLD',
+                          'BOARD_BOARD_PRODUCTION_HOLD',
                         ),
                         boardAvailable: peer.has('isp') || peer.has('ota'),
                         authorized: (feature) =>
@@ -1868,12 +1869,12 @@ class _ControlShellState extends State<ControlShell>
               },
               itemBuilder: (_) => [
                 workspaceMenuItem('connection', 'Connection…', Icons.link),
-                workspaceMenuItem('devices', 'Devices…', PakarIcons.broadcast),
+                workspaceMenuItem('devices', 'Devices…', BoardIcons.broadcast),
                 if (peer.has('settings'))
                   workspaceMenuItem(
                     'header:settings',
                     'Board settings…',
-                    PakarIcons.gear,
+                    BoardIcons.gear,
                   ),
                 workspaceMenuItem(
                   'header:connection',
@@ -1883,7 +1884,7 @@ class _ControlShellState extends State<ControlShell>
                 workspaceMenuItem(
                   'header:refresh',
                   'Refresh device state',
-                  PakarIcons.arrowClockwise,
+                  BoardIcons.arrowClockwise,
                   enabled:
                       api.connectionWanted &&
                       !commandPending &&
@@ -1912,7 +1913,7 @@ class _ControlShellState extends State<ControlShell>
                 workspaceMenuItem(
                   'updates',
                   'Updates & support…',
-                  PakarIcons.cloud,
+                  BoardIcons.cloud,
                 ),
               ],
             ),
@@ -1992,7 +1993,7 @@ class BoardOverview extends StatelessWidget {
       children: [
         WorkspaceHeader(
           title: peer.known ? peer.name : 'Your boards',
-          icon: PakarIcons.cpu,
+          icon: BoardIcons.cpu,
           subtitle: peer.known ? peer.hostname : 'Choose a board to begin',
         ),
         WorkspaceGrid(
@@ -2006,35 +2007,35 @@ class BoardOverview extends StatelessWidget {
             ),
             if (peer.table)
               WorkspaceActionCard(
-                icon: PakarIcons.gridFour,
+                icon: BoardIcons.gridFour,
                 title: 'Table controls',
                 subtitle: 'Cells, colors and effects',
                 onTap: navigate == null ? null : () => navigate!('table'),
               ),
             if (peer.role == 'first-wins')
               WorkspaceActionCard(
-                icon: PakarIcons.play,
+                icon: BoardIcons.play,
                 title: 'Game controls',
                 subtitle: 'Boxes, winner and reset',
                 onTap: navigate == null ? null : () => navigate!('game'),
               ),
             if (peer.has('buzzer') || peer.has('display'))
               WorkspaceActionCard(
-                icon: PakarIcons.musicNote,
+                icon: BoardIcons.musicNote,
                 title: 'Front panel',
                 subtitle: 'Display and melodies',
                 onTap: navigate == null ? null : () => navigate!('front-panel'),
               ),
             if (peer.known)
               WorkspaceActionCard(
-                icon: PakarIcons.circuitry,
+                icon: BoardIcons.circuitry,
                 title: 'Hardware',
                 subtitle: 'Interfaces, live inputs and capabilities',
                 onTap: navigate == null ? null : () => navigate!('hardware'),
               ),
             if (peer.known)
               WorkspaceActionCard(
-                icon: PakarIcons.gear,
+                icon: BoardIcons.gear,
                 title: 'Device settings',
                 subtitle: 'Network and board configuration',
                 onTap: navigate == null
@@ -2210,7 +2211,7 @@ class _TablePageState extends State<TablePage> {
                 SwitchListTile.adaptive(
                   key: const ValueKey('table-led-indicators'),
                   contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(PakarIcons.lightning, size: 22),
+                  secondary: const Icon(BoardIcons.lightning, size: 22),
                   title: const Text('LED indicators'),
                   value: showIndicators,
                   onChanged: (value) {
@@ -2302,7 +2303,7 @@ class _TablePageState extends State<TablePage> {
             children: [
               WorkspaceHeader(
                 title: 'Table',
-                icon: PakarIcons.gridFour,
+                icon: BoardIcons.gridFour,
                 actions: [
                   Semantics(
                     liveRegion: true,
@@ -2488,7 +2489,7 @@ class _TablePageState extends State<TablePage> {
                 children: [
                   CellOption(
                     label: 'Multiple selection',
-                    icon: PakarIcons.gridFour,
+                    icon: BoardIcons.gridFour,
                     selected: multiple,
                     onSelected: (value) => setState(() => multiple = value),
                   ),
@@ -2965,7 +2966,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
     final livePanel = widget.mirror?.panelEnabled == true && seenPanelMirror
         ? WorkspaceSection(
             title: 'Live front panel',
-            icon: PakarIcons.gauge,
+            icon: BoardIcons.gauge,
             children: [
               Text(
                 'Menu page ${widget.mirror!.panel['menu_page']} · '
@@ -3026,7 +3027,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
     return WorkspaceBody(
       controller: workspace.scroll,
       children: [
-        const WorkspaceHeader(title: 'Front panel', icon: PakarIcons.gauge),
+        const WorkspaceHeader(title: 'Front panel', icon: BoardIcons.gauge),
         WorkspaceGrid(
           minimumWidth: 420,
           children: [
@@ -3061,7 +3062,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
             if (shown('display') && widget.mirror?.segmentsEnabled != false)
               WorkspaceSection(
                 title: '7-segment display',
-                icon: PakarIcons.gauge,
+                icon: BoardIcons.gauge,
                 children: [
                   SizedBox(
                     height: 120,
@@ -3113,7 +3114,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
                                   'value': '${numberDraft ?? workspace.number}',
                                 })
                               : null,
-                          icon: const Icon(PakarIcons.gauge),
+                          icon: const Icon(BoardIcons.gauge),
                           label: const Text('Show number'),
                         ),
                       ),
@@ -3239,7 +3240,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
                                     'interval_seconds':
                                         '${intervalDraft ?? workspace.intervalSeconds}',
                                   }),
-                            icon: const Icon(PakarIcons.play),
+                            icon: const Icon(BoardIcons.play),
                             label: const Text('Present'),
                           ),
                           TextButton.icon(
@@ -3273,7 +3274,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
     final cue = cues.contains(selectedCue) ? selectedCue! : cues.firstOrNull;
     return WorkspaceSection(
       title: 'Board melody',
-      icon: PakarIcons.musicNote,
+      icon: BoardIcons.musicNote,
       children: [
         if (cue != null) ...[
           DropdownButtonFormField<String>(
@@ -3302,7 +3303,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
                     widget.status?.audioCues.contains(cue) != true
                 ? null
                 : () => sendCue(cue),
-            icon: const Icon(PakarIcons.musicNote),
+            icon: const Icon(BoardIcons.musicNote),
             label: Text(audioPending ? 'Sending cue…' : 'Send melody'),
           ),
           const SizedBox(height: 12),
@@ -3351,7 +3352,7 @@ class _FrontPanelPageState extends State<FrontPanelPage> {
                 onPressed: ready('buzzer') && toneValid && !audioPending
                     ? sendTone
                     : null,
-                icon: const Icon(PakarIcons.play),
+                icon: const Icon(BoardIcons.play),
                 label: const Text('Play tone'),
               ),
             ),
@@ -3577,44 +3578,44 @@ class HardwarePage extends StatelessWidget {
       if (inventory?.avrObserved == true ||
           status?.peer.known == true &&
               status?.json.containsKey('avr_online') == true)
-        ('AVR', fact('avr_online', 'Online', 'Offline'), PakarIcons.cpu),
+        ('AVR', fact('avr_online', 'Online', 'Offline'), BoardIcons.cpu),
       if (inventory?.has('display') == true ||
           status?.peer.has('display') == true)
-        ('TM1637', fact('tm1637_ack', 'Ready', 'No ACK'), PakarIcons.gauge),
+        ('TM1637', fact('tm1637_ack', 'Ready', 'No ACK'), BoardIcons.gauge),
       if (inventory?.has('network') == true ||
           status?.peer.has('network') == true) ...[
         (
           'mDNS',
           fact('mdns_started', 'Started', 'Stopped'),
-          PakarIcons.broadcast,
+          BoardIcons.broadcast,
         ),
-        ('SSDP', fact('ssdp_started', 'Started', 'Stopped'), PakarIcons.radio),
+        ('SSDP', fact('ssdp_started', 'Started', 'Stopped'), BoardIcons.radio),
         (
           'MQTT',
           fact('mqtt_connected', 'Connected', 'Offline'),
-          PakarIcons.cloud,
+          BoardIcons.cloud,
         ),
         (
           'NTP',
           fact('ntp_synced', 'Synchronized', 'Not synchronized'),
-          PakarIcons.clock,
+          BoardIcons.clock,
         ),
       ],
       if (inventory?.has('inputs') == true ||
           status?.peer.has('inputs') == true)
-        ('Inputs', mask('active_inputs'), PakarIcons.keyboard),
+        ('Inputs', mask('active_inputs'), BoardIcons.keyboard),
       if (inventory?.has('outputs') == true ||
           status?.peer.has('outputs') == true)
-        ('Outputs', mask('active_outputs'), PakarIcons.lightning),
+        ('Outputs', mask('active_outputs'), BoardIcons.lightning),
     ];
     if (values.isEmpty && features.isEmpty) {
       return WorkspaceBody(
         children: [
-          const WorkspaceHeader(title: 'Hardware', icon: PakarIcons.circuitry),
+          const WorkspaceHeader(title: 'Hardware', icon: BoardIcons.circuitry),
           WorkspaceActionCard(
             title: 'No acknowledged hardware measurements',
             subtitle: 'Choose a board',
-            icon: PakarIcons.circuitry,
+            icon: BoardIcons.circuitry,
             onTap: navigate == null ? null : () => navigate!('devices'),
           ),
         ],
@@ -3623,9 +3624,9 @@ class HardwarePage extends StatelessWidget {
     return WorkspaceBody(
       key: PageStorageKey('hardware:${inventory?.ownerKey ?? peer.hostname}'),
       children: [
-        const WorkspaceHeader(title: 'Hardware', icon: PakarIcons.circuitry),
+        const WorkspaceHeader(title: 'Hardware', icon: BoardIcons.circuitry),
         WorkspaceActionCard(
-          icon: PakarIcons.gear,
+          icon: BoardIcons.gear,
           title: 'Configure hardware',
           subtitle: 'Board parameters and interfaces',
           onTap: navigate == null
@@ -3754,7 +3755,7 @@ class HardwarePage extends StatelessWidget {
                             const SizedBox(height: 16),
                             if (navigate != null)
                               FilledButton.icon(
-                                icon: const Icon(PakarIcons.gear),
+                                icon: const Icon(BoardIcons.gear),
                                 label: const Text('Open configuration'),
                                 onPressed: () {
                                   Navigator.pop(context);
@@ -3844,7 +3845,7 @@ class _HardwareIoSectionState extends State<HardwareIoSection> {
         : null;
     return WorkspaceSection(
       title: 'Inputs & outputs',
-      icon: PakarIcons.circuitry,
+      icon: BoardIcons.circuitry,
       children: [
         if (widget.features.contains('inputs')) ...[
           Text('Inputs', style: Theme.of(context).textTheme.labelLarge),
@@ -3942,7 +3943,7 @@ class SettingsPage extends StatefulWidget {
     this.openDevices,
     this.connectionOnly = false,
   });
-  final PakarApi api;
+  final BoardApi api;
   final Future<void> Function() reconnect;
   final bool active;
   final ConnectionDraft? draft;
@@ -4006,12 +4007,12 @@ class _SettingsPageState extends State<SettingsPage> {
       if (!widget.connectionOnly)
         const WorkspaceHeader(
           title: 'Preferences',
-          icon: PakarIcons.gear,
+          icon: BoardIcons.gear,
           subtitle: 'Application connection',
         ),
       WorkspaceSection(
         title: 'Board connection',
-        icon: PakarIcons.link,
+        icon: BoardIcons.link,
         children: [
           DropdownButtonFormField<ConnectionMethod>(
             key: ValueKey(widget.api.connectionMethod),
@@ -4154,12 +4155,12 @@ class _SettingsPageState extends State<SettingsPage> {
             SelectableText(
               widget.api.baseUrl.startsWith('ble://')
                   ? widget.api.baseUrl
-                  : 'Select a Pakar Bluetooth board',
+                  : 'Select a Board Bluetooth board',
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: widget.openDevices,
-              icon: const Icon(PakarIcons.radio),
+              icon: const Icon(BoardIcons.radio),
               label: const Text('Choose Bluetooth board'),
             ),
           ] else ...[
@@ -4219,7 +4220,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (mounted) setState(() => saving = false);
                         }
                       },
-                icon: const Icon(PakarIcons.floppyDisk),
+                icon: const Icon(BoardIcons.floppyDisk),
                 label: const Text('Save and reconnect'),
               ),
             ),
@@ -4244,7 +4245,7 @@ class StatusPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 6),
     child: Chip(
       avatar: Icon(
-        PakarIcons.circle,
+        BoardIcons.circle,
         size: 12,
         color: ok ? const Color(0xff38d27a) : const Color(0xffff5c68),
       ),
@@ -4379,7 +4380,7 @@ class StatusBar extends StatelessWidget {
                   key: const Key('command-status-details'),
                   tooltip: 'Command error details',
                   color: colors.error,
-                  icon: const Icon(PakarIcons.warning, size: 18),
+                  icon: const Icon(BoardIcons.warning, size: 18),
                   onPressed: () => showDialog<void>(
                     context: context,
                     builder: (context) => AlertDialog(

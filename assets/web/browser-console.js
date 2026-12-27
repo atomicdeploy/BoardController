@@ -86,7 +86,7 @@ class StyledBrowserConsole {
     if(this.started)return false;
     this.started=true;
     try {
-      this.sink?.groupCollapsed?.('%c 🚀 PAKARCONTROLLER %c Browser operational trace%c',browserConsoleStyle('info'),browserConsoleStyle('info',true),'color:inherit;background:transparent');
+      this.sink?.groupCollapsed?.('%c 🚀 BOARDCONTROLLER %c Browser operational trace%c',browserConsoleStyle('info'),browserConsoleStyle('info',true),'color:inherit;background:transparent');
       this.event('info','app.start','Web controller initialized',metadata);
       this.sink?.debug?.('Privacy: allowlisted metadata only; credentials are redacted.');
       this.sink?.log?.('Filter by event, level or source. Heartbeats and unchanged polls stay quiet.');

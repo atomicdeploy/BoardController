@@ -14,11 +14,11 @@ c++ -std=c++17 -Wall -Wextra -Werror -pthread -I "$root/libraries/BoardCore/src"
 # Retain all DMA failure cases; do not send them to the default static worker.
 for profile in static-bgr static-rgb dma-bgr dma-rgb static-bgr-calibrated dma-bgr-calibrated dual dual-pm absent; do
   worker_flags=()
-  if [[ "$profile" == *-rgb ]]; then worker_flags+=(-DPAKAR_S3_LED_SWAP_RED_BLUE=0); fi
-  if [[ "$profile" == *-calibrated ]]; then worker_flags+=(-DPAKAR_S3_LED_RGB_GAINS=0xffb0f0); fi
-  if [[ "$profile" == dma-* ]]; then worker_flags+=(-DPAKAR_S3_LED_RMT_ENABLED=1); fi
-  if [[ "$profile" == static-* ]]; then worker_flags+=(-DPAKAR_S3_LED_GPIO_ENABLED=1); fi
-  if [[ "$profile" == dual* ]]; then worker_flags+=(-DPAKAR_S3_LED_GPIO_ENABLED=1 -DPAKAR_S3_LED_RMT_ENABLED=1); fi
+  if [[ "$profile" == *-rgb ]]; then worker_flags+=(-DBOARD_S3_LED_SWAP_RED_BLUE=0); fi
+  if [[ "$profile" == *-calibrated ]]; then worker_flags+=(-DBOARD_S3_LED_RGB_GAINS=0xffb0f0); fi
+  if [[ "$profile" == dma-* ]]; then worker_flags+=(-DBOARD_S3_LED_RMT_ENABLED=1); fi
+  if [[ "$profile" == static-* ]]; then worker_flags+=(-DBOARD_S3_LED_GPIO_ENABLED=1); fi
+  if [[ "$profile" == dual* ]]; then worker_flags+=(-DBOARD_S3_LED_GPIO_ENABLED=1 -DBOARD_S3_LED_RMT_ENABLED=1); fi
   if [[ "$profile" == dual-pm ]]; then worker_flags+=(-DCONFIG_PM_ENABLE=1); fi
   c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -pthread "${worker_flags[@]}" \
     -I "$root/tests/led_worker_stubs" -I "$root/libraries/BoardCore/src" "$root/tests/led_worker_test.cpp" \
@@ -49,13 +49,13 @@ done
 c++ -std=c++17 -Wall -Wextra -Werror -I "$root/tests/remote_stubs" -I "$HOME/Arduino/libraries/ArduinoJson/src" -I "$root/libraries/BoardCore/src" "$root/tests/remote_firmware_test.cpp" "$root/firmware/esp/src/RemoteFirmware.cpp" -lcrypto -o "$root/build/remote-firmware-test"
 "$root/build/remote-firmware-test"
 pwsh -NoProfile -File "$root/tools/consult-reuse.ps1" -Concern remote-ota -Gate > /dev/null
-c++ -std=c++17 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 -DESP32 '-DPAKAR_PEER_IMAGE_FAMILY="fixture-family"' \
+c++ -std=c++17 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 -DESP32 '-DBOARD_PEER_IMAGE_FAMILY="fixture-family"' \
   -I "$root/tests/s3_ota_stubs" -I "$root/tests/remote_stubs" \
   -I "$HOME/Arduino/libraries/ArduinoJson/src" -I "$root/libraries/BoardCore/src" \
   "$root/tests/remote_s3_test.cpp" "$root/firmware/esp/src/RemoteFirmware.cpp" \
   -lcrypto -o "$root/build/remote-s3-test"
 "$root/build/remote-s3-test"
-c++ -std=c++17 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 -DESP32 '-DPAKAR_PEER_IMAGE_FAMILY="fixture-family"' \
+c++ -std=c++17 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 -DESP32 '-DBOARD_PEER_IMAGE_FAMILY="fixture-family"' \
   -I "$root/tests/s3_ota_stubs" -I "$root/tests/remote_stubs" \
   -I "$HOME/Arduino/libraries/ArduinoJson/src" -I "$root/libraries/BoardCore/src" \
   "$root/tests/peer_catalogue_test.cpp" -lcrypto -o "$root/build/peer-catalogue-test"
@@ -135,21 +135,21 @@ c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DESP32 \
 "$root/build/native/ethernet_config_test"
 for ethernet_profile in 0 1; do
   c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DESP32 -DARDUINO_ARCH_ESP32 \
-    "-DPAKAR_S3_ETHERNET_ENABLED=$ethernet_profile" -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
+    "-DBOARD_S3_ETHERNET_ENABLED=$ethernet_profile" -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
     -I "$root/tests/management_stubs" -I "$root/tests/ethernet_config_stubs" \
     -I "$root/tests/network_stubs" -I "$HOME/Arduino/libraries/ArduinoJson/src" \
     "$root/tests/ethernet_management_test.cpp" "$root/firmware/esp/src/CloudConfig.cpp" \
     "$root/firmware/esp/src/NetworkConfig.cpp" -o "$root/build/native/ethernet_management_test"
   "$root/build/native/ethernet_management_test"
   c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3 \
-    "-DPAKAR_S3_ETHERNET_ENABLED=$ethernet_profile" -I "$root/tests/ethernet_stubs" \
+    "-DBOARD_S3_ETHERNET_ENABLED=$ethernet_profile" -I "$root/tests/ethernet_stubs" \
     -I "$root/libraries/BoardCore/src" \
     "$root/tests/ethernet_lldp_runtime.cpp" "$root/firmware/esp32s3/src/EthernetLldp.cpp" \
     "$root/tests/s3_ethernet_port_test.cpp" "$root/firmware/esp32s3/src/EthernetPort.cpp" \
     -Wl,--wrap=esp_eth_update_input_path_info -o "$root/build/native/s3_ethernet_port_test"
   "$root/build/native/s3_ethernet_port_test"
   c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DESP32 -DARDUINO_ARCH_ESP32 -DCONFIG_IDF_TARGET_ESP32S3 \
-    "-DPAKAR_S3_ETHERNET_ENABLED=$ethernet_profile" -I "$root/tests/network_path_stubs" -I "$root" \
+    "-DBOARD_S3_ETHERNET_ENABLED=$ethernet_profile" -I "$root/tests/network_path_stubs" -I "$root" \
     -I "$root/tests/ethernet_stubs" -I "$root/libraries/BoardCore/src" \
     "$root/tests/ethernet_lldp_runtime.cpp" "$root/firmware/esp32s3/src/EthernetLldp.cpp" \
     "$root/tests/network_path_test.cpp" "$root/firmware/esp32s3/src/EthernetPort.cpp" \
@@ -167,7 +167,7 @@ c++ -std=c++17 -Wall -Wextra -Werror -DF_CPU=16000000UL -I "$root/libraries/Boar
 c++ -std=c++17 -Wall -Wextra -Werror -pthread -I "$root/tests/access_stubs" -I "$root/libraries/BoardCore/src" -I "$root/firmware/esp/src" \
   "$root/tests/device_identity_test.cpp" "$root/firmware/esp/src/DeviceIdentity.cpp" -o "$root/build/device-identity-test"
 "$root/build/device-identity-test"
-for identity_flags in -DPAKAR_TABLE_ENABLED=1 -DPAKAR_TABLE_ENABLED=0 -DPAKAR_IDENTITY_CUSTOM=1; do
+for identity_flags in -DBOARD_TABLE_ENABLED=1 -DBOARD_TABLE_ENABLED=0 -DBOARD_IDENTITY_CUSTOM=1; do
   c++ -std=c++17 -Wall -Wextra -Werror "$identity_flags" -I "$root/tests/access_stubs" -I "$root/libraries/BoardCore/src" -I "$root/firmware/esp/src" "$root/tests/application_identity_test.cpp" -o "$root/build/application-identity-test"
   "$root/build/application-identity-test"
 done
@@ -230,7 +230,7 @@ c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -I "$root/libraries/BoardCore/src" 
 c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -I "$root/tests/correction_stubs" -I "$root/tests/access_stubs" -I "$HOME/Arduino/libraries/ArduinoJson/src" -I "$root/libraries/BoardCore/src" -I "$root/firmware/esp/src" "$root/tests/pixel_group_store_test.cpp" -o "$root/build/pixel-group-test"
 "$root/build/pixel-group-test"
 for group_role in 1 2; do
-  c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror "-DPAKAR_GAME_MODE=$group_role" -I "$root/tests/pixel_stubs" -I "$root/libraries/BoardCore/src" -I "$root/firmware/esp/src" "$root/tests/pixel_group_renderer_test.cpp" "$root/firmware/esp/src/LedGrid.cpp" -o "$root/build/pixel-group-test"
+  c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror "-DBOARD_GAME_MODE=$group_role" -I "$root/tests/pixel_stubs" -I "$root/libraries/BoardCore/src" -I "$root/firmware/esp/src" "$root/tests/pixel_group_renderer_test.cpp" "$root/firmware/esp/src/LedGrid.cpp" -o "$root/build/pixel-group-test"
   "$root/build/pixel-group-test"
 done
 c++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -I "$root/tests/access_stubs" -I "$root/firmware/esp/src" "$root/tests/usb_snapshot_projection_test.cpp" -o "$root/build/pixel-group-test"

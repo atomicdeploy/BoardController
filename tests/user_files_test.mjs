@@ -21,7 +21,7 @@ assert(service.indexOf('if(!maintenanceApiIdle())')<service.indexOf('return user
 assert(service.indexOf('if(!accessConfig.ready()')<service.indexOf('return userFileRequest(body)'));
 assert(service.includes('reply["private_file_access"]=false'));
 const sd=await readFile(new URL('../firmware/esp/src/OptionalMicroSd.h',import.meta.url),'utf8');
-assert(sd.includes('#define PAKAR_MICROSD_ENABLED 0'));assert(sd.includes('SD_MMC.begin("/sdcard",true,false'));
+assert(sd.includes('#define BOARD_MICROSD_ENABLED 0'));assert(sd.includes('SD_MMC.begin("/sdcard",true,false'));
 console.log('Web files: SHA-256 HTTP-origin fallback, arbitrary byte roundtrip, PAX timestamps/checksum, private path and guarded route tests passed.');
 
 class Element{

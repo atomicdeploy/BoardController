@@ -4,7 +4,7 @@ use eframe::egui;
 use std::sync::Arc;
 
 pub(crate) fn configure_ui_fonts(context: &egui::Context, prefer_vazirmatn: bool) {
-    let key = egui::Id::new("pakar-font-language");
+    let key = egui::Id::new("board-font-language");
     let previous = context.data(|data| data.get_temp::<bool>(key));
     if previous == Some(prefer_vazirmatn) {
         return;
@@ -314,7 +314,7 @@ pub fn tr(language: AppLanguage, english: &str) -> String {
         "Commands" => "فرمان‌ها",
         "Mapping" => "نگاشت",
         "Restore workspace" => "بازیابی فضای کاری",
-        "Pakar table" => "میز پاکار",
+        "Board table" => "میز کنترل",
         "Logical" | "Logical cell" => "خانهٔ منطقی",
         "Physical" | "Physical cell" => "خانهٔ فیزیکی",
         "Save mapping" => "ذخیرهٔ نگاشت",

@@ -1,7 +1,7 @@
 #pragma once
 #include <driver/rmt_tx.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 struct LedDmaIrqReceipt {
   bool witnessed=false;
   int source=-1,cpu=-1,vector=-1,level=-1;

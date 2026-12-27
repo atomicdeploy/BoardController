@@ -20,24 +20,24 @@
 #include <PixelGroupLayout.h>
 #include <HostPresentation.h>
 #include "UpgradeLifecycle.h"
-#ifndef PAKAR_PIXEL_CORRECTIONS
-#define PAKAR_PIXEL_CORRECTIONS 0
+#ifndef BOARD_PIXEL_CORRECTIONS
+#define BOARD_PIXEL_CORRECTIONS 0
 #endif
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
 #include <PixelCorrections.h>
 #endif
 
-#ifndef PAKARCONTROLLER_SECTORS_PER_CELL
-#define PAKARCONTROLLER_SECTORS_PER_CELL BoardCore::GameRole::pixelsPerGroup
+#ifndef BOARDCONTROLLER_SECTORS_PER_CELL
+#define BOARDCONTROLLER_SECTORS_PER_CELL BoardCore::GameRole::pixelsPerGroup
 #endif
-#ifndef PAKAR_LED_START_ENABLED
-#define PAKAR_LED_START_ENABLED 1
+#ifndef BOARD_LED_START_ENABLED
+#define BOARD_LED_START_ENABLED 1
 #endif
-#ifndef PAKAR_LED_START_CELL_CHASE
-#define PAKAR_LED_START_CELL_CHASE 0
+#ifndef BOARD_LED_START_CELL_CHASE
+#define BOARD_LED_START_CELL_CHASE 0
 #endif
-static_assert(PAKAR_LED_START_CELL_CHASE==0 || PAKAR_LED_START_CELL_CHASE==1,"Cell chase startup must be boolean");
-static_assert(PAKAR_LED_START_ENABLED==0 || PAKAR_LED_START_ENABLED==1,"LED startup policy must be boolean");
+static_assert(BOARD_LED_START_CELL_CHASE==0 || BOARD_LED_START_CELL_CHASE==1,"Cell chase startup must be boolean");
+static_assert(BOARD_LED_START_ENABLED==0 || BOARD_LED_START_ENABLED==1,"LED startup policy must be boolean");
 
 class LedGrid {
  public:
@@ -49,7 +49,7 @@ class LedGrid {
   };
 
   static constexpr uint8_t kCells = BoardCore::GameRole::ledGroups;
-  static constexpr uint8_t kSectorsPerCell = PAKARCONTROLLER_SECTORS_PER_CELL;
+  static constexpr uint8_t kSectorsPerCell = BOARDCONTROLLER_SECTORS_PER_CELL;
   static constexpr uint16_t kPixels = kCells * kSectorsPerCell;
   using GroupLayout=BoardCore::PixelGroupLayout<kCells,kSectorsPerCell,kPixels>;
   using Presentation=BoardCore::HostPresentation<kCells,kPixels>;
@@ -62,17 +62,17 @@ class LedGrid {
   uint32_t publishedGroupRevision()const{return publishedGroups_.revision();}
   bool canConfigureGroups()const{return !staging_&&!diagnosticActive_&&!previewActive(millis())&&!maintenanceActive_&&!(presentation_&&presentation_->active());}
   bool configureGroups(const GroupLayout &layout);
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   void setCorrections(const BoardCore::PixelCorrections<kPixels> *mapping){corrections_=mapping;dirty_=true;}
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
-  static_assert(kPixels==PakarS3::LedOutput::pixels,"S3 output profile must match the full pixel buffer");
+  static_assert(kPixels==BoardS3::LedOutput::pixels,"S3 output profile must match the full pixel buffer");
 #endif
 
   void begin(bool publish = true);
 #if defined(ARDUINO_ARCH_ESP32)
-  void setInitialBackend(uint8_t value){initialBackend_=static_cast<PakarS3::LedOutput::Backend>(value);}
-  bool requestBackend(uint8_t value){const bool accepted=output_.requestBackend(static_cast<PakarS3::LedOutput::Backend>(value));if(accepted)dirty_=true;return accepted;}
+  void setInitialBackend(uint8_t value){initialBackend_=static_cast<BoardS3::LedOutput::Backend>(value);}
+  bool requestBackend(uint8_t value){const bool accepted=output_.requestBackend(static_cast<BoardS3::LedOutput::Backend>(value));if(accepted)dirty_=true;return accepted;}
   uint32_t backendRevision()const{return output_.backendRevision();}
   bool backendPending()const{return output_.switchPending();}
   int backendSwitchError()const{return output_.switchError();}
@@ -146,7 +146,7 @@ class LedGrid {
   // FastLED brightness/correction. Never expose an uncommitted streamed chunk.
   String pixelFrameJson(bool compact = false) const;
   uint32_t frameRevision() const { return frameRevision_; }
-  void presentMaintenance(const PakarUpdate::Lifecycle &lifecycle,uint32_t now);
+  void presentMaintenance(const BoardUpdate::Lifecycle &lifecycle,uint32_t now);
   bool maintenancePresented()const;
 
  private:
@@ -157,7 +157,7 @@ class LedGrid {
   uint32_t gamePresentationAt_=0;
   uint32_t publishedPresentationRevision_=0;
   const CRGB *corrected(const CRGB *raw) {
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
     if(corrections_){
       corrections_->render(raw,corrected_,CRGB(CRGB::Black));
       for(uint16_t i=groupLayout_.used();i<kPixels;++i)corrected_[i]=CRGB::Black;
@@ -166,7 +166,7 @@ class LedGrid {
 #endif
     return raw;
   }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   const BoardCore::PixelCorrections<kPixels> *corrections_=nullptr;
   CRGB corrected_[kPixels];
 #endif
@@ -180,7 +180,7 @@ class LedGrid {
   void changePattern(Pattern pattern, const char *reason);
   void renderChaseStep(uint8_t physical);
   uint8_t chaseGroups()const{
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     uint8_t n=0;for(uint8_t k=0;k<9;++k)if(keyMask_&(1U<<k))n+=2;return n;
 #else
     return kCells;
@@ -196,8 +196,8 @@ class LedGrid {
   uint8_t publishedPhysical_[kCells] = {};
   uint8_t publishedBrightness_ = 255;
 #if defined(ARDUINO_ARCH_ESP32)
-  PakarS3::LedOutput output_;
-  PakarS3::LedOutput::Backend initialBackend_=PakarS3::LedOutput::defaultBackend();
+  BoardS3::LedOutput output_;
+  BoardS3::LedOutput::Backend initialBackend_=BoardS3::LedOutput::defaultBackend();
 #endif
   bool backendSaved_=false;
   const char* backendSettingsError_="";
@@ -207,7 +207,7 @@ class LedGrid {
   uint32_t transitionAt_[kCells] = {};
   bool transitioning_[kCells] = {};
   uint8_t transitionEffects_[kCells] = {};
-  BoardCore::MatrixFire<PAKAR_TABLE_SELECTION?20:1,PAKAR_TABLE_SELECTION?8:kPixels> fire_;
+  BoardCore::MatrixFire<BOARD_TABLE_SELECTION?20:1,BOARD_TABLE_SELECTION?8:kPixels> fire_;
   uint8_t states_[kCells] = {};
   BoardCore::StateAppearance appearance_;
   BoardCore::CellBatch previewSelection_;
@@ -254,18 +254,18 @@ class LedGrid {
   void clearDiagnostic(){if(diagnosticActive_){diagnosticActive_=false;outputEnabled_=diagnosticOutputBefore_;dirty_=true;++diagnosticRevision_;}}
   bool staticMode_ = true;
   bool staging_ = false;
-  bool outputEnabled_ = PAKAR_LED_START_ENABLED != 0;
+  bool outputEnabled_ = BOARD_LED_START_ENABLED != 0;
   uint32_t stagingAt_ = 0;
   uint64_t stageOwner_ = 0;
   uint32_t frameRevision_ = 0;
   bool maintenanceActive_=false,maintenanceBlack_=false;
-  PakarUpdate::Visual maintenanceVisual_=PakarUpdate::Visual::None;
+  BoardUpdate::Visual maintenanceVisual_=BoardUpdate::Visual::None;
   CRGB maintenanceFrom_[kPixels];
-#ifndef PAKAR_LED_FRAME_INTERVAL_MS
-#define PAKAR_LED_FRAME_INTERVAL_MS 0
+#ifndef BOARD_LED_FRAME_INTERVAL_MS
+#define BOARD_LED_FRAME_INTERVAL_MS 0
 #endif
   // Zero means there is no application-imposed frame-rate ceiling.  The LED
   // transport itself determines the maximum rate (about 69 Hz for 480 RGB
   // pixels at 800 kbit/s).  Slower diagnostic builds may override this macro.
-  static constexpr uint8_t kFrameIntervalMs = PAKAR_LED_FRAME_INTERVAL_MS;
+  static constexpr uint8_t kFrameIntervalMs = BOARD_LED_FRAME_INTERVAL_MS;
 };

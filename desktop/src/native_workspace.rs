@@ -1,6 +1,6 @@
 //! Durable presentation only, adapted from Pealayer capture/apply_workspace_profile.
 //! No status, boot lease, credentials, pending command or operation is serialized.
-use crate::{PakarControllerApp, ui};
+use crate::{BoardControllerApp, ui};
 use eframe::egui;
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
@@ -76,7 +76,7 @@ impl Default for Snapshot {
             selected_cell: 1,
             find: String::new(),
             cell_effect: "fade".into(),
-            display_text: "PAKAR CONTROLLER".into(),
+            display_text: "BOARD CONTROLLER".into(),
             display_value: 1,
             buzzer_frequency: 1032,
             buzzer_duration: 100,
@@ -217,7 +217,7 @@ impl Runtime {
     }
 }
 
-impl PakarControllerApp {
+impl BoardControllerApp {
     fn capture_ui_workspace(&self, ctx: &egui::Context) -> Snapshot {
         let (layout, hidden) = self.workspace.layout.snapshot();
         Snapshot {
@@ -394,8 +394,8 @@ mod tests {
                 }),
                 application: Some(crate::identity::Application {
                     id: app.into(),
-                    name: "Pakar".into(),
-                    title: "Pakar table".into(),
+                    name: "Board".into(),
+                    title: "Board table".into(),
                     ..Default::default()
                 }),
                 ..Default::default()

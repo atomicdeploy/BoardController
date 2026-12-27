@@ -1,11 +1,11 @@
 #include <Arduino.h>
 #include <GameRole.h>
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 #include "src/KeyMiniGameSettings.h"
 #endif
 #include <RadioReception.h>
-#ifndef PAKAR_NETWORK_ENABLED
-#define PAKAR_NETWORK_ENABLED 1
+#ifndef BOARD_NETWORK_ENABLED
+#define BOARD_NETWORK_ENABLED 1
 #endif
 #include <ArduinoJson.h>
 #include <utility>
@@ -87,7 +87,7 @@ RuntimeCpu runtimeCpu;
 #include "src/FirmwareTransfer.h"
 #include "src/CloudConfig.h"
 #include "src/CloudServices.h"
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
 #include "src/PeerNetworkCommission.h"
 #endif
 #include "src/NtfyService.h"
@@ -103,7 +103,7 @@ RuntimeCpu runtimeCpu;
 #include "src/PixelGroupStore.h"
 #include "src/HostPresentationStore.h"
 #include "src/UsbSnapshotProjection.h"
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
 #include "src/PixelCorrectionStore.h"
 #endif
 #include "src/DiagnosticReceipt.h"
@@ -138,23 +138,23 @@ RuntimeCpu runtimeCpu;
 
 using namespace BoardCore::Protocol;
 
-#ifndef PAKAR_USE_BUSY_WIRE
+#ifndef BOARD_USE_BUSY_WIRE
 #if defined(ARDUINO_ARCH_ESP32)
-#define PAKAR_USE_BUSY_WIRE 0
+#define BOARD_USE_BUSY_WIRE 0
 #else
-#define PAKAR_USE_BUSY_WIRE 1
+#define BOARD_USE_BUSY_WIRE 1
 #endif
 #endif
 
-#if PAKAR_USE_BUSY_WIRE != 0 && PAKAR_USE_BUSY_WIRE != 1
-#error "PAKAR_USE_BUSY_WIRE must be 0 or 1"
+#if BOARD_USE_BUSY_WIRE != 0 && BOARD_USE_BUSY_WIRE != 1
+#error "BOARD_USE_BUSY_WIRE must be 0 or 1"
 #endif
 
-#ifndef PAKAR_AVR_LINK_ENABLED
-#define PAKAR_AVR_LINK_ENABLED 1
+#ifndef BOARD_AVR_LINK_ENABLED
+#define BOARD_AVR_LINK_ENABLED 1
 #endif
-#if PAKAR_AVR_LINK_ENABLED != 0 && PAKAR_AVR_LINK_ENABLED != 1
-#error "PAKAR_AVR_LINK_ENABLED must be 0 or 1"
+#if BOARD_AVR_LINK_ENABLED != 0 && BOARD_AVR_LINK_ENABLED != 1
+#error "BOARD_AVR_LINK_ENABLED must be 0 or 1"
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
 #include <firmware/esp32s3/src/PassiveAvrRx.h>
@@ -166,33 +166,33 @@ constexpr uint32_t kBaud = 38400;
 constexpr uint16_t kStreamPort = 7890;
 #if defined(ARDUINO_ARCH_ESP32)
 constexpr uint8_t kBusyPin = 15; // Unused by the S3 buffered profile.
-constexpr uint8_t kAvrResetPin = PAKAR_S3_ISP_RESET;
-constexpr uint8_t kAvrRxPin = PAKAR_S3_AVR_RX;
-PakarS3::Discovery s3Discovery;
-PakarS3::StatusRgb statusRgb;
-PakarS3::StatusRgbConfig statusRgbConfig;
-PakarS3::LcdPort lcdPort;
-PakarS3::BleService bleService;
-#if !PAKAR_AVR_LINK_ENABLED
-PakarS3::PassiveAvrRx passiveAvrRx;
+constexpr uint8_t kAvrResetPin = BOARD_S3_ISP_RESET;
+constexpr uint8_t kAvrRxPin = BOARD_S3_AVR_RX;
+BoardS3::Discovery s3Discovery;
+BoardS3::StatusRgb statusRgb;
+BoardS3::StatusRgbConfig statusRgbConfig;
+BoardS3::LcdPort lcdPort;
+BoardS3::BleService bleService;
+#if !BOARD_AVR_LINK_ENABLED
+BoardS3::PassiveAvrRx passiveAvrRx;
 std::atomic<bool> passiveCaptureGuard{false};
 #endif
 bool writeStatusRgb(int pin, uint8_t red, uint8_t green, uint8_t blue) {
-  return PakarS3::writeStatusPixel(pin, red, green, blue);
+  return BoardS3::writeStatusPixel(pin, red, green, blue);
 }
 #else
 constexpr uint8_t kBusyPin = D3;  // GPIO0 -> AVR D10/PB2, HIGH blocks AVR TX.
 constexpr uint8_t kAvrResetPin = D1;
 constexpr uint8_t kAvrRxPin = D4;
 #endif
-constexpr char kDevelopmentPassword[] = "pakarcontroller";
+constexpr char kDevelopmentPassword[] = "boardcontroller";
 constexpr char kAvrImagePath[] = "/avr/staged.bin";
 constexpr char kBackupDirectory[] = "/avr/backup";
 constexpr char kLedPreferencesPath[] = "/led.cfg";
 constexpr char kCellMappingPath[] = "/cells.map";
 
 bool passiveCaptureActive() {
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
   return passiveCaptureGuard.load(std::memory_order_acquire);
 #else
   return false;
@@ -215,7 +215,7 @@ WiFiUDP stream;
 WiFiServer telnetServer(23);
 ShellSettings shellSettings;
 #if defined(ARDUINO_ARCH_ESP32)
-PakarS3::AvrUart avrUart;
+BoardS3::AvrUart avrUart;
 BoardCore::SerialLink &link = avrUart.frames();
 #else
 SoftwareSerial avrSerial(D4, D0);
@@ -227,13 +227,13 @@ struct UsbTableCapture {
   String body;uint32_t token=0,at=0;uint8_t nonce=0;bool pixels=false;
   void clear(){body=String();at=0;pixels=false;}
 } usbTableCapture;
-HostSerialAdapter<typename std::remove_reference<decltype(PakarHost::port())>::type> hostSerial(PakarHost::port(),hostDemand);
+HostSerialAdapter<typename std::remove_reference<decltype(BoardHost::port())>::type> hostSerial(BoardHost::port(),hostDemand);
 BoardCore::SerialLink hostLink(static_cast<Stream &>(hostSerial));
 HostFrameIngress hostFrameIngress;
 bool hostCallerAdmitted=false;
 AvrIsp avrIsp(kAvrResetPin);
 RemoteFirmware remoteFirmware;
-PakarHttpDetail::Processing urbootBusy;
+BoardHttpDetail::Processing urbootBusy;
 bool avrRecoveryHelloPending=false;
 uint8_t avrRecoveryHelloSequence=0;
 bool urbootQueued=false,urbootRawOwned=false,urbootDetected=false;
@@ -248,7 +248,7 @@ String urbootJobJson();
 bool urbootSupported();
 #if defined(ARDUINO_ARCH_ESP32)
 std::atomic<unsigned> artifactReaders{0};
-#if PAKAR_NETWORK_ENABLED
+#if BOARD_NETWORK_ENABLED
 PeerRelay peerRelay;
 PeerCatalogue peerCatalogue;
 PeerArtifactInfo peerArtifactInfo;
@@ -264,19 +264,19 @@ struct FirmwareReaderLease {
   FirmwareReaderLease(){++artifactReaders;}
   ~FirmwareReaderLease(){--artifactReaders;}
 };
-BusyLine<PAKAR_USE_BUSY_WIRE != 0> busyLine(kBusyPin);
+BusyLine<BOARD_USE_BUSY_WIRE != 0> busyLine(kBusyPin);
 LedGrid grid;
 SceneStore<fs::FS> sceneStore;
 LedBackendSettings<fs::FS> ledBackendSettings;
 PixelGroupStore<LedGrid::GroupLayout> pixelGroups;
 HostPresentationStore<LedGrid::kCells,LedGrid::kPixels> hostPresentation;
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
 PixelCorrectionStore<LedGrid::kPixels> pixelCorrections;
 #endif
 #include "src/KeyGameSettings.h"
 #include "src/StateAppearanceSettings.h"
 KeyGameSettings keySettings;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 KeyMiniGameSettings miniSettings;
 BoardCore::KeyMiniGame miniGame;
 LedGrid::Presentation::Layer miniLayer;
@@ -390,8 +390,8 @@ bool keyObservationPending = false;
 uint32_t gameWinnerAt=0;
 bool gameAutoResetArmed=false;
 const char *gameAutoResetState="idle";
-bool offlineBootResetPending=!PAKAR_NETWORK_ENABLED && PAKAR_FIRST_WINS_ENABLED;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_GAME_RESET_PIN >= 0
+bool offlineBootResetPending=!BOARD_NETWORK_ENABLED && BOARD_FIRST_WINS_ENABLED;
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_GAME_RESET_PIN >= 0
 Key gameResetButton;
 bool physicalResetRequested=false, physicalResetPending=false, physicalResetAccepted=false;
 uint8_t physicalResetSequence=0;
@@ -429,7 +429,7 @@ String stagedAccessUser;
 String stagedAccessPassword;
 String stagedDeviceName;
 String stagedDisplayName;
-#if PAKAR_SNAKE_ENABLED
+#if BOARD_SNAKE_ENABLED
 uint8_t snakeLength = 0;
 bool snakeAlive = false;
 #else
@@ -444,11 +444,11 @@ uint32_t remoteCueUntil=0;
 std::atomic<uint32_t> otaRebootAt{0};
 size_t otaUploadedBytes = 0;
 uint32_t otaOwner = 0;
-PakarUpdate::Progress otaProgress;
-PakarUpdate::Completion otaCompletion;
-PakarPanel::Presenter semanticPanel;
+BoardUpdate::Progress otaProgress;
+BoardUpdate::Completion otaCompletion;
+BoardPanel::Presenter semanticPanel;
 bool semanticPanelSending=false;
-PakarUpdate::Lifecycle upgradeLifecycle;
+BoardUpdate::Lifecycle upgradeLifecycle;
 LocalOtaReceipt<fs::FS> localOtaReceipt;
 bool localBootNoticePending=false,localBootCuePending=false;
 uint32_t localBootCueUntil=0;
@@ -478,7 +478,7 @@ bool saveCellMapping();
 String buildStatusJson();
 String buildStatusJson(bool compact);
 bool maintenanceApiIdle();
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
 String submitPeerNetworkCommission(const String &request);
 void servicePeerNetworkCommission();
 String submitPeerRelay(const String &request);
@@ -626,12 +626,12 @@ uint16_t currentFeatures() {
       avrCapabilities, tm1637Ack, avrDisplayStatusKnown &&
       static_cast<uint32_t>(millis() - avrDisplayStatusAt) < 3000U, avrPcSupported);
   if(avrRoleKnown&&!avrRoleCompatible)available&=~(BoardCore::Context::Inputs|BoardCore::Context::Outputs);
-  if(!PAKAR_NETWORK_ENABLED)available&=~(BoardCore::Context::Network|BoardCore::Context::Ota);
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_S3_ISP_ELECTRICAL_VERIFIED
+  if(!BOARD_NETWORK_ENABLED)available&=~(BoardCore::Context::Network|BoardCore::Context::Ota);
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_S3_ISP_ELECTRICAL_VERIFIED
   available &= ~BoardCore::Context::Isp;
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
-  if(!PAKAR_S3_LED_GPIO_ENABLED && !PAKAR_S3_LED_RMT_ENABLED)available&=~BoardCore::Context::Leds;
+  if(!BOARD_S3_LED_GPIO_ENABLED && !BOARD_S3_LED_RMT_ENABLED)available&=~BoardCore::Context::Leds;
   if(lcdPort.display().available())available|=BoardCore::Context::Lcd;
 #endif
   return available;
@@ -649,7 +649,7 @@ bool contextAllows(uint8_t opcode, const uint8_t *payload, uint8_t length) {
     case kSetMode: return length == 1 && payload[0] < 4 && (modes(available) & (1U << payload[0]));
     case kGameReset: return available & Table;
     case kCellAction: case kCellsAction: case kCellAssignments: case kCellLock:
-      return PAKAR_TABLE_SELECTION && (available & Table);
+      return BOARD_TABLE_SELECTION && (available & Table);
     case kBuzzer: case kAudioCue: return available & Buzzer;
     case kDisplayText: return available & (length > 4 ? Text : Display);
     case kOutputMask: return available & Outputs;
@@ -692,7 +692,7 @@ const char *applyHostPresentation(JsonObjectConst request){
   if(grid.backendPending())return "presentation_busy";
   // Only explicit durable changes enter the existing flash pause discipline.
   if(request["lifetime"]=="persistent"){
-    PakarS3::ScopedLedFlashPause pause;if(!pause)return "led_flash_guard_busy";
+    BoardS3::ScopedLedFlashPause pause;if(!pause)return "led_flash_guard_busy";
     error=hostPresentation.apply(request,grid.groupLayout(),millis());
   }else
 #endif
@@ -700,7 +700,7 @@ const char *applyHostPresentation(JsonObjectConst request){
   grid.presentationChanged();keyObservationPending=true;
   return error;
 }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
 const char *applyCorrectionPreview(JsonObjectConst request){
   if(!maintenanceApiIdle())return "maintenance_busy";
   const char *error=pixelCorrections.preview(request,millis());
@@ -719,21 +719,21 @@ String pixelFrameResponse(bool fenced=false,uint32_t expectedRevision=0){
 }
 const char *savePixelGroups(JsonObjectConst request){
   if(!maintenanceApiIdle()||!grid.canConfigureGroups())return "pixel_groups_busy";
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   if(pixelCorrections.service(millis()))grid.setCorrections(&pixelCorrections.mapping);
   if(pixelCorrections.previewActive())return "pixel_groups_busy";
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
   if(grid.backendPending())return "pixel_groups_busy";
-  PakarS3::ScopedLedFlashPause pause;if(!pause)return "led_flash_guard_busy";
+  BoardS3::ScopedLedFlashPause pause;if(!pause)return "led_flash_guard_busy";
 #endif
   const uint32_t previous=pixelGroups.layout.revision();
   const char *error=pixelGroups.save(request);if(error)return error;
   if(previous==pixelGroups.layout.revision())return nullptr;
   // This loop owner does not yield between admission, persistence and install.
   if(!grid.configureGroups(pixelGroups.layout))return "pixel_groups_apply_failed";
-  PakarConfiguration::changes().saved(PakarConfiguration::LedOutput);
-  PakarConfiguration::changes().applied(PakarConfiguration::LedOutput);
+  BoardConfiguration::changes().saved(BoardConfiguration::LedOutput);
+  BoardConfiguration::changes().applied(BoardConfiguration::LedOutput);
   keyObservationPending=true;return nullptr;
 }
 
@@ -751,7 +751,7 @@ void sendHostStatus(uint8_t requestSequence) {
       static_cast<uint8_t>(networkConfig.stationConnected()),
       static_cast<uint8_t>(apStarted),
       static_cast<uint8_t>(currentTime > 1700000000),
-      static_cast<uint8_t>(PAKAR_USE_BUSY_WIRE),
+      static_cast<uint8_t>(BOARD_USE_BUSY_WIRE),
       // Append-only extension: preserve the original 19-byte status prefix.
       tm1637Segments[0], tm1637Segments[1], tm1637Segments[2], tm1637Segments[3],
       tm1637Brightness, static_cast<uint8_t>(tm1637HostActive),
@@ -759,20 +759,20 @@ void sendHostStatus(uint8_t requestSequence) {
       BoardCore::AudioCues::supportedCount(avrOnline, (avrCapabilities & kCapBuzzer) != 0, avrAudioCueCount),
       // Living context: reserved zero followed by explicit acknowledged features.
       0, static_cast<uint8_t>(available), static_cast<uint8_t>(available >> 8),
-      BoardCore::Context::modes(available), static_cast<uint8_t>(PAKAR_TABLE_SELECTION),
-      PAKAR_TABLE_SELECTION ? 10 : 9, PAKAR_TABLE_SELECTION ? 8 : 2,
+      BoardCore::Context::modes(available), static_cast<uint8_t>(BOARD_TABLE_SELECTION),
+      BOARD_TABLE_SELECTION ? 10 : 9, BOARD_TABLE_SELECTION ? 8 : 2,
       LedGrid::kSectorsPerCell, static_cast<uint8_t>(identityRevision()),
       // Configured state is distinct from observed station/AP link state above.
       static_cast<uint8_t>(networkConfig.stationEnabled()),
       static_cast<uint8_t>(networkConfig.accessPointEnabled()),
       static_cast<uint8_t>(networkConfig.dhcpEnabled()),
-      static_cast<uint8_t>(PAKAR_AVR_LINK_ENABLED),
+      static_cast<uint8_t>(BOARD_AVR_LINK_ENABLED),
       static_cast<uint8_t>(grid.outputEnabled()),
       static_cast<uint8_t>(grid.staticMode()?0:1), // Optional byte43; absent means unknown.
-      static_cast<uint8_t>(PAKAR_TABLE_ENABLED), // Optional byte44: frozen USB table snapshot/boot-fenced commands.
-      static_cast<uint8_t>(PAKAR_TABLE_ENABLED), // Optional byte45: immediate same-sequence post-ACK table state.
+      static_cast<uint8_t>(BOARD_TABLE_ENABLED), // Optional byte44: frozen USB table snapshot/boot-fenced commands.
+      static_cast<uint8_t>(BOARD_TABLE_ENABLED), // Optional byte45: immediate same-sequence post-ACK table state.
       1, // Optional byte46: finite USB demand lease, explicitly advertised.
-      PAKAR_S3_HOST_TRANSPORT, // Optional byte47: UART0=0, hardware CDC=1, TinyUSB CDC=2.
+      BOARD_S3_HOST_TRANSPORT, // Optional byte47: UART0=0, hardware CDC=1, TinyUSB CDC=2.
   };
   hostLink.send(kStatusResponse, requestSequence, payload, sizeof(payload));
 }
@@ -833,7 +833,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
     }
     hostLink.ack(frame.sequence,frame.opcode);return;
   }
-  const bool shellPoll=frame.opcode==kShellRequest && frame.payloadLength==7 && frame.payload[0]==PakarShell::SerialChannel::Poll;
+  const bool shellPoll=frame.opcode==kShellRequest && frame.payloadLength==7 && frame.payload[0]==BoardShell::SerialChannel::Poll;
   // Cloud write progress may drain read-only USB requests, never re-enter a
   // mutation or programming operation while a cloud packet is being emitted.
   if(cloudServices.ioActive() && frame.opcode!=kGetStatus && frame.opcode!=kGetIdentity &&
@@ -842,7 +842,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
   }
   if (!contextAllows(frame.opcode, frame.payload, frame.payloadLength)) {
     const bool roleCommand=frame.opcode==kCellAction||frame.opcode==kCellsAction||frame.opcode==kCellAssignments||frame.opcode==kCellLock;
-    const uint8_t error[] = {frame.opcode,static_cast<uint8_t>(roleCommand&&!PAKAR_TABLE_SELECTION?kUnsupportedBoardRole:kHardwareUnavailable)};
+    const uint8_t error[] = {frame.opcode,static_cast<uint8_t>(roleCommand&&!BOARD_TABLE_SELECTION?kUnsupportedBoardRole:kHardwareUnavailable)};
     hostLink.send(kErrorResponse, frame.sequence, error, sizeof(error)); return;
   }
   static BoardCore::PcContractAssembly usbPcAssembly;
@@ -856,7 +856,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
   }
   if(handleUsbApiFrame(frame))return;
   if(handleShellFrame(frame))return;
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
   if (passiveAvrRx.snapshot().active && frame.opcode!=kAvrRxDiagnostic &&
       frame.opcode!=kGetStatus && frame.opcode!=kGetIdentity && frame.opcode!=kGetTableSnapshot && frame.opcode!=kHello && frame.opcode!=kPing) {
     hostLink.error(frame.sequence,frame.opcode,kBusy);return;
@@ -878,7 +878,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       String &captured=usbTableCapture.body;
       auto &token=usbTableCapture.token;auto &capturedAt=usbTableCapture.at;
       auto &capturedNonce=usbTableCapture.nonce;auto &capturedPixels=usbTableCapture.pixels;
-      if(!PAKAR_TABLE_ENABLED || frame.payloadLength!=7){hostLink.error(frame.sequence,frame.opcode,kBadPayload);break;}
+      if(!BOARD_TABLE_ENABLED || frame.payloadLength!=7){hostLink.error(frame.sequence,frame.opcode,kBadPayload);break;}
       const uint8_t nonce=frame.payload[0];
       const uint16_t offset=frame.payload[1]|static_cast<uint16_t>(frame.payload[2])<<8;
       uint32_t requested=0;memcpy(&requested,frame.payload+3,4);
@@ -916,7 +916,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       BoardCore::Protocol::Frame command{};command.opcode=inner;command.sequence=frame.sequence;
       command.payloadLength=frame.payloadLength-17;memcpy(command.payload,frame.payload+17,command.payloadLength);
       if(inner==kKeyPresentation){
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
         JsonDocument patch;const auto *p=command.payload;bool valid=false;
         if(command.payloadLength==12&&p[0]==0){
           patch["flashes"]=p[1];const char *names[]={"flash_on_ms","flash_off_ms","fade_ms","pulse_ms","chase_ms"};
@@ -936,7 +936,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
         hostLink.error(frame.sequence,inner,kUnsupportedBoardRole);
 #endif
       }else if(inner==kKeySettings) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
         KeyGameSettings next=keySettings;
         if(!next.patch(command.payload,command.payloadLength))hostLink.error(frame.sequence,inner,kBadPayload);
         else if(!applyKeySettings(next))hostLink.error(frame.sequence,inner,kHardwareUnavailable);
@@ -972,10 +972,10 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       json += F("\",\"boot_id\":\"");json+=pcBootId;json+='"';
       json += F(",\"hostname\":\""); json += deviceIdentity.hostname();
       json += F("\",\"display_name\":\""); appendJsonEscaped(json, deviceIdentity.displayName());
-      json += F("\",\"features\":[\"usb-demand\",\"usb-pixel-diagnostic\",\"usb-api\",\"usb-firmware-read\",\"filesystem-initialize-empty\"],\"usb_transport\":\"");json+=PakarHost::transport();json+='"';
+      json += F("\",\"features\":[\"usb-demand\",\"usb-pixel-diagnostic\",\"usb-api\",\"usb-firmware-read\",\"filesystem-initialize-empty\"],\"usb_transport\":\"");json+=BoardHost::transport();json+='"';
       json += F(",\"application\":"); json += applicationIdentityJson();
       json += F(",\"version\":\"");json+=BoardCore::BuildInfo::kVersion;
-      json += F("\",\"compatibility\":");json+=PakarPeer::policyJson();json+='}';
+      json += F("\",\"compatibility\":");json+=BoardPeer::policyJson();json+='}';
       const uint16_t offset = frame.payload[1] | static_cast<uint16_t>(frame.payload[2]) << 8;
       if (json.length() > 8192 || offset >= json.length()) { hostLink.error(frame.sequence, frame.opcode, kBadPayload); break; }
       const uint32_t revision = identityRevision();
@@ -987,7 +987,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       hostLink.send(kIdentityResponse, frame.sequence, response, count + 9); break;
     }
     case kAvrRxDiagnostic: {
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
       if (!frame.payloadLength || frame.payload[0]>3 ||
           (frame.payloadLength != ((frame.payload[0]==1 || frame.payload[0]==3) ? 2 : 1)) ||
           (frame.payload[0]==1 && frame.payload[1]>1) ||
@@ -1015,10 +1015,10 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
           static_cast<uint8_t>(state.stopReason),static_cast<uint8_t>(state.stored)};
       const uint32_t counts[]={state.received,state.dropped,state.hardwareErrors,state.elapsedMs};
       for(uint8_t i=0;i<4;++i)for(uint8_t byte=0;byte<4;++byte)response[8+i*4+byte]=counts[i]>>(byte*8);
-      response[24]=digitalRead(PAKAR_S3_AVR_RX);
-      response[25]=digitalRead(PAKAR_S3_ISP_RESET);
+      response[24]=digitalRead(BOARD_S3_AVR_RX);
+      response[25]=digitalRead(BOARD_S3_ISP_RESET);
       gpio_io_config_t resetConfig{};
-      response[26]=gpio_get_io_config(static_cast<gpio_num_t>(PAKAR_S3_ISP_RESET),&resetConfig)==ESP_OK ? resetConfig.oe : 255;
+      response[26]=gpio_get_io_config(static_cast<gpio_num_t>(BOARD_S3_ISP_RESET),&resetConfig)==ESP_OK ? resetConfig.oe : 255;
       hostLink.send(kAvrRxDiagnosticResponse,frame.sequence,response,sizeof(response));
 #else
       hostLink.error(frame.sequence,frame.opcode,kUnsupported);
@@ -1083,8 +1083,8 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       uint16_t capabilities =
           ((currentFeatures()&BoardCore::Context::Leds)?kCapLedGrid:0U) | kCapOta | kCapLittleFs | kCapApi |
           kCapWebSocket | kCapNtp | kCapHostSerial |
-          (PAKAR_USE_BUSY_WIRE ? kCapBusyWire : 0U);
-#if !defined(ARDUINO_ARCH_ESP32) || PAKAR_S3_ISP_ELECTRICAL_VERIFIED
+          (BOARD_USE_BUSY_WIRE ? kCapBusyWire : 0U);
+#if !defined(ARDUINO_ARCH_ESP32) || BOARD_S3_ISP_ELECTRICAL_VERIFIED
       capabilities |= kCapIsp;
 #endif
       uint8_t payload[25] = {
@@ -1153,7 +1153,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       if(frame.payloadLength!=1||frame.payload[0]>1){hostLink.error(frame.sequence,frame.opcode,kBadPayload);break;}
       grid.setRedLock(frame.payload[0]);hostLink.ack(frame.sequence,frame.opcode);break;
     case kGameReset:
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
       if(avrMiniOwned){
         JsonDocument request;request["command"]="minigame-control";request["action"]="reset";String result;
         if(miniCommand(request.as<JsonObjectConst>(),result))hostLink.ack(frame.sequence,frame.opcode);
@@ -1249,7 +1249,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
       hostLink.ack(frame.sequence, frame.opcode);
       break;
     case kGamePress:
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
       if(avrMiniOwned){
         if(frame.payloadLength!=1){hostLink.error(frame.sequence,frame.opcode,kBadPayload);break;}
         JsonDocument request;request["command"]="minigame-input";request["action"]="tap";request["key"]=frame.payload[0];String result;
@@ -1258,7 +1258,7 @@ void onHostFrame(const BoardCore::Protocol::Frame &frame, void *) {
         break;
       }
 #endif
-      if(!PAKAR_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
+      if(!BOARD_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
          frame.payloadLength!=1||!keySettings.enabled(frame.payload[0])){
         hostLink.error(frame.sequence,frame.opcode,kUnsafe);break;
       }
@@ -1317,7 +1317,7 @@ void serviceHostLink() {
   // SerialLink's callback runs before its RX scratch is retired. A command
   // that publishes cloud output must not recursively enter that same parser.
   static bool servicing=false;if(servicing)return;servicing=true;
-  if(!PakarHost::connected()) {
+  if(!BoardHost::connected()) {
     hostDemand.clear();usbTableCapture.clear();hostCallerAdmitted=false;hostFrameIngress.discard();
     // Retire both queued transport bytes and the previous caller's partial COBS.
     // Stream-backed begin resets only framing/callbacks, not USB/UART hardware.
@@ -1351,7 +1351,7 @@ uint16_t cellMappingCheck(const CellMappingRecord &value) {
 }
 
 uint8_t defaultPhysicalCell(uint8_t logicalCell) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   return logicalCell >= 1 && logicalCell <= LedGrid::kCells ? logicalCell : 0;
 #else
   return BoardCore::TableCellMapping::physicalForLogical(logicalCell);
@@ -1394,7 +1394,7 @@ void loadCellMapping() {
     file.close();
     if (complete && mappingIsValid(stored)) cellMapping = stored;
   }
-#if PAKAR_LED_START_CELL_CHASE
+#if BOARD_LED_START_CELL_CHASE
   // Explicit test build uses the user's confirmed cable order without
   // rewriting names or flash. The preset API can persist it independently.
   for(uint8_t logical=1;logical<=LedGrid::kCells;++logical)
@@ -1431,9 +1431,9 @@ void saveLedPreferences() {
 
 bool selectLedBackend(const String &name,String &error) {
 #if defined(ARDUINO_ARCH_ESP32)
-  PakarS3::LedOutput::Backend selected;
-  if(!PakarS3::LedOutput::parseBackend(name,selected)||selected==PakarS3::LedOutput::Backend::None||
-      !PakarS3::LedOutput::backendSupported(selected)){error=F("backend_not_compiled");return false;}
+  BoardS3::LedOutput::Backend selected;
+  if(!BoardS3::LedOutput::parseBackend(name,selected)||selected==BoardS3::LedOutput::Backend::None||
+      !BoardS3::LedOutput::backendSupported(selected)){error=F("backend_not_compiled");return false;}
   if(otaActive||otaRebootAt||remoteFirmware.busy()||urbootBusy.get()||uploadFile||avrUploadOwner||
       programmingLatched||grid.backendPending()){error=F("backend_switch_busy");return false;}
   // Acknowledges durable intent, NOT completed driver activation. All ingress
@@ -1443,9 +1443,9 @@ bool selectLedBackend(const String &name,String &error) {
     error=ledBackendSettings.error();return false;
   }
   grid.setBackendPersistence(true,"");
-  PakarConfiguration::changes().saved(PakarConfiguration::LedOutput);
+  BoardConfiguration::changes().saved(BoardConfiguration::LedOutput);
   if(!grid.requestBackend(static_cast<uint8_t>(selected))){
-    PakarConfiguration::changes().failed(PakarConfiguration::LedOutput);
+    BoardConfiguration::changes().failed(BoardConfiguration::LedOutput);
     error=F("backend_switch_rejected");return false;
   }
   error=String();return true;
@@ -1458,8 +1458,8 @@ void serviceLedBackendChanges(){
 #if defined(ARDUINO_ARCH_ESP32)
   static uint32_t observed=0;const uint32_t revision=grid.backendRevision();
   if(revision==observed)return;observed=revision;
-  if(grid.backendSwitchError())PakarConfiguration::changes().failed(PakarConfiguration::LedOutput);
-  else PakarConfiguration::changes().applied(PakarConfiguration::LedOutput);
+  if(grid.backendSwitchError())BoardConfiguration::changes().failed(BoardConfiguration::LedOutput);
+  else BoardConfiguration::changes().applied(BoardConfiguration::LedOutput);
 #endif
 }
 
@@ -1527,15 +1527,15 @@ void startDiscovery() {
     MDNS.addServiceTxt("http", "tcp", "app_id", APP_ID);
     MDNS.addServiceTxt("http", "tcp", "version",
                        BoardCore::BuildInfo::kVersion);
-    MDNS.addService("pakarcontroller", "tcp", 80);
-    MDNS.addServiceTxt("pakarcontroller", "tcp", "api", "/api/status");
-    MDNS.addServiceTxt("pakarcontroller", "tcp", "websocket", "/ws");
-    MDNS.addServiceTxt("pakarcontroller","tcp","version",BoardCore::BuildInfo::kVersion);
-    MDNS.addServiceTxt("pakarcontroller","tcp","role",BoardCore::GameRole::name);
-    MDNS.addServiceTxt("pakarcontroller","tcp","minimum_app",BoardCore::PeerCompatibility::minimumApp);
-    MDNS.addServiceTxt("pakarcontroller","tcp","minimum_board",BoardCore::PeerCompatibility::minimumBoard);
-    MDNS.addServiceTxt("pakarcontroller","tcp","version_check",BoardCore::PeerCompatibility::enforced?"true":"false");
-    MDNS.addService("pakar-stream", "udp", kStreamPort);
+    MDNS.addService("boardcontroller", "tcp", 80);
+    MDNS.addServiceTxt("boardcontroller", "tcp", "api", "/api/status");
+    MDNS.addServiceTxt("boardcontroller", "tcp", "websocket", "/ws");
+    MDNS.addServiceTxt("boardcontroller","tcp","version",BoardCore::BuildInfo::kVersion);
+    MDNS.addServiceTxt("boardcontroller","tcp","role",BoardCore::GameRole::name);
+    MDNS.addServiceTxt("boardcontroller","tcp","minimum_app",BoardCore::PeerCompatibility::minimumApp);
+    MDNS.addServiceTxt("boardcontroller","tcp","minimum_board",BoardCore::PeerCompatibility::minimumBoard);
+    MDNS.addServiceTxt("boardcontroller","tcp","version_check",BoardCore::PeerCompatibility::enforced?"true":"false");
+    MDNS.addService("board-stream", "udp", kStreamPort);
     if(shellAdvertisedPort())MDNS.addService("telnet", "tcp", shellAdvertisedPort());
   }
 
@@ -1589,24 +1589,24 @@ void requestDiscoveryAnnouncement() {
 }
 
 void applyEthernetConfig() {
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   cloudServices.suspend();
   NetworkPath::setEthernetDhcp(ethernetConfig.dhcpEnabled());
   if(!ethernetConfig.enabled()) {
     NetworkPath::ethernet().end();NetworkPath::service();
-    PakarConfiguration::changes().applied(PakarConfiguration::Ethernet);return;
+    BoardConfiguration::changes().applied(BoardConfiguration::Ethernet);return;
   }
   if(!NetworkPath::ethernet().ensureInitialized(hostname.c_str())) {
-    PakarConfiguration::changes().failed(PakarConfiguration::Ethernet);return;
+    BoardConfiguration::changes().failed(BoardConfiguration::Ethernet);return;
   }
   if(!NetworkPath::ethernet().configureAddressing(ethernetConfig.dhcpEnabled(),
       ethernetConfig.address(),ethernetConfig.gateway(),ethernetConfig.subnet(),
       ethernetConfig.dns1(),ethernetConfig.dns2())) {
-    PakarConfiguration::changes().failed(PakarConfiguration::Ethernet);return;
+    BoardConfiguration::changes().failed(BoardConfiguration::Ethernet);return;
   }
   NetworkPath::ethernet().setLldp(ethernetConfig.lldpEnabled(),ethernetConfig.lldpReceive());
   configureNtp();NetworkPath::service();
-  PakarConfiguration::changes().applied(PakarConfiguration::Ethernet);
+  BoardConfiguration::changes().applied(BoardConfiguration::Ethernet);
 #endif
 }
 
@@ -1622,15 +1622,15 @@ void applyNetworkConfig() {
   stopDiscovery();
   configureNtp();
   apStarted = networkConfig.configure(hostname.c_str(), kDevelopmentPassword);
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   NetworkPath::begin(hostname.c_str(),ethernetConfig.enabled());
 #else
   NetworkPath::begin(hostname.c_str());
 #endif
   NetworkPath::service();
-  const uint16_t scopes=PakarConfiguration::Network|(renamed?PakarConfiguration::Identity:0);
-  if(networkConfig.lastError()[0])PakarConfiguration::changes().failed(scopes);
-  else PakarConfiguration::changes().applied(scopes);
+  const uint16_t scopes=BoardConfiguration::Network|(renamed?BoardConfiguration::Identity:0);
+  if(networkConfig.lastError()[0])BoardConfiguration::changes().failed(scopes);
+  else BoardConfiguration::changes().applied(scopes);
 }
 
 bool scheduleDeviceRename(const String &name) {
@@ -1642,7 +1642,7 @@ bool scheduleDeviceIdentity(const String &name, const String &displayName) {
   if (hostname != deviceIdentity.hostname()) {
     networkApplyAt = millis() + 1000U; networkApplyPending = true;
   } else if (previousLabel != deviceIdentity.displayName()) {
-    startDiscovery();PakarConfiguration::changes().applied(PakarConfiguration::Identity);
+    startDiscovery();BoardConfiguration::changes().applied(BoardConfiguration::Identity);
   }
   return true;
 }
@@ -1663,7 +1663,7 @@ uint32_t identityRevision() {
   }
   const size_t length = strlen_P(APP_ICON_PNG_BASE64);
   for (size_t i = 0; i < length; ++i) hash = (hash ^ pgm_read_byte(APP_ICON_PNG_BASE64 + i)) * 16777619UL;
-  const uint32_t configuration=PakarConfiguration::changes().revision();
+  const uint32_t configuration=BoardConfiguration::changes().revision();
   for(uint8_t shift=0;shift<32;shift+=8)hash=(hash^static_cast<uint8_t>(configuration>>shift))*16777619UL;
   return hash;
 }
@@ -1677,7 +1677,7 @@ String deviceNameJson(bool accepted) {
   body += F("\",\"revision\":"); body += identityRevision();
   body += F(",\"application\":"); body += applicationIdentityJson();
   body += F(",\"version\":\"");body+=BoardCore::BuildInfo::kVersion;body+='"';
-  body += F(",\"compatibility\":");body+=PakarPeer::policyJson();
+  body += F(",\"compatibility\":");body+=BoardPeer::policyJson();
   body += F(",\"accepted\":"); body += accepted ? F("true") : F("false");
   body += F(",\"apply_pending\":"); body += networkApplyPending ? F("true") : F("false");
   body += F(",\"apply_after_ms\":"); body += networkApplyPending ? 1000 : 0;
@@ -1687,12 +1687,12 @@ String deviceNameJson(bool accepted) {
 
 bool sendToAvr(uint8_t opcode, uint8_t requestSequence,
                const uint8_t *payload, uint8_t payloadLength,bool gameOutput) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(avrMiniOwned&&opcode==kOutputMask&&!gameOutput)return false;
 #else
   (void)gameOutput;
 #endif
-  if (!PAKAR_AVR_LINK_ENABLED || urbootRawOwned) return false;
+  if (!BOARD_AVR_LINK_ENABLED || urbootRawOwned) return false;
 #if defined(ARDUINO_ARCH_ESP32)
   if (!avrUart.started()) return false;
 #endif
@@ -1797,8 +1797,8 @@ void servicePcContracts() {
 void serviceAvrFor(uint32_t durationMs) {
   // Disabled AVR means no UART drain/reply can arrive. In particular, do not
   // impose the legacy 18 ms drain window on every remote-download 1 KiB chunk.
-  if (!PAKAR_AVR_LINK_ENABLED) return;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_UART_BUFFERED
+  if (!BOARD_AVR_LINK_ENABLED) return;
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_UART_BUFFERED
   // UART1 owns a driver RX ring; service its bounded entry occupancy and let
   // the main loop continue. The ESP8266's timed interrupt-safety drain would
   // add 18 ms to every firmware-download chunk without protecting this UART.
@@ -1836,7 +1836,7 @@ bool requestAndWaitForAck(uint8_t opcode, const uint8_t *payload = nullptr,
   return awaitedReplySeen && awaitedReplyOk;
 }
 bool submitAvrCommand(uint8_t opcode,const uint8_t *payload,uint8_t length,String &result){
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(avrMiniOwned&&opcode==kOutputMask){result=F("outputs_owned_by_minigame");return false;}
 #endif
   if(!avrOnline){result=F("avr_unavailable");return false;}
@@ -1883,7 +1883,7 @@ bool waitForAvr(uint16_t timeoutMs = 2500) {
 }
 
 bool updateCueAvailable(uint8_t cue) {
-  return PAKAR_AVR_LINK_ENABLED && avrOnline && avrVersionKnown && (avrCapabilities & kCapBuzzer) &&
+  return BOARD_AVR_LINK_ENABLED && avrOnline && avrVersionKnown && (avrCapabilities & kCapBuzzer) &&
       avrAudioCueCount>cue && !programmingLatched && !avrUploadOwner &&
       !urbootRawOwned && !passiveCaptureActive() && static_cast<uint32_t>(millis()-lastAvrFrameAt)<=3000U;
 }
@@ -1904,16 +1904,16 @@ String upgradeJson(bool event,bool phaseChanged) {
   if(event) {d["type"]="update-progress";d["event"]=phaseChanged?"update.phase":"update.progress";}
   d["board_id"]=pcBoardId;d["boot_id"]=pcBootId;
   d["revision"]=upgradeLifecycle.revision();
-  d["source"]=PakarUpdate::sourceName(upgradeLifecycle.source());
+  d["source"]=BoardUpdate::sourceName(upgradeLifecycle.source());
   d["operation_id"]=upgradeLifecycle.operation();d["phase"]=upgradeLifecycle.phase();
-  d["source_boot_id"]=upgradeLifecycle.source()==PakarUpdate::Source::Local &&
+  d["source_boot_id"]=upgradeLifecycle.source()==BoardUpdate::Source::Local &&
     upgradeLifecycle.operation()==localOtaReceipt.uploadId()?localOtaReceipt.sourceBoot().c_str():pcBootId.c_str();
   d["active"]=upgradeLifecycle.active();d["completion_verified"]=upgradeLifecycle.verified();
   d["received_bytes"]=upgradeLifecycle.done();d["expected_bytes"]=upgradeLifecycle.total();
   d["progress_known"]=upgradeLifecycle.known();
   if(upgradeLifecycle.known())d["progress_percent"]=upgradeLifecycle.percent();else d["progress_percent"]=nullptr;
   d["started_uptime_ms"]=upgradeLifecycle.startedAt();d["updated_uptime_ms"]=upgradeLifecycle.updatedAt();
-  using V=PakarUpdate::Visual;const auto view=upgradeLifecycle.visual(millis());
+  using V=BoardUpdate::Visual;const auto view=upgradeLifecycle.visual(millis());
   d["presentation"]=view==V::Startup?"startup":view==V::Shutdown?"shutdown":view==V::Progress?"progress":
     view==V::Success?"complete":view==V::Failure?"failed":"none";
   d["matrix_output_enabled"]=grid.outputEnabled();
@@ -1923,8 +1923,8 @@ String upgradeJson(bool event,bool phaseChanged) {
   d["scene_saved"]=sceneStore.saved();d["scene_error"]=sceneStore.error();
   d["automatic_retry"]=false;
   const auto source=upgradeLifecycle.source();
-  d["error"]=source==PakarUpdate::Source::Remote?remoteFirmware.error():
-    source==PakarUpdate::Source::Avr?urbootError:String(localOtaReceipt.error());
+  d["error"]=source==BoardUpdate::Source::Remote?remoteFirmware.error():
+    source==BoardUpdate::Source::Avr?urbootError:String(localOtaReceipt.error());
   String out;serializeJson(d,out);return out;
 }
 #if defined(ARDUINO_ARCH_ESP32)
@@ -1933,15 +1933,15 @@ String statusRgbObservationJson() {
   d["available"]=rgb.available;d["enabled"]=rgb.enabled;d["have_output"]=rgb.haveOutput;
   d["pin"]=rgb.pin;d["pin_confirmed"]=config.pinConfirmed;d["brightness"]=rgb.brightness;
   d["rgb"].add(rgb.red);d["rgb"].add(rgb.green);d["rgb"].add(rgb.blue);
-  d["state"]=PakarS3::StatusRgb::name(rgb.condition);d["effect"]=rgb.effect;
-  d["effect_name"]=PakarS3::StatusRgb::effectName(rgb.effect);
+  d["state"]=BoardS3::StatusRgb::name(rgb.condition);d["effect"]=rgb.effect;
+  d["effect_name"]=BoardS3::StatusRgb::effectName(rgb.effect);
   if(rgb.progress<=100)d["progress_percent"]=rgb.progress;else d["progress_percent"]=nullptr;
   d["persisted"]=statusRgbConfig.persisted();d["error"]=statusRgbConfig.lastError();
   d["revision"]=rgb.revision;d["updated_uptime_ms"]=rgb.updatedAt;
   String result;serializeJson(d,result);return result;
 }
 void serviceStatusRgb(uint32_t now) {
-  using Engine=PakarS3::StatusRgb;using Visual=PakarUpdate::Visual;
+  using Engine=BoardS3::StatusRgb;using Visual=BoardUpdate::Visual;
   const auto visual=upgradeLifecycle.visual(now);Engine::Observations observed;
   observed.fault=!accessConfig.ready()||visual==Visual::Failure;
   observed.updating=otaActive||otaRebootAt||remoteFirmware.busy()||urbootBusy.get();
@@ -1949,7 +1949,7 @@ void serviceStatusRgb(uint32_t now) {
   observed.shutdown=visual==Visual::Shutdown;observed.success=visual==Visual::Success;
   observed.warning=statusRgbConfig.lastError()[0]!=0;
   observed.stationEnabled=networkConfig.stationEnabled();observed.networkReady=NetworkPath::ready();
-  observed.accessPoint=apStarted;observed.peerRequired=PAKAR_AVR_LINK_ENABLED;observed.peerOnline=avrOnline;
+  observed.accessPoint=apStarted;observed.peerRequired=BOARD_AVR_LINK_ENABLED;observed.peerOnline=avrOnline;
   statusRgb.setState(Engine::selectState(observed),now);
   statusRgb.setProgress(observed.updating&&upgradeLifecycle.known()?upgradeLifecycle.percent():255);
   statusRgb.service(now,writeStatusRgb);
@@ -1969,12 +1969,12 @@ void serviceUpgrade() {
   observeHostIngressFence();
   if(servicingUpgrade)return;
   servicingUpgrade=true;
-  using S=PakarUpdate::Source;
+  using S=BoardUpdate::Source;
   const uint32_t now=millis();
   const auto local=otaProgress.snapshot();
   const bool localCurrent=local.operation && (local.operation!=localObservedOperation ||
     otaActive || otaRebootAt || upgradeLifecycle.source()==S::Local);
-  PakarUpdate::Completion::Intent accepted;
+  BoardUpdate::Completion::Intent accepted;
   if(otaCompletion.take(accepted)) {
     flushUpgradeScene();
     localOtaReceipt.awaitingReboot(pcBootId.c_str(),accepted.operation,accepted.bytes,accepted.md5);
@@ -1987,7 +1987,7 @@ void serviceUpgrade() {
   } else {
     if(localCurrent) {
       localObservedOperation=local.operation;
-      upgradeLifecycle.observe(S::Local,local.operation,PakarUpdate::name(local.phase),local.received,local.expected,
+      upgradeLifecycle.observe(S::Local,local.operation,BoardUpdate::name(local.phase),local.received,local.expected,
         otaActive || otaRebootAt,false,now,true);
     } else if(localBootNoticePending) {
       // Terminal notices require the durable exact-image/new-boot receipt.
@@ -2068,7 +2068,7 @@ void serviceAttentionCues() {
     // upgrade sound when AVR reconnects. Serial enqueue is not audible proof.
     if(value==Cue::Start) {playUpdateStartCue();return;}
     if(value==Cue::Success) {playUpdateSuccessCue();return;}
-    if(value==Cue::Failure && PAKAR_AVR_LINK_ENABLED && avrOnline && avrVersionKnown &&
+    if(value==Cue::Failure && BOARD_AVR_LINK_ENABLED && avrOnline && avrVersionKnown &&
        (avrCapabilities & kCapBuzzer) && avrAudioCueCount>kCueError &&
        !programmingLatched && !avrUploadOwner && !passiveCaptureActive() &&
        static_cast<uint32_t>(millis()-lastAvrFrameAt)<=3000U) {
@@ -2082,7 +2082,7 @@ void serviceAttentionCues() {
   if(remote==Cue::Start) {
     // Let the finite AVR melody finish before Prog deliberately silences it.
     // This is a cooperative lead-in, never a blocking UART/audio wait.
-    remoteCueLead=true;remoteCueUntil=millis()+PakarUpdate::Lifecycle::shutdownMs;
+    remoteCueLead=true;remoteCueUntil=millis()+BoardUpdate::Lifecycle::shutdownMs;
     serviceUpgrade();
   } // Lifecycle owns actual terminal notices, not a second melody producer.
 }
@@ -2116,7 +2116,7 @@ bool authenticate() {
       server.send(409, "application/json", F("{\"error\":\"peer_changed\",\"accepted\":false}")); return false;
     }
     const String path = server.request()->url();
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
     if (passiveAvrRx.snapshot().active && (server.request()->method()!=HTTP_GET ||
         path==F("/api/wifi/scan") || path==F("/hostname/check") || path==F("/api/avr/probe"))) {
       server.send(409,"text/plain",F("Bounded passive UART capture owns diagnostics"));return false;
@@ -2127,13 +2127,13 @@ bool authenticate() {
     if (path == F("/api/cell") || path == F("/api/cells/mapping") ||
         path == F("/api/game/reset") || path == F("/api/snake/direction")) required = Table;
     if(path==F("/api/cells"))required=CellBatch;
-    if(path==F("/api/game/reset") && PAKAR_FIRST_WINS_ENABLED)required=Inputs|Outputs;
+    if(path==F("/api/game/reset") && BOARD_FIRST_WINS_ENABLED)required=Inputs|Outputs;
     if (path == F("/api/display")) required = server.hasArg("text") ? Text : Display;
     if (path == F("/api/audio") || path == F("/api/buzzer") || path == F("/api/audio/stream")) required = Buzzer;
     if (path == F("/api/outputs")) required = Outputs;
     bool allowed = !required || (currentFeatures() & required);
     if(path==F("/api/cell")||path==F("/api/cells")||path==F("/api/cells/assignments")||path==F("/api/cells/lock")) {
-      if(!PAKAR_TABLE_SELECTION){server.send(409,"application/json",F("{\"accepted\":false,\"error\":\"unsupported_board_role\",\"message\":\"This firmware has a different baked-in game role.\"}"));return false;}
+      if(!BOARD_TABLE_SELECTION){server.send(409,"application/json",F("{\"accepted\":false,\"error\":\"unsupported_board_role\",\"message\":\"This firmware has a different baked-in game role.\"}"));return false;}
       allowed=currentFeatures() & Table;
     }
     if (path == F("/api/mode")) {
@@ -2181,7 +2181,7 @@ String cellAssignmentsJson(bool accepted=false) {
 }
 
 bool applyCellAssignments(JsonVariantConst value,String &error) {
-  if(!PAKAR_TABLE_SELECTION){error=F("unsupported_board_role");return false;}
+  if(!BOARD_TABLE_SELECTION){error=F("unsupported_board_role");return false;}
   if(!value.is<JsonArrayConst>() || !value.size() || value.size()>LedGrid::kCells){error=F("invalid_cell_assignments");return false;}
   uint8_t ids[80],states[80],count=0;BoardCore::CellBatch seen;
   for(JsonObjectConst row:value.as<JsonArrayConst>()) {
@@ -2212,16 +2212,16 @@ String buildStatusJson(bool compact) {
   // ESP8266 heap. Arduino String otherwise fails mid-JSON without an error.
   if(!body.reserve(compact ? 10240 : 2600))return String();
   body += F("{\"version\":\""); body += BoardCore::BuildInfo::kVersion;
-  body += F("\",\"compatibility\":");body+=PakarPeer::policyJson();
+  body += F("\",\"compatibility\":");body+=BoardPeer::policyJson();
   body += F(",\"board_id\":\""); body += pcBoardId;
   body += F("\",\"boot_id\":\""); body += pcBootId;
   body += F("\",\"http_peer_fencing\":"); body += webAccess.peerFenceReady() ? F("true") : F("false");
   char commandTime[24];snprintf(commandTime,sizeof(commandTime),"%llu",static_cast<unsigned long long>(commandClock()));
   body += F(",\"command_clock_ms\":"); body += commandTime;
-  body += F(",\"configuration_revision\":");body+=PakarConfiguration::changes().revision();
+  body += F(",\"configuration_revision\":");body+=BoardConfiguration::changes().revision();
   body += F(",\"pixel_groups\":");body+=pixelGroups.json(compact);
   body += F(",\"presentation\":");body+=hostPresentation.json();
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   body += F(",\"pixel_corrections_revision\":");body+=pixelCorrections.revision();
   body += F(",\"pixel_corrections_active_revision\":");body+=pixelCorrections.activeRevision();
   body += F(",\"pixel_corrections_preview\":");body+=pixelCorrections.previewJson();
@@ -2241,12 +2241,12 @@ String buildStatusJson(bool compact) {
   const bool sleepKnown=esp_wifi_get_ps(&observedSleep)==ESP_OK;
   body += F(",\"wifi_modem_sleep\":");
   body += sleepKnown ? (observedSleep==WIFI_PS_NONE ? F("false") : F("true")) : F("null");
-  body += F(",\"wifi_modem_sleep_requested\":");body+=PAKAR_S3_WIFI_MODEM_SLEEP?F("true"):F("false");
+  body += F(",\"wifi_modem_sleep_requested\":");body+=BOARD_S3_WIFI_MODEM_SLEEP?F("true"):F("false");
 #endif
   body += F(",\"ip\":\""); body += (NetworkPath::ready() ? NetworkPath::localIP() : WiFi.softAPIP()).toString();
   body += F("\",\"mode\":\""); body += modeName();
   body += F("\",\"led_output\":");body+=grid.outputJson(compact);
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   body += F(",\"key_game\":");body+=keySettings.json();
   if(avrMiniGames){body+=F(",\"minigame\":");body+=miniJson();}
   body += F(",\"key_mask_applied\":");body+=(avrOnline&&keyMaskApplied)?F("true"):F("false");
@@ -2257,9 +2257,9 @@ String buildStatusJson(bool compact) {
   body += F(",\"error_code\":");body+=gameAudioError;body+='}';
   body += F(",\"auto_reset_state\":\"");body+=gameAutoResetState;body+='"';
   body += F(",\"game_reset\":{\"avr_revision\":");body+=lastResetRevision;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_GAME_RESET_PIN >= 0
-  body += F(",\"gpio\":");body+=PAKAR_S3_GAME_RESET_PIN;
-  body += F(",\"asserted\":");body+=digitalRead(PAKAR_S3_GAME_RESET_PIN)==LOW?F("true"):F("false");
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_GAME_RESET_PIN >= 0
+  body += F(",\"gpio\":");body+=BOARD_S3_GAME_RESET_PIN;
+  body += F(",\"asserted\":");body+=digitalRead(BOARD_S3_GAME_RESET_PIN)==LOW?F("true"):F("false");
 #endif
   body += '}';
 #endif
@@ -2316,7 +2316,7 @@ String buildStatusJson(bool compact) {
 #if defined(ARDUINO_ARCH_ESP32)
   body += s3Discovery.mndpReady() ? F("true") : F("false");
   body += F(",\"status_rgb\":");body+=statusRgbObservationJson();
-  body += F(",\"isp_available\":"); body += PAKAR_S3_ISP_ELECTRICAL_VERIFIED ? F("true") : F("false");
+  body += F(",\"isp_available\":"); body += BOARD_S3_ISP_ELECTRICAL_VERIFIED ? F("true") : F("false");
 #else
   body += mndpService.running() ? F("true") : F("false");
 #endif
@@ -2362,13 +2362,13 @@ String buildStatusJson(bool compact) {
   }
   body += F(",\"programming_latch\":"); body += programmingLatched ? F("true") : F("false");
   body += F(",\"link_mode\":\"");
-#if defined(PAKAR_UART_BUFFERED) && PAKAR_UART_BUFFERED
+#if defined(BOARD_UART_BUFFERED) && BOARD_UART_BUFFERED
   body += F("buffered");
 #else
-  body += PAKAR_USE_BUSY_WIRE ? F("busy-wire") : F("polling");
+  body += BOARD_USE_BUSY_WIRE ? F("busy-wire") : F("polling");
 #endif
   body += '"';
-  body += F(",\"avr_link_enabled\":"); body += PAKAR_AVR_LINK_ENABLED ? F("true") : F("false");
+  body += F(",\"avr_link_enabled\":"); body += BOARD_AVR_LINK_ENABLED ? F("true") : F("false");
 #if defined(ARDUINO_ARCH_ESP32)
   body += F(",\"avr_uart_ready\":"); body += avrUart.started() ? F("true") : F("false");
   body += F(",\"avr_uart_hardware_errors\":"); body += avrUart.hardwareErrors();
@@ -2430,8 +2430,8 @@ String buildStatusJson(bool compact) {
   body += F(",\"usb_serial_frames_received\":"); body += hostLink.framesReceived();
   }
   body += F(",\"usb_serial_errors\":"); body += hostLink.errors();
-  body += F(",\"usb\":{\"transport\":\"");body+=PakarHost::transport();
-  body += F("\",\"host_open\":");body+=PakarHost::native()?(PakarHost::connected()?F("true"):F("false")):F("null");
+  body += F(",\"usb\":{\"transport\":\"");body+=BoardHost::transport();
+  body += F("\",\"host_open\":");body+=BoardHost::native()?(BoardHost::connected()?F("true"):F("false")):F("null");
   body += F(",\"demand_flags\":");body+=hostDemand.flags(millis());
   body += F(",\"lease_remaining_ms\":");body+=hostDemand.remaining(millis());body+='}';
   body += F(",\"pc_contract_supported\":");
@@ -2440,31 +2440,31 @@ String buildStatusJson(bool compact) {
   if (avrOnline && avrPcSupported) body += avrPcFeatures;
   else body += F("null");
   body += F(",\"capabilities\":{\"board_kind\":\"");
-  body += PAKAR_FIRST_WINS_ENABLED ? F("keys") :
-          (PAKAR_TABLE_SELECTION ? F("table") : F("controller"));
+  body += BOARD_FIRST_WINS_ENABLED ? F("keys") :
+          (BOARD_TABLE_SELECTION ? F("table") : F("controller"));
   body += F("\",\"role\":\""); body += BoardCore::GameRole::name;
   body += F("\",\"name\":\""); appendJsonEscaped(body, deviceIdentity.displayName());
   body += F("\",\"hostname\":\""); body += deviceIdentity.hostname();
   body += F("\",\"application\":"); body += applicationIdentityJson();
   body += F(",\"acknowledged_features\":[\"command-ack\",\"pixel-diagnostic\",\"pixel-diagnostic-effects\",\"pixel-diagnostic-overlay\",\"pixel-group-layout\",\"panel-events\",\"usb-demand\",\"usb-pixel-diagnostic\"");
   body += F(",\"state-presentation\",\"host-presentation\"");
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   body += F(",\"network-tools\"");
 #endif
-#if PAKAR_SNAKE_ENABLED
+#if BOARD_SNAKE_ENABLED
   body += F(",\"board-snake\"");
 #endif
   body += F(",\"managed-files\"");
-#if PAKAR_MICROSD_ENABLED
+#if BOARD_MICROSD_ENABLED
   body += F(",\"microsd-files\"");
 #endif
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   body += F(",\"peer-relay-http\",\"peer-exchange\"");
 #endif
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   body += F(",\"pixel-corrections\",\"pixel-corrections-preview\",\"pixel-correction-rule-toggle\",\"pixel-corrections-preview-command\"");
 #endif
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   body += F(",\"key-settings\",\"usb-key-settings\",\"reset-ack\"");
   if(avrOnline&&avrGameMelodies)body += F(",\"game-melodies\"");
   body += F(",\"game-presentation\"");
@@ -2474,7 +2474,7 @@ String buildStatusJson(bool compact) {
   if(avrOnline&&avrAudioStream)body += F(",\"audio-stream\"");
   if(avrOnline&&avrFlashAudio)body += F(",\"audio-flash-timeline\"");
   if(avrOnline)body += F(",\"avr-command-ack\"");
-#if PAKAR_TABLE_SELECTION
+#if BOARD_TABLE_SELECTION
   body += F(",\"cell-assignments\",\"cell-lock\"");
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
@@ -2501,8 +2501,8 @@ String buildStatusJson(bool compact) {
     body += F("\"}"); separator = true;
   }
   body += F("]");
-  if (PAKAR_TABLE_ENABLED && PAKAR_TABLE_SELECTION) body += F(",\"table\":{\"columns\":10,\"rows\":8,\"pixels_per_cell\":6}");
-#if PAKAR_FIRST_WINS_ENABLED
+  if (BOARD_TABLE_ENABLED && BOARD_TABLE_SELECTION) body += F(",\"table\":{\"columns\":10,\"rows\":8,\"pixels_per_cell\":6}");
+#if BOARD_FIRST_WINS_ENABLED
   body += F(",\"keys\":{\"count\":9,\"groups_per_key\":2,\"pixels_per_group\":12,\"group_roles\":[\"illumination\",\"indicator\"]}");
 #endif
   body += F("}");
@@ -2517,7 +2517,7 @@ String buildStatusJson(bool compact) {
   }
   body += ']';
   body += F(",\"cells\":[");
-  for (uint8_t cell = 1; PAKAR_TABLE_SELECTION && cell <= LedGrid::kCells; ++cell) {
+  for (uint8_t cell = 1; BOARD_TABLE_SELECTION && cell <= LedGrid::kCells; ++cell) {
     if (cell != 1) body += ',';
     body += '\"'; body += cellName(grid.state(cell)); body += '\"';
   }
@@ -2549,27 +2549,27 @@ String buildCloudStatusJson() {
 }
 #endif
 
-String configurationStateJson(const PakarConfiguration::Journal::Event *event) {
+String configurationStateJson(const BoardConfiguration::Journal::Event *event) {
   JsonDocument d;
   d["type"]=event?"configuration-changed":"configuration";
   d["board_id"]=pcBoardId;d["boot_id"]=pcBootId;
-  d["revision"]=event?event->revision:PakarConfiguration::changes().revision();
+  d["revision"]=event?event->revision:BoardConfiguration::changes().revision();
   d["hostname"]=hostname;d["fqdn"]=hostname+F(".local");
   d["configured_hostname"]=deviceIdentity.hostname();d["display_name"]=deviceIdentity.displayName();
   d["apply_pending"]=networkApplyPending||cloudApplyPending;
   d["network_ready"]=NetworkPath::ready();
   if(event) {
-    d["phase"]=PakarConfiguration::phaseName(event->phase);
+    d["phase"]=BoardConfiguration::phaseName(event->phase);
     auto scopes=d["scopes"].to<JsonArray>();
     for(uint16_t scope=1;scope<=512;scope<<=1)
-      if(event->scopes&scope)scopes.add(PakarConfiguration::scopeName(scope));
+      if(event->scopes&scope)scopes.add(BoardConfiguration::scopeName(scope));
   }
   auto addresses=d["addresses"].to<JsonArray>();
 #if defined(ARDUINO_ARCH_ESP32)
-  const auto interfaces=PakarS3::activeDiscoveryInterfaces();
+  const auto interfaces=BoardS3::activeDiscoveryInterfaces();
   for(uint8_t i=0;i<interfaces.count;++i) {
     auto address=addresses.add<JsonObject>();address["interface"]=interfaces.entries[i].kind;
-    address["ip"]=PakarS3::discoveryAddress(interfaces.entries[i].address).toString();
+    address["ip"]=BoardS3::discoveryAddress(interfaces.entries[i].address).toString();
   }
 #else
   if(networkConfig.stationConnected()&&WiFi.localIP()!=IPAddress()) {
@@ -2586,7 +2586,7 @@ String configurationStateJson(const PakarConfiguration::Journal::Event *event) {
 
 void serviceConfigurationChanges() {
   if(cloudServices.ioActive() || !webAccess.peerFenceReady())return;
-  auto &changes=PakarConfiguration::changes();bool emitted=false;
+  auto &changes=BoardConfiguration::changes();bool emitted=false;
   // Track every live interface, not just the preferred default route. A Wi-Fi
   // DHCP change while Ethernet is preferred still needs a discovery refresh.
   uint32_t addressSignature=2166136261UL;
@@ -2595,7 +2595,7 @@ void serviceConfigurationChanges() {
       addressSignature=(addressSignature^static_cast<uint8_t>(address>>shift))*16777619UL;
   };
 #if defined(ARDUINO_ARCH_ESP32)
-  const auto interfaces=PakarS3::activeDiscoveryInterfaces();
+  const auto interfaces=BoardS3::activeDiscoveryInterfaces();
   for(uint8_t i=0;i<interfaces.count;++i){observeAddress(interfaces.entries[i].address);observeAddress(interfaces.entries[i].mask);}
 #else
   observeAddress(networkConfig.stationConnected()?static_cast<uint32_t>(WiFi.localIP()):0);
@@ -2603,16 +2603,16 @@ void serviceConfigurationChanges() {
 #endif
   static bool addressesKnown=false;static uint32_t previousAddresses=0;
   if(addressesKnown&&previousAddresses!=addressSignature) {
-    changes.applied(PakarConfiguration::Network);requestDiscoveryAnnouncement();
+    changes.applied(BoardConfiguration::Network);requestDiscoveryAnnouncement();
   }
   addressesKnown=true;previousAddresses=addressSignature;
   // At most one coalesced event per phase; no unbounded list or flash journal.
   for(uint8_t n=0;n<3;++n) {
-    PakarConfiguration::Journal::Event event;if(!changes.peek(event))break;
+    BoardConfiguration::Journal::Event event;if(!changes.peek(event))break;
     const String body=configurationStateJson(&event);
     if(!body.length()||!changes.retire(event))break;
     publishPcEvent(body);emitted=true;
-    if(event.scopes&(PakarConfiguration::Identity|PakarConfiguration::Network|PakarConfiguration::Ethernet))
+    if(event.scopes&(BoardConfiguration::Identity|BoardConfiguration::Network|BoardConfiguration::Ethernet))
       requestDiscoveryAnnouncement();
   }
   if(emitted) {
@@ -2679,10 +2679,10 @@ void configureNtp() {
 #if defined(ARDUINO_ARCH_ESP32)
   // The thread-safe SNTP wrappers need the TCP/IP mailbox even on first boot,
   // before Wi-Fi has been started. Match configTime's SDK initialization order.
-  if(PAKAR_NETWORK_ENABLED&&!ntpConfigured&&esp_netif_init()!=ESP_OK)return;
+  if(BOARD_NETWORK_ENABLED&&!ntpConfigured&&esp_netif_init()!=ESP_OK)return;
 #endif
   NetworkPath::serviceDns(millis(), !ntpConfigured);
-  if (!PAKAR_NETWORK_ENABLED || ntpConfigured) return;
+  if (!BOARD_NETWORK_ENABLED || ntpConfigured) return;
 #if defined(ARDUINO_ARCH_ESP32)
   esp_sntp_stop();
   esp_sntp_servermode_dhcp(networkToolsSettings.ntpEnabled&&networkToolsSettings.ntpDhcp);
@@ -2724,13 +2724,13 @@ String commandReply(const String &message,bool boundedDiagnostic) {
     reply["error"]="invalid_command";
   } else {
     const JsonObjectConst object=request.as<JsonObjectConst>();
-    const String id=PakarCommand::stringValue(object,"request_id");
-    const String command=PakarCommand::stringValue(object,"command");
+    const String id=BoardCommand::stringValue(object,"request_id");
+    const String command=BoardCommand::stringValue(object,"command");
     reply["request_id"]=id;
     const bool supported=command=="peer-catalogue"||command=="peer-discover"||command=="peer-update-stage"||command=="set-clock"||command=="network-tools"||command=="configure-network-tools"||command=="network-probe"||command=="wifi-scan"||command=="wifi-scan-results"||command=="configure-network"||command=="minigame-configure"||command=="minigame-control"||command=="minigame-input"||command=="snake"||command=="presentation"||command=="pixel-corrections-preview"||command=="state-presentation"||command=="color-preview"||command=="reset"||command=="game-settings"||command=="game-press"||command=="cells"||command=="cell"||command=="effect"||
         command=="mode"||command=="brightness"||command=="led-output"||command=="pixel-diagnostic"||command=="panel-notice"||command=="shell-config"||command=="configure-shell"||command=="cell-assignments"||command=="cell-lock"||command=="audio"||command=="buzzer"||command=="outputs";
-    if(PakarCommand::stringValue(object,"board_id")!=pcBoardId ||
-       PakarCommand::stringValue(object,"boot_id")!=pcBootId || !webAccess.peerFenceReady()) {
+    if(BoardCommand::stringValue(object,"board_id")!=pcBoardId ||
+       BoardCommand::stringValue(object,"boot_id")!=pcBootId || !webAccess.peerFenceReady()) {
       reply["error"]="peer_changed";
     } else if(!supported || !request["expires_at_ms"].is<uint64_t>()) {
       reply["error"]="unsupported_command";
@@ -2754,7 +2754,7 @@ String commandReply(const String &message,bool boundedDiagnostic) {
           if(parseCellsAction(request["ids"].as<String>(),request["state"].as<String>(),request["effect"].as<String>(),cells,state,effect))entry->count=cells.count();
         }
         if(entry->accepted&&command=="presentation")entry->observe(hostPresentation.model.revision,hostPresentation.model.lease);
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
         if(entry->accepted&&command=="pixel-corrections-preview")entry->observe(pixelCorrections.activeRevision(),pixelCorrections.previewLease());
 #endif
       }
@@ -2775,7 +2775,7 @@ String commandReply(const String &message,bool boundedDiagnostic) {
             if(hostPresentation.model.service(millis())){grid.presentationChanged();keyObservationPending=true;}
             observed=entry->observationMatches(hostPresentation.model.revision,hostPresentation.model.lease);
           }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
           if(command=="pixel-corrections-preview"){
             if(pixelCorrections.service(millis())){grid.setCorrections(&pixelCorrections.mapping);keyObservationPending=true;}
             observed=entry->observationMatches(pixelCorrections.activeRevision(),pixelCorrections.previewLease());
@@ -2803,7 +2803,7 @@ String commandReply(const String &message,bool boundedDiagnostic) {
   if(reply["accepted"]==true&&(request["command"]=="set-clock"||request["command"]=="network-probe"||request["command"]=="configure-network-tools"||request["command"]=="network-tools")){
     JsonDocument details;if(!deserializeJson(details,networkToolsJson()))reply["network_tools"]=details.as<JsonObjectConst>();
   }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   if(reply["accepted"]==true&&request["command"]=="pixel-corrections-preview"){
     JsonDocument details;if(!deserializeJson(details,pixelCorrections.previewJson()))reply["pixel_corrections_preview"]=details.as<JsonObjectConst>();
     reply["corrections_revision"]=pixelCorrections.revision();reply["corrections_active_revision"]=pixelCorrections.activeRevision();
@@ -2920,7 +2920,7 @@ void handleWebSocketMessage(uint32_t clientId, uint8_t opcode,
 
 String localUpdateJson() {
   const auto progress=otaProgress.snapshot();
-  String body=F("{\"target\":\"esp\",\"phase\":\"");body+=PakarUpdate::name(progress.phase);
+  String body=F("{\"target\":\"esp\",\"phase\":\"");body+=BoardUpdate::name(progress.phase);
   body+=F("\",\"received_bytes\":");body+=progress.received;
   body+=F(",\"operation_id\":");body+=progress.operation;
   body+=F(",\"expected_bytes\":");body+=progress.expected;
@@ -3108,8 +3108,8 @@ bool handleCloudCommand(const String &message, String &result) {
     result=F("Invalid command JSON");return false;
   }
   const JsonObjectConst commandRequest=commandDocument.as<JsonObjectConst>();
-  const String command=PakarCommand::stringValue(commandRequest,"command");
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+  const String command=BoardCommand::stringValue(commandRequest,"command");
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   if(command=="peer-network-status"){result=peerNetworkCommission.snapshot(commandRequest["job_request_id"]|"");return true;}
   if(command=="peer-relay-result"){result=peerRelay.snapshot(commandRequest["job_request_id"]|"");return true;}
   if(command=="peer-directory"){result=peerRelay.directory();return true;}
@@ -3133,13 +3133,13 @@ bool handleCloudCommand(const String &message, String &result) {
     return !deserializeJson(receipt,result)&&receipt["accepted"]==true;
   }
 #endif
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(command=="minigame-configure"||command=="minigame-control"||command=="minigame-input")return miniCommand(commandRequest,result);
 #endif
   if(command=="presentation"){
     const char *error=applyHostPresentation(commandRequest);result=error?String(error):presentationJson();return !error;
   }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   if(command=="pixel-corrections-preview"){
     const auto settings=commandRequest["configuration"];
     if(!settings.is<JsonObjectConst>()){result=F("invalid_corrections");return false;}
@@ -3151,7 +3151,7 @@ bool handleCloudCommand(const String &message, String &result) {
       grid.cancelPreview();result=F("preview cancelled");return true;
     }
     BoardCore::CellBatch selection;
-    const String ids=PakarCommand::stringValue(commandRequest,"ids");
+    const String ids=BoardCommand::stringValue(commandRequest,"ids");
     if(!BoardCore::CellBatch::parse(ids.c_str(),ids.length(),selection)||
        !commandRequest["rgb"].is<uint32_t>()||!commandRequest["duration_ms"].is<uint16_t>()||
        !grid.preview(selection,commandRequest["rgb"].as<uint32_t>(),commandRequest["duration_ms"].as<uint16_t>())){
@@ -3162,7 +3162,7 @@ bool handleCloudCommand(const String &message, String &result) {
   if(command=="state-presentation"){
     StateAppearanceSettings next=stateAppearance;
     if(!next.patch(commandRequest["settings"])){result=F("invalid_state_presentation");return false;}
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     KeyGameSettings keys=keySettings;
     // The key role has its own per-group controls. A shared palette patch must
     // not silently destroy those overrides or accept table-only motion.
@@ -3186,19 +3186,19 @@ bool handleCloudCommand(const String &message, String &result) {
     result=F("state presentation saved");return true;
   }
   if(command=="game-press"){
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniOwned){JsonDocument input;input["command"]="minigame-input";input["action"]="tap";input["key"]=commandRequest["key"];
       return miniCommand(input.as<JsonObjectConst>(),result);}
 #endif
     const auto key=commandRequest["key"];
-    if(!PAKAR_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
+    if(!BOARD_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
        !key.is<uint8_t>()||!keySettings.enabled(key.as<uint8_t>())){result=F("game_press_unavailable");return false;}
     const uint8_t button=key.as<uint8_t>();
     if(!requestAndWaitForAck(kGamePress,&button,1)){result=F("game_press_not_acknowledged");return false;}
     result=F("press acknowledged");return true;
   }
   if(command=="game-settings") {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     KeyGameSettings next=keySettings;
     bool supplied=false;
     if(!commandRequest["presentation"].isUnbound()){
@@ -3296,9 +3296,9 @@ bool handleCloudCommand(const String &message, String &result) {
   using namespace BoardCore::Context;
   uint16_t required = 0;
   if (command == F("cell") || command == F("reset") || command == F("snake-direction") || command == F("mode")) required = Table;
-  if(command==F("reset") && PAKAR_FIRST_WINS_ENABLED)required=Inputs|Outputs;
+  if(command==F("reset") && BOARD_FIRST_WINS_ENABLED)required=Inputs|Outputs;
   if(command==F("cells"))required=BoardCore::Context::CellBatch;
-  if((command=="cell"||command=="cells"||command=="cell-assignments"||command=="cell-lock")&&!PAKAR_TABLE_SELECTION){result=F("unsupported_board_role");return false;}
+  if((command=="cell"||command=="cells"||command=="cell-assignments"||command=="cell-lock")&&!BOARD_TABLE_SELECTION){result=F("unsupported_board_role");return false;}
   if (command == F("display")) required = !commandRequest["text"].isUnbound() ? Text : Display;
   if (command == F("panel-notice")) required = Display;
   if (command == F("audio") || command == F("buzzer")) required = Buzzer;
@@ -3313,19 +3313,19 @@ bool handleCloudCommand(const String &message, String &result) {
     grid.setRedLock(commandRequest["enabled"].as<bool>());result=F("Red-cell lock updated");return true;
   }
   if(command==F("panel-notice")) {
-    const String text=PakarCommand::stringValue(commandRequest,"text");
-    const String blink=commandRequest["blink"].isNull()?String("steady"):PakarCommand::stringValue(commandRequest,"blink");
+    const String text=BoardCommand::stringValue(commandRequest,"text");
+    const String blink=commandRequest["blink"].isNull()?String("steady"):BoardCommand::stringValue(commandRequest,"blink");
     const auto duration=commandRequest["duration_ms"];
     if(!text.length()||text.length()>32 || (!duration.isNull()&&(!duration.is<uint16_t>() || duration.as<uint16_t>()<100 || duration.as<uint16_t>()>10000)) ||
       (blink!="steady"&&blink!="slow"&&blink!="double-fast")) {result=F("Invalid panel notice");return false;}
     for(size_t i=0;i<text.length();++i)if(text[i]<32||text[i]>126){result=F("Printable ASCII required");return false;}
-    semanticPanel.post(PakarPanel::State,text.c_str(),0,millis(),60,
-      blink=="slow"?PakarPanel::Slow:blink=="double-fast"?PakarPanel::DoubleFast:PakarPanel::Steady,
+    semanticPanel.post(BoardPanel::State,text.c_str(),0,millis(),60,
+      blink=="slow"?BoardPanel::Slow:blink=="double-fast"?BoardPanel::DoubleFast:BoardPanel::Steady,
       duration.isNull()?2000:duration.as<uint16_t>());
     result=F("panel notice queued; segment observation remains separate");return true;
   }
   if (command == F("mode")) {
-    const String value = PakarCommand::stringValue(commandRequest, "value");
+    const String value = BoardCommand::stringValue(commandRequest, "value");
     bool allowed = false;
     for (uint8_t code = 0; code < 4; ++code)
       if (value == BoardCore::Context::modeName(code) && (modes(currentFeatures()) & (1U << code))) allowed = true;
@@ -3394,12 +3394,12 @@ bool handleCloudCommand(const String &message, String &result) {
     result=F("Complete diagnostic frame published");return true;
   }
   if (command == F("status") ||
-      PakarCommand::stringValue(commandRequest, "type") == F("status")) {
+      BoardCommand::stringValue(commandRequest, "type") == F("status")) {
     result = F("status will be published");
     return true;
   }
   if (command == F("mode")) {
-    const String value = PakarCommand::stringValue(commandRequest, "value");
+    const String value = BoardCommand::stringValue(commandRequest, "value");
     if (value != F("cell") &&
         value != F("first-wins") && value != F("snake")) {
       result = F("mode must be cell, first-wins, or snake");
@@ -3428,9 +3428,9 @@ bool handleCloudCommand(const String &message, String &result) {
     selectedCell=selection.first();selectedState=state;result=F("cell set accepted atomically");return true;
   }
   if (command == F("cell")) {
-    const long id = PakarCommand::integerValue(commandRequest, "id", 0);
-    const String stateName = PakarCommand::stringValue(commandRequest, "state");
-    const String effectName = PakarCommand::stringValue(commandRequest, "effect");
+    const long id = BoardCommand::integerValue(commandRequest, "id", 0);
+    const String stateName = BoardCommand::stringValue(commandRequest, "state");
+    const String effectName = BoardCommand::stringValue(commandRequest, "effect");
     CellState parsedState;
     if (id < 1 || id > LedGrid::kCells ||
         !BoardCore::StateAppearance::parse(stateName.c_str(),parsedState)) {
@@ -3448,7 +3448,7 @@ bool handleCloudCommand(const String &message, String &result) {
     return true;
   }
   if (command == F("brightness")) {
-    const long value = PakarCommand::integerValue(commandRequest, "value", 0);
+    const long value = BoardCommand::integerValue(commandRequest, "value", 0);
     if (value < 1 || value > 255) {
       result = F("brightness must be 1..255");
       return false;
@@ -3479,7 +3479,7 @@ bool handleCloudCommand(const String &message, String &result) {
     result=grid.outputJson();return true;
   }
   if (command == F("effect")) {
-    const String value = PakarCommand::stringValue(commandRequest, "value");
+    const String value = BoardCommand::stringValue(commandRequest, "value");
     const LedGrid::Pattern pattern = parsePattern(value);
     if (pattern == LedGrid::kPatternNone && value != F("none")) {
       result = F("effect must be none, rainbow, fire, or cell-chase");
@@ -3491,7 +3491,7 @@ bool handleCloudCommand(const String &message, String &result) {
     return true;
   }
   if (command == F("outputs")) {
-    const long mask = PakarCommand::integerValue(commandRequest, "mask", -1);
+    const long mask = BoardCommand::integerValue(commandRequest, "mask", -1);
     if (mask < 0 || mask > 255) {
       result = F("output mask must be 0..255");
       return false;
@@ -3500,19 +3500,19 @@ bool handleCloudCommand(const String &message, String &result) {
     return submitAvrCommand(kOutputMask,payload,sizeof(payload),result);
   }
   if (command == F("display")) {
-    if (PakarCommand::booleanValue(commandRequest, "release")) {
+    if (BoardCommand::booleanValue(commandRequest, "release")) {
       const uint8_t payload[] = {4, 0, 0, 0};
       sendToAvr(kDisplayText, sequence++, payload, sizeof(payload));
       result = F("display released");
       return true;
     }
     if (!commandRequest["text"].isUnbound()) {
-      return submitDisplayText(PakarCommand::stringValue(commandRequest, "text"),
-          PakarCommand::integerValue(commandRequest, "speed_ms", 260), PakarCommand::integerValue(commandRequest, "hold_ms", 1500),
-          PakarCommand::stringValue(commandRequest, "repeat"), PakarCommand::booleanValue(commandRequest, "force_scroll"),
-          PakarCommand::integerValue(commandRequest, "interval_seconds", 5), result);
+      return submitDisplayText(BoardCommand::stringValue(commandRequest, "text"),
+          BoardCommand::integerValue(commandRequest, "speed_ms", 260), BoardCommand::integerValue(commandRequest, "hold_ms", 1500),
+          BoardCommand::stringValue(commandRequest, "repeat"), BoardCommand::booleanValue(commandRequest, "force_scroll"),
+          BoardCommand::integerValue(commandRequest, "interval_seconds", 5), result);
     }
-    const long value = PakarCommand::integerValue(commandRequest, "value", 10000);
+    const long value = BoardCommand::integerValue(commandRequest, "value", 10000);
     if (value < -999 || value > 9999) {
       result = F("display value must be -999..9999");
       return false;
@@ -3525,8 +3525,8 @@ bool handleCloudCommand(const String &message, String &result) {
     return true;
   }
   if (command == F("buzzer")) {
-    const long frequency = PakarCommand::integerValue(commandRequest, "frequency", 0);
-    const long duration = PakarCommand::integerValue(commandRequest, "duration_ms", 0);
+    const long frequency = BoardCommand::integerValue(commandRequest, "frequency", 0);
+    const long duration = BoardCommand::integerValue(commandRequest, "duration_ms", 0);
     if (frequency < 20 || frequency > 12000 ||
         duration < 1 || duration > 5000) {
       result = F("buzzer frequency or duration is invalid");
@@ -3542,14 +3542,14 @@ bool handleCloudCommand(const String &message, String &result) {
   }
   if (command == F("audio")) {
     uint8_t cue = 0;
-    if (!parseAudioCue(PakarCommand::stringValue(commandRequest, "cue"), cue)) {
+    if (!parseAudioCue(BoardCommand::stringValue(commandRequest, "cue"), cue)) {
       result = F("unknown audio cue");
       return false;
     }
     return submitAvrCommand(kAudioCue,&cue,1,result);
   }
   if (command == F("snake-direction")) {
-    const String value = PakarCommand::stringValue(commandRequest, "value");
+    const String value = BoardCommand::stringValue(commandRequest, "value");
     const int8_t direction =
         value == F("up") ? 0 : value == F("right") ? 1 :
         value == F("down") ? 2 : value == F("left") ? 3 : -1;
@@ -3564,7 +3564,7 @@ bool handleCloudCommand(const String &message, String &result) {
   if (command == F("reset")) {
     if(!avrOnline || !keyMaskApplied || programmingLatched){result=F("avr_not_ready");return false;}
     if(!requestAndWaitForAck(kGameReset)){result=F("avr_reset_not_acknowledged");return false;}
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniOwned)miniReset(millis());
 #endif
     if(!grid.resetWhite()){result=F("red_cells_locked");return false;}
@@ -3615,7 +3615,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
     return;
   }
   if (frame.opcode == kPcContractResponse) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(miniReady()&&frame.sequence==0&&frame.payloadLength==8&&frame.payload[0]==ControllerProtocol::Event&&frame.payload[1]==1&&frame.payload[2]<9&&
        frame.payload[4]==0&&(frame.payload[6]|uint16_t(frame.payload[7])<<8)==miniEpoch&&
        (frame.payload[3]==5||frame.payload[3]==6))miniInput(frame.payload[2]+1,frame.payload[3]==5,true,millis());
@@ -3664,17 +3664,17 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
       frame.payload[0]==kKeyMask && frame.payload[1]==kNoError &&
       keyMaskSentValue==keySettings.enabledMask){
     keyMaskApplied=true;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniGames&&miniEpochSent!=miniEpoch)keyMaskApplied=false;
 #endif
     avrAdmissionRecovery.confirmed();
     keyAudioApplied=avrGameMelodies && keyWinnerCueSent==BoardCore::AudioCues::kSilent && keyResetCueSent==keySettings.resetCue;
     keyMaskPending=avrGameMelodies&&!keyAudioApplied;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     keyMaskPending=keyMaskPending||(avrMiniGames&&!avrMiniOwned);
 #endif
   }
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_GAME_RESET_PIN >= 0
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_GAME_RESET_PIN >= 0
   if(physicalResetPending && frame.sequence==physicalResetSequence &&
       (frame.opcode==kAck || frame.opcode==kErrorResponse) &&
       frame.payloadLength==2 && frame.payload[0]==kGameReset) {
@@ -3689,7 +3689,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
     awaitedReplyOk = frame.opcode == kAck && frame.payload[1] == kNoError;
   }
   if (frame.opcode == kHelloResponse) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     avrMiniGames=frame.payloadLength>=20&&frame.payload[19]==1;
     avrMiniOwned=false;avrMiniEpoch=0;miniPhysicalHeld=miniRemoteHeld=0;
 #endif
@@ -3726,7 +3726,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
     sendToAvr(kGetStatus, sequence++);
   } else if (frame.opcode == kGameState && frame.payloadLength >= 4) {
     const bool gameRoleMatches=!avrRoleKnown||avrRoleCompatible;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     // The observed mask can settle a lost ACK without replaying a game action.
     if(gameRoleMatches && frame.payloadLength>=28) {
       avrMiniOwned=avrMiniGames&&frame.payloadLength>=33&&frame.payload[30]==1;
@@ -3754,7 +3754,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
       mode = static_cast<GameMode>(frame.payload[0]);
       // A boot/default status is not a new first-wins input.
       if (mode == kModeFirstWins && keyMaskApplied && keySettings.enabled(frame.payload[1])) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
         if(!avrMiniOwned)
 #endif
           winner = frame.payload[1];
@@ -3791,13 +3791,13 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
       const uint8_t currentResetRevision = frame.payload[12];
       if (gameStateInitialized && gameRoleMatches) {
         if (currentResetRevision != lastResetRevision) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
           if(avrMiniOwned)miniReset(millis());
           else {
 #endif
           winner = frame.payload[1];
           if (mode == kModeSnake) startSnake();
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
           // The AVR can reset and latch a new press before this observation.
           // A changed reset counter is not proof that its CURRENT round is
           // ready. Never erase a winner carried by the very same frame.
@@ -3805,11 +3805,11 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
                        lastResetRevision, winner)) grid.showWinner(winner);
 #endif
           else grid.resetWhite();
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
           }
 #endif
         }
-        if (PAKAR_TABLE_SELECTION && cellRevision != lastCellActionRevision &&
+        if (BOARD_TABLE_SELECTION && cellRevision != lastCellActionRevision &&
             actionEffect <= kEffectPulse && frame.payload[2] >= 1 &&
             frame.payload[2] <= LedGrid::kCells && frame.payload[3] <= kCellOff) {
           if(grid.setCell(frame.payload[2],static_cast<CellState>(frame.payload[3]),actionEffect)) {
@@ -3835,7 +3835,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
       avrRunning = frame.payload[22] != 0; avrCaptured = frame.payload[23] != 0;
       avrPanelMeta = frame.payload[24] | static_cast<uint16_t>(frame.payload[25]) << 8;
     }
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if (!avrMiniOwned && gameRoleMatches && mode == kModeFirstWins && winner != 0 && winner != previousWinner) {
       grid.showWinner(winner);
       gameWinnerAt=millis();gameAutoResetArmed=true;gameAutoResetState="armed";
@@ -3845,7 +3845,7 @@ void onAvrFrame(const BoardCore::Protocol::Frame &frame, void *) {
     if (gameRoleMatches && (winner != previousWinner || activeInputs != previousInputs ||
         activeInput9 != previousInput9)) keyObservationPending = true;
 #endif
-  } else if (PAKAR_TABLE_SELECTION && (!avrRoleKnown||avrRoleCompatible) && frame.opcode == kCellEvent && frame.payloadLength >= 3) {
+  } else if (BOARD_TABLE_SELECTION && (!avrRoleKnown||avrRoleCompatible) && frame.opcode == kCellEvent && frame.payloadLength >= 3) {
     if(grid.setCell(frame.payload[0],static_cast<CellState>(frame.payload[1]),static_cast<Effect>(frame.payload[2]))) {
       selectedCell=frame.payload[0];selectedState=frame.payload[1];
     }
@@ -3864,12 +3864,12 @@ void registerAsyncOta() {
     return std::make_shared<FirmwareReaderLease>();
   });
   auto info = [](AsyncWebServerRequest *request) {
-    String body = F("{\"product\":\"PakarController\",\"product_id\":\"PakarController\",\"name\":\"");
+    String body = F("{\"product\":\"BoardController\",\"product_id\":\"BoardController\",\"name\":\"");
     appendJsonEscaped(body, APP_NAME);
     body += F("\",\"application\":"); body += applicationIdentityJson();
     body += F(",\"model\":\""); body += FirmwarePlatform::model(); body += F(" + ATmega328P\",\"version\":\"");
     body += BoardCore::BuildInfo::kVersion;
-    body += F("\",\"compatibility\":");body+=PakarPeer::policyJson();
+    body += F("\",\"compatibility\":");body+=BoardPeer::policyJson();
     body += F(",\"sketch_size\":"); body += runningImageSize();
     body += F(",\"size\":"); body += runningImageSize();
     body += F(",\"free\":"); body += ESP.getFreeSketchSpace();
@@ -3877,7 +3877,7 @@ void registerAsyncOta() {
     body += F(",\"framework\":\"ESPAsyncWebServer\",\"framework_version\":\"3.12.1\"");
     body += F(",\"sketch_md5\":\""); body += runningImageMd5();
     const auto progress=otaProgress.snapshot();
-    body += F("\",\"phase\":\""); body += PakarUpdate::name(progress.phase);
+    body += F("\",\"phase\":\""); body += BoardUpdate::name(progress.phase);
     body += F("\",\"uploaded_bytes\":"); body += progress.received;
     body += F(",\"ota_capacity_bytes\":"); body += FirmwarePlatform::otaCapacity();
     body += F(",\"exact_upload_size\":true,\"update\":");body+=localUpdateJson();
@@ -3900,14 +3900,14 @@ void registerAsyncOta() {
     }
   });
   server.native().on("/update", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(200, "text/html", F("<!doctype html><meta name='viewport' content='width=device-width'><title>PakarController OTA</title><style>body{max-width:600px;margin:3rem auto;padding:20px;background:#11161e;color:#eef2f7;font:16px system-ui}input,button{margin:12px 0;padding:10px;display:block}a{color:#68a7ff}</style><h1>ESP firmware update</h1><p>Upload the PakarController ESP .bin or .bin.gz. The AVR and stored settings are preserved. Use the MD5 of the uploaded file when available; it checks transfer integrity, not authenticity.</p><form method='post' enctype='multipart/form-data'><label>File MD5 (optional)<input name='MD5' minlength='32' maxlength='32'></label><input type='file' name='firmware' accept='.bin,.gz' required><button>Upload and restart ESP</button></form><a href='/'>Back to controller</a>"));
+    request->send(200, "text/html", F("<!doctype html><meta name='viewport' content='width=device-width'><title>BoardController OTA</title><style>body{max-width:600px;margin:3rem auto;padding:20px;background:#11161e;color:#eef2f7;font:16px system-ui}input,button{margin:12px 0;padding:10px;display:block}a{color:#68a7ff}</style><h1>ESP firmware update</h1><p>Upload the BoardController ESP .bin or .bin.gz. The AVR and stored settings are preserved. Use the MD5 of the uploaded file when available; it checks transfer integrity, not authenticity.</p><form method='post' enctype='multipart/form-data'><label>File MD5 (optional)<input name='MD5' minlength='32' maxlength='32'></label><input type='file' name='firmware' accept='.bin,.gz' required><button>Upload and restart ESP</button></form><a href='/'>Back to controller</a>"));
   });
   server.native().on("/update", HTTP_POST, [](AsyncWebServerRequest *request) {
     const bool ownsUpdate = otaOwner && request->getAttribute("ota_id") == String(otaOwner);
     if (!ownsUpdate || request->hasAttribute("ota_error") || !request->hasAttribute("ota_uploaded")) {
       if (ownsUpdate) {
         if (Update.isRunning()) FirmwarePlatform::abortUpdate();
-        otaOwner = 0; otaActive = false; otaProgress.phase(PakarUpdate::Phase::Failed);
+        otaOwner = 0; otaActive = false; otaProgress.phase(BoardUpdate::Phase::Failed);
         uploadAttention.finish(false);
       }
       request->send(400, "text/plain", request->getAttribute("ota_error", String(F("No complete firmware uploaded")))); return;
@@ -3916,10 +3916,10 @@ void registerAsyncOta() {
     const bool complete = otaUploadedBytes &&
         (!otaExpectedBytes || otaUploadedBytes==otaExpectedBytes) && Update.end(true);
     if(!complete && Update.isRunning()) FirmwarePlatform::abortUpdate();
-    if (!complete) { otaOwner=0;otaActive=false;uploadAttention.finish(false); otaProgress.phase(PakarUpdate::Phase::Failed); request->send(400, "text/plain", FirmwarePlatform::updateError()); return; }
+    if (!complete) { otaOwner=0;otaActive=false;uploadAttention.finish(false); otaProgress.phase(BoardUpdate::Phase::Failed); request->send(400, "text/plain", FirmwarePlatform::updateError()); return; }
     otaRebootAt = millis() + 2000;
     otaCompletion.publish(completedOwner,otaUploadedBytes,Update.md5String().c_str());
-    otaProgress.phase(PakarUpdate::Phase::Rebooting);
+    otaProgress.phase(BoardUpdate::Phase::Rebooting);
     otaOwner=0;otaActive=false;
     uploadAttention.finish(true);
     request->send(200, "application/json", F("{\"updated\":true,\"rebooting\":true,\"receipt_pending\":true,\"completion_verified\":false}"));
@@ -3937,15 +3937,15 @@ void registerAsyncOta() {
         if (otaOwner != id) return;
         // Uploads are capped below Update.size(), so incomplete end cannot commit boot metadata.
         if (Update.isRunning()) FirmwarePlatform::abortUpdate();
-        otaOwner = 0; otaActive = false; otaProgress.phase(PakarUpdate::Phase::Aborted); uploadAttention.finish(false);
+        otaOwner = 0; otaActive = false; otaProgress.phase(BoardUpdate::Phase::Aborted); uploadAttention.finish(false);
       });
       otaUploadedBytes = 0; otaExpectedBytes=0; otaActive = true;
       otaProgress.begin(0,id);
       const uint32_t maximum = FirmwarePlatform::otaCapacity();
-      if(request->hasHeader("X-Pakar-Firmware-Size") &&
-          !PakarUpdate::imageSize(request->header("X-Pakar-Firmware-Size").c_str(),maximum,otaExpectedBytes)) {
+      if(request->hasHeader("X-Board-Firmware-Size") &&
+          !BoardUpdate::imageSize(request->header("X-Board-Firmware-Size").c_str(),maximum,otaExpectedBytes)) {
         request->setAttribute("ota_error","Invalid raw firmware size");
-        otaOwner=0;otaActive=false;otaProgress.phase(PakarUpdate::Phase::Failed);return;
+        otaOwner=0;otaActive=false;otaProgress.phase(BoardUpdate::Phase::Failed);return;
       }
       otaProgress.begin(otaExpectedBytes,id);
 #if !defined(ARDUINO_ARCH_ESP32)
@@ -3953,16 +3953,16 @@ void registerAsyncOta() {
 #endif
       if (!Update.begin(maximum, U_FLASH)) {
         request->setAttribute("ota_error", FirmwarePlatform::updateError().c_str());
-        otaOwner = 0; otaActive = false; otaProgress.phase(PakarUpdate::Phase::Failed); return;
+        otaOwner = 0; otaActive = false; otaProgress.phase(BoardUpdate::Phase::Failed); return;
       }
-      String md5=request->header("X-Pakar-Firmware-MD5");
+      String md5=request->header("X-Board-Firmware-MD5");
       if(md5.isEmpty())md5=request->arg("MD5"); if (md5.isEmpty()) md5 = request->arg("md5");
       if (!md5.isEmpty()) {
         bool valid = md5.length() == 32;
         for (size_t i = 0; i < md5.length(); ++i) valid = valid && isxdigit(static_cast<unsigned char>(md5[i]));
         if (!valid || !Update.setMD5(md5.c_str())) {
           request->setAttribute("ota_error", "Invalid MD5"); FirmwarePlatform::abortUpdate();
-          otaOwner = 0; otaActive = false; otaProgress.phase(PakarUpdate::Phase::Failed); return;
+          otaOwner = 0; otaActive = false; otaProgress.phase(BoardUpdate::Phase::Failed); return;
         }
       }
       uploadAttention.begin(); // Shared S3/8266 validated upload; no UART in TCP callback.
@@ -3972,7 +3972,7 @@ void registerAsyncOta() {
         (index>otaExpectedBytes || length>otaExpectedBytes-index)) || Update.write(data, length) != length) {
       request->setAttribute("ota_error", (Update.hasError() ? FirmwarePlatform::updateError() : String(F("Invalid upload sequence or insufficient OTA space"))).c_str());
       if (Update.isRunning()) FirmwarePlatform::abortUpdate();
-      otaOwner = 0; otaActive = false; otaProgress.phase(PakarUpdate::Phase::Failed); uploadAttention.finish(false); return;
+      otaOwner = 0; otaActive = false; otaProgress.phase(BoardUpdate::Phase::Failed); uploadAttention.finish(false); return;
     }
     otaUploadedBytes += length;
     otaProgress.advance(otaUploadedBytes);
@@ -3980,12 +3980,12 @@ void registerAsyncOta() {
       if(otaExpectedBytes && otaUploadedBytes!=otaExpectedBytes) {
         request->setAttribute("ota_error","Firmware size differs from declared size");
         FirmwarePlatform::abortUpdate();otaOwner=0;otaActive=false;
-        otaProgress.phase(PakarUpdate::Phase::Failed);uploadAttention.finish(false);return;
+        otaProgress.phase(BoardUpdate::Phase::Failed);uploadAttention.finish(false);return;
       }
       request->setAttribute("ota_uploaded", "true");
       // Commit only after the complete HTTP body has arrived: a second file or
       // an interrupted multipart trailer must not accidentally schedule a boot.
-      otaProgress.phase(PakarUpdate::Phase::Verifying);
+      otaProgress.phase(BoardUpdate::Phase::Verifying);
     }
   });
 }
@@ -4026,13 +4026,13 @@ bool updateStatusRgbConfiguration(JsonObjectConst fields,String &body,int &code)
     uint32_t value;if(!strictU32(fields["brightness"].as<String>(),value)||value>255){body="Brightness must be 0..255";return false;}
     config.brightness=value;
   }
-  if(!PakarS3::StatusRgbConfig::validate(config)){body="Confirm a reviewed RGB pin before enabling";return false;}
+  if(!BoardS3::StatusRgbConfig::validate(config)){body="Confirm a reviewed RGB pin before enabling";return false;}
   if(!statusRgbConfig.save(config)){code=503;body=statusRgbConfig.lastError();return false;}
   if(!statusRgb.configure(config,millis(),writeStatusRgb)){
-    PakarConfiguration::changes().failed(PakarConfiguration::StatusRgb);
+    BoardConfiguration::changes().failed(BoardConfiguration::StatusRgb);
     code=503;body="Settings saved; local RGB driver unavailable";return false;
   }
-  PakarConfiguration::changes().applied(PakarConfiguration::StatusRgb);
+  BoardConfiguration::changes().applied(BoardConfiguration::StatusRgb);
   JsonDocument result;result["saved"]=true;result["board_id"]=pcBoardId;result["boot_id"]=pcBootId;
   result["driver_submitted"]=statusRgb.snapshot().haveOutput;result["optical_verified"]=false;
   body=String();serializeJson(result,body);code=200;return true;
@@ -4049,7 +4049,7 @@ String avrRecoveryDirectory(const String &id) {
 String avrBackupReadDirectory() {
   return server.hasArg("recovery_id")?avrRecoveryDirectory(server.arg("recovery_id")):String(kBackupDirectory);
 }
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
 String submitPeerNetworkCommission(const String &request) {
   if(peerNetworkLease)return peerNetworkCommission.submit(request,pcBoardId);
   if(otaActive||otaRebootAt||remoteFirmware.busy()||remoteFirmware.ownsEspStage()||urbootBusy.get()||programmingLatched||
@@ -4094,7 +4094,7 @@ void servicePeerRelay() {
 }
 #endif
 void registerApi() {
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   server.on("/api/peers/discovered",HTTP_GET,[](){if(authenticate())server.send(200,"application/json",peerCatalogue.snapshot(server.arg("offset").toInt()));});
   server.on("/api/peers/discover",HTTP_POST,[](){if(!authenticate())return;const bool ok=peerCatalogue.discover();server.send(ok?202:409,"application/json",peerCatalogue.snapshot());});
   server.on("/api/peers/policy",HTTP_POST,[](){if(authenticate())server.send(200,"application/json",peerCatalogue.configure(server.hasArg("settings")?server.arg("settings"):server.jsonBody()));});
@@ -4202,13 +4202,13 @@ void registerApi() {
   });
   server.on("/api/avr/contracts", HTTP_GET, []() {
     if (!authenticate()) return;
-    String body = F("{\"dialect\":\"pakar-pccontroller\",\"profile\":80,\"tunnel_opcode\":86,\"chunk_opcode\":87,\"maximum_payload\":48,\"supported\":");
+    String body = F("{\"dialect\":\"board-pccontroller\",\"profile\":80,\"tunnel_opcode\":86,\"chunk_opcode\":87,\"maximum_payload\":48,\"supported\":");
     body += avrOnline && avrPcSupported ? F("true") : F("false");
     body += F(",\"enabled_features\":");
     if (avrOnline && avrPcSupported) body += avrPcFeatures; else body += F("null");
-    body += F(",\"esp_addressable_led\":"); body += PAKAR_PC_ESP_LED ? F("true") : F("false");
+    body += F(",\"esp_addressable_led\":"); body += BOARD_PC_ESP_LED ? F("true") : F("false");
     body += F(",\"boot_id\":\""); body += pcBootId;
-    body += F("\",\"future_hardware_flags\":[\"PAKAR_PC_I2C\",\"PAKAR_PC_SENSORS\",\"PAKAR_PC_PWM\",\"PAKAR_PC_RF\",\"PAKAR_PC_RELAYS\",\"PAKAR_PC_STATUS_RGB\",\"PAKAR_PC_AVR_LED\"]}");
+    body += F("\",\"future_hardware_flags\":[\"BOARD_PC_I2C\",\"BOARD_PC_SENSORS\",\"BOARD_PC_PWM\",\"BOARD_PC_RF\",\"BOARD_PC_RELAYS\",\"BOARD_PC_STATUS_RGB\",\"BOARD_PC_AVR_LED\"]}");
     server.send(200, "application/json", body);
   });
   server.on("/api/avr/contracts", HTTP_POST, []() {
@@ -4351,9 +4351,9 @@ void registerApi() {
     if(!output.value.reserve(2048)){server.send(503,"text/plain","Description unavailable");return;}
     char uuid[37],serial[9];snprintf(uuid,sizeof(uuid),"38323636-4558-4dda-9188-cda0e6%06x",ESP.getChipId());snprintf(serial,sizeof(serial),"%08X",ESP.getChipId());
     const char* identity[]={"relative-icon-description",deviceIdentity.displayName(),APP_NAME,BoardCore::BuildInfo::kVersion,kBoardIconEtag};
-    PakarDiscovery::description(output,{"urn:schemas-upnp-org:device:Basic:1",deviceIdentity.displayName(),"AtomicDeploy","https://github.com/atomicdeploy",APP_NAME,
-      BoardCore::BuildInfo::kVersion,"https://github.com/atomicdeploy/PakarController",serial,uuid,"/",kBoardIconWidth,kBoardIconHeight,kBoardIconDepth,
-      PakarDiscovery::configId(identity,sizeof(identity)/sizeof(*identity))});
+    BoardDiscovery::description(output,{"urn:schemas-upnp-org:device:Basic:1",deviceIdentity.displayName(),"AtomicDeploy","https://github.com/atomicdeploy",APP_NAME,
+      BoardCore::BuildInfo::kVersion,"https://github.com/atomicdeploy/BoardController",serial,uuid,"/",kBoardIconWidth,kBoardIconHeight,kBoardIconDepth,
+      BoardDiscovery::configId(identity,sizeof(identity)/sizeof(*identity))});
     server.send(200,"text/xml; charset=utf-8",output.value);
 #endif
   });
@@ -4483,7 +4483,7 @@ void registerApi() {
     request["command"]="presentation";String message;serializeJson(request,message);
     server.send(200,"application/json",commandReply(message));
   });
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   server.on("/api/pixels/corrections",HTTP_GET,[](){
     if(!authenticate())return;
     if(pixelCorrections.service(millis())){grid.setCorrections(&pixelCorrections.mapping);keyObservationPending=true;}
@@ -4604,7 +4604,7 @@ void registerApi() {
   });
   server.on("/api/game/settings", HTTP_POST, []() {
     if(!authenticate())return;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     KeyGameSettings next=keySettings;
     auto number=[](const String &s,uint32_t max,uint32_t &out){
       if(!s.length()||s.length()>8)return false;
@@ -4680,11 +4680,11 @@ void registerApi() {
   });
   server.on("/api/game/reset", HTTP_POST, []() {
     if (!authenticate()) return;
-    if(PAKAR_FIRST_WINS_ENABLED && (!avrOnline || !keyMaskApplied || programmingLatched)){
+    if(BOARD_FIRST_WINS_ENABLED && (!avrOnline || !keyMaskApplied || programmingLatched)){
       server.send(409,"application/json",F("{\"accepted\":false,\"error\":\"avr_not_ready\"}"));return;
     }
     if(!requestAndWaitForAck(kGameReset)){server.send(503,"application/json",F("{\"accepted\":false,\"error\":\"avr_reset_not_acknowledged\"}"));return;}
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniOwned)miniReset(millis());
 #endif
     if(!grid.resetWhite()){server.send(409,"application/json",F("{\"accepted\":false,\"error\":\"red_cells_locked\"}"));return;}
@@ -4698,12 +4698,12 @@ void registerApi() {
   server.on("/api/game/press", HTTP_POST, []() {
     if(!authenticate())return;
     const String value=server.arg("key");
-    if(!PAKAR_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
+    if(!BOARD_FIRST_WINS_ENABLED||!avrOnline||!avrRemotePress||!keyMaskApplied||programmingLatched||
        value.length()!=1||value[0]<'1'||value[0]>'9'||!keySettings.enabled(value[0]-'0')){
       server.send(409,"application/json",F("{\"accepted\":false,\"error\":\"game_press_unavailable\"}"));return;
     }
     const uint8_t key=value[0]-'0';
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniOwned){
       JsonDocument request;request["command"]="minigame-input";request["key"]=key;request["action"]="tap";
       String result;const bool accepted=miniCommand(request.as<JsonObjectConst>(),result);
@@ -5027,13 +5027,13 @@ void registerApi() {
         ~RecoveryFence(){
           urbootRawOwned=false;
 #if defined(ARDUINO_ARCH_ESP32)
-          if(ledHeld)PakarS3::LedOutput::releaseFlashPause();
+          if(ledHeld)BoardS3::LedOutput::releaseFlashPause();
 #endif
           urbootBusy.set(false);server.setMaintenanceFence(false);hostFrameIngress.discard();hostLink.discardInput();stream.begin(kStreamPort);
         }
       } fence;
 #if defined(ARDUINO_ARCH_ESP32)
-      fence.ledHeld=PakarS3::LedOutput::acquireFlashPause();
+      fence.ledHeld=BoardS3::LedOutput::acquireFlashPause();
       if(!fence.ledHeld){server.send(503,"text/plain",F("LED output cannot quiesce; no reset or erase"));return;}
 #endif
       urbootRawOwned=true;
@@ -5297,25 +5297,25 @@ void setup() {
     clockSource=sntp?"ntp":"manual";ntpObserved=sntp;lastClockSetAt=millis();
   });
 #endif
-#if PAKAR_USE_BUSY_WIRE
+#if BOARD_USE_BUSY_WIRE
   // GPIO0 is pulled high by the NodeMCU boot circuit. Explicitly keep the AVR
   // blocked until UART, Wi-Fi, Web, and the LED renderer are ready.
   busyLine.begin();
 #endif
   pinMode(kAvrResetPin, INPUT);
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_GAME_RESET_PIN >= 0
-  pinMode(PAKAR_S3_GAME_RESET_PIN, INPUT_PULLUP);
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_GAME_RESET_PIN >= 0
+  pinMode(BOARD_S3_GAME_RESET_PIN, INPUT_PULLUP);
   gameResetButton.begin(0);
   gameResetButton.setEventCallback([](uint8_t, KeyEvent event, void*) {
     if(event==KeyEvent::Down)physicalResetRequested=true;
   });
-  gameResetButton.updateSample(digitalRead(PAKAR_S3_GAME_RESET_PIN)==LOW,millis());
+  gameResetButton.updateSample(digitalRead(BOARD_S3_GAME_RESET_PIN)==LOW,millis());
 #endif
   // Never erase damaged storage and silently restore public credentials.
   const bool filesystemMounted = SystemPlatform::mountFilesystem();
   captureBootFilesystemTelemetry(filesystemMounted);
   userFiles.begin(LittleFS,filesystemMounted,FirmwarePlatform::freeStorage);
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   peerRelay.begin(LittleFS,filesystemMounted);
   peerCatalogue.begin(pcBoardId);
   peerNetworkCommission.begin(LittleFS,filesystemMounted,{
@@ -5326,8 +5326,8 @@ void setup() {
         networkConfig.accessPointEnabled()&&WiFi.softAPIP()!=IPAddress();}
   });
 #endif
-#if PAKAR_MICROSD_ENABLED
-  sdUserFiles.begin(SD_MMC,PakarStorage::mount(),[]()->uint32_t{
+#if BOARD_MICROSD_ENABLED
+  sdUserFiles.begin(SD_MMC,BoardStorage::mount(),[]()->uint32_t{
     const uint64_t total=SD_MMC.totalBytes(),used=SD_MMC.usedBytes();
     const uint64_t free=total>=used?total-used:0;
     return free>UINT32_MAX?UINT32_MAX:static_cast<uint32_t>(free);
@@ -5337,13 +5337,13 @@ void setup() {
   accessConfig.begin(LittleFS, filesystemMounted);
   networkConfig.begin(LittleFS);
   networkToolsSettings.begin(LittleFS,filesystemMounted);
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   ethernetConfig.begin(LittleFS);
 #endif
   deviceIdentity.begin(LittleFS, filesystemMounted);
   cloudConfig.begin(LittleFS);
 #if defined(ARDUINO_ARCH_ESP32)
-  ledBackendSettings.begin(LittleFS,filesystemMounted,static_cast<uint8_t>(PakarS3::LedOutput::defaultBackend()));
+  ledBackendSettings.begin(LittleFS,filesystemMounted,static_cast<uint8_t>(BoardS3::LedOutput::defaultBackend()));
   ledBackendSettings.initializeDefault();
   grid.setInitialBackend(ledBackendSettings.selection());
   grid.setBackendPersistence(ledBackendSettings.saved(),ledBackendSettings.error());
@@ -5352,11 +5352,11 @@ void setup() {
   grid.begin(false);
   pixelGroups.begin(LittleFS,filesystemMounted);
   grid.configureGroups(pixelGroups.layout);
-#if PAKAR_TABLE_SELECTION
+#if BOARD_TABLE_SELECTION
   if(filesystemMounted)stateAppearance.load(LittleFS);
   grid.configureAppearance(stateAppearance.value);
 #endif
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   uint32_t correctionLeaseSeed=0;SystemPlatform::randomBytes(&correctionLeaseSeed,sizeof(correctionLeaseSeed));
   pixelCorrections.begin(LittleFS,filesystemMounted,correctionLeaseSeed);
   grid.setCorrections(&pixelCorrections.mapping);
@@ -5374,13 +5374,13 @@ void setup() {
     restoreLedScene(grid, saved);
     if (mode == kModeSnake) startSnake();
   }
-#if PAKAR_LED_START_CELL_CHASE
+#if BOARD_LED_START_CELL_CHASE
   grid.setStaticMode(true);
   grid.setPattern(LedGrid::kPatternCellChase);
 #endif
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   keySettings.load(LittleFS);
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   miniSettings.value.enabledMask=keySettings.enabledMask;
   for(uint8_t i=0;i<8;++i)miniSettings.value.outputs[i]={BoardCore::KeyMiniGame::KeyWinner,uint8_t(i+1)};
   if(!miniSettings.load(LittleFS)&&!miniSettings.value.valid()){
@@ -5404,57 +5404,57 @@ void setup() {
   winner=0;
   grid.resetWhite();grid.setOutputEnabled(true);
   if(keySettings.extendedEffects)grid.setStaticMode(false);
-#if !PAKAR_NETWORK_ENABLED
+#if !BOARD_NETWORK_ENABLED
   winner=0;
   keySettings.idleRgb=0xffffff; // RAM-only fallback; preserve saved main-profile palette.
   grid.configureKeys(keySettings.enabledMask,keySettings.idleRgb,keySettings.winRgb,keySettings.loseRgb);
   grid.resetWhite();grid.setOutputEnabled(true);
 #endif
 #endif
-  upgradeLifecycle.boot(millis(),PAKAR_NETWORK_ENABLED!=0);
+  upgradeLifecycle.boot(millis(),BOARD_NETWORK_ENABLED!=0);
   uint32_t presentationSeed=0;SystemPlatform::randomBytes(&presentationSeed,sizeof(presentationSeed));
   hostPresentation.begin(LittleFS,filesystemMounted,presentationSeed);
   beginBoardSnake(filesystemMounted);
   grid.setPresentation(&hostPresentation.model);
-  PakarConfiguration::changes().reset(); // Initial load/migration is not a user settings event.
+  BoardConfiguration::changes().reset(); // Initial load/migration is not a user settings event.
   if (grid.outputEnabled()) {
-    if(PAKAR_NETWORK_ENABLED)grid.presentMaintenance(upgradeLifecycle,millis());
+    if(BOARD_NETWORK_ENABLED)grid.presentMaintenance(upgradeLifecycle,millis());
     else grid.service(millis());
   }
   else grid.setOutputEnabled(false); // Explicit complete black frame.
   hostFrameIngress.begin(onHostFrame,rejectHostFrame,revokeHostAdmission);
-  PakarHost::begin();
+  BoardHost::begin();
   hostLink.begin(115200, onHostFrameIngress);
 #if defined(ARDUINO_ARCH_ESP32)
-#if PAKAR_AVR_LINK_ENABLED
+#if BOARD_AVR_LINK_ENABLED
   avrUart.begin(onAvrFrame);
 #else
   // Quiet commissioning: no UART driver, TX frame or pin drive while tracing
   // the observed AVR reset loop. Reset/ISP pins remain untouched too.
-  pinMode(PAKAR_S3_AVR_RX, INPUT);
-  pinMode(PAKAR_S3_AVR_TX, INPUT);
+  pinMode(BOARD_S3_AVR_RX, INPUT);
+  pinMode(BOARD_S3_AVR_TX, INPUT);
 #endif
-  PakarS3::StatusRgb::Configuration statusConfig;
-#ifdef PAKAR_S3_STATUS_RGB_PIN
-  statusConfig.pin = PAKAR_S3_STATUS_RGB_PIN;
+  BoardS3::StatusRgb::Configuration statusConfig;
+#ifdef BOARD_S3_STATUS_RGB_PIN
+  statusConfig.pin = BOARD_S3_STATUS_RGB_PIN;
   statusConfig.pinConfirmed = true; statusConfig.enabled = true;
 #endif
   statusRgbConfig.begin(LittleFS, statusConfig);
   statusRgb.configure(statusRgbConfig.configuration(), millis(), writeStatusRgb);
-  statusRgb.setState(PakarS3::StatusRgb::State::Boot, millis());
-  lcdPort.home(deviceIdentity.hostname(),"PakarController",millis());
+  statusRgb.setState(BoardS3::StatusRgb::State::Boot, millis());
+  lcdPort.home(deviceIdentity.hostname(),"BoardController",millis());
   lcdPort.begin(millis());
 #else
   avrSerial.begin(kBaud);
 #endif
 #if !defined(ARDUINO_ARCH_ESP32)
-  if (PAKAR_AVR_LINK_ENABLED) avrLink.begin(kBaud, onAvrFrame);
+  if (BOARD_AVR_LINK_ENABLED) avrLink.begin(kBaud, onAvrFrame);
 #endif
 
   // This is deliberately stable. Chip identity belongs in discovery metadata,
   // not in the human-facing host or recovery AP name.
   hostname = deviceIdentity.hostname();
-#if PAKAR_NETWORK_ENABLED
+#if BOARD_NETWORK_ENABLED
   configureNtp();
   apStarted = networkConfig.configure(hostname.c_str(), kDevelopmentPassword);
   applyEthernetConfig();
@@ -5477,7 +5477,7 @@ void setup() {
     pcBoardId = board;
   }
   webAccess.configurePeerFence(pcBoardId, pcBootId,hostname);
-#if PAKAR_NETWORK_ENABLED
+#if BOARD_NETWORK_ENABLED
 #if defined(ARDUINO_ARCH_ESP32)
   cloudServices.begin(hostname, handleCloudCommand, buildCloudStatusJson,buildTelemetryJson,pcBoardId,pcBootId);
 #else
@@ -5489,9 +5489,9 @@ void setup() {
     // Same loop owner; advance animation between cloud writes, without nested
     // network service, UART commands, storage scans or a duplicate FX engine.
     const uint32_t at=millis();
-    PakarLed::serviceDuringCloud(grid,at,otaActive||otaRebootAt||remoteFirmware.busy(),
-        upgradeLifecycle.visual(at)!=PakarUpdate::Visual::None,
-        PakarLed::uartWindowReady(PAKAR_UART_BUFFERED,at,ledResumeAt));
+    BoardLed::serviceDuringCloud(grid,at,otaActive||otaRebootAt||remoteFirmware.busy(),
+        upgradeLifecycle.visual(at)!=BoardUpdate::Visual::None,
+        BoardLed::uartWindowReady(BOARD_UART_BUFFERED,at,ledResumeAt));
 #endif
   });
   stream.begin(kStreamPort);
@@ -5503,7 +5503,7 @@ void setup() {
 #if defined(ARDUINO_ARCH_ESP32)
   peerArtifactInfo.begin(bootTelemetryImage.size);
   webAccess.setPeerInfoDecorator([](const String &body){return peerArtifactInfo.decorate(body,peerCatalogue.sharing(),peerCatalogue.automaticChecks());});
-  peerCatalogue.setLocalInfo([hostname](){return peerArtifactInfo.decorate(PakarPeer::info(pcBoardId,pcBootId,hostname),peerCatalogue.sharing(),peerCatalogue.automaticChecks());});
+  peerCatalogue.setLocalInfo([hostname](){return peerArtifactInfo.decorate(BoardPeer::info(pcBoardId,pcBootId,hostname),peerCatalogue.sharing(),peerCatalogue.automaticChecks());});
 #endif
   registerUsbApiRoutes();
   registerShellApi();
@@ -5527,7 +5527,7 @@ void setup() {
   grid.setPanelObserver(observePanelAction);
   sendToAvr(kHello, sequence++);
   // Startup presentation was initialized before networking; never restart it.
-#if PAKAR_USE_BUSY_WIRE
+#if BOARD_USE_BUSY_WIRE
   setAvrTransmitBlocked(false);
 #endif
 }
@@ -5556,7 +5556,7 @@ __attribute__((noinline)) void serviceQueuedWebSocketMessage() {
 
 namespace {
 bool applyKeySettings(const KeyGameSettings &next) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   auto miniNext=miniSettings.value;miniNext.enabledMask=next.enabledMask;
   if(avrMiniGames&&!miniNext.valid())return false;
 #endif
@@ -5567,7 +5567,7 @@ bool applyKeySettings(const KeyGameSettings &next) {
       (next.resetCue!=BoardCore::AudioCues::kSilent&&next.resetCue>=avrAudioCueCount)))return false;
   if(!next.save(LittleFS))return false;
   keySettings=next;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(maskChanged){miniSettings.value=miniNext;miniGame.configure(miniNext,millis());miniInputFence(millis());}
 #endif
   syncStateAppearanceFromKeys();
@@ -5583,7 +5583,7 @@ bool applyKeySettings(const KeyGameSettings &next) {
 }
 }
 void serviceGameLink(uint32_t now) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   // ESP owns the winner presentation clock. Never replay an expired pulse.
   // AVR tones have a finite duration even if the link disappears.
   if((!avrMiniGames||miniGame.config().mode==BoardCore::KeyMiniGame::PressToWin)&&
@@ -5613,10 +5613,10 @@ void serviceGameLink(uint32_t now) {
   if(!avrOnline && uint32_t(now-lastHelloAt)>1000U) {
     lastHelloAt=now;sendToAvr(kHello,sequence++);
   }
-  if((PAKAR_USE_BUSY_WIRE || PAKAR_UART_BUFFERED) && avrOnline && uint32_t(now-lastAvrPingAt)>=1000U) {
+  if((BOARD_USE_BUSY_WIRE || BOARD_UART_BUFFERED) && avrOnline && uint32_t(now-lastAvrPingAt)>=1000U) {
     lastAvrPingAt=now;sendToAvr(kPing,sequence++);
   }
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(keyMaskPending&&avrOnline&&!programmingLatched&&!urbootBusy.get()&&
      (!keyMaskSentAt||uint32_t(now-keyMaskSentAt)>=500U)){
     if(avrAdmissionRecovery.needsHello(now,lastHelloAt)) {
@@ -5631,7 +5631,7 @@ void serviceGameLink(uint32_t now) {
       avrAdmissionRecovery.sent();
       keyMaskSentAt=now;keyMaskSentValue=keySettings.enabledMask;
       keyWinnerCueSent=BoardCore::AudioCues::kSilent;keyResetCueSent=keySettings.resetCue;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_UART_BUFFERED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_UART_BUFFERED
       // The AVR answers KeyMask with an ACK followed by its authoritative
       // GameState.  Consume that bounded pair before returning to Wi-Fi,
       // discovery and LED work; otherwise a freshly provisioned controller can
@@ -5656,7 +5656,7 @@ void loop() {
   runtimeCpu.poll();
   serviceFilesystemInitialization();
   if(hostPresentation.model.service(millis())){grid.presentationChanged();keyObservationPending=true;}
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   // Retire RAM-only leases even when output/network/animation is disabled.
   if(pixelCorrections.service(millis())){grid.setCorrections(&pixelCorrections.mapping);keyObservationPending=true;}
 #endif
@@ -5669,7 +5669,7 @@ void loop() {
   if(!urbootRawOwned)avrLink.service();
   serviceHostLink();
   serviceQueuedWebSocketMessage();
-#if PAKAR_NETWORK_ENABLED
+#if BOARD_NETWORK_ENABLED
   servicePeerNetworkCommission();
   servicePeerRelay();
   // Discovery is independent of an app connection and never selects a control
@@ -5683,27 +5683,27 @@ void loop() {
   serviceBle();
 #endif
 #endif
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
   passiveAvrRx.service(millis());
   passiveCaptureGuard.store(passiveAvrRx.snapshot().active,std::memory_order_release);
 #endif
   servicePcContracts();
   const uint32_t now = millis();
-  #if PAKAR_FIRST_WINS_ENABLED
+  #if BOARD_FIRST_WINS_ENABLED
   serviceMiniGame(now);
   #endif
   // Submit the autonomous AVR cue before HTTP/DNS/cloud work or LED rendering.
   // Both the flash scene and sound now start from this input-processing pass.
-  if(PAKAR_NETWORK_ENABLED)serviceGameLink(now);
-  if (PAKAR_NETWORK_ENABLED && NetworkPath::service()) {
+  if(BOARD_NETWORK_ENABLED)serviceGameLink(now);
+  if (BOARD_NETWORK_ENABLED && NetworkPath::service()) {
     cloudServices.suspend();
-    PakarConfiguration::changes().applied(PakarConfiguration::Network);
+    BoardConfiguration::changes().applied(BoardConfiguration::Network);
     requestDiscoveryAnnouncement();
   }
   avrLink.service();
   serviceHostLink();
   serviceUpgrade();
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(gameAutoResetArmed && winner && keySettings.autoResetMs &&
       static_cast<uint32_t>(now-gameWinnerAt)>=keySettings.autoResetMs) {
     // Wait briefly for pre-dispatch readiness, but never replay a sent reset.
@@ -5722,8 +5722,8 @@ void loop() {
     }
   }
 #endif
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_GAME_RESET_PIN >= 0
-  gameResetButton.updateSample(digitalRead(PAKAR_S3_GAME_RESET_PIN)==LOW,now);
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_GAME_RESET_PIN >= 0
+  gameResetButton.updateSample(digitalRead(BOARD_S3_GAME_RESET_PIN)==LOW,now);
   const bool resetReady=avrOnline && keyMaskApplied && !programmingLatched &&
       !urbootBusy.get() && !urbootQueued && !urbootRawOwned && !remoteFirmware.busy() &&
       !otaActive && !otaRebootAt && !avrUploadOwner && !networkApplyPending && !cloudApplyPending;
@@ -5733,7 +5733,7 @@ void loop() {
   }
   if(physicalResetAccepted) {
     physicalResetAccepted=false;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(avrMiniOwned)miniReset(now);
 #endif
     if(grid.resetWhite()) {
@@ -5753,7 +5753,7 @@ void loop() {
     }
   }
 #endif
-  if(!PAKAR_NETWORK_ENABLED) {
+  if(!BOARD_NETWORK_ENABLED) {
     serviceGameLink(millis());
     grid.service(millis());serviceSemanticPanel(millis());
     if(keyObservationPending && hostDemand.wants(UsbDemand::Status,millis()) &&
@@ -5765,8 +5765,8 @@ void loop() {
   // Render before issuing UART requests. The AVR is request/response only, so
   // its reply arrives while FastLED is not masking ESP8266 interrupts.
   const uint32_t ledNow=millis(); // AVR observation/cloud callbacks may have taken time.
-  const bool ledFrameDue = upgradeLifecycle.visual(ledNow)==PakarUpdate::Visual::None && !otaActive && !remoteFirmware.busy() &&
-      PakarLed::uartWindowReady(PAKAR_UART_BUFFERED,ledNow,ledResumeAt) &&
+  const bool ledFrameDue = upgradeLifecycle.visual(ledNow)==BoardUpdate::Visual::None && !otaActive && !remoteFirmware.busy() &&
+      BoardLed::uartWindowReady(BOARD_UART_BUFFERED,ledNow,ledResumeAt) &&
       grid.needsRender(ledNow);
   if (ledFrameDue) {
     setAvrTransmitBlocked(true);
@@ -5834,14 +5834,14 @@ void loop() {
       static_cast<int32_t>(millis() - cloudApplyAt) >= 0) {
     cloudApplyPending = false;
     cloudServices.applyConfiguration();
-    if(cloudServices.lastError().length())PakarConfiguration::changes().failed(PakarConfiguration::Cloud);
-    else PakarConfiguration::changes().applied(PakarConfiguration::Cloud);
+    if(cloudServices.lastError().length())BoardConfiguration::changes().failed(BoardConfiguration::Cloud);
+    else BoardConfiguration::changes().applied(BoardConfiguration::Cloud);
   }
   serviceLedBackendChanges();
   serviceConfigurationChanges();
   if(!remoteFirmware.busy()&&!otaActive&&!otaRebootAt&&!networkApplyPending&&!urbootBusy.get()&&!avrUploadOwner&&!artifactReaders)
     networkConfig.service(millis());
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   if(!peerNetworkLease)
 #endif
   {serviceDiscovery();configureNtp();serviceNetworkTools();}
@@ -5860,11 +5860,11 @@ void loop() {
   if (!remoteFirmware.busy() && !otaActive && !otaRebootAt
 #if defined(ARDUINO_ARCH_ESP32)
       && !networkToolsLease
-#if PAKAR_NETWORK_ENABLED
+#if BOARD_NETWORK_ENABLED
       && !peerNetworkLease
 #endif
 #endif
-#if defined(ARDUINO_ARCH_ESP32) && !PAKAR_AVR_LINK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && !BOARD_AVR_LINK_ENABLED
       && !passiveAvrRx.snapshot().active
 #endif
       ) {
@@ -5876,7 +5876,7 @@ void loop() {
                           time(nullptr) > 1700000000, now);
     setAvrTransmitBlocked(false);
   }
-  if (!remoteFirmware.busy() && !otaActive && !otaRebootAt && upgradeLifecycle.visual(millis())==PakarUpdate::Visual::None) { serviceSnake(now);serviceStream(); }
+  if (!remoteFirmware.busy() && !otaActive && !otaRebootAt && upgradeLifecycle.visual(millis())==BoardUpdate::Visual::None) { serviceSnake(now);serviceStream(); }
   serviceScenePersistence();
   ntfyService.service(NetworkPath::ready(),time(nullptr)>1700000000,
       remoteFirmware.busy() || otaActive || otaRebootAt || urbootBusy.get() || avrUploadOwner || urbootRawOwned || artifactReaders,
@@ -5893,8 +5893,8 @@ void loop() {
   }
   // AVR owns its welcome melody. A first HELLO is not a completed update:
   // sending the success cue here could replace the still-playing welcome.
-#if !defined(PAKAR_UART_BUFFERED) || !PAKAR_UART_BUFFERED
-  if (!PAKAR_USE_BUSY_WIRE && avrOnline &&
+#if !defined(BOARD_UART_BUFFERED) || !BOARD_UART_BUFFERED
+  if (!BOARD_USE_BUSY_WIRE && avrOnline &&
       static_cast<uint32_t>(now - lastStatusPollAt) >= 100U) {
     lastStatusPollAt = now;
     sendToAvr(kGetStatus, sequence++);
@@ -5918,7 +5918,7 @@ void loop() {
   // Coalesced, finite update presentation, never from the async flash writer.
   // An ISP target held in RESET cannot run its own display; Prog keeps priority.
   const auto update=otaProgress.snapshot();
-  char updateText[5];PakarUpdate::panelText(update,updateText);
+  char updateText[5];BoardUpdate::panelText(update,updateText);
   if(remoteFirmware.busy()) {
     const auto stage=remoteFirmware.progress();
     if(stage.known())snprintf(updateText,sizeof(updateText),"P%03u",stage.percent());
@@ -5940,7 +5940,7 @@ void loop() {
   if(showUpdate) {
     const auto stage=remoteFirmware.busy()?remoteFirmware.progress():update;
     if(stage.known())snprintf(lcdLine,sizeof(lcdLine),"Update %3u%%",stage.percent());
-    else snprintf(lcdLine,sizeof(lcdLine),"Update %.9s",remoteFirmware.busy()?remoteFirmware.phase():PakarUpdate::name(update.phase));
+    else snprintf(lcdLine,sizeof(lcdLine),"Update %.9s",remoteFirmware.busy()?remoteFirmware.phase():BoardUpdate::name(update.phase));
   }
   else snprintf(lcdLine,sizeof(lcdLine),"Cell %u %s",selectedCell,cellName(grid.state(selectedCell)));
   lcdPort.home(deviceIdentity.hostname(),lcdLine,millis());

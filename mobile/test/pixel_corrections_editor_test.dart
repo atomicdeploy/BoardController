@@ -7,13 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_correction_preview.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_correction_preview.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'peer_fixture.dart';
 
@@ -23,7 +23,7 @@ Map<String, dynamic> rule(String kind, int pixel, [int offset = 0]) => {
   'offset': offset,
 };
 
-class EditorApi extends PakarApi {
+class EditorApi extends BoardApi {
   EditorApi({this.previewSupported = true, this.toggleSupported = true});
   final bool previewSupported, toggleSupported;
   String boot = 'a' * 32;
@@ -656,7 +656,7 @@ void main() {
   testWidgets('explicit simulated corrections screenshot, no board writes', (
     tester,
   ) async {
-    final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
+    final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
     if (path == null) return;
     final output = File(path);
     expect(output.isAbsolute, true);
@@ -672,7 +672,7 @@ void main() {
           .load();
     }
     final phone =
-        Platform.environment['PAKAR_MOBILE_CAPTURE_VIEW']?.endsWith('Phone') ==
+        Platform.environment['BOARD_MOBILE_CAPTURE_VIEW']?.endsWith('Phone') ==
         true;
     tester.view.physicalSize = phone
         ? const Size(390, 1180)

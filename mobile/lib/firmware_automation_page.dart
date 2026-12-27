@@ -14,7 +14,7 @@ class FirmwareAutomationPage extends StatefulWidget {
     this.embedded = false,
   });
   final FirmwareAutomation automation;
-  final PakarApi api;
+  final BoardApi api;
   final bool embedded;
   @override
   State<FirmwareAutomationPage> createState() => _FirmwareAutomationPageState();
@@ -147,11 +147,11 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
       final children = <Widget>[
         const WorkspaceHeader(
           title: 'Automatic firmware updates',
-          icon: PakarIcons.cpu,
+          icon: BoardIcons.cpu,
         ),
         WorkspaceSection(
           title: 'Board assignment',
-          icon: PakarIcons.circuitry,
+          icon: BoardIcons.circuitry,
           children: [
             if (board.isNotEmpty) SelectableText(board),
             if (application.isNotEmpty)
@@ -165,7 +165,7 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
                         board = peer!.json['board_id'];
                         application = app.id;
                       }),
-                icon: const Icon(PakarIcons.link),
+                icon: const Icon(BoardIcons.link),
                 label: const Text('Use connected board'),
               ),
             ),
@@ -181,7 +181,7 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
         ),
         WorkspaceSection(
           title: 'Firmware sources',
-          icon: PakarIcons.cloud,
+          icon: BoardIcons.cloud,
           children: [
             field(catalog, 'HTTP(S) offer catalog'),
             field(origin, 'Trusted HTTPS firmware origin'),
@@ -203,7 +203,7 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
         ),
         WorkspaceSection(
           title: 'Upgrade policy',
-          icon: PakarIcons.gear,
+          icon: BoardIcons.gear,
           children: [
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
@@ -231,14 +231,14 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
               children: [
                 FilledButton.icon(
                   onPressed: working || model.busy ? null : () => run(save),
-                  icon: const Icon(PakarIcons.floppyDisk),
+                  icon: const Icon(BoardIcons.floppyDisk),
                   label: const Text('Save preferences'),
                 ),
                 OutlinedButton.icon(
                   onPressed: working || model.busy || !model.running
                       ? null
                       : () => run(model.checkNow),
-                  icon: const Icon(PakarIcons.arrowClockwise),
+                  icon: const Icon(BoardIcons.arrowClockwise),
                   label: const Text('Check now'),
                 ),
               ],
@@ -247,7 +247,7 @@ class _FirmwareAutomationPageState extends State<FirmwareAutomationPage> {
         ),
         WorkspaceSection(
           title: 'Update activity',
-          icon: PakarIcons.clock,
+          icon: BoardIcons.clock,
           children: [
             WorkspaceBadge(model.state, active: model.running),
             if (model.progress != null) ...[

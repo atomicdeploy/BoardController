@@ -1,6 +1,6 @@
 # Detached peer network commissioning
 
-ESP32-S3 network builds can explicitly commission another PakarController AP
+ESP32-S3 network builds can explicitly commission another BoardController AP
 without keeping the initiating client online. This is a bounded provisioning
 transaction, not an unrestricted Wi-Fi repeater or a firmware transfer relay.
 

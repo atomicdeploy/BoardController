@@ -8,7 +8,7 @@
 #include <atomic>
 #include "BoardPins.h"
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Own UART1; Serial/USB is the independent host path. Keep the same existing
 // COBS + CRC-8 envelope rather than adding another wire protocol or effects engine.
 class AvrUart {
@@ -23,7 +23,7 @@ class AvrUart {
     uart_.onReceiveError([this](hardwareSerial_error_t error) {
       if (error != UART_NO_ERROR) hardwareErrors_.fetch_add(1, std::memory_order_relaxed);
     });
-    uart_.begin(kAvrBaud, SERIAL_8N1, PAKAR_S3_AVR_RX, PAKAR_S3_AVR_TX);
+    uart_.begin(kAvrBaud, SERIAL_8N1, BOARD_S3_AVR_RX, BOARD_S3_AVR_TX);
     if (!uart_) {
       end();
       return false;
@@ -72,4 +72,4 @@ class AvrUart {
   BoardCore::FrameHandler handler_=nullptr;
   void *context_=nullptr;
 };
-} // namespace PakarS3
+} // namespace BoardS3

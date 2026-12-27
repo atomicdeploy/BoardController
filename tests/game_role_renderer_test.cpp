@@ -3,7 +3,7 @@
 #include "../firmware/esp32s3/src/LedWire.h"
 #include <cassert>
 #include <cstdio>
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 static void vividGameColorsReachTheWire(){
   using Game=BoardCore::KeyMiniGame;
   Game game;auto config=Game::Config::defaults(Game::ColorMatch);
@@ -29,10 +29,10 @@ static void vividGameColorsReachTheWire(){
     const CRGB emitted(std::stoul(frame.substr(at,2),nullptr,16),
       std::stoul(frame.substr(at+2,2),nullptr,16),std::stoul(frame.substr(at+4,2),nullptr,16));
     for(uint8_t brightness:{uint8_t(0),uint8_t(1),uint8_t(16),uint8_t(64),uint8_t(128),uint8_t(255)}){
-      uint8_t wire[3]{};PakarS3::encodeWireBytes(&emitted,1,brightness,true,wire);
+      uint8_t wire[3]{};BoardS3::encodeWireBytes(&emitted,1,brightness,true,wire);
       const uint8_t channels[]={expected.r,expected.g,expected.b};
-      for(uint8_t c=0;c<3;++c){const uint8_t value=channels[PakarS3::logicalWireChannel(c)];
-        assert(wire[c]==PakarS3::wireChannel(value,brightness,255));
+      for(uint8_t c=0;c<3;++c){const uint8_t value=channels[BoardS3::logicalWireChannel(c)];
+        assert(wire[c]==BoardS3::wireChannel(value,brightness,255));
         if(!value)assert(!wire[c]);
       }
     }
@@ -81,16 +81,16 @@ int main() {
   assert(timing.flashIndex(900)==3 && timing.flashPhase(900)==240);
   timing.flashes=0;assert(!timing.flashLit(0)&&timing.flashDuration()==0);
   const CRGB sample(17,43,91);uint8_t wire[3]{};
-  PakarS3::encodeWireBytes(&sample,1,255,true,wire);
-  assert(wire[0]==(PAKAR_FIRST_WINS_ENABLED?43:91));
-  assert(wire[1]==(PAKAR_FIRST_WINS_ENABLED?17:43));
-  assert(wire[2]==(PAKAR_FIRST_WINS_ENABLED?91:17));
+  BoardS3::encodeWireBytes(&sample,1,255,true,wire);
+  assert(wire[0]==(BOARD_FIRST_WINS_ENABLED?43:91));
+  assert(wire[1]==(BOARD_FIRST_WINS_ENABLED?17:43));
+  assert(wire[2]==(BOARD_FIRST_WINS_ENABLED?91:17));
   using namespace BoardCore::Protocol;
   SceneState tableScene;tableScene.mode=1;tableScene.flags=7;tableScene.cells[0]=kCellRed;
   LedGrid grid;grid.begin(false);restoreLedScene(grid,tableScene);
-  assert(grid.state(1)==(PAKAR_TABLE_SELECTION?kCellRed:kCellWhite));
-  assert(grid.redLock()==bool(PAKAR_TABLE_SELECTION));
-  if(PAKAR_TABLE_SELECTION) {
+  assert(grid.state(1)==(BOARD_TABLE_SELECTION?kCellRed:kCellWhite));
+  assert(grid.redLock()==bool(BOARD_TABLE_SELECTION));
+  if(BOARD_TABLE_SELECTION) {
     assert(!grid.resetWhite());grid.setRedLock(false);assert(grid.resetWhite());
     grid.showWinner(9);assert(grid.state(80)==kCellWhite); // Other game's renderer is compiled out.
   }else{
@@ -190,7 +190,7 @@ int main() {
       for(unsigned i=13;i<24;++i)assert(FastLED.pixels[first+i]==FastLED.pixels[first+12]);
     }
   }
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   vividGameColorsReachTheWire();
 #endif
   puts("Baked role renderer: game exclusion, saved table-lock migration and vivid game-to-wire colors passed; host doubles only.");

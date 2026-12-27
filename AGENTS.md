@@ -1,9 +1,9 @@
-# PakarController continuation
+# BoardController continuation
 
 - Wire opcode ownership: PCController Project/ProtocolContract.json owns stable
   namespace allocations. Reuse its pinned interfaces/controller-wire generator;
   never maintain numeric opcode tables in firmware, clients or provisioning tools.
-  Run consumer.mjs --pakar --check before builds. Native A5/1 and Pakar A5/0 are
+  Run consumer.mjs --board --check before builds. Native A5/1 and Board A5/0 are
   fixed namespace admission, not versions: never relax marker checks, guess a
   dialect, reinterpret an unknown opcode or assume ACK for an unknown request.
   Keep published assignments append-only; capability omissions return Unsupported.
@@ -28,7 +28,7 @@
 - For screenshots use the built-in framebuffer command or tools/capture-window-windows.ps1 with an explicit verified ExpectedProcessId. The tool imports Pealayer's read-only Win32 capture and automatically falls back when the expected owner cannot provide internal capture. Do not declare Windows screenshots unavailable merely because the external WGC helper failed.
 - Never guess a target, accept a blank image or overwrite evidence. Wait for the app's screenshot result, verify PID/backend and inspect the image. IPC acceptance is not capture completion.
 - Win32 capture does not focus, move, resize or inject input. Use supported computer-use APIs for desktop input; capture availability does not broaden UI authority.
-- Fixtures require an isolated PAKAR_CONFIG_FILE and explicit simulated peer. PAKAR_SCREENSHOT_PATH enables startup capture; with single_instance=false the harness skips production IPC/tray/Jump List hooks and window activation. Stop only owned identity-verified fixtures.
+- Fixtures require an isolated BOARD_CONFIG_FILE and explicit simulated peer. BOARD_SCREENSHOT_PATH enables startup capture; with single_instance=false the harness skips production IPC/tray/Jump List hooks and window activation. Stop only owned identity-verified fixtures.
 - Replace production through graceful IPC after checking open drafts; preserve settings/prior executable. Push source/tests/docs and report exact GitHub/package identities and remaining acceptance.
 - Low-write builds: use tools/build-desktop.ps1 (Check by default, Test for changed native behavior, Release only when deploying) and its single desktop/target cache. Debug/test symbols are off by default; do not toggle profile/flags/dependency versions gratuitously, build the donor, create extra worktrees/caches, or repeatedly cargo clean. Respect free-space/cache-budget guards; inspect oversized caches instead of deleting shared SDKs.
 - Build only affected components. Native UI changes do not require firmware/APK builds. Firmware scripts reuse board/link-mode build paths; -Clean / --clean is troubleshooting-only. Preserve warm release/toolchain caches.
@@ -36,4 +36,4 @@
 - That RGB setting is the build default, not current runtime: ledboard persists GPIO48 enabled/brightness64 under the user's common-DevKit assumption. The recovery candidate explicitly excludes BLE initialization; the alternative runtime-capable build retains saved opt-in settings and requires reboot for first enable. The SDK boot-time sync wait and BLE/TLS/OTA coexistence remain issue#20 gates; do not silently re-enable BLE. A later web-service incident was measured with BLE already off, so do not attribute every network failure to Bluetooth. See the current commissioning checkpoint, not historical source-only notes.
 - Current user policy: defer repeated local test suites on incremental passes until completion or significant progress. Routine Check/Test share the release profile/cache; use -DebugArtifacts only for essential diagnostics. For mobile compile-only iteration use build-mobile.ps1 -Mode ApkPreview -BuildOnly, not a second cache or clean. Record deferred verification honestly; do not disable CI acceptance.
 - Android: tools/android-device.ps1 requires an explicit authorized ADB serial. -Wake -DismissSwipeLock may dismiss only an authoritative unsecured swipe lock, once, using queried screen dimensions. Never automate PIN/password/pattern entry, guess lock state or restart the shared ADB server. -Launch and an absolute, nonexisting -Screenshot path provide bounded foreground/capture evidence.
-- Use one stable outputs/PakarController/staging directory for the next candidate via tools/stage-desktop.ps1; identical hashes skip copying. Fixtures use the built executable directly. Keep receipts/screenshots small and separate; do not clone entire packages into every feature folder. Preserve current production and rollback/settings backups; never rotate a running app or private draft blindly.
+- Use one stable outputs/BoardController/staging directory for the next candidate via tools/stage-desktop.ps1; identical hashes skip copying. Fixtures use the built executable directly. Keep receipts/screenshots small and separate; do not clone entire packages into every feature folder. Preserve current production and rollback/settings backups; never rotate a running app or private draft blindly.

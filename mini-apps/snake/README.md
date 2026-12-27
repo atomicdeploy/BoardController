@@ -1,6 +1,6 @@
 # DRS Snake — external table mini-app
 
-Tracked in [PakarController #30](https://github.com/atomicdeploy/PakarController/issues/30).
+Tracked in [BoardController #30](https://github.com/atomicdeploy/BoardController/issues/30).
 This directory is removable. It is not part of the board Web bundle, Flutter
 workspace, or Rust panels. Normal board menus contain no Snake entry.
 
@@ -16,7 +16,7 @@ Open `http://127.0.0.1:18490/snake`. Opening creates no device connection.
 Start defaults to **host display only**. Explicitly check **Present on LED table**
 before Start to acquire a temporary board presentation. Respect any production
 approval hold before doing so. Authentication, when required, uses the existing
-`PAKAR_USERNAME` / `PAKAR_PASSWORD` environment variables, never URL credentials.
+`BOARD_USERNAME` / `BOARD_PASSWORD` environment variables, never URL credentials.
 
 The server is loopback-only, with an exact Host/origin check and random local
 RPC token. Do not expose it publicly by removing those checks. Up to eight browser
@@ -51,14 +51,14 @@ make unsupported firmware appear ready.
 
 ### Hidden entry points
 
-* Rust source: `pakarcontroller.exe --snake`; existing typed IPC accepts
+* Rust source: `boardcontroller.exe --snake`; existing typed IPC accepts
   `{"command":"snake"}`. These open the external URL, not a game round.
-* Android source: `pakarcontroller://mini-app/snake` opens the same external UI.
+* Android source: `boardcontroller://mini-app/snake` opens the same external UI.
   With an explicitly selected authorized device and the server on its ADB host:
 
   ```powershell
   adb -s DEVICE reverse tcp:18490 tcp:18490
-  adb -s DEVICE shell am start -a android.intent.action.VIEW -d pakarcontroller://mini-app/snake ir.digitalogic.pakar.pakarcontroller
+  adb -s DEVICE shell am start -a android.intent.action.VIEW -d boardcontroller://mini-app/snake ir.digitalogic.boardcontroller
   ```
 
 * Web: `/snake` on the external server; no hidden alternate board Web application.
@@ -101,7 +101,7 @@ output still needs a separately authorized live acceptance test.
 
 ## Optional board-owned engine (OFF in current builds)
 
-`PAKAR_BOARD_SNAKE=0` is the default. The canonical firmware build accepts an
+`BOARD_BOARD_SNAKE=0` is the default. The canonical firmware build accepts an
 explicit `-BoardSnake` only for ESP32-S3 table selection; keycontroller rejects it.
 No current production candidate is built with that switch.
 

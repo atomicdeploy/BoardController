@@ -5,7 +5,7 @@
 // The same top-level parsed object must select the command and its operands.
 // Raw substring searches can accidentally execute a nested or earlier key that
 // the authenticated command admission never authorized.
-namespace PakarCommand {
+namespace BoardCommand {
 inline String stringValue(JsonObjectConst object, const char *key) {
   if (!object[key].is<const char *>()) return String();
   const JsonString value = object[key].as<JsonString>();
@@ -18,4 +18,4 @@ inline long integerValue(JsonObjectConst object, const char *key, long fallback)
 inline bool booleanValue(JsonObjectConst object, const char *key) {
   return object[key].is<bool>() && object[key].as<bool>();
 }
-} // namespace PakarCommand
+} // namespace BoardCommand

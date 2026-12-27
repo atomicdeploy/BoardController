@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/firmware_progress.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/firmware_progress.dart';
+import 'package:boardcontroller/models.dart';
 
 Map<String, dynamic> upgradeFixture({int revision = 1}) => {
   'board_id': 'fixture-board',

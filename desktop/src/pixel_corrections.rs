@@ -684,8 +684,8 @@ mod tests {
         let requests = server.join().unwrap();
         assert_eq!(requests.len(), 3);
         assert!(requests[1].starts_with("POST /api/pixels/corrections/preview "));
-        assert!(requests[1].contains("x-pakar-board: esp32s3-fixture"));
-        assert!(requests[1].contains(&format!("x-pakar-boot: {}", "a".repeat(32))));
+        assert!(requests[1].contains("x-board-board: esp32s3-fixture"));
+        assert!(requests[1].contains(&format!("x-board-boot: {}", "a".repeat(32))));
         let body: serde_json::Value =
             serde_json::from_str(requests[1].split("\r\n\r\n").nth(1).unwrap()).unwrap();
         assert_eq!(body["rules"][0]["pixel"], 0);

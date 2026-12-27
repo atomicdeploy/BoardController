@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/signal_indicator.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/signal_indicator.dart';
 
 import 'peer_fixture.dart';
 

@@ -3,11 +3,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#ifndef PAKAR_HOST_FRAME_CAPACITY
+#ifndef BOARD_HOST_FRAME_CAPACITY
 #if defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
-#define PAKAR_HOST_FRAME_CAPACITY 2
+#define BOARD_HOST_FRAME_CAPACITY 2
 #else
-#define PAKAR_HOST_FRAME_CAPACITY 8
+#define BOARD_HOST_FRAME_CAPACITY 8
 #endif
 #endif
 
@@ -21,7 +21,7 @@ class HostFrameIngress {
   using Dispatch=void (*)(const Frame&,void*);
   using Reject=void (*)(const Frame&,Error,void*);
   using SessionBoundary=void (*)(void*);
-  static constexpr size_t capacity=PAKAR_HOST_FRAME_CAPACITY;
+  static constexpr size_t capacity=BOARD_HOST_FRAME_CAPACITY;
   static constexpr uint32_t maximumAgeMs=1000;
   static_assert(capacity>=1 && capacity<=8,"USB ingress capacity outside1..8");
 

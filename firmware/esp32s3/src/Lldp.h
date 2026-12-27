@@ -6,7 +6,7 @@
 
 // Bounded IEEE802.1AB diagnostics, never product identity/authorization. Only
 // nearest-bridge Ethernet LLDP is accepted; unknown optional TLVs are skipped.
-namespace PakarS3 {
+namespace BoardS3 {
 namespace Lldp {
 constexpr uint8_t destination[6]={1,0x80,0xc2,0,0,0x0e};
 constexpr unsigned maxNeighbors=4;
@@ -127,7 +127,7 @@ inline size_t frame(uint8_t *out,size_t capacity,const uint8_t mac[6],const char
   const uint8_t lifetime[]={uint8_t(ttl>>8),uint8_t(ttl)};tlv(3,lifetime,2);
   if(ttl) { // A shutdown LLDPDU must not carry ordinary optional TLVs.
     tlv(5,reinterpret_cast<const uint8_t*>(hostname),nameLength);
-    const uint8_t description[]="PakarController ESP32-S3 W5500";tlv(6,description,sizeof(description)-1);
+    const uint8_t description[]="BoardController ESP32-S3 W5500";tlv(6,description,sizeof(description)-1);
     const uint8_t capabilities[]={0,0x80,0,0x80};tlv(7,capabilities,4); // Station only, never a bridge/router.
   }
   out[at++]=0;out[at++]=0;
@@ -143,4 +143,4 @@ struct LldpStatus {
   unsigned neighborCount=0;
   Lldp::Neighbor neighbors[Lldp::maxNeighbors]{};
 };
-} // namespace PakarS3
+} // namespace BoardS3

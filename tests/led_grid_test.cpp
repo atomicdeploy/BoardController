@@ -119,15 +119,15 @@ void cloudAnimationProgress(){
  const auto initial=grid.pixelFrameJson();const auto before=FastLED.shows;
  // Simulate a two-second cloud burst which calls progress between its writes:
  // the real renderer advances throughout it, not once after returning to loop.
- for(unsigned i=1;i<=20;++i){pixelTestNow=10+i*100;assert(PakarLed::serviceDuringCloud(grid,pixelTestNow,false,false,true));}
+ for(unsigned i=1;i<=20;++i){pixelTestNow=10+i*100;assert(BoardLed::serviceDuringCloud(grid,pixelTestNow,false,false,true));}
  assert(FastLED.shows==before+20&&grid.pixelFrameJson()!=initial);
  const auto shown=FastLED.shows;
- assert(!PakarLed::serviceDuringCloud(grid,++pixelTestNow,true,false,true));
- assert(!PakarLed::serviceDuringCloud(grid,++pixelTestNow,false,true,true));
- assert(!PakarLed::serviceDuringCloud(grid,++pixelTestNow,false,false,false));
+ assert(!BoardLed::serviceDuringCloud(grid,++pixelTestNow,true,false,true));
+ assert(!BoardLed::serviceDuringCloud(grid,++pixelTestNow,false,true,true));
+ assert(!BoardLed::serviceDuringCloud(grid,++pixelTestNow,false,false,false));
  assert(FastLED.shows==shown);
  grid.setOutputEnabled(false);const auto disabled=FastLED.shows;
- assert(!PakarLed::serviceDuringCloud(grid,++pixelTestNow,false,false,true));
+ assert(!BoardLed::serviceDuringCloud(grid,++pixelTestNow,false,false,true));
  assert(FastLED.shows==disabled);pixelTestNow=savedNow;
 }
 void sharedStateMotion(){
@@ -494,8 +494,8 @@ int main(){
    maintenance.setPattern(LedGrid::kPatternRainbow);pixelTestNow+=1000;maintenance.service(pixelTestNow);
    auto rgbOf=[](const String &f){return f.substr(f.find("\"rgb\":\"")+7,480*6);};
    const auto original=rgbOf(maintenance.pixelFrameJson());
-   PakarUpdate::Lifecycle life;const uint32_t started=pixelTestNow;
-   assert(life.observe(PakarUpdate::Source::Local,1,"prepare",0,0,true,false,started));
+   BoardUpdate::Lifecycle life;const uint32_t started=pixelTestNow;
+   assert(life.observe(BoardUpdate::Source::Local,1,"prepare",0,0,true,false,started));
    pixelTestNow+=25;maintenance.presentMaintenance(life,pixelTestNow);
    const auto faded=rgbOf(maintenance.pixelFrameJson());
    assert(faded.substr(0,6)!=faded.substr(6,6)); // Preserve each pixel, not six flattened copies.
@@ -505,16 +505,16 @@ int main(){
    const auto shows=FastLED.shows;pixelTestNow+=100;maintenance.presentMaintenance(life,pixelTestNow);
    assert(FastLED.shows==shows); // One terminal black, not a stream of black writes.
    assert(maintenance.pattern()==LedGrid::kPatternRainbow && maintenance.state(1)==kCellWhite);
-   life.observe(PakarUpdate::Source::Local,1,"receiving",240,480,true,false,pixelTestNow);
+   life.observe(BoardUpdate::Source::Local,1,"receiving",240,480,true,false,pixelTestNow);
    pixelTestNow+=25;maintenance.presentMaintenance(life,pixelTestNow);
    assert(!maintenance.maintenancePresented());
-   life.observe(PakarUpdate::Source::Local,1,"complete",480,480,false,true,pixelTestNow);
+   life.observe(BoardUpdate::Source::Local,1,"complete",480,480,false,true,pixelTestNow);
    pixelTestNow+=1700;maintenance.presentMaintenance(life,pixelTestNow);
    assert(maintenance.pattern()==LedGrid::kPatternRainbow && maintenance.outputEnabled());
    maintenance.setPattern(LedGrid::kPatternNone);maintenance.fill(kCellWhite);
    maintenance.service(++pixelTestNow);assert(rgbOf(maintenance.pixelFrameJson())==String(480*6,'f'));
    maintenance.setOutputEnabled(false);
-   life.observe(PakarUpdate::Source::Local,2,"prepare",0,0,true,false,pixelTestNow);
+   life.observe(BoardUpdate::Source::Local,2,"prepare",0,0,true,false,pixelTestNow);
    const auto disabledShows=FastLED.shows;pixelTestNow+=800;maintenance.presentMaintenance(life,pixelTestNow);
    assert(!maintenance.outputEnabled() && FastLED.shows==disabledShows && maintenance.maintenancePresented());
    assert(original.size()==480*6);

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/table_layout.dart';
-import 'package:pakarcontroller/table_viewport.dart';
-import 'package:pakarcontroller/cell_controls.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/table_layout.dart';
+import 'package:boardcontroller/table_viewport.dart';
+import 'package:boardcontroller/cell_controls.dart';
 
 import 'peer_fixture.dart';
 

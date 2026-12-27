@@ -51,7 +51,7 @@ assert(source.includes("form.dataset.dirty!=='true'&&!form.contains(document.act
 assert(source.includes('if(socket!==active)return'),'Stale socket owners cannot replace current state');
 assert(source.includes('semanticCell(actual.cells[id-1])===semanticCell(value)'),'Cell confirmation compares semantic state, not approximate RGB');
 assert(source.includes('ack.count!==ids.length'),'A partial cell batch is never presented as complete');
-assert(source.includes("fallback:()=>globalThis.pakarApplicationUi?.httpFallback()!==false"),'Fallback is a live preference on the one command transport');
+assert(source.includes("fallback:()=>globalThis.boardApplicationUi?.httpFallback()!==false"),'Fallback is a live preference on the one command transport');
 assert(!/\/api\/v\d/.test(source),'API routes remain unversioned');
 
 const workspaceSource=await read('web/modules/workspace.js'),workspaceContext=vm.createContext({});
@@ -65,6 +65,6 @@ assert.deepEqual(plain(workspace.move(original,'palette','table')),{...original,
 assert.deepEqual(original.order,['table','selection','palette'],'Reordering leaves original state immutable');
 assert.equal(workspace.move(original,'unknown','table'),original);assert.equal(workspace.move(original,'table','table'),original);
 for(const rtl of [false,true]){assert.equal(workspace.offset('ArrowUp',rtl),-1);assert.equal(workspace.offset('ArrowDown',rtl),1);assert.equal(workspace.offset('ArrowLeft',rtl),rtl?1:-1);assert.equal(workspace.offset('ArrowRight',rtl),rtl?-1:1);assert.equal(workspace.offset('Enter',rtl),null);}
-assert(workspaceSource.includes("'pakar-web:layout:'+owner+':'+container.id"),'Layout is peer and page scoped');
+assert(workspaceSource.includes("'board-web:layout:'+owner+':'+container.id"),'Layout is peer and page scoped');
 assert(workspaceSource.includes('if(!editing||e.button!==0||!e.isPrimary)return'),'Pointer reorder is editing-only');
 console.log('Canonical Web contracts: scripts parse; 80-cell geometry/navigation, multilingual canonical selection, semantic readback, preference defaults, dirty drafts, peer guards and imported layout helpers passed. Not browser or hardware acceptance.');

@@ -1,5 +1,5 @@
 //! Pealayer's ordered status widgets, fixed slots, contextual actions and
-//! authoritative output mirror, adapted to Pakar's acknowledged board features.
+//! authoritative output mirror, adapted to Board's acknowledged board features.
 use super::{cell_table::compact_menu, dropdown, i18n, icons};
 use eframe::egui;
 use serde::{Deserialize, Serialize};
@@ -349,7 +349,7 @@ fn paint_widget(ui: &mut egui::Ui, rect: egui::Rect, widget: Widget, status: &St
     let detail = status.detail(widget);
     let response = button_shell(ui, ui.id().with(("status-widget", widget.key())), rect, &format!("{}: {detail}", i18n::text(widget.label())));
     let muted = ui.visuals().weak_text_color();
-    // Pakar's selection stroke is the contrasting text ON a solid accent
+    // Board's selection stroke is the contrasting text ON a solid accent
     // surface. This transparent footer needs the accent itself, not that text.
     let accent = ui.visuals().selection.bg_fill;
     let color = match widget {
@@ -522,7 +522,7 @@ fn draw_row(ui: &mut egui::Ui, status: &StatusBar<'_>, items: &mut Items, action
 
 pub fn draw(ui: &mut egui::Ui, status: StatusBar<'_>, items: &mut Items) -> Vec<Action> {
     let mut actions = Vec::new();
-    let panel = egui::Panel::bottom("pakar_status_bar")
+    let panel = egui::Panel::bottom("board_status_bar")
         .resizable(false).exact_size(BAR_HEIGHT)
         .frame(egui::Frame::NONE.fill(ui.visuals().panel_fill).inner_margin(egui::Margin::symmetric(6, 3)))
         .show_separator_line(true)

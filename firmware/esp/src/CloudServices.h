@@ -127,7 +127,7 @@ class CloudServices {
 
 extern CloudServices cloudServices;
 // Shared pinned trust roots; neither firmware fetch nor cloud uses setInsecure().
-const char *pakarTrustAnchorPem();
+const char *boardTrustAnchorPem();
 #if !defined(ESP32)
-BearSSL::X509List &pakarTrustAnchor();
+BearSSL::X509List &boardTrustAnchor();
 #endif

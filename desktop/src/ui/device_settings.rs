@@ -1,4 +1,4 @@
-//! Pealayer dialog/rail/card primitives, bound to actual Pakar device contracts.
+//! Pealayer dialog/rail/card primitives, bound to actual Board device contracts.
 use super::dropdown::DropdownUiExt;
 use crate::{
     device_settings::{Editor, Group, SecretEdit, SecretMode, Write},
@@ -21,7 +21,7 @@ fn matches(page: usize, search: &str) -> bool {
             .to_lowercase()
             .contains(&query)
 }
-pub(crate) fn available(app: &PakarControllerApp, page: usize) -> bool {
+pub(crate) fn available(app: &BoardControllerApp, page: usize) -> bool {
     if page == 6 && app.has_feature("status-rgb") {
         return true;
     }
@@ -52,7 +52,7 @@ const AVR_PAGES: [&str; 6] = [
     "Display",
     "Run state",
 ];
-fn avr_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui) {
+fn avr_page(app: &mut BoardControllerApp, draft: &mut Editor, ui: &mut egui::Ui) {
     let status = app.live_status().cloned();
     let supported = status
         .as_ref()
@@ -258,7 +258,7 @@ fn secret(ui: &mut egui::Ui, id: &str, label: &str, stored: bool, value: &mut Se
         }
     });
 }
-fn network_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
+fn network_page(app: &mut BoardControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
     if draft.scan_pending && app.command_route() == Some(Transport::WiFi) {
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(500));
@@ -425,7 +425,7 @@ fn network_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui:
         }
     });
 }
-fn ethernet_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
+fn ethernet_page(app: &mut BoardControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
     if app.command_route() == Some(Transport::Serial) {
         return;
     }
@@ -636,7 +636,7 @@ fn cloud_page(draft: &mut Editor, ui: &mut egui::Ui, ready: bool, websocket: boo
         },
     );
 }
-fn ntfy_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
+fn ntfy_page(app: &mut BoardControllerApp, draft: &mut Editor, ui: &mut egui::Ui, ready: bool) {
     let Some(cloud) = &mut draft.cloud else {
         return;
     };
@@ -669,7 +669,7 @@ fn ntfy_page(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui
         submit(app, draft, Group::Cloud);
     }
 }
-fn submit(app: &mut PakarControllerApp, draft: &mut Editor, group: Group) {
+fn submit(app: &mut BoardControllerApp, draft: &mut Editor, group: Group) {
     if draft.pending.is_some() || draft.maintenance_pending.is_some() {
         return;
     }
@@ -726,7 +726,7 @@ fn submit(app: &mut PakarControllerApp, draft: &mut Editor, group: Group) {
     }
 }
 fn status_rgb_page(
-    app: &mut PakarControllerApp,
+    app: &mut BoardControllerApp,
     draft: &mut Editor,
     ui: &mut egui::Ui,
     ready: bool,
@@ -823,7 +823,7 @@ fn status_rgb_page(
     });
 }
 fn maintenance_page(
-    app: &mut PakarControllerApp,
+    app: &mut BoardControllerApp,
     draft: &mut Editor,
     ui: &mut egui::Ui,
     ready: bool,
@@ -1225,7 +1225,7 @@ fn maintenance_page(
     });
 }
 fn page(
-    app: &mut PakarControllerApp,
+    app: &mut BoardControllerApp,
     draft: &mut Editor,
     ui: &mut egui::Ui,
     index: usize,
@@ -1301,7 +1301,7 @@ fn return_to_workspace(draft: &mut Editor, ui: &egui::Ui) -> bool {
         .send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);
     true
 }
-fn editor(app: &mut PakarControllerApp, draft: &mut Editor, ui: &mut egui::Ui) {
+fn editor(app: &mut BoardControllerApp, draft: &mut Editor, ui: &mut egui::Ui) {
     if !available(app, draft.page) {
         draft.page = 0;
     }
@@ -1681,16 +1681,16 @@ fn close_modal(draft: &mut Editor, ctx: &egui::Context) {
         if ui.button("Keep open").clicked() { draft.close_confirmation=false; }
     });
 }
-pub fn draw(app: &mut PakarControllerApp, ctx: &egui::Context) {
+pub fn draw(app: &mut BoardControllerApp, ctx: &egui::Context) {
     if !app.device_settings.open {
         return;
     }
     let mut draft = std::mem::take(&mut app.device_settings);
     if app.config.native_dialogs && !ctx.embed_viewports() {
         ctx.show_viewport_immediate(
-            egui::ViewportId::from_hash_of("pakar-device-settings"),
+            egui::ViewportId::from_hash_of("board-device-settings"),
             egui::ViewportBuilder::default()
-                .with_title("Device settings — PakarController")
+                .with_title("Device settings — BoardController")
                 .with_inner_size([940.0, 760.0])
                 .with_min_inner_size([640.0, 500.0]),
             |child, _| {
@@ -1722,7 +1722,7 @@ pub fn draw(app: &mut PakarControllerApp, ctx: &egui::Context) {
             egui::vec2(1100.0, 900.0),
         );
         egui::Window::new("Device settings")
-            .id(egui::Id::new("pakar-device-settings"))
+            .id(egui::Id::new("board-device-settings"))
             .open(&mut open)
             .default_rect(g.default_rect)
             .min_size(g.min_size)

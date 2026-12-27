@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/output_panel.dart';
-import 'package:pakarcontroller/table_workspace.dart';
-import 'package:pakarcontroller/workspace_activity_strip.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/output_panel.dart';
+import 'package:boardcontroller/table_workspace.dart';
+import 'package:boardcontroller/workspace_activity_strip.dart';
 
 import 'peer_fixture.dart';
 

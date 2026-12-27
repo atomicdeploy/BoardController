@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/mirroring.dart';
-import 'package:pakarcontroller/panel_event.dart';
+import 'package:boardcontroller/mirroring.dart';
+import 'package:boardcontroller/panel_event.dart';
 
 import 'mirroring_test.dart' show SilentOutput, mirroredPeer, toneEvent;
 

@@ -6,11 +6,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/device_registry.dart';
-import 'package:pakarcontroller/devices_page.dart';
-import 'package:pakarcontroller/discovery.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/device_registry.dart';
+import 'package:boardcontroller/devices_page.dart';
+import 'package:boardcontroller/discovery.dart';
 
 import 'peer_fixture.dart';
 
@@ -284,7 +284,7 @@ void main() {
               registry: registry,
               discovery: discovery,
               select: (d, _) async => selected.add(d),
-              apiFactory: (d, _) => PakarApi(
+              apiFactory: (d, _) => BoardApi(
                 baseUrl: d.endpoint,
                 client: MockClient((request) async {
                   requests.add(request.url.origin);
@@ -384,7 +384,7 @@ void main() {
                 selections++;
                 expect(password, protected ? 'fixture-secret' : '');
               },
-              apiFactory: (d, password) => PakarApi(
+              apiFactory: (d, password) => BoardApi(
                 baseUrl: d.endpoint,
                 user: d.user,
                 password: password,

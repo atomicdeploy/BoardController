@@ -12,11 +12,11 @@ assert.doesNotMatch(consolePolicy, /AllocConsole\s*\(/);
 assert.match(consolePolicy, /SetStdHandle\(kind, handle\)/);
 assert.doesNotMatch(app, /(?<!cli_)\b(?:println|eprintln|print)!/);
 const identity = read('desktop/src/application_identity.rs');
-assert.match(identity, /APP_NAME: &str = "PakarController"/);
+assert.match(identity, /APP_NAME: &str = "BoardController"/);
 assert.match(identity, /WINDOWS_APP_ID: &str = APP_NAME/);
 const jumpList = read('desktop/src/platform/windows_jump_list.rs');
 assert.equal((jumpList.match(/wide_null\(crate::application_identity::WINDOWS_APP_ID\)/g) || []).length, 2);
-assert.doesNotMatch(jumpList, /Digitalogic\.PakarController/);
+assert.doesNotMatch(jumpList, /Digitalogic\.BoardController/);
 assert(app.indexOf('platform::windows_jump_list::install()') < app.indexOf('let options = eframe::NativeOptions'),
     'Set native shell identity before the first GUI window is created');
 const build = read('desktop/build.rs');

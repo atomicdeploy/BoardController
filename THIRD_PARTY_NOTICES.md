@@ -1,11 +1,11 @@
 # Third-party notices
 
-PakarController is integration code built from earlier AtomicDeploy projects.
+BoardController is integration code built from earlier AtomicDeploy projects.
 
 - `desktop/src/rgb_input` adapts the actual PCController
   `Tools/Controller/internal/rgbinput` decoders, receiver and serial framing,
-  with Pakar connection ownership and 480-pixel/cell-map output. Its SignalRGB
-  plugin is copied and rebranded in `integrations/SignalRGB/PakarController.js`.
+  with Board connection ownership and 480-pixel/cell-map output. Its SignalRGB
+  plugin is copied and rebranded in `integrations/SignalRGB/BoardController.js`.
   Original copyright (c) 2026 David Refoua and PCController contributors; used
   under the MIT option in `docs/licenses/PCController-MIT.txt`. Exact dirty-donor
   hashes and concrete outstanding parity are in the existing source ledger.
@@ -14,7 +14,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   normalization/anchor enumeration and local-link checking from PCController's
   `.github/scripts/repository-check.mjs` and `repository-policy.mjs`, read at
   `b0111ae0c80dc34149ea1044de7dd5488920301b`. Used under its MIT option; see
-  `docs/licenses/PCController-MIT.txt`. Pakar adds fenced-example handling for
+  `docs/licenses/PCController-MIT.txt`. Board adds fenced-example handling for
   link scanning, HTML branding links, repository boundaries and offline fixtures;
   donor-specific privacy/license/required-path policies are not copied wholesale.
 
@@ -25,7 +25,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   Contributors, MIT. The complete license and 16 original regular files are
   retained in `third_party/portable-shell/upstream/`; its root CodeQL symlink is
   inventoried but not recreated. The original C runtime is reference-only;
-  the bounded adaptation is used by Pakar's single authenticated device shell.
+  the bounded adaptation is used by Board's single authenticated device shell.
   Tests adapt the donor's command/context/VT100 scenarios and extend them with
   non-executing completion, secret isolation and fragmented-input assertions.
   `tools/telnet-shell.mjs` also adapts the donor's TCP read/write callback model
@@ -49,7 +49,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   `TonePlayer.*`, `pitches.h`, and `BootMelody.*` are imported from
   AtomicDeploy PCController commit `2a0e971e2bdaf186b4e841c64a53b516509beb37`
   under its MIT option. `BootMelody.h` has one include-path adaptation for the
-  flat Arduino sketch directory; PakarController integration remains separate.
+  flat Arduino sketch directory; BoardController integration remains separate.
 - `docs/legacy/esp8266_programmer_reference.ino` is an adapted ArduinoISP
   reference sketch. Its in-file BSD notice and Randall Bohn copyright remain
   authoritative.
@@ -66,7 +66,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   deployment workflow adapt actual PU850 `Tool/upload.js`, `Tool/build-all.ps1`,
   language build helpers, `build.cmd`, `build.sh`, `upgrade.sh`, `.vscode/prebuild.*`
   and `.github` workflows/configuration at that same revision. New owners are
-  `tools/script-console.mjs`, `script-runtime.ps1`, `pakar.mjs`, `build-all.ps1`,
+  `tools/script-console.mjs`, `script-runtime.ps1`, `board.mjs`, `build-all.ps1`,
   `firmware-dependencies.mjs`, `firmware-report.mjs`, `deploy-artifact.mjs` and
   root/CI entrypoints. See `docs/SCRIPT-TOOLING.md` and the original-byte hashes,
   source identities and concrete omissions in the existing file-comparison ledger.
@@ -80,7 +80,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   `Tool/Go/download.go`, `download_test.go`, `watch.go` and `watch_test.go` at
   the same revision: exact Range/length and all advertised hash checks, resumable
   verified partials, commit only after verification and unchanged-file guards.
-  Current Pakar peer/auth/release admission and bounded chunked reads remain
+  Current Board peer/auth/release admission and bounded chunked reads remain
   authoritative. `.vscode/settings.json` adapts donor workspace/settings file
   associations and generated-output filters; tasks invoke existing guarded plans.
 - `tools/firmware-manifest.mjs` and its fixture adapt PU850 C#
@@ -116,7 +116,7 @@ PakarController is integration code built from earlier AtomicDeploy projects.
   event endpoint.
 
 Historical PuzzleBoard, 40LED, and Puzzles behavior was audited and selected
-game behavior was reimplemented behind the bounded PakarController protocol.
+game behavior was reimplemented behind the bounded BoardController protocol.
 PCController hardware services listed above are reused as source rather than
 rewritten. Exact inspected files and revisions are recorded in
 `docs/LEGACY-CODE-AUDIT.md`.

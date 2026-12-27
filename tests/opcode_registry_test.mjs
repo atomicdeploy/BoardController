@@ -15,6 +15,6 @@ assert(dart.includes("import 'protocol_opcodes.dart'"));
 assert(!/_(?:ack|exchange)\(\s*(?:0x|\d)/.test(dart), 'USB commands cannot use inline numbers');
 assert(!/frame\.opcode\s*==\s*(?:0x|\d)/.test(dart), 'USB responses cannot use inline numbers');
 assert(dart.includes('ControllerOpcode.requests.contains(opcode)'), 'Explicit tunnel must reject non-request values');
-assert(dart.includes('raw[1] != PakarOpcode.reserved'));
+assert(dart.includes('raw[1] != BoardOpcode.reserved'));
 assert(read('desktop/src/main.rs').includes('raw[1] != wire::RESERVED'));
 console.log('Firmware, Rust and Flutter opcode bindings have one generated owner; explicit namespace admission retained.');

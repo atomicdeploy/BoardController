@@ -1,8 +1,8 @@
 # Shared bounded USB wire transport extracted verbatim from set-device-network.ps1.
 # Loading this file defines generated types/functions; never opens a port or sends frames.
-# Existing PakarNetwork function names remain stable for reviewed callers/tests.
-if (-not ('PakarOpcode' -as [type])) { . (Join-Path $PSScriptRoot 'ProtocolOpcodes.ps1') }
-function Get-PakarNetworkCrc8([byte[]]$Bytes,[int]$Count=-1) {
+# Existing BoardNetwork function names remain stable for reviewed callers/tests.
+if (-not ('BoardOpcode' -as [type])) { . (Join-Path $PSScriptRoot 'ProtocolOpcodes.ps1') }
+function Get-BoardNetworkCrc8([byte[]]$Bytes,[int]$Count=-1) {
     [int]$crc=0
     if($Count -lt 0){$Count=$Bytes.Length}
     for($index=0;$index -lt $Count;$index++) {
@@ -14,7 +14,7 @@ function Get-PakarNetworkCrc8([byte[]]$Bytes,[int]$Count=-1) {
     }
     return [byte]$crc
 }
-function ConvertTo-PakarNetworkCobs([byte[]]$Bytes) {
+function ConvertTo-BoardNetworkCobs([byte[]]$Bytes) {
     $encoded=[Collections.Generic.List[byte]]::new();$encoded.Add(0)
     $position=0;$code=1
     foreach($value in $Bytes) {
@@ -26,7 +26,7 @@ function ConvertTo-PakarNetworkCobs([byte[]]$Bytes) {
     for($index=0;$index -lt $encoded.Count;$index++){$encoded[$index]=0}
     return ,$result
 }
-function ConvertFrom-PakarNetworkCobs([byte[]]$Bytes) {
+function ConvertFrom-BoardNetworkCobs([byte[]]$Bytes) {
     if(-not $Bytes.Length -or $Bytes.Length -gt 55){return $null}
     $decoded=[Collections.Generic.List[byte]]::new();$at=0
     while($at -lt $Bytes.Length) {
@@ -40,7 +40,7 @@ function ConvertFrom-PakarNetworkCobs([byte[]]$Bytes) {
     }
     return ,$decoded.ToArray()
 }
-function Receive-PakarNetworkReply($Serial,[byte]$Sequence,[byte]$ResponseOpcode,
+function Receive-BoardNetworkReply($Serial,[byte]$Sequence,[byte]$ResponseOpcode,
     [byte]$RequestOpcode,[int]$DeadlineMs) {
     $received=[Collections.Generic.List[byte]]::new()
     $dropping=$false;$timer=[Diagnostics.Stopwatch]::StartNew()
@@ -53,40 +53,40 @@ function Receive-PakarNetworkReply($Serial,[byte]$Sequence,[byte]$ResponseOpcode
             $received.Add([byte]$value);continue
         }
         if($dropping){$dropping=$false;$received.Clear();continue}
-        [byte[]]$reply=ConvertFrom-PakarNetworkCobs $received.ToArray();$received.Clear()
-        if(-not $reply -or $reply.Length -lt 6 -or $reply[0] -ne ([byte][PakarEnvelope]::Magic) -or
-            $reply[1] -ne ([byte][PakarEnvelope]::Reserved) -or $reply[3] -ne $Sequence -or $reply[4] -gt 48){continue}
+        [byte[]]$reply=ConvertFrom-BoardNetworkCobs $received.ToArray();$received.Clear()
+        if(-not $reply -or $reply.Length -lt 6 -or $reply[0] -ne ([byte][BoardEnvelope]::Magic) -or
+            $reply[1] -ne ([byte][BoardEnvelope]::Reserved) -or $reply[3] -ne $Sequence -or $reply[4] -gt 48){continue}
         if($reply.Length -ne $reply[4]+6 -or
-            (Get-PakarNetworkCrc8 $reply[0..($reply.Length-2)]) -ne $reply[-1]){continue}
-        if($reply[2] -eq ([byte][PakarOpcode]::ErrorResponse) -and $reply[4] -eq 2 -and $reply[5] -eq $RequestOpcode) {
+            (Get-BoardNetworkCrc8 $reply[0..($reply.Length-2)]) -ne $reply[-1]){continue}
+        if($reply[2] -eq ([byte][BoardOpcode]::ErrorResponse) -and $reply[4] -eq 2 -and $reply[5] -eq $RequestOpcode) {
             throw "ESP rejected USB request (error code $($reply[6])); no automatic mutation retry was attempted."
         }
         if($reply[2] -ne $ResponseOpcode){continue}
-        if($ResponseOpcode -eq ([byte][PakarOpcode]::Ack) -and
+        if($ResponseOpcode -eq ([byte][BoardOpcode]::Ack) -and
             ($reply[4] -ne 2 -or $reply[5] -ne $RequestOpcode -or $reply[6] -ne 0)){continue}
         return ,$reply
     }
     throw 'No matching USB acknowledgment before the deadline. Outcome may be uncertain; stop other serial clients and inspect the board before repeating any mutation.'
 }
-function Send-PakarNetworkRequest($Serial,[byte]$Opcode,[byte]$Sequence,
+function Send-BoardNetworkRequest($Serial,[byte]$Opcode,[byte]$Sequence,
     [byte[]]$Payload,[byte]$ResponseOpcode,[int]$DeadlineMs) {
     if($Payload.Length -gt 48){throw 'USB payload exceeds its bounded contract'}
     [byte[]]$raw=[byte[]]::new($Payload.Length+6)
-    $raw[0]=([byte][PakarEnvelope]::Magic);$raw[1]=([byte][PakarEnvelope]::Reserved);$raw[2]=$Opcode;$raw[3]=$Sequence;$raw[4]=$Payload.Length
+    $raw[0]=([byte][BoardEnvelope]::Magic);$raw[1]=([byte][BoardEnvelope]::Reserved);$raw[2]=$Opcode;$raw[3]=$Sequence;$raw[4]=$Payload.Length
     [Array]::Copy($Payload,0,$raw,5,$Payload.Length)
     [byte[]]$wire=@()
     try {
-        $raw[$raw.Length-1]=Get-PakarNetworkCrc8 $raw ($raw.Length-1)
-        $wire=ConvertTo-PakarNetworkCobs $raw
+        $raw[$raw.Length-1]=Get-BoardNetworkCrc8 $raw ($raw.Length-1)
+        $wire=ConvertTo-BoardNetworkCobs $raw
         $Serial.Write($wire,0,$wire.Length) # Exactly once: uncertainty never replays a mutation.
-        return ,(Receive-PakarNetworkReply $Serial $Sequence $ResponseOpcode $Opcode $DeadlineMs)
+        return ,(Receive-BoardNetworkReply $Serial $Sequence $ResponseOpcode $Opcode $DeadlineMs)
     } finally {
         [Array]::Clear($raw,0,$raw.Length)
         [Array]::Clear($wire,0,$wire.Length)
     }
 }
-function Assert-PakarNetworkEspHello([byte[]]$Reply) {
-    if($Reply.Length -lt 15 -or $Reply[2] -ne ([byte][PakarOpcode]::HelloResponse) -or
+function Assert-BoardNetworkEspHello([byte[]]$Reply) {
+    if($Reply.Length -lt 15 -or $Reply[2] -ne ([byte][BoardOpcode]::HelloResponse) -or
         $Reply[5] -ne 0 -or $Reply[6] -ne 2 -or
         (($Reply[7] -bor ([int]$Reply[8] -shl 8)) -band 0x2000) -eq 0) {
         throw 'USB peer did not acknowledge ESP role and host-serial capability; no network settings were changed.'

@@ -29,7 +29,7 @@ def main():
         req = urllib.request.Request(endpoint, method=method,
             data=None if data is None else json.dumps(data).encode(),
             headers={"Authorization": token, "Content-Type": "application/json",
-                     "User-Agent": "PakarController-DNS-Setup"})
+                     "User-Agent": "BoardController-DNS-Setup"})
         try:
             with urllib.request.urlopen(req, timeout=15) as response:
                 return json.load(response)

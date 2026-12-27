@@ -3,7 +3,7 @@
 #include <esp_heap_caps.h>
 #include <new>
 
-namespace PakarS3 {
+namespace BoardS3 {
 struct BleIngress {
   uint32_t epoch=0;
   uint16_t peer=0xffff,length=0;
@@ -42,4 +42,4 @@ class BleBulkOwner {
  private:
   BleBulkStorage *value_=nullptr;
 };
-} // namespace PakarS3
+} // namespace BoardS3

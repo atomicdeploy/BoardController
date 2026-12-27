@@ -23,7 +23,7 @@ class PixelDiagnosticPage extends StatefulWidget {
     this.initialProbe,
     this.onPixelLongPress,
   });
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus? Function() observed;
   final void Function(bool) busyChanged;
   final void Function(DeviceStatus)? onObserved;
@@ -405,7 +405,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
       context: context,
       builder: (context) => ControllerDialog(
         title: 'Diagnostic timing',
-        icon: PakarIcons.clock,
+        icon: BoardIcons.clock,
         maxWidth: 520,
         actions: [
           TextButton(
@@ -581,7 +581,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
       children: [
         WorkspaceHeader(
           title: 'Pixel diagnostics',
-          icon: PakarIcons.circuitry,
+          icon: BoardIcons.circuitry,
           subtitle: probe.overlay
               ? 'Physical wire order · scene overlay'
               : 'Physical wire order · solo output',
@@ -590,7 +590,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
           title: probe.group
               ? '${probe.currentGroupSize}-pixel probe'
               : 'Single-pixel probe',
-          icon: PakarIcons.gridFour,
+          icon: BoardIcons.gridFour,
           children: [
             SegmentedButton<bool>(
               segments: [
@@ -858,7 +858,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
             const SizedBox(height: 12),
             OutlinedButton.icon(
               key: const Key('pixel-off'),
-              icon: const Icon(PakarIcons.circle),
+              icon: const Icon(BoardIcons.circle),
               label: Text(
                 probe.overlay
                     ? 'Mask off · ${probe.range}'
@@ -896,7 +896,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
               TextButton.icon(
                 key: const Key('pixel-use-current-connection'),
                 onPressed: useCurrentConnection,
-                icon: const Icon(PakarIcons.link),
+                icon: const Icon(BoardIcons.link),
                 label: const Text('Use current connection'),
               ),
             if (applied != null && authorized)
@@ -1044,7 +1044,7 @@ class _PixelDiagnosticPageState extends State<PixelDiagnosticPage> {
         ),
         WorkspaceSection(
           title: 'Wire reference',
-          icon: PakarIcons.circuitry,
+          icon: BoardIcons.circuitry,
           children: [
             Text(
               'Zero-based index ${probe.first}${probe.group ? '–${probe.last}' : ''} · step ${probe.count}',

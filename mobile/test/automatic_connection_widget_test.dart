@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -23,7 +23,7 @@ const available = DiscoveredDevice(
   compatible: true,
 );
 
-class StartupApi extends PakarApi {
+class StartupApi extends BoardApi {
   final updates = StreamController<DeviceStatus>.broadcast();
   DeviceStatus? connected;
   int writes = 0;
@@ -99,7 +99,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({
-      'pakarcontroller.device_password': 'old-board-secret',
+      'boardcontroller.device_password': 'old-board-secret',
     });
   });
   testWidgets(

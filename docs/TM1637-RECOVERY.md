@@ -25,7 +25,7 @@ Completely read PCController
 `Tools/VirtualBoard/tests/firmware_controls_test.cpp` and its Arduino mock
 dependency. Imported the actual require helper, brightness fade assertions and
 ACK/recovery scenario into `tests/tm1637_bus_test.cpp`, adapting only the separate
-Pakar health-service invocation, correct pins and stronger assertions. The full
+Board health-service invocation, correct pins and stronger assertions. The full
 source file's key/transition/menu/tone assertions remain explicitly pending in
 the SAME comparison ledger; its unfitted motion/temperature/1-Wire hardware is
 not enabled by a display import. The mock dependency was read but is not

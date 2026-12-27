@@ -1,5 +1,5 @@
 #pragma once
-#if PAKAR_SCP_ENABLED || PAKAR_SFTP_ENABLED || PAKAR_FTP_ENABLED
+#if BOARD_SCP_ENABLED || BOARD_SFTP_ENABLED || BOARD_FTP_ENABLED
 #include "TransferFiles.h"
 // Exclusive upload lease participates in existing OTA/network/config exclusion.
 // All calls and cleanup run on the application loop, never crypto/AsyncTCP tasks.

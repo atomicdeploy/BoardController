@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -16,7 +17,7 @@ class PresentationAssets extends ValueNotifier<Map<String, int>> {
   final Future<void> Function(String)? save;
   static const maximum = 24576;
   static const defaultSource =
-      'https://office.digitalogic.ir/pakar/api/presentation';
+      'https://office.digitalogic.ir/board/api/presentation';
   int revision = 0;
   String digest = '', source = '', message = '';
   bool enabled = true, foreground = true, busy = false;
@@ -29,10 +30,10 @@ class PresentationAssets extends ValueNotifier<Map<String, int>> {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    source = prefs.getString('pakar.presentation.source') ?? defaultSource;
-    enabled = prefs.getBool('pakar.presentation.enabled') ?? true;
+    source = prefs.getString('$storagePrefix.presentation.source') ?? defaultSource;
+    enabled = prefs.getBool('$storagePrefix.presentation.enabled') ?? true;
     try {
-      final raw = prefs.getString('pakar.presentation.bundle');
+      final raw = prefs.getString('$storagePrefix.presentation.bundle');
       if (raw != null && raw.isNotEmpty) {
         final record = object(jsonDecode(raw));
         final text = record['bundle'] as String;
@@ -111,7 +112,7 @@ class PresentationAssets extends ValueNotifier<Map<String, int>> {
         if (_closed || !foreground || !authorize()) {
           throw StateError('Presentation session retired; nothing applied');
         }
-        if (!await prefs.setString('pakar.presentation.bundle', encoded)) {
+        if (!await prefs.setString('$storagePrefix.presentation.bundle', encoded)) {
           throw StateError('Presentation could not be saved');
         }
       }
@@ -121,8 +122,8 @@ class PresentationAssets extends ValueNotifier<Map<String, int>> {
         } else {
           final prefs = await SharedPreferences.getInstance();
           final restored = previous.isEmpty
-              ? await prefs.remove('pakar.presentation.bundle')
-              : await prefs.setString('pakar.presentation.bundle', previous);
+              ? await prefs.remove('$storagePrefix.presentation.bundle')
+              : await prefs.setString('$storagePrefix.presentation.bundle', previous);
           if (!restored) {
             throw StateError('Presentation rollback requires recovery');
           }
@@ -145,8 +146,8 @@ class PresentationAssets extends ValueNotifier<Map<String, int>> {
     endpoint = endpoint.trim();
     if (endpoint.isNotEmpty) validateAppUpdateUrl(endpoint);
     final prefs = await SharedPreferences.getInstance();
-    if (!await prefs.setString('pakar.presentation.source', endpoint) ||
-        !await prefs.setBool('pakar.presentation.enabled', automatic)) {
+    if (!await prefs.setString('$storagePrefix.presentation.source', endpoint) ||
+        !await prefs.setBool('$storagePrefix.presentation.enabled', automatic)) {
       throw StateError('Presentation update preferences could not be saved');
     }
     ++_epoch;

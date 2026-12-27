@@ -11,14 +11,14 @@
 // This externally powered controller prioritizes command/OTA latency. Arduino
 // ESP32 otherwise defaults to MIN_MODEM and defers receives to the AP's DTIM.
 // Opt-in power saving is a deliberate build profile, not a lost settings file.
-#ifndef PAKAR_S3_WIFI_MODEM_SLEEP
-#define PAKAR_S3_WIFI_MODEM_SLEEP 0
+#ifndef BOARD_S3_WIFI_MODEM_SLEEP
+#define BOARD_S3_WIFI_MODEM_SLEEP 0
 #endif
-#if PAKAR_S3_WIFI_MODEM_SLEEP != 0 && PAKAR_S3_WIFI_MODEM_SLEEP != 1
-#error "PAKAR_S3_WIFI_MODEM_SLEEP must be 0 or 1"
+#if BOARD_S3_WIFI_MODEM_SLEEP != 0 && BOARD_S3_WIFI_MODEM_SLEEP != 1
+#error "BOARD_S3_WIFI_MODEM_SLEEP must be 0 or 1"
 #endif
 
-// PU850-derived AP+station policy with PakarController-owned, checksum-backed
+// PU850-derived AP+station policy with BoardController-owned, checksum-backed
 // LittleFS storage. AP, station and simultaneous mode never block boot while
 // infrastructure is absent. Wi-Fi may be fully off in a native Ethernet build;
 // the shared mutation owner separately requires an actually ready Ethernet path.
@@ -47,7 +47,7 @@ class NetworkConfigStore {
   bool temporaryStationActive()const{return temporaryStation_;}
 #endif
   static constexpr bool ethernetBuild() {
-#if defined(ESP32) && defined(PAKAR_S3_ETHERNET_ENABLED) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ESP32) && defined(BOARD_S3_ETHERNET_ENABLED) && BOARD_S3_ETHERNET_ENABLED
     return true;
 #else
     return false;

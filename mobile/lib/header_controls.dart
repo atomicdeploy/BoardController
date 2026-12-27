@@ -4,9 +4,9 @@ import 'icons.dart';
 
 enum HeaderAction {
   connection('Connection', Icons.link),
-  refresh('Refresh stale state', PakarIcons.arrowClockwise),
-  devices('Devices', PakarIcons.broadcast),
-  settings('Board settings', PakarIcons.gear);
+  refresh('Refresh stale state', BoardIcons.arrowClockwise),
+  devices('Devices', BoardIcons.broadcast),
+  settings('Board settings', BoardIcons.gear);
 
   const HeaderAction(this.label, this.icon);
   final String label;

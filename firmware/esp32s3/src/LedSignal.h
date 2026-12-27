@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Digital pad observation, NOT an analogue/DIN voltage or optical receipt.
 struct LedSignalReport {
   uint32_t bits=0,expectedBits=0,timingErrors=0,firstMismatch=UINT32_MAX;

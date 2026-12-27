@@ -6,13 +6,13 @@ Original-byte hashes, target hashes and exact omissions are maintained in the
 canonical `file-comparison-evidence.json` / generated `file-comparison.csv` on the
 application branch. The owning checklist is issue #3; production remains issue #2.
 
-| Actual Pealayer source | PakarController mapping | Retained / adapted | Omitted and why |
+| Actual Pealayer source | BoardController mapping | Retained / adapted | Omitted and why |
 |---|---|---|---|
 | `README.md` | `README.md`, canonical `docs/assets/app-icon.png` | Centered brand, workflow/status badges, real preview, section navigation, architecture, build/docs/contribution links | mpv, media timeline/cues, cinema controls and claimed OS support: not this application's hardware or product. Preview is explicitly simulated; no fabricated release badge. |
 | `.github/workflows/ci-cd.yml` | `.github/workflows/build.yml`, `tools/ci-checks.mjs`, `tools/prepare-release.mjs` | Pinned actions, no checkout credentials, health gate, timeouts, concurrency, test-before-build, packaging, curated notes, source/run manifest, checksums, attestation, consolidated fail-closed summary | libmpv downloads, MinGW linker/DLL, standalone downloader, macOS/Linux native packages and UPX compression: this app is mpv-free and these targets/package smoke checks are not accepted. No fake platform matrix. Native runtime/physical acceptance remains open. |
 | `.github/workflows/codeql.yml` | `.github/workflows/codeql.yml` | Actions + JavaScript extraction without native build, extended queries, scheduled/PR/push checks, consolidated result | React-specific coverage names replaced by embedded Web/tools. Rust and embedded C++ are explicitly not analyzed by this configuration. |
 | `.github/dependabot.yml` | `.github/dependabot.yml` | Weekly grouped Actions/Cargo updates | npm/Vite project: absent here; Cargo root changed to `/desktop`, Flutter `pub` added at `/mobile`. No dependency update is silently installed/deployed. |
-| Remote Pealayer labels/settings | `.github/labels.json`, `.github/repository-settings.json`, `tools/sync-github-repository.mjs` | Acceptance, integration, lighting, profiles, performance, TUI, WebUI, dependency and release taxonomy; clear About/topics and cleanup/merge policy | Playback, media macros and motion labels don't describe current Pakar hardware. Existing labels/rules/secrets are preserved, not deleted. |
+| Remote Pealayer labels/settings | `.github/labels.json`, `.github/repository-settings.json`, `tools/sync-github-repository.mjs` | Acceptance, integration, lighting, profiles, performance, TUI, WebUI, dependency and release taxonomy; clear About/topics and cleanup/merge policy | Playback, media macros and motion labels don't describe current Board hardware. Existing labels/rules/secrets are preserved, not deleted. |
 
 ## CI/CD policy
 
@@ -60,7 +60,7 @@ may replace `docs/releases/next.md` using `docs/releases/vX.Y.Z.md`.
 ```powershell
 # Read-only diff, using the currently authenticated account
 node tools/sync-github-repository.mjs
-# Apply only to PakarController, with an owner-scoped GH_TOKEN
+# Apply only to BoardController, with an owner-scoped GH_TOKEN
 node tools/sync-github-repository.mjs --apply
 ```
 

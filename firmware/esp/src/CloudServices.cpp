@@ -96,9 +96,9 @@ void CloudServices::cooperate() {
   }
   yield();
 }
-const char *pakarTrustAnchorPem() { return kIsrgRootX1; }
+const char *boardTrustAnchorPem() { return kIsrgRootX1; }
 #if !defined(ESP32)
-BearSSL::X509List &pakarTrustAnchor() { return trustAnchor; }
+BearSSL::X509List &boardTrustAnchor() { return trustAnchor; }
 #endif
 
 void CloudServices::begin(const String &deviceId, CommandHandler handler,
@@ -127,7 +127,7 @@ void CloudServices::begin(const String &deviceId, CommandHandler handler,
   // DNS resolution remains synchronous and is included in measured duration.
   plainClient_.setConnectionTimeout(1000);
   secureClient_.setConnectionTimeout(1000);
-  secureClient_.setCACert(pakarTrustAnchorPem());
+  secureClient_.setCACert(boardTrustAnchorPem());
   secureClient_.setHandshakeTimeout(5);
 #else
   secureClient_.setTrustAnchors(&trustAnchor);
@@ -208,8 +208,8 @@ void CloudServices::applyConfiguration() {
 
 void CloudServices::configureWebSocket() {
   if (!cloudConfig.webSocketEnabled()) return;
-  authorizationHeader_ = String("X-Pakar-Client: pakarcontroller-firmware\r\nX-Pakar-Version: ")+BoardCore::BuildInfo::kVersion+
-      "\r\nX-Pakar-Client-Id: "+boardId_;
+  authorizationHeader_ = String("X-Board-Client: boardcontroller-firmware\r\nX-Board-Version: ")+BoardCore::BuildInfo::kVersion+
+      "\r\nX-Board-Client-Id: "+boardId_;
   if (cloudConfig.webSocketTokenSet()) {
     authorizationHeader_ += F("\r\nAuthorization: Bearer ");
     authorizationHeader_ += cloudConfig.webSocketToken();
@@ -220,15 +220,15 @@ void CloudServices::configureWebSocket() {
                               cloudConfig.webSocketPort(),
                               cloudConfig.webSocketPath(),
 #if defined(ESP32)
-                              pakarTrustAnchorPem(),
+                              boardTrustAnchorPem(),
 #else
                               &trustAnchor,
 #endif
-                              "pakarcontroller");
+                              "boardcontroller");
   } else {
     webSocket_.begin(cloudConfig.webSocketHost(),
                      cloudConfig.webSocketPort(),
-                     cloudConfig.webSocketPath(), "pakarcontroller");
+                     cloudConfig.webSocketPath(), "boardcontroller");
   }
   webSocketConfigured_ = true;
 }

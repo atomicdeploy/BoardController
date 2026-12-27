@@ -10,7 +10,7 @@ const storage=new Map(),context=()=>vm.createContext({Headers,AbortController,se
   sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
   navigator:{platform:'Win32',userAgent:'Actual browser UA',hardwareConcurrency:8,deviceMemory:4},screen:{width:1920,height:1080}});
 const c=context();vm.runInContext(source+'\nglobalThis.factory=createPeerHttp;globalThis.compare=peerVersionCompare;',c);
-const status={version:'0.2.8',application:'PakarController',board_id:'esp32s3-fixture',boot_id:'a'.repeat(32),http_peer_fencing:true,
+const status={version:'0.2.8',application:'BoardController',board_id:'esp32s3-fixture',boot_id:'a'.repeat(32),http_peer_fencing:true,
   compatibility:{enforced:true,minimum_app:'0.2.8',maximum_app:null}};
 for(const [a,b,result]of [['0.2.7','0.2.7',0],['0.2.8','0.2.7',1],['0.2.7+local','0.2.7',0],['0.2.7-rc.1','0.2.7',-1],
   ['1.0.0-alpha.9','1.0.0-alpha.10',-1],['1.0.0-alpha','1.0.0-alpha.1',-1],['1.0.0-alpha.1','1.0.0-alpha.x',-1],['01.2.7','0.2.7',null],
@@ -20,18 +20,18 @@ for(const [a,b,result]of [['0.2.7','0.2.7',0],['0.2.8','0.2.7',1],['0.2.7+local'
 }
 let current=status,calls=[];
 const http=c.factory({fetcher:async(path,init)=>{calls.push({path,init});return Response.json(path==='/api/status'?current:{accepted:true},
-  {headers:{Server:'PakarController/0.2.8','X-Pakar-Version':'0.2.8','X-Pakar-Build':'15'}})}});
+  {headers:{Server:'BoardController/0.2.8','X-Board-Version':'0.2.8','X-Board-Build':'15'}})}});
 await http.request('/api/status');assert(http.writable());
 await http.request('/api/status',{headers:{'User-Agent':'Forged browser'}});
 const identity=http.clientIdentity();assert.equal(identity.version,toolRelease.version);assert.equal(identity.build,toolRelease.build);
 assert.match(identity.id,/^[a-f0-9-]{36}$/);
 const headers=calls[0].init.headers;
 assert.equal(headers.get('User-Agent'),null,'Browser UA must remain genuine');
-assert.equal(headers.get('X-Pakar-Client'),'pakarcontroller-web');assert.equal(headers.get('X-Pakar-Version'),toolRelease.version);
-assert.equal(headers.get('X-Pakar-Client-Id'),identity.id);assert.equal(headers.get('X-Pakar-Build'),String(toolRelease.build));
-assert.equal(http.peerIdentity().headers.Server,'PakarController/0.2.8');
+assert.equal(headers.get('X-Board-Client'),'boardcontroller-web');assert.equal(headers.get('X-Board-Version'),toolRelease.version);
+assert.equal(headers.get('X-Board-Client-Id'),identity.id);assert.equal(headers.get('X-Board-Build'),String(toolRelease.build));
+assert.equal(http.peerIdentity().headers.Server,'BoardController/0.2.8');
 const socket=new URL(http.webSocketUrl('ws://ledboard.local/ws'));
-assert.equal(socket.pathname,'/ws');assert.equal(socket.searchParams.get('client'),'pakarcontroller-web');
+assert.equal(socket.pathname,'/ws');assert.equal(socket.searchParams.get('client'),'boardcontroller-web');
 assert.equal(socket.searchParams.get('version'),identity.version);assert.equal(socket.searchParams.get('client_id'),identity.id);
 const c2=context();vm.runInContext(source+'\nglobalThis.factory=createPeerHttp;',c2);
 assert.equal(c2.factory().clientIdentity().id,identity.id,'Reload preserves the tab session, not a fresh report peer each refresh');
@@ -52,10 +52,10 @@ await http.request('/api/status');assert(http.writable(),'Future prerelease abov
 const permissive=c.factory({enforceVersions:false});permissive.observe({...status,version:'old-unsupported'});assert(permissive.writable());
 permissive.observe({...status,version:'old-unsupported',boot_id:'0'.repeat(32)});assert(!permissive.writable(),'Version override never relaxes peer identity');
 assertToolPeerCompatible({...status,version:'old-unsupported'},{enforce:false});
-const tool=toolHeaders({'User-Agent':'wrong','X-Pakar-Version':'wrong','user-agent':'wrong','x-pakar-version':'wrong'});
-assert(!Object.hasOwn(tool,'user-agent')&&!Object.hasOwn(tool,'x-pakar-version'),'Case variants cannot duplicate product identity');
-assert.match(tool['User-Agent'],new RegExp('^PakarController/'+toolRelease.version.replaceAll('.','\\.')+' '));
-assert.equal(tool['X-Pakar-Version'],toolRelease.version);assert.equal(tool['X-Pakar-Client-Id'],toolHeaders()['X-Pakar-Client-Id']);
-assert.equal(toolReport().id,tool['X-Pakar-Client-Id']);assert.equal(toolReport().version,toolRelease.version);
-assert(toolVersionEnforced({}));assert(!toolVersionEnforced({PAKAR_ENFORCE_PEER_VERSIONS:'0'}));assert(!toolVersionEnforced({PAKAR_ENFORCE_PEER_VERSIONS:'false'}));
+const tool=toolHeaders({'User-Agent':'wrong','X-Board-Version':'wrong','user-agent':'wrong','x-board-version':'wrong'});
+assert(!Object.hasOwn(tool,'user-agent')&&!Object.hasOwn(tool,'x-board-version'),'Case variants cannot duplicate product identity');
+assert.match(tool['User-Agent'],new RegExp('^BoardController/'+toolRelease.version.replaceAll('.','\\.')+' '));
+assert.equal(tool['X-Board-Version'],toolRelease.version);assert.equal(tool['X-Board-Client-Id'],toolHeaders()['X-Board-Client-Id']);
+assert.equal(toolReport().id,tool['X-Board-Client-Id']);assert.equal(toolReport().version,toolRelease.version);
+assert(toolVersionEnforced({}));assert(!toolVersionEnforced({BOARD_ENFORCE_PEER_VERSIONS:'0'}));assert(!toolVersionEnforced({BOARD_ENFORCE_PEER_VERSIONS:'false'}));
 console.log('Web/tool peer identification: genuine browser UA, own build identity, stable session, HTTP/WS metadata, strict inclusive floor/exclusive ceiling, disable flag and secret-free report passed.');

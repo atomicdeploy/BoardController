@@ -2,7 +2,7 @@
 #include <cassert>
 #include <iostream>
 int main(){
- using PakarS3::DnsRecovery;
+ using BoardS3::DnsRecovery;
  const IPAddress working(192,168,1,1),backup(192,168,1,2);
  WiFi=WifiFixture{};WiFi.STA.dns[0]=IPAddress(IPv6);DnsRecovery missing;
  assert(!missing.service(4999,true) && !WiFi.STA.writes);

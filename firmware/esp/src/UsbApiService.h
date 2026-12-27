@@ -1,4 +1,5 @@
 #pragma once
+#include <StorageIdentity.h>
 #include <PeerUpdatePolicy.h>
 // Included in application namespace. Reuses commandReply, ConfigurationManagement,
 // FirmwarePlatform and the existing loop-owned HTTP server; no second renderer,
@@ -53,13 +54,13 @@ String maintenanceApi(const String &message,bool physicalUsb) {
     reply["usb_api"]=true;reply["usb_firmware_read"]=true;
     reply["usb_firmware_upload"]=false;reply["file_write"]=true;reply["cloud_configuration_sync"]=false;
     reply["managed_files"]=true;reply["file_dates"]=true;reply["private_file_access"]=false;
-    reply["microsd_built"]=bool(PAKAR_MICROSD_ENABLED);
+    reply["microsd_built"]=bool(BOARD_MICROSD_ENABLED);
     return encodedJson(reply);
   }
   if(request["board_id"].as<String>()!=pcBoardId||request["boot_id"].as<String>()!=pcBootId)return maintenanceApiError("peer_changed");
   if(remoteFirmware.busy()&&!BoardCore::PeerUpdatePolicy::duringMaintenance(method.c_str(),path.c_str()))return maintenanceApiError("maintenance_busy");
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
-  if(method=="GET"&&path=="/api/peer/info")return peerArtifactInfo.decorate(PakarPeer::info(pcBoardId,pcBootId,deviceIdentity.hostname()),peerCatalogue.sharing(),peerCatalogue.automaticChecks());
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
+  if(method=="GET"&&path=="/api/peer/info")return peerArtifactInfo.decorate(BoardPeer::info(pcBoardId,pcBootId,deviceIdentity.hostname()),peerCatalogue.sharing(),peerCatalogue.automaticChecks());
   if(method=="GET"&&path=="/api/peers/discovered")return peerCatalogue.snapshot(body["offset"]|0U);
   if(method=="GET"&&path=="/api/firmware/remote")return remoteFirmware.json();
   if(method=="POST"&&(path=="/api/peers/discover"||path=="/api/peers/policy"||path=="/api/peers/update"||path=="/api/firmware/apply"||path=="/api/firmware/cancel")) {
@@ -82,7 +83,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
   if(method=="GET"&&path=="/api/time")return clockJson();
   if(method=="GET"&&path=="/api/wifi/scan")return wifiScanJson(body["results"]!=true);
   if(method=="GET"&&path=="/api/network")return networkConfigurationJson();
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   if(method=="GET"&&path=="/api/peers")return peerRelay.directory();
   if(method=="GET"&&path=="/api/peers/result")return peerRelay.snapshot(body["request_id"]|"");
   if(method=="POST"&&path=="/api/peers/request") {
@@ -127,7 +128,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
       filesystemInitialization.clear();filesystemInitializationToken=0;
       const auto *partition=esp_partition_find_first(ESP_PARTITION_TYPE_DATA,ESP_PARTITION_SUBTYPE_DATA_SPIFFS,"spiffs");
       if(!partition||!filesystemInitialization.begin(partition->size,false,true))return maintenanceApiError("filesystem_partition_missing");
-      PakarS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
+      BoardS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
       uint8_t block[512];
       for(uint32_t offset=0;offset<partition->size;) {
         const size_t count=min<size_t>(sizeof(block),partition->size-offset);
@@ -143,10 +144,10 @@ String maintenanceApi(const String &message,bool physicalUsb) {
       return encodedJson(reply);
     }
     if(!body["token"].is<uint32_t>()||!filesystemInitialization.consume(body["token"],millis(),false,true,body["confirmation"]|""))return maintenanceApiError("initialization_confirmation_rejected");
-    PakarS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
+    BoardS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
     // Durable intent before format, same safety principle as SystemPlatform.
     nvs_handle_t handle;
-    if(nvs_open("pakar-setup",NVS_READWRITE,&handle)!=ESP_OK)return maintenanceApiError("initialization_journal_failed");
+    if(nvs_open(BOARD_NVS("setup"),NVS_READWRITE,&handle)!=ESP_OK)return maintenanceApiError("initialization_journal_failed");
     const bool journal=nvs_set_u8(handle,"fs-init",1)==ESP_OK&&nvs_commit(handle)==ESP_OK;
     nvs_close(handle);
     if(!journal)return maintenanceApiError("initialization_journal_failed");
@@ -179,7 +180,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
     if(fenced&&!body["group_layout_revision"].is<uint32_t>())return maintenanceApiError("invalid_group_layout_revision");
     return pixelFrameResponse(fenced,body["group_layout_revision"]|uint32_t(0));
   }
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
   if((method=="GET"&&path=="/api/pixels/corrections") ||
      (method=="POST"&&(path=="/api/pixels/corrections"||path=="/api/pixels/corrections/preview"))) {
     pixelCorrections.service(millis());
@@ -204,7 +205,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
     reply["cloud"]=section.as<JsonObjectConst>();
     section.clear();if(deserializeJson(section,ethernetConfigurationJson()))return maintenanceApiError("configuration_read_failed");
     reply["ethernet"]=section.as<JsonObjectConst>();
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
     section.clear();if(deserializeJson(section,pixelCorrections.json()))return maintenanceApiError("configuration_read_failed");
     section.remove("preview");section.remove("active_sources");section.remove("active_revision");
     reply["pixel_corrections"]=section.as<JsonObjectConst>();
@@ -221,7 +222,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
     }
     else if(section=="cloud")ok=updateCloudConfiguration(settings,result);
     else if(section=="ethernet")ok=updateEthernetConfiguration(settings,result);
-#if PAKAR_PIXEL_CORRECTIONS
+#if BOARD_PIXEL_CORRECTIONS
     else if(section=="pixel_corrections"){
       const char *error=pixelCorrections.save(settings);grid.setCorrections(&pixelCorrections.mapping);
       keyObservationPending=true;
@@ -237,7 +238,7 @@ String maintenanceApi(const String &message,bool physicalUsb) {
     if(!count||count>512)return maintenanceApiError("invalid_range");
     uint8_t bytes[512];uint32_t total=0;
 #if defined(ARDUINO_ARCH_ESP32)
-    PakarS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
+    BoardS3::ScopedLedFlashPause pause;if(!pause)return maintenanceApiError("led_flash_guard_busy");
 #endif
     if(path=="/firmware/download") {
       total=runningImageSize();

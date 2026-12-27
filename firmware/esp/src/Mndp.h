@@ -5,7 +5,7 @@
 
 // Actual PU850 LocalLib/MNDP.cpp TLV layout; bounds enforced before each copy.
 // Standard four-byte header: reserved/version bytes then big-endian sequence.
-namespace PakarMndp {
+namespace BoardMndp {
 class AnnouncementSchedule {
  public:
   void begin(uint32_t now){last_=now-30000U;requested_=true;}

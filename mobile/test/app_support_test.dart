@@ -4,13 +4,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_support.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_support.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
-class SupportApi extends PakarApi {
+class SupportApi extends BoardApi {
   SupportApi(this.current);
   DeviceStatus current;
   int calls = 0;

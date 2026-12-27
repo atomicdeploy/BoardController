@@ -1,4 +1,4 @@
 @echo off
 setlocal
-call "%~dp0pakar.cmd" build %*
+call "%~dp0board.cmd" build %*
 exit /b %errorlevel%

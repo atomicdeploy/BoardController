@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.content.Context
 import android.net.nsd.NsdManager
@@ -16,7 +16,7 @@ class DiscoveryChannel(context: Context, messenger: BinaryMessenger) {
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private val main = Handler(Looper.getMainLooper())
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/discovery")
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/discovery")
     private var pending: MethodChannel.Result? = null
     private var generation = 0
     private var lock: WifiManager.MulticastLock? = null
@@ -33,8 +33,8 @@ class DiscoveryChannel(context: Context, messenger: BinaryMessenger) {
                 val epoch = ++generation
                 found.clear(); queue.clear(); resolving = false
                 try {
-                    lock = wifi.createMulticastLock("pakar-discovery").apply { setReferenceCounted(false); acquire() }
-                    for (type in listOf("_pakarcontroller._tcp.", "_http._tcp.")) {
+                    lock = wifi.createMulticastLock("board-discovery").apply { setReferenceCounted(false); acquire() }
+                    for (type in listOf("_boardcontroller._tcp.", "_http._tcp.")) {
                         val listener = object: NsdManager.DiscoveryListener {
                             override fun onDiscoveryStarted(s: String) {}
                             override fun onDiscoveryStopped(s: String) {}
@@ -65,7 +65,7 @@ class DiscoveryChannel(context: Context, messenger: BinaryMessenger) {
                     if (epoch != generation) return@post
                     val address = s.host?.hostAddress
                     val application = s.attributes["app_id"]?.toString(Charsets.UTF_8)
-                    val compatible = s.serviceType.startsWith("_pakarcontroller.") || application == "atomicdeploy.pakarcontroller"
+                    val compatible = s.serviceType.startsWith("_boardcontroller.") || application == "atomicdeploy.boardcontroller"
                     if (compatible && address != null && s.port in 1..65535 && !address.contains('%')) {
                         val host = if (address.contains(':')) "[$address]" else address
                         val endpoint = "http://$host:${s.port}"

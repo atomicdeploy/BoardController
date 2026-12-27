@@ -5,7 +5,7 @@
 
 namespace {
 #if defined(ARDUINO_ARCH_ESP32)
-constexpr uint8_t kLedDataPin = PAKAR_S3_LED_DATA;
+constexpr uint8_t kLedDataPin = BOARD_S3_LED_DATA;
 #else
 constexpr uint8_t kLedDataPin = D2;
 #endif
@@ -54,7 +54,7 @@ bool LedGrid::configureAppearance(const BoardCore::StateAppearance &value) {
   if(!value.valid())return false;
   if(value.fireRotation!=appearance_.fireRotation)fire_.restart(value.fireRotation);
   appearance_=value;
-  if(PAKAR_TABLE_SELECTION)for(uint8_t i=0;i<kCells;++i){
+  if(BOARD_TABLE_SELECTION)for(uint8_t i=0;i<kCells;++i){
     current_[i]=target_[i]=colorFor(static_cast<BoardCore::Protocol::CellState>(states_[i]));
     transitioning_[i]=false;renderCell(i);
   }
@@ -159,7 +159,7 @@ bool LedGrid::fill(BoardCore::Protocol::CellState state) {
 
 bool LedGrid::resetWhite() {
   keyWinner_=0;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   fill(BoardCore::Protocol::kCellWhite);
   for(uint8_t i=0;i<kCells;++i){current_[i]=target_[i]=CRGB(keyIdle_>>16,keyIdle_>>8,keyIdle_);renderCell(i);}
   return true;
@@ -169,7 +169,7 @@ bool LedGrid::resetWhite() {
 }
 
 void LedGrid::showWinner(uint8_t winner,bool restartPresentation) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if (winner < 1 || winner > 9) return;
   retirePresentation();
   keyWinner_=winner;if(restartPresentation)keyWinnerAt_=millis();
@@ -196,7 +196,7 @@ void LedGrid::showWinner(uint8_t winner,bool restartPresentation) {
 }
 
 void LedGrid::setRedLock(bool enabled) {
-  redLock_=PAKAR_TABLE_SELECTION&&enabled;
+  redLock_=BOARD_TABLE_SELECTION&&enabled;
   if(redLock_&&pattern_==kPatternCellChase){stopPattern("red-cell-lock");dirty_=true;}
 }
 
@@ -280,8 +280,8 @@ bool LedGrid::needsRender(uint32_t now) const {
   if(presentationAnimated())return true;
   if(diagnosticActive_ && diagnosticOptions_.animated() && !diagnosticOff_)return true;
   if(previewDuration_ && !previewActive(now))return true;
-  if(PAKAR_TABLE_SELECTION && appearance_.enabled && !staticMode_ && pattern_==kPatternNone)return true;
-  if(PAKAR_FIRST_WINS_ENABLED && keyEffects_ && keyWinner_ && !staticMode_)return true;
+  if(BOARD_TABLE_SELECTION && appearance_.enabled && !staticMode_ && pattern_==kPatternNone)return true;
+  if(BOARD_FIRST_WINS_ENABLED && keyEffects_ && keyWinner_ && !staticMode_)return true;
   if(pattern_==kPatternCellChase)return dirty_ ||
     (chaseStep_<kCells && static_cast<uint32_t>(now-chaseAt_)>=kChaseIntervalMs) ||
     static_cast<uint32_t>(now-lastFrameAt_)>=1000U;
@@ -304,7 +304,7 @@ void LedGrid::service(uint32_t now) {
   if(staging_){if(static_cast<uint32_t>(now-stagingAt_)<500U)return;staging_=false;dirty_=true;}
   if (!readyToShow(now)) return;
   if(gameLayer_&&gameLayer_->enabled){showStaged();return;}
-  if(PAKAR_FIRST_WINS_ENABLED && keyEffects_ && keyWinner_ && !staticMode_){
+  if(BOARD_FIRST_WINS_ENABLED && keyEffects_ && keyWinner_ && !staticMode_){
     renderKeyEffects(now);showStaged();return;
   }
   if(pattern_==kPatternCellChase){
@@ -355,7 +355,7 @@ void LedGrid::service(uint32_t now) {
       dirty_ = true;
     }
   }
-  if(PAKAR_TABLE_SELECTION && appearance_.enabled && !staticMode_){renderStateEffects(now);dirty_=true;}
+  if(BOARD_TABLE_SELECTION && appearance_.enabled && !staticMode_){renderStateEffects(now);dirty_=true;}
   if (dirty_ || refresh || presentationAnimated() || (diagnosticActive_ && diagnosticOptions_.animated())) showStaged();
 }
 
@@ -367,7 +367,7 @@ void LedGrid::renderStateEffects(uint32_t now) {
     const auto motion=appearance_.states[states_[i]].motion;
     const uint32_t elapsed=now-transitionAt_[i];
     CRGB base=current_[i];
-    if(PAKAR_TABLE_SELECTION && appearance_.diagonal && states_[i]==BoardCore::Protocol::kCellIdle){
+    if(BOARD_TABLE_SELECTION && appearance_.diagonal && states_[i]==BoardCore::Protocol::kCellIdle){
       // Same staggered 20-column geometry as clients; cable order is unrelated.
       const int x=2*(i%10)+(i/10)%2,y=2*(i/20)+(x%2);
       uint8_t highlight=0;
@@ -472,10 +472,10 @@ void LedGrid::renderPattern(uint32_t now) {
         const uint16_t first=groupLayout_.start(physical),count=groupLayout_.count(physical);
         // Same staggered 20 x 8 half-cell coordinates as table selection.
         // Custom group counts and the user's physical permutation stay intact.
-        const uint16_t x=PAKAR_TABLE_SELECTION?2*(cell%10)+(cell/10)%2:0;
-        const uint16_t y=PAKAR_TABLE_SELECTION?cell/10:first;
+        const uint16_t x=BOARD_TABLE_SELECTION?2*(cell%10)+(cell/10)%2:0;
+        const uint16_t y=BOARD_TABLE_SELECTION?cell/10:first;
         for(uint16_t pixel=0;pixel<count;++pixel)
-          pixels_[first+pixel]=HeatColor(fire_.sample(x,PAKAR_TABLE_SELECTION?y:y+pixel));
+          pixels_[first+pixel]=HeatColor(fire_.sample(x,BOARD_TABLE_SELECTION?y:y+pixel));
       }
       break;
     default:
@@ -485,7 +485,7 @@ void LedGrid::renderPattern(uint32_t now) {
 
 void LedGrid::renderChaseStep(uint8_t step) {
   chaseCell_=kCells-step+1;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   uint8_t ordinal=0;
   for(uint8_t group=kCells;group;--group)if(keyMask_&(1U<<((group-1)/2))){
     if(++ordinal==step){chaseCell_=group;break;}
@@ -633,7 +633,7 @@ void LedGrid::showStaged() {
   }
   if(gamePresenting)Presentation::composeLayer(*gameLayer_,pixels_,groupLayout_,physicalCells_,millis()-gamePresentationAt_);
   else if(presenting)presentation_->compose(pixels_,groupLayout_,physicalCells_,millis());
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   // Clear disabled physical boxes on EVERY frame, including rainbow/stream.
   // Retain the black tail on wire so resizing cannot leave stale LEDs lit.
   for(uint8_t logical=0;logical<kCells;++logical)if(!(keyMask_&(1U<<(logical/2)))){
@@ -781,8 +781,8 @@ String LedGrid::pixelFrameJson(bool compact) const {
   return body;
 }
 
-void LedGrid::presentMaintenance(const PakarUpdate::Lifecycle &life,uint32_t now) {
-  using V=PakarUpdate::Visual;
+void LedGrid::presentMaintenance(const BoardUpdate::Lifecycle &life,uint32_t now) {
+  using V=BoardUpdate::Visual;
   const auto view=life.visual(now);
   if(view==V::None || !outputEnabled_) {
     if(maintenanceActive_) {maintenanceActive_=maintenanceBlack_=false;maintenanceVisual_=V::None;dirty_=true;}

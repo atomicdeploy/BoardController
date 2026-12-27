@@ -4,7 +4,7 @@
 #include <initializer_list>
 #include <string>
 int main(){
-  using namespace PakarS3::SshPolicy;
+  using namespace BoardS3::SshPolicy;
   assert(portAllowed(22,23)&&portAllowed(2222,23));
   for(auto port:{0,23,80,443,7777})assert(!portAllowed(port,23));
   assert(admitted(7,7,2,2));

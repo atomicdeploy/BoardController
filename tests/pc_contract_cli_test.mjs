@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {cliStatus,cliHeaders,assertCliIdentity,cliBoot} from './cli_peer_fixture.mjs';
 const run=promisify(execFile);
-const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/pakarcontroller.exe',import.meta.url));
+const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/boardcontroller.exe',import.meta.url));
 let posts=0,consumed=0,id=0,opcode=0,mode='normal';
 let requestPayload=Buffer.alloc(0);
 let settings=Buffer.from([80,2,5,0,0,0,2,0,63,0x10,0x32,0x54,0,...Array(8).fill(0)]);
@@ -46,7 +46,7 @@ const server=http.createServer(async(req,res)=>{
   res.writeHead(req.method==='POST'?202:200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const env={...process.env,PAKAR_ENDPOINT:'http://127.0.0.1:'+server.address().port,PAKAR_USER:'fixture',PAKAR_PASSWORD:'private-fixture-password'};
+const env={...process.env,BOARD_ENDPOINT:'http://127.0.0.1:'+server.address().port,BOARD_USER:'fixture',BOARD_PASSWORD:'private-fixture-password'};
 try{
   const read=await run(exe,['--command','avr','settings'],{env});assert.equal(JSON.parse(read.stdout).display_brightness,5);
   await run(exe,['--command','avr','set','display-brightness','0'],{env});assert.equal(settings[2],0);

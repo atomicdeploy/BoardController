@@ -7,12 +7,12 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/firmware.dart';
-import 'package:pakarcontroller/firmware_feed.dart';
-import 'package:pakarcontroller/firmware_progress.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_identity.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/firmware.dart';
+import 'package:boardcontroller/firmware_feed.dart';
+import 'package:boardcontroller/firmware_progress.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_identity.dart';
 
 import 'firmware_test.dart' show MaintenanceClient, jsonResponse, firmwareJob;
 
@@ -107,7 +107,7 @@ void main() {
     final bytes = Uint8List(16384)
       ..[0] = 0xe9
       ..[1] = 1;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((r) async {
         if (r.url.path == '/api/status') {
           return jsonResponse({'hostname': 'ledboard'});
@@ -117,9 +117,9 @@ void main() {
         }
         expect(r.url.path, '/update');
         ++writes;
-        expect(r.headers['X-Pakar-Firmware-Size'], '${bytes.length}');
+        expect(r.headers['X-Board-Firmware-Size'], '${bytes.length}');
         expect(
-          r.headers['X-Pakar-Firmware-MD5'],
+          r.headers['X-Board-Firmware-MD5'],
           md5.convert(bytes).toString(),
         );
         final body = await r.finalize().toBytes();

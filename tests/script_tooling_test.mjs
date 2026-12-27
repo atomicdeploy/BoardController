@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createLogger,sanitizeText,runChild} from '../tools/script-console.mjs';
-import {main,portableArguments,legacyBuildArguments,doctor,scriptPath} from '../tools/pakar.mjs';
+import {main,portableArguments,legacyBuildArguments,doctor,scriptPath} from '../tools/board.mjs';
 import {compareVersions,installationPlan,validatePins,checkDependencies,applyUpdates,dependencyMarkdown,fetchIndex} from '../tools/firmware-dependencies.mjs';
 import {collectArtifacts,readArtifact,expectedArtifacts,legacyArtifacts,unchangedWrite,artifactMarkdown,validateAvrHex} from '../tools/firmware-report.mjs';
 import {encodeHex} from '../tools/prepare-avr-image.mjs';
@@ -40,7 +40,7 @@ assert.equal(await main(['no-such-command'],{runner,out:memory(),err:memory()}),
 const inventory=doctor({probe:()=>({status:0,stdout:'fixture tool\n'})});assert.equal(inventory.device_contacted,false);assert.equal(inventory.installed,false);
 assert.ok(inventory.tools.every(row=>row.available));
 const child=await runChild(process.execPath,['-e','console.error("fixture diagnostic");process.exit(7)'],{json:true,logger:createLogger({json:true,out:memory(),err:memory()})});assert.equal(child.exit_code,7);
-await assert.rejects(runChild('pakar-certainly-missing-executable',[],{logger}),/Required command/);
+await assert.rejects(runChild('board-certainly-missing-executable',[],{logger}),/Required command/);
 assert.equal(compareVersions('1.10.0','1.9.9'),1);assert.equal(compareVersions('2.8','2.8.0'),0);
 assert.throws(()=>compareVersions('1.2.0-rc1','1.2.0'));
 const pins=validatePins(JSON.parse(read('tools/firmware-dependencies.json')));
@@ -67,10 +67,10 @@ const pinPath=resolve(fixture,'pins.json'),before=JSON.stringify(selected);write
 if(existsSync(pinPath+'.pending'))unlinkSync(pinPath+'.pending'); // Only this fixture's known tiny file.
 assert.equal(applyUpdates(pinPath,before,selected,rows),true);assert.equal(JSON.parse(readFileSync(pinPath)).platforms[0].version,'1.10.0');
 assert.throws(()=>applyUpdates(pinPath,before,selected,rows),/changed/);
-const artifacts=mkdtempSync(resolve(tmpdir(),'PakarController-artifacts-test-'));mkdirSync(resolve(artifacts,'esp32s3-buffered'),{recursive:true});
+const artifacts=mkdtempSync(resolve(tmpdir(),'BoardController-artifacts-test-'));mkdirSync(resolve(artifacts,'esp32s3-buffered'),{recursive:true});
 const image=Buffer.alloc(96);image[0]=0xe9;image[1]=1;image.writeUInt16LE(9,12);image[23]=1;
 const imagePath=resolve(artifacts,'esp32s3-buffered/esp32s3.ino.bin');writeFileSync(imagePath,image);
-// Adapt actual PU CLI subprocess/no-contact fixture, but keep Pakar raw images
+// Adapt actual PU CLI subprocess/no-contact fixture, but keep Board raw images
 // and the current JSON acknowledgement/new-boot contract, not ASA gzip/ok!.
 const cliPlan=spawnSync(process.execPath,['tools/update-firmware.mjs','--image',imagePath,'--origin','http://localhost:1'],{encoding:'utf8',timeout:10000,windowsHide:true});
 assert.equal(cliPlan.status,0,cliPlan.stderr);assert.equal(JSON.parse(cliPlan.stdout).device_contacted,false);
@@ -107,22 +107,22 @@ assert.throws(()=>readArtifact(imagePath,realpathSync(resolve(artifacts,'avr')))
 let linked=false;try{symlinkSync(imagePath,aliasPath);linked=true;}catch(error){if(!['EPERM','EACCES'].includes(error.code))throw error;}
 if(linked){assert.throws(()=>readArtifact(aliasPath,realpathSync(artifacts)));unlinkSync(aliasPath);}
 unlinkSync(emptyPath);unlinkSync(oversizedPath); // Only the exact fixtures exclusively created above.
-const sha='a'.repeat(40),report={product:'PakarController',source_sha:sha,source_dirty:false,artifacts:observed};
+const sha='a'.repeat(40),report={product:'BoardController',source_sha:sha,source_dirty:false,artifacts:observed};
 const reportPath=resolve(artifacts,'firmware-report.json');writeFileSync(reportPath,JSON.stringify(report));
 assert.equal(unchangedWrite(reportPath,JSON.stringify(report)),false);
 assert.match(artifactMarkdown(report),/do not prove installation/);
 assert.equal(verifiedArtifact(artifacts,sha).identity.sha256,observed[0].sha256);
-const run={id:123,repository:{full_name:'atomicdeploy/PakarController'},head_repository:{full_name:'atomicdeploy/PakarController'},head_sha:sha,head_branch:'main',path:'.github/workflows/build.yml',event:'push',status:'completed',conclusion:'success'};
-assert.equal(trustedBuild(run,{repository:'atomicdeploy/PakarController',expectedSha:sha,runId:'123'}),sha);
-for(const change of [{conclusion:'failure'},{event:'pull_request'},{head_branch:'feature'},{path:'.github/workflows/untrusted.yml'},{head_repository:{full_name:'other/fork'}}])assert.throws(()=>trustedBuild({...run,...change},{repository:'atomicdeploy/PakarController',expectedSha:sha,runId:'123'}));
+const run={id:123,repository:{full_name:'atomicdeploy/BoardController'},head_repository:{full_name:'atomicdeploy/BoardController'},head_sha:sha,head_branch:'main',path:'.github/workflows/build.yml',event:'push',status:'completed',conclusion:'success'};
+assert.equal(trustedBuild(run,{repository:'atomicdeploy/BoardController',expectedSha:sha,runId:'123'}),sha);
+for(const change of [{conclusion:'failure'},{event:'pull_request'},{head_branch:'feature'},{path:'.github/workflows/untrusted.yml'},{head_repository:{full_name:'other/fork'}}])assert.throws(()=>trustedBuild({...run,...change},{repository:'atomicdeploy/BoardController',expectedSha:sha,runId:'123'}));
 let mutations=0;await deployArtifact({directory:artifacts,expectedSha:sha,origin:'http://ledboard.local',runId:'123',run,updater:async options=>{mutations++;assert.equal(options.mode,'auto');assert.equal(options.run,true);return {simulated:true};}});assert.equal(mutations,1);
 writeFileSync(imagePath,Buffer.alloc(96));await assert.rejects(deployArtifact({directory:artifacts,expectedSha:sha,runId:'123',run,updater:async()=>{mutations++;}}));assert.equal(mutations,1);
-for(const entry of ['build.sh','pakar.sh','upgrade.sh']){
+for(const entry of ['build.sh','board.sh','upgrade.sh']){
   const syntax=spawnSync('bash',['-n',entry],{encoding:'utf8',timeout:10000});
   if(!syntax.error){
     assert.equal(syntax.status,0,syntax.stderr);
     const result=spawnSync('bash',[resolve(entry),'--help'],{cwd:fixture,encoding:'utf8',timeout:15000});
-    assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/PakarController/);
+    assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/BoardController/);
   }
 }
 const workflow=read('.github/workflows/build.yml');assert.match(workflow,/os: \[windows-2025, ubuntu-24.04, macos-15\]/);
@@ -136,6 +136,6 @@ assert.match(quality,/arduino-cli lib install \(\$taskName \+ '@' \+ \$taskLibra
 assert(quality.indexOf('arduino-cli lib install')<quality.indexOf('node tools/ci-checks.mjs quality'));
 assert.doesNotMatch(quality,/core install/); // Header-only native fixtures need no board SDK.
 for(const name of ['build','update-dependencies','upload'])for(const action of read(`.github/workflows/${name}.yml`).matchAll(/uses: ([^\s#]+)/g))assert.match(action[1],/@[a-f0-9]{40}$/);
-assert.match(read('.github/workflows/upload.yml'),/PAKAR_ENABLE_DEVICE_DEPLOY == 'true'/);assert.match(read('.github/workflows/upload.yml'),/cancel-in-progress: false/);
+assert.match(read('.github/workflows/upload.yml'),/BOARD_ENABLE_DEVICE_DEPLOY == 'true'/);assert.match(read('.github/workflows/upload.yml'),/cancel-in-progress: false/);
 assert.doesNotMatch(read('build.sh'),/arduino-cli compile|--clean/);assert.doesNotMatch(read('build.cmd'),/test-protocol/);
 console.log('Script tooling: logger/quiet/JSON, argv/exit propagation, offline plans, numeric registry updates/no downgrade/concurrent edit, raw artifacts/hash/provenance and opt-in deployment guards passed. No SDK build/install/device contact.');

@@ -9,7 +9,7 @@ import 'icons.dart';
 
 /// Host networking, not board configuration or board authentication.
 class HostWifi {
-  static const channel = MethodChannel('ir.digitalogic.pakar/host-wifi');
+  static const channel = MethodChannel('ir.digitalogic.board/host-wifi');
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   static List<String> knownNetworks(Map<String, dynamic>? status) => {
@@ -72,7 +72,7 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
   final ssid = TextEditingController(), password = TextEditingController();
   bool open = false, busy = false;
   String message = '';
-  String get hintKey => 'pakar.host-wifi.${Uri.encodeComponent(widget.scope)}';
+  String get hintKey => 'board.host-wifi.${Uri.encodeComponent(widget.scope)}';
   @override
   void initState() {
     super.initState();
@@ -151,7 +151,7 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
     child: AlertDialog(
       title: const Row(
         children: [
-          Icon(PakarIcons.wifiHigh),
+          Icon(BoardIcons.wifiHigh),
           SizedBox(width: 12),
           Expanded(child: Text('This device’s Wi-Fi')),
         ],
@@ -174,7 +174,7 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
                       .toSet()
                       .map(
                         (name) => ActionChip(
-                          avatar: const Icon(PakarIcons.wifiHigh, size: 16),
+                          avatar: const Icon(BoardIcons.wifiHigh, size: 16),
                           label: Text(name),
                           onPressed: busy
                               ? null
@@ -192,7 +192,7 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
                 autocorrect: false,
                 decoration: const InputDecoration(
                   labelText: 'Wi-Fi name (SSID)',
-                  prefixIcon: Icon(PakarIcons.wifiHigh),
+                  prefixIcon: Icon(BoardIcons.wifiHigh),
                 ),
               ),
               const SizedBox(height: 12),
@@ -205,7 +205,7 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
                   autocorrect: false,
                   decoration: const InputDecoration(
                     labelText: 'Wi-Fi password',
-                    prefixIcon: Icon(PakarIcons.lock),
+                    prefixIcon: Icon(BoardIcons.lock),
                   ),
                 ),
               CheckboxListTile(
@@ -220,17 +220,17 @@ class _HostWifiDialogState extends State<_HostWifiDialog> {
                 children: [
                   FilledButton.icon(
                     onPressed: busy ? null : () => run('join'),
-                    icon: const Icon(PakarIcons.link),
+                    icon: const Icon(BoardIcons.link),
                     label: const Text('Join for this app'),
                   ),
                   OutlinedButton.icon(
                     onPressed: busy ? null : () => run('save'),
-                    icon: const Icon(PakarIcons.floppyDisk),
+                    icon: const Icon(BoardIcons.floppyDisk),
                     label: const Text('Save in Android'),
                   ),
                   TextButton.icon(
                     onPressed: busy ? null : () => run('settings'),
-                    icon: const Icon(PakarIcons.gear),
+                    icon: const Icon(BoardIcons.gear),
                     label: const Text('Wi-Fi settings'),
                   ),
                   TextButton(

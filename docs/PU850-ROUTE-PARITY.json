@@ -9,7 +9,7 @@
       "ESP32-S3"
     ],
     "review": "Donor registration slice 560-1554 and complete listed LocalLib sources reread against shared route implementations and current S3 conditional changes; generated hashes are bindings, not execution proof.",
-    "diagnostic_build": "Normal builds retain AVR hardware UART. Optional PAKAR_AVR_LINK_ENABLED=0 quiet commissioning omits normal AVR TX and permits an explicit USB-only passive UART2 RX18 capture at 38400/115200 baud, at most 8 seconds/128 retained bytes. The helper checks TX17 input ownership and never drives reset GPIO10. Capture is diagnostic evidence, not a compatible AVR protocol or repaired reset-loop claim.",
+    "diagnostic_build": "Normal builds retain AVR hardware UART. Optional BOARD_AVR_LINK_ENABLED=0 quiet commissioning omits normal AVR TX and permits an explicit USB-only passive UART2 RX18 capture at 38400/115200 baud, at most 8 seconds/128 retained bytes. The helper checks TX17 input ownership and never drives reset GPIO10. Capture is diagnostic evidence, not a compatible AVR protocol or repaired reset-loop claim.",
     "remaining": [
       "Real authenticated LAN GET/HEAD/Range/ETag/download-byte comparison and interrupted upload/power-loss/AVR recovery acceptance remain open for both platforms.",
       "S3 ISP erase/programming remains disabled until the actual AVR voltage, reset isolation and ISP wiring are electrically verified; UART communication alone does not certify ISP.",
@@ -56,8 +56,8 @@
       "target": "firmware/esp/src/WebUi.h",
       "anchor": "Verified remote update",
       "reason": "Commented donor HTML placeholder replaced by real firmware settings; no second OTA engine.",
-      "target_sha256_utf8_lf": "3a89dbfb5b2f17a6dd449517262af1c913a7d1b5fc568d04edeed78a13ebef25",
-      "target_line": 422
+      "target_sha256_utf8_lf": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+      "target_line": 441
     },
     {
       "source": "LocalLib/AsyncOTA.cpp",
@@ -68,7 +68,7 @@
       "target": "firmware/esp/application.ino",
       "anchor": "server.native().on(\"/update\"",
       "reason": "Integrated guarded authenticated upload, owner/disconnect fencing and platform OTA capacity/abort retained beside pinned remote download. Quiet S3 passive capture rejects new upload ownership. U_FS replacement is disabled to preserve credentials/recovery; S3 compressed-image support is not certified.",
-      "target_sha256_utf8_lf": "9fbc79ffd6370e54fef78f53de46ee1dda95dbef42cfe4fa89e49da8fe79f9f7",
+      "target_sha256_utf8_lf": "cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76",
       "target_line": 3902
     },
     {
@@ -80,7 +80,7 @@
       "target": "firmware/esp/application.ino",
       "anchor": "if(parsed[\"type\"]==\"telemetry\")",
       "reason": "Authenticated multiple-client WebSocket retains board state and adds read-only full telemetry and pinned remote-job commands. Incoming messages are explicitly rejected during quiet S3 passive capture, before binary streaming or command dispatch.",
-      "target_sha256_utf8_lf": "9fbc79ffd6370e54fef78f53de46ee1dda95dbef42cfe4fa89e49da8fe79f9f7",
+      "target_sha256_utf8_lf": "cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76",
       "target_line": 2894
     },
     {
@@ -92,7 +92,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/auth\"",
       "reason": "Local owner auth status, no credential disclosure.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 534
     },
     {
@@ -104,7 +104,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/pass\"",
       "reason": "Requires current password, persistent change and revocation of Web/Telnet sessions.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 540
     },
     {
@@ -116,7 +116,7 @@
       "target": "firmware/esp/src/FirmwareTransfer.cpp",
       "anchor": "void RegisterFirmwareTransferRoutes",
       "reason": "Actual donor range/HEAD/ETag/MD5/export code imported. S3 reads offsets relative to its running application partition with mbedTLS Base64; ESP8266 aligned flash reads remain. Full flash export is disabled to protect secrets.",
-      "target_sha256_utf8_lf": "98dff31984a81dcfb769fb036664e711c4312b257baefbdcbbac92168799d4de",
+      "target_sha256_utf8_lf": "c7e7e73dc711b89c6096b8bc7e0f2071c7c4b77e237be1c419504135a7177d16",
       "target_line": 173
     },
     {
@@ -128,7 +128,7 @@
       "target": "firmware/esp/application.ino",
       "anchor": "server.on(\"/description.xml\"",
       "reason": "Actual product/hostname root-device XML; S3 delegates escaped description generation to the adapted donor SSDP device, ESP8266 keeps its existing description. Neither advertises nonexistent SOAP/GENA services. S3 NBNS readiness is independently observed from exact interface-bound UDP137 sockets, not inferred from SSDP.",
-      "target_sha256_utf8_lf": "9fbc79ffd6370e54fef78f53de46ee1dda95dbef42cfe4fa89e49da8fe79f9f7",
+      "target_sha256_utf8_lf": "cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76",
       "target_line": 4344
     },
     {
@@ -140,7 +140,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/beep\"",
       "reason": "Actual AVR buzzer ACK, 1..8 bounded count. Mutating GET removed.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 567
     },
     {
@@ -152,7 +152,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/message/send\"",
       "reason": "Actual TM1637 single-pass ASCII text; existing display engine owns timing, no duplicate scrolling engine.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 575
     },
     {
@@ -224,7 +224,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/file/cancel\"",
       "reason": "Exact job/boot ownership; no blind cancellation of another client or running erase.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 466
     },
     {
@@ -236,7 +236,7 @@
       "target": "firmware/esp/src/ArtifactDownload.h",
       "anchor": "\"/file/download\"",
       "reason": "Allowlisted actual ESP/staged/AVR flash and EEPROM, imported Range parser, HEAD and storage read leases. Arbitrary PU filenames/full filesystem dumps removed.",
-      "target_sha256_utf8_lf": "c37444ba8adb83a722b27a913c820da07e948b7afce4c392ccdce58ff6943b83",
+      "target_sha256_utf8_lf": "0dc9af3ad9d9a86504619643235f34082585f10fe45eebeb801a407f45489df2",
       "target_line": 16
     },
     {
@@ -248,7 +248,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/debug/info\"",
       "reason": "Actual remote/manual OTA phase, errors, UART counters and ACK observations; no fabricated PU enum.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 585
     },
     {
@@ -260,7 +260,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/debug/info\"",
       "reason": "Actual bounded diagnostics, no raw UART dump containing secrets.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 585
     },
     {
@@ -272,7 +272,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/debug/clear\"",
       "reason": "Clear observed reply only; persistent update journal and non-resettable counters explicitly retained.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 595
     },
     {
@@ -284,7 +284,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/debug/info\"",
       "reason": "Actual remote updater state replaces PU process enum.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 585
     },
     {
@@ -296,7 +296,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/debug/info\"",
       "reason": "Actual last ACK and reply observation replaces PU response enum.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 585
     },
     {
@@ -308,7 +308,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/crash\"",
       "reason": "410: deliberate null write/division/watchdog corruption is unsafe and is not a production capability.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 584
     },
     {
@@ -320,7 +320,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "for(const char *path:{\"/datetime/",
       "reason": "ESP software clock, UTC/source/validity; no AVR RTC is fitted.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 490
     },
     {
@@ -332,7 +332,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "for(const char *path:{\"/datetime/",
       "reason": "Strict Gregorian UTC parse then software-clock update; no fake AVR time ACK. NTP may subsequently adjust.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 490
     },
     {
@@ -344,7 +344,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "for(const char *path:{\"/datetime/",
       "reason": "Strict read-only UTC validation, including leap-day checks; donor Debug gate no longer required.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 490
     },
     {
@@ -356,7 +356,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "for(const char *path:{\"/datetime/",
       "reason": "Actual software clock snapshot; no stale PU adjusted timestamp.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 490
     },
     {
@@ -368,7 +368,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/ntp/get\"",
       "reason": "Previously commented; reports real SNTP callback observation rather than claiming every valid epoch is NTP.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 490
     },
     {
@@ -380,7 +380,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/wifi/signal\"",
       "reason": "Real RSSI when connected; null when offline, no fake percentage.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 506
     },
     {
@@ -392,7 +392,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/wifi/country\"",
       "reason": "Actual SDK regulatory country/channel values.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 511
     },
     {
@@ -404,7 +404,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/config/",
       "reason": "Shared ESP8266/S3 STA/AP mode, connectivity, MAC/IP/netmask/gateway/DNS/channel/DHCP and AP client count. S3 DHCP is the persisted requested policy, not a lease-acquisition assertion.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 504
     },
     {
@@ -416,7 +416,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/config/",
       "reason": "Actual AP configuration, passwords redacted. Writes remain /api/network.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 504
     },
     {
@@ -428,7 +428,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/config/",
       "reason": "Actual station configuration, passwords redacted. Writes remain /api/network.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 504
     },
     {
@@ -440,7 +440,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/hostname/check\"",
       "reason": "Validated DNS hostname and SDK lookup; refuses during remote firmware maintenance. ESP8266 has an explicit 3-second timeout; S3 uses the SDK default, not an asserted identical latency bound.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 521
     },
     {
@@ -452,7 +452,7 @@
       "target": "firmware/esp/src/WebAccess.h",
       "anchor": "server.on(\"/login\"",
       "reason": "Commented donor stub replaced by existing authenticated expiring cookie/session login with same-origin validation.",
-      "target_sha256_utf8_lf": "1462663751153ad022528fc6e25c9eb507898a4ed9681b52b8562efeb8e7a281",
+      "target_sha256_utf8_lf": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
       "target_line": 217
     },
     {
@@ -464,7 +464,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/auth_dump\"",
       "reason": "Authenticated username/readiness only; raw password/token dumping deliberately removed.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 534
     },
     {
@@ -476,7 +476,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/auth_dump\"",
       "reason": "Authenticated bounded session count, never bearer/cookie values.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 534
     },
     {
@@ -488,7 +488,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/random\"",
       "reason": "Fresh hardware-entropy random bytes, not a live authorization token.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 550
     },
     {
@@ -500,7 +500,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "\"/auth_dump\"",
       "reason": "Actual local device-owner identity instead of unsupported PU user-role RPC.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 534
     },
     {
@@ -512,7 +512,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/lang\"",
       "reason": "Persisted locale preference; translated=false explicitly, no claim of translated application parity.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 556
     },
     {
@@ -524,7 +524,7 @@
       "target": "firmware/esp/src/MaintenanceRoutes.h",
       "anchor": "server.on(\"/lang\"",
       "reason": "Bounded validated locale persisted atomically; PU language RPC not sent.",
-      "target_sha256_utf8_lf": "0158d4e11ebc9e4911d6b6df7026884df58c093181416317e2e0d033e93f8e2e",
+      "target_sha256_utf8_lf": "3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd",
       "target_line": 556
     },
     {
@@ -596,7 +596,7 @@
       "target": "firmware/esp/application.ino",
       "anchor": "server.native().on(\"/update/info\"",
       "reason": "Version/profile and both-board remote maintenance URLs; no misleading build-host/time identity.",
-      "target_sha256_utf8_lf": "9fbc79ffd6370e54fef78f53de46ee1dda95dbef42cfe4fa89e49da8fe79f9f7",
+      "target_sha256_utf8_lf": "cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76",
       "target_line": 3890
     },
     {
@@ -608,7 +608,7 @@
       "target": "firmware/esp/application.ino",
       "anchor": "server.on(\"/info\"",
       "reason": "Authenticated full structured ESP/AVR/client/network/clock/cloud telemetry; optional format=text.",
-      "target_sha256_utf8_lf": "9fbc79ffd6370e54fef78f53de46ee1dda95dbef42cfe4fa89e49da8fe79f9f7",
+      "target_sha256_utf8_lf": "cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76",
       "target_line": 3891
     },
     {
@@ -620,8 +620,8 @@
       "target": "firmware/esp/src/WebUi.h",
       "anchor": "Verified remote update",
       "reason": "Real control workspace rather than donor static placeholder; access gate and actual peer state retained. Optional DHCP/static editor preserves stored station credentials and RGB preview requires fresh actual output, not a synthetic animation.",
-      "target_sha256_utf8_lf": "3a89dbfb5b2f17a6dd449517262af1c913a7d1b5fc568d04edeed78a13ebef25",
-      "target_line": 422
+      "target_sha256_utf8_lf": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+      "target_line": 441
     }
   ]
 }

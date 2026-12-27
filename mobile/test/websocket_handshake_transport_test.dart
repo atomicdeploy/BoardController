@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
+import 'package:boardcontroller/api.dart';
 
 void main() {
   test('A stalled WebSocket upgrade reports one owned timeout and retires', () async {
@@ -12,7 +12,7 @@ void main() {
       sockets.add(socket);
       socket.listen((_) {}, onError: (Object _) {});
     });
-    final api = PakarApi(baseUrl: 'http://localhost:${server.port}');
+    final api = BoardApi(baseUrl: 'http://localhost:${server.port}');
     final failures = <Object>[];
     final done = Completer<void>();
     final live = api.liveStatus().listen(

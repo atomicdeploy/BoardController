@@ -1,5 +1,5 @@
 #include "EthernetPort.h"
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
 #include "EthernetLldp.h"
 #include <esp_idf_version.h>
 #include <freertos/FreeRTOS.h>
@@ -29,7 +29,7 @@ struct Runtime {
   int error=0;
   uint8_t mac[6]{};
   char hostname[64]{};
-  PakarS3::Lldp::Neighbors neighbors;
+  BoardS3::Lldp::Neighbors neighbors;
 } state;
 constexpr bool reviewedSdk=ESP_IDF_VERSION==ESP_IDF_VERSION_VAL(5,5,5);
 bool taskContext(){return !xPortInIsrContext()&&xPortCanYield()&&xTaskGetSchedulerState()==taskSCHEDULER_RUNNING;}
@@ -40,10 +40,10 @@ esp_err_t observe(esp_eth_handle_t handle,uint8_t *buffer,uint32_t length,void *
   // still receives every frame once and remains its sole ownership authority.
   const auto forward=state.forward.load(std::memory_order_acquire);
   size_t offset=0;
-  if(state.rxActive.load(std::memory_order_relaxed)&&PakarS3::Lldp::candidate(buffer,length,offset)) {
+  if(state.rxActive.load(std::memory_order_relaxed)&&BoardS3::Lldp::candidate(buffer,length,offset)) {
     const uint32_t now=millis();uint32_t previous=state.rxCheckedAt.load(std::memory_order_relaxed);
     if(uint32_t(now-previous)>=100U&&state.rxCheckedAt.compare_exchange_strong(previous,now)) {
-      PakarS3::Lldp::Neighbor neighbor;const bool valid=PakarS3::Lldp::parse(buffer,length,now,neighbor);
+      BoardS3::Lldp::Neighbor neighbor;const bool valid=BoardS3::Lldp::parse(buffer,length,now,neighbor);
       std::unique_lock<std::mutex> lock(state.mutex,std::try_to_lock);
       if(lock.owns_lock()&&state.handle==handle&&state.link&&state.rxActive.load(std::memory_order_relaxed)) {
         if(valid){state.neighbors.observe(neighbor,now);count(state.received);}else count(state.invalid);
@@ -71,7 +71,7 @@ void run(void*) {
   const bool due=state.enabled&&(!state.attemptedTx||uint32_t(now-state.lastTx)>=30000U);
   const bool withdraw=!state.enabled&&state.advertised;
   if(!due&&!withdraw)return;
-  uint8_t bytes[192];const auto length=PakarS3::Lldp::frame(bytes,sizeof(bytes),state.mac,state.hostname,withdraw?0:120);
+  uint8_t bytes[192];const auto length=BoardS3::Lldp::frame(bytes,sizeof(bytes),state.mac,state.hostname,withdraw?0:120);
   state.lastTx=now;state.attemptedTx=true;
   const auto result=length?esp_eth_transmit(state.handle,bytes,length):ESP_ERR_INVALID_ARG;
   state.error=result;
@@ -81,7 +81,7 @@ void run(void*) {
   // W5500 write-pointer/SEND transaction even though each SPI operation locks.
 }
 }
-namespace PakarS3 {
+namespace BoardS3 {
 EthernetLldpSetup::EthernetLldpSetup(const void *owner):owner_(owner) {
   if(!owner||!reviewedSdk||!taskContext())return;
   const auto task=xTaskGetCurrentTaskHandle();if(!task)return;

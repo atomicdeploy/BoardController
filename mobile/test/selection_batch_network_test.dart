@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/lan_resolver.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/lan_resolver.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -82,7 +82,7 @@ void main() {
   test('HTTP auth errors/timeouts do not trigger rediscovery or erase a verified fallback route', () async {
     var discover = 0, state = 'resolve';
     final paths = <String>[];
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         paths.add(r.url.host);
         if (r.url.host.endsWith('.local')) throw HostLookupFailure(r.url.host);

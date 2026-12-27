@@ -32,7 +32,7 @@ String urbootJobJson() {
 }
 bool urbootSupported() {
 #if defined(ARDUINO_ARCH_ESP32)
-  return PAKAR_AVR_LINK_ENABLED && PAKAR_S3_ISP_ELECTRICAL_VERIFIED;
+  return BOARD_AVR_LINK_ENABLED && BOARD_S3_ISP_ELECTRICAL_VERIFIED;
 #else
   return false; // SoftwareSerial is not advertised as a reliable Urboot uploader.
 #endif
@@ -88,7 +88,7 @@ bool urbootFileHash(File &file,String &hash) {
   hash=digest.hex();return file.seek(0,SeekSet);
 }
 bool runUrboot(Stream &stream) {
-  UrbootPort port{stream};PakarUrboot::Protocol<UrbootPort> protocol(port);
+  UrbootPort port{stream};BoardUrboot::Protocol<UrbootPort> protocol(port);
   if(!protocol.connect()){urbootError=protocol.error();return false;}
   urbootDetected=true;
   if(urbootOperation=="probe") {protocol.leave();return true;}
@@ -196,7 +196,7 @@ void serviceUrbootJob() {
   // Shutdown while framed UART still belongs to the application. Never spend
   // the bootloader watchdog window on a melody or run its bytes through AVRLink.
   const uint32_t lead=millis();
-  while(uint32_t(millis()-lead)<PakarUpdate::Lifecycle::shutdownMs+100U) {
+  while(uint32_t(millis()-lead)<BoardUpdate::Lifecycle::shutdownMs+100U) {
     avrLink.service();urbootBackground();
   }
   if(!grid.maintenancePresented()) {
@@ -207,7 +207,7 @@ void serviceUrbootJob() {
   }
   // A held output gate also covers an already queued/in-flight frame. A mere
   // producer flag cannot prevent a static GPIO transfer masking UART IRQs.
-  const bool outputHeld=PakarS3::LedOutput::acquireFlashPause();
+  const bool outputHeld=BoardS3::LedOutput::acquireFlashPause();
   if(!outputHeld) {urbootError="LED output could not quiesce; no reset or programming";success=false;}
   if(commandClock()>=avrMaintenanceDeadline) {
     urbootError="Admission expired before target effects";success=false;
@@ -266,9 +266,9 @@ void serviceUrbootJob() {
   if(raw) {
     urbootRawOwned=true;avrOnline=false;avrVersionKnown=false;avrPcSupported=false;
     // Same explicit electrical/polarity gate as the existing dedicated ISP.
-    digitalWrite(kAvrResetPin,!PAKAR_S3_ISP_RESET_ASSERT_LEVEL);pinMode(kAvrResetPin,OUTPUT);
-    digitalWrite(kAvrResetPin,PAKAR_S3_ISP_RESET_ASSERT_LEVEL);delay(25);
-    digitalWrite(kAvrResetPin,!PAKAR_S3_ISP_RESET_ASSERT_LEVEL);pinMode(kAvrResetPin,INPUT);delay(10);
+    digitalWrite(kAvrResetPin,!BOARD_S3_ISP_RESET_ASSERT_LEVEL);pinMode(kAvrResetPin,OUTPUT);
+    digitalWrite(kAvrResetPin,BOARD_S3_ISP_RESET_ASSERT_LEVEL);delay(25);
+    digitalWrite(kAvrResetPin,!BOARD_S3_ISP_RESET_ASSERT_LEVEL);pinMode(kAvrResetPin,INPUT);delay(10);
     success=runUrboot(*raw);
   }
   if(acted) {
@@ -298,7 +298,7 @@ void serviceUrbootJob() {
     if(!urbootVerified || finishRemotePair(plan,true,reason)!=1){urbootError=reason;success=false;}
   }
   urbootPhase=success?"complete":"failed";
-  if(outputHeld)PakarS3::LedOutput::releaseFlashPause();
+  if(outputHeld)BoardS3::LedOutput::releaseFlashPause();
 #else
   urbootPhase="failed";urbootError="Urboot requires the verified S3 hardware-UART profile";
 #endif
@@ -317,8 +317,8 @@ void registerUrbootRoutes() {
   server.on("/api/avr/recovery-image",HTTP_GET,[](){
     if(!authenticate())return;
     JsonDocument d;d["automatic_apply"]=false;d["fuse_write"]=false;
-#if PAKAR_AVR_RECOVERY_IMAGE_AVAILABLE
-    d["available"]=true;d["size"]=sizeof(PakarAvrRecovery::image);d["sha256"]=PakarAvrRecovery::sha256;
+#if BOARD_AVR_RECOVERY_IMAGE_AVAILABLE
+    d["available"]=true;d["size"]=sizeof(BoardAvrRecovery::image);d["sha256"]=BoardAvrRecovery::sha256;
 #else
     d["available"]=false;
 #endif
@@ -326,9 +326,9 @@ void registerUrbootRoutes() {
   });
   server.on("/api/avr/recovery-image",HTTP_POST,[](){
     if(!authenticate())return;
-#if PAKAR_AVR_RECOVERY_IMAGE_AVAILABLE
-    if(!server.request()->getHeader("X-Pakar-Board") || !server.request()->getHeader("X-Pakar-Boot") ||
-       server.arg("confirm")!="STAGE AVR RECOVERY" || server.arg("sha256")!=PakarAvrRecovery::sha256){
+#if BOARD_AVR_RECOVERY_IMAGE_AVAILABLE
+    if(!server.request()->getHeader("X-Board-Board") || !server.request()->getHeader("X-Board-Boot") ||
+       server.arg("confirm")!="STAGE AVR RECOVERY" || server.arg("sha256")!=BoardAvrRecovery::sha256){
       server.send(409,"text/plain","Explicit board/boot, image hash and STAGE AVR RECOVERY confirmation required");return;
     }
     if(!filesystemTelemetry.mounted() || urbootBusy.get() || artifactReaders || remoteFirmware.busy() || otaActive ||
@@ -339,9 +339,9 @@ void registerUrbootRoutes() {
     // signature, electrical and fuse checks; absence of UART never arms erase.
     LittleFS.mkdir("/avr");File file=LittleFS.open("/avr/bundled.pending","w");
     if(!file){server.send(500,"text/plain","Cannot stage bundled AVR image");return;}
-    const bool written=file.write(PakarAvrRecovery::image,sizeof(PakarAvrRecovery::image))==sizeof(PakarAvrRecovery::image);
+    const bool written=file.write(BoardAvrRecovery::image,sizeof(BoardAvrRecovery::image))==sizeof(BoardAvrRecovery::image);
     file.flush();file.close();file=LittleFS.open("/avr/bundled.pending","r");String hash;
-    const bool valid=written && file && file.size()==32768 && urbootFileHash(file,hash) && hash==PakarAvrRecovery::sha256;
+    const bool valid=written && file && file.size()==32768 && urbootFileHash(file,hash) && hash==BoardAvrRecovery::sha256;
     file.close();
     if(!valid || !LittleFS.rename("/avr/bundled.pending",kAvrImagePath)){server.send(500,"text/plain","Recovery staging verification failed; AVR untouched");return;}
     server.send(200,"application/json","{\"staged\":true,\"avr_written\":false}");
@@ -351,8 +351,8 @@ void registerUrbootRoutes() {
   });
   server.on("/api/avr/maintenance",HTTP_GET,[](){if(authenticate())sendMaintenanceJson(urbootJobJson());});
   server.on("/api/avr/maintenance",HTTP_POST,[](){
-    if(!server.request() || !server.request()->getHeader("X-Pakar-Board") ||
-        !server.request()->getHeader("X-Pakar-Boot")) {
+    if(!server.request() || !server.request()->getHeader("X-Board-Board") ||
+        !server.request()->getHeader("X-Board-Boot")) {
       server.send(409,"text/plain","Explicit board/boot headers required");return;
     }
     if(!authenticate())return;

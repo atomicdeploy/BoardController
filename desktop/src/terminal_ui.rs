@@ -1,6 +1,6 @@
 //! Actual RayanLamp internal/tui/run.go, text.go and terminal/policy.go
 //! adapted to Rust/crossterm; PCController tui/table.go owns viewport math.
-//! Shared Pakar capabilities/selection/diagnostics remain the authorities.
+//! Shared Board capabilities/selection/diagnostics remain the authorities.
 use crate::{DeviceStatus, Endpoint, blocking_status, diagnostics, ui};
 use crossterm::{
     cursor,
@@ -504,9 +504,9 @@ impl Model {
                 .as_ref()
                 .and_then(|s| s.capabilities.as_ref())
                 .map(|m| m.title())
-                .unwrap_or_else(|| "PakarController · Awaiting capabilities".into())
+                .unwrap_or_else(|| "BoardController · Awaiting capabilities".into())
         } else {
-            "PakarController · Device offline".into()
+            "BoardController · Device offline".into()
         };
         let active = match self.page {
             Page::Overview => "Overview",
@@ -882,7 +882,7 @@ pub fn run(endpoint: Endpoint) -> Result<(), String> {
                             ["device", "rename" | "configure", name, ..] => {
                                 if let Ok(name) = crate::identity::normalize_name(name) { endpoint.base = format!("http://{name}.local"); }
                             }
-                            ["auth", "change", user] => match std::env::var("PAKAR_NEW_PASSWORD") {
+                            ["auth", "change", user] => match std::env::var("BOARD_NEW_PASSWORD") {
                                 Ok(password) => { endpoint.user = (*user).into(); endpoint.password = password; }
                                 Err(_) => result = Err("Credentials may have changed; refresh private authentication before continuing".into()),
                             },
@@ -1385,8 +1385,8 @@ mod tests {
         assert!(requests[0].starts_with("GET /api/status "));
         assert!(requests[2].starts_with("POST /api/cells "));
         assert!(requests[2].contains("ids=1%2C2&state=red&effect=fade"));
-        assert!(requests[2].contains("x-pakar-board: esp8266-aabbccddeeff\r\n"));
-        assert!(requests[2].contains("x-pakar-boot: 123456789abcdef0123456789abcdef0\r\n"));
+        assert!(requests[2].contains("x-board-board: esp8266-aabbccddeeff\r\n"));
+        assert!(requests[2].contains("x-board-boot: 123456789abcdef0123456789abcdef0\r\n"));
         assert!(result.unwrap_err().contains("same-board readback"));
         let (endpoint, requests, worker) = fixture(vec![
             serde_json::to_value(&s).unwrap(),
@@ -1435,7 +1435,7 @@ mod tests {
         assert!(error.contains("HTTP 409"));
         let requests: Vec<_> = requests.iter().collect();
         assert_eq!(requests.len(), 3);
-        assert!(requests[2].contains("x-pakar-boot: "));
+        assert!(requests[2].contains("x-board-boot: "));
     }
     #[test]
     fn captured_shared_cli_command_is_read_only_and_has_no_output_side_effects() {
@@ -1503,7 +1503,7 @@ mod tests {
         let requests: Vec<_> = requests.iter().collect();
         assert_eq!(requests.len(), 2);
         assert!(requests[1].starts_with("POST /api/cell "));
-        assert!(requests[1].contains("x-pakar-board: esp8266-aabbccddeeff\r\n"));
-        assert!(requests[1].contains("x-pakar-boot: 123456789abcdef0123456789abcdef0\r\n"));
+        assert!(requests[1].contains("x-board-board: esp8266-aabbccddeeff\r\n"));
+        assert!(requests[1].contains("x-board-boot: 123456789abcdef0123456789abcdef0\r\n"));
     }
 }

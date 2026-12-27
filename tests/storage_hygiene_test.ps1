@@ -16,9 +16,9 @@ New-Item -ItemType Directory -Path $taskEmptyPath -Force | Out-Null
 $taskEmpty = Get-DirectorySummary $taskEmptyPath
 Assert-Hygiene ($taskEmpty.Exists -and $taskEmpty.Files -eq 0 -and $taskEmpty.GiB -eq 0) 'Empty directory works under strict mode in Windows PowerShell and pwsh'
 $taskPalette = Join-Path $taskAssets 'palettes.json'
-Assert-Hygiene (Test-PakarFileContentEqual $taskPalette $taskPalette) 'Actual imported equal-content helper'
-Assert-Hygiene (-not (Test-PakarFileContentEqual $taskPalette (Join-Path $taskAssets 'appearance.js'))) 'Different file rejection'
-Assert-Hygiene (-not (Test-PakarFileContentEqual $taskPalette (Join-Path $taskRoot 'tests/nonexistent-storage-fixture'))) 'Missing file rejection'
+Assert-Hygiene (Test-BoardFileContentEqual $taskPalette $taskPalette) 'Actual imported equal-content helper'
+Assert-Hygiene (-not (Test-BoardFileContentEqual $taskPalette (Join-Path $taskAssets 'appearance.js'))) 'Different file rejection'
+Assert-Hygiene (-not (Test-BoardFileContentEqual $taskPalette (Join-Path $taskRoot 'tests/nonexistent-storage-fixture'))) 'Missing file rejection'
 $taskAfter = @(Get-ChildItem -LiteralPath $taskAssets -File -Recurse -Force | Select-Object FullName,LastWriteTimeUtc) | ConvertTo-Json
 Assert-Hygiene ($taskBefore -eq $taskAfter) 'Inspection must not rewrite assets'
 $taskSource = Get-Content (Join-Path $taskRoot 'tools/storage-hygiene.ps1') -Raw

@@ -10,7 +10,7 @@ foreach($taskName in @('portable_shell','telnet_shell','shell_tui','shell_worksp
   $taskOutput=Join-Path $taskRoot "build/$BuildName/${taskName}_test.exe"
   $taskStandard=if($taskName -eq 'shell_tui'){'-std=c++23'}else{'-std=c++17'}
   $taskArgs=@($taskStandard,'-Wall','-Wextra','-Werror','-I',(Join-Path $taskRoot 'firmware/esp/src'),'-I',(Join-Path $taskRoot 'tests/access_stubs'),(Join-Path $taskRoot "tests/${taskName}_test.cpp"),'-o',$taskOutput)
-  if($taskName -eq 'shell_workspace'){$taskArgs=@('-DARDUINO_ARCH_ESP32','-DPAKAR_FIRST_WINS_ENABLED=1')+$taskArgs}
+  if($taskName -eq 'shell_workspace'){$taskArgs=@('-DARDUINO_ARCH_ESP32','-DBOARD_FIRST_WINS_ENABLED=1')+$taskArgs}
   if($taskName -eq 'shell_workspace' -and $CapturePrefix){$taskArgs=@('-DPS_RENDER_FIXTURE=1')+$taskArgs}
   if($Plan){[pscustomobject]@{Executable='g++';Arguments=$taskArgs};continue}
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $taskOutput) | Out-Null

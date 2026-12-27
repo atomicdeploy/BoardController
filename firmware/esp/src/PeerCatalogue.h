@@ -50,7 +50,7 @@ class PeerCatalogue {
     const char *board=source["board_id"]|"",*boot=source["boot_id"]|"",*host=source["hostname"]|"",*address=source["address"]|"";
     if(!boardId(board)||self_==board||!hexId(boot)||!hostname(host)||!privateIpv4(address)||observedAddress!=address)return "{\"accepted\":false,\"error\":\"invalid_offer_source\"}";
     const auto a=source["artifact"].as<JsonObjectConst>();
-    BoardCore::PeerUpdatePolicy::Artifact local{PakarPeerArtifact::key(),BoardCore::BuildInfo::kVersion,"",0};
+    BoardCore::PeerUpdatePolicy::Artifact local{BoardPeerArtifact::key(),BoardCore::BuildInfo::kVersion,"",0};
     BoardCore::PeerUpdatePolicy::Artifact remote{a["family"]|"",a["version"]|"",a["sha256"]|"",a["bytes"]|0U};
     if(!BoardCore::PeerUpdatePolicy::canStage(local,remote,FirmwarePlatform::otaCapacity())||!BoardCore::PeerUpdatePolicy::peerPath(a["path"]|""))return "{\"accepted\":false,\"error\":\"incompatible_offer\"}";
     std::lock_guard<std::mutex> lock(mutex_);offered_=body;offeredAt_=millis();
@@ -60,7 +60,7 @@ class PeerCatalogue {
   bool discover() {
     if(busy_.exchange(true))return false;
     if(ESP.getFreeHeap()<(worker_?32768U:49152U)){busy_=false;return false;}
-    if(!worker_&&xTaskCreate(worker,"pakar-catalogue",6144,this,1,&worker_)!=pdPASS){busy_=false;return false;}
+    if(!worker_&&xTaskCreate(worker,"board-catalogue",6144,this,1,&worker_)!=pdPASS){busy_=false;return false;}
     xTaskNotifyGive(worker_);return true;
   }
   String snapshot(unsigned offset=0) {
@@ -105,9 +105,9 @@ class PeerCatalogue {
     String origin=String("http://")+host+":";origin+=String(port);
     if(!http.begin(client,origin+"/api/peer/info"))return;
     http.setConnectTimeout(700);http.setTimeout(900);http.setReuse(false);http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
-    http.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion+" (peer-discovery)");
+    http.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion+" (peer-discovery)");
     // Deliberately omit control-version/target headers for public bootstrap.
-    const char *headers[]={"X-Pakar-Board","X-Pakar-Boot"};http.collectHeaders(headers,2);
+    const char *headers[]={"X-Board-Board","X-Board-Boot"};http.collectHeaders(headers,2);
     const int code=http.GET(),size=http.getSize();String body;
     if(code==200&&size>0&&size<=4096&&body.reserve(size)) {
       const uint32_t at=millis();uint8_t block[256];auto *stream=http.getStreamPtr();
@@ -125,7 +125,7 @@ class PeerCatalogue {
     if(valid&&!strcmp(kind,"board")) {
       key=d["board_id"]|"";
       valid=boardId(key.c_str())&&key!=self_&&hexId(d["boot_id"]|"")&&
-          http.header("X-Pakar-Board")==key&&http.header("X-Pakar-Boot")==d["boot_id"].as<String>();
+          http.header("X-Board-Board")==key&&http.header("X-Board-Boot")==d["boot_id"].as<String>();
       if(valid)key=String("board:")+key;
     }else if(valid){key=d["instance_id"]|"";if(key.isEmpty())key=d["id"]|"";valid=key.length()>0&&key.length()<=80;
       for(size_t i=0;i<key.length();++i)if(key[i]<33||key[i]>126)valid=false;
@@ -166,7 +166,7 @@ class PeerCatalogue {
   }
   void scan() {
     {std::lock_guard<std::mutex> lock(mutex_);error_="";}
-    for(const char *service:{"_pakarcontroller","_pakar-update"}) {
+    for(const char *service:{"_boardcontroller","_board-update"}) {
       mdns_result_t *results=nullptr;
       if(mdns_query_ptr(service,"_tcp",700,BoardCore::PeerCatalogPolicy::capacity,&results)!=ESP_OK) {
         std::lock_guard<std::mutex> lock(mutex_);error_="mdns_query_failed";continue;

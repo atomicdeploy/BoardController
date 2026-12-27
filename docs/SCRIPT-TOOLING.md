@@ -1,32 +1,32 @@
 # Shared script tooling
 
-Windows: `pakar.cmd …`. Linux/macOS or Git Bash: `bash pakar.sh …`.
+Windows: `board.cmd …`. Linux/macOS or Git Bash: `bash board.sh …`.
 Both launch the same Node owner and existing guarded PowerShell wrappers;
 Node 20.19+ and PowerShell 7 (`pwsh`) are required. No npm install is needed.
 Use the existing Arduino/Rust/Flutter SDKs, not duplicate installations.
 
 ```text
-pakar --help
-pakar doctor
-pakar --json doctor
-pakar all                              # plans only; no compilation
-pakar all --only Firmware,Desktop       # same component-selection contract
-pakar firmware --target esp32s3 --plan
-pakar desktop --mode Check --plan
-pakar mobile --mode ApkPreview --build-only --plan
-pakar dependencies --plan               # offline locked SDK command plan
-pakar dependencies --check              # reads registry metadata; no pin edits
-pakar dependencies --apply              # explicitly edit only newer stable pins
-pakar dependencies --install            # explicitly install locked dependencies
-pakar artifacts                        # report existing bytes; no build
-pakar artifacts --write --require       # stable metadata/checksums for release images
-pakar update --origin http://ledboard.local   # plan only
-pakar update --origin http://ledboard.local --run
-pakar scripts                          # inventory of existing utility wrappers
+board --help
+board doctor
+board --json doctor
+board all                              # plans only; no compilation
+board all --only Firmware,Desktop       # same component-selection contract
+board firmware --target esp32s3 --plan
+board desktop --mode Check --plan
+board mobile --mode ApkPreview --build-only --plan
+board dependencies --plan               # offline locked SDK command plan
+board dependencies --check              # reads registry metadata; no pin edits
+board dependencies --apply              # explicitly edit only newer stable pins
+board dependencies --install            # explicitly install locked dependencies
+board artifacts                        # report existing bytes; no build
+board artifacts --write --require       # stable metadata/checksums for release images
+board update --origin http://ledboard.local   # plan only
+board update --origin http://ledboard.local --run
+board scripts                          # inventory of existing utility wrappers
 ```
 
-On Windows use `pakar.cmd` in the examples; on other platforms substitute
-`bash pakar.sh`. Add `--run` to `all` only to execute the selected components.
+On Windows use `board.cmd` in the examples; on other platforms substitute
+`bash board.sh`. Add `--run` to `all` only to execute the selected components.
 `all --release` plans native Release / Android preview packaging; even with
 `--run` it does not install applications or flash hardware. `build.cmd` and
 `bash build.sh` preserve the positional firmware interface, for example
@@ -67,9 +67,9 @@ mobile **plan paths** have Windows/Linux/macOS CI coverage configured. Actual
 SDK builds still require the matching platform SDK/toolchain and the existing
 component guards. Windows window capture, native runtime staging and Windows
 package probing are explicitly Windows-only, not silently emulated. Routing an
-older utility through `pakar run NAME` preserves that utility's own platform and
+older utility through `board run NAME` preserves that utility's own platform and
 hardware requirements; it does not certify every legacy helper as portable.
-`PAKAR_FLUTTER` or `--flutter-path` selects an existing Flutter installation;
+`BOARD_FLUTTER` or `--flutter-path` selects an existing Flutter installation;
 PATH is preferred to the legacy Windows fallback.
 
 ## CI/CD
@@ -82,14 +82,14 @@ PATH is preferred to the legacy Windows fallback.
   `node tools/check-doc-links.mjs` checks maintained entry-guide links/headings;
   `node tests/doc_links_test.mjs` verifies malformed/Unicode/fenced-link cases.
 - `update-dependencies.yml`: weekly/report-only by default. Draft pin-change PRs
-  require repository variable `PAKAR_DEPENDENCY_PULL_REQUESTS=true`. A manual
+  require repository variable `BOARD_DEPENDENCY_PULL_REQUESTS=true`. A manual
   dispatch defaults `check_only=true`. No automatic merge, SDK install or flash.
   A dedicated `DEPENDENCY_BOT_TOKEN` can permit normal downstream PR CI; otherwise
   GitHub's default-token workflow-trigger restrictions still apply.
 - `upload.yml`: **disabled unless explicitly opted in** with
-  `PAKAR_ENABLE_DEVICE_DEPLOY=true`. Requires an authorized self-hosted
-  `pakar-deploy` runner, `ledboard` environment and reachable
-  `PAKAR_DEVICE_ORIGIN` (default `http://ledboard.local`). Check repository,
+  `BOARD_ENABLE_DEVICE_DEPLOY=true`. Requires an authorized self-hosted
+  `board-deploy` runner, `ledboard` environment and reachable
+  `BOARD_DEVICE_ORIGIN` (default `http://ledboard.local`). Check repository,
   main branch, trusted build workflow/event, exact run/SHA and artifact digest
   before delegating to the existing automatic updater. Unknown writes are not
   replayed. A runner reaching the board does not imply Internet reachability.
@@ -103,7 +103,7 @@ target anchors and test references are recorded in the existing
 
 | Fully read donor files | Reused/adapted destination |
 |---|---|
-| `build.cmd`, `build.sh`, `.vscode/prebuild.cmd`, `.vscode/prebuild.sh` | `pakar.cmd/.sh`, `build.cmd/.sh`, `tools/pakar.mjs`, guarded build wrappers |
+| `build.cmd`, `build.sh`, `.vscode/prebuild.cmd`, `.vscode/prebuild.sh` | `board.cmd/.sh`, `build.cmd/.sh`, `tools/board.mjs`, guarded build wrappers |
 | `Tool/build-all.ps1`, C#/C++/Go PowerShell/Bash build helpers | `tools/build-all.ps1`, `tools/script-runtime.ps1`, shared native runner/preflight |
 | `Tool/upload.js`, `Tool/package.json`, `Tool/README.md`, `Tool/NODE-UPLOADER.md` | `tools/script-console.mjs`, CLI validation/dispatch and existing updater integration |
 | `upgrade.sh`, dependency workflow | `tools/firmware-dependencies.mjs/.json`, `upgrade.cmd/.sh`, guarded dependency PR workflow |
@@ -116,10 +116,10 @@ forced clean/no-cache rebuilds conflict with the low-write requirement; beeps an
 personal/timestamp headers are unwanted side effects; `eval` is unnecessary;
 gzip renamed as `.bin` obscures image identity; bypass switches and first/latest
 artifact guesses weaken update integrity. PU UART/business payloads and C#/C++/Go
-product-client builds are not substitutes for Pakar's existing Rust/Flutter clients.
+product-client builds are not substitutes for Board's existing Rust/Flutter clients.
 
 Explicit pre-update backup is now available through the existing updater:
-`pakar update --image ESP_BIN --backup NEW_BACKUP_PATH` only plans by default.
+`board update --image ESP_BIN --backup NEW_BACKUP_PATH` only plans by default.
 An operator-authorized `--run` first verifies/publishes the running image backup,
 then rechecks the same admitted board/boot, auth and existing job before the one
 selected local upload or remote stage/apply. `--resume-backup` explicitly permits

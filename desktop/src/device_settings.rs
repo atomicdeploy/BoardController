@@ -710,7 +710,7 @@ impl Editor {
         }
         if path == "/api/telemetry" {
             if value["type"] != "telemetry"
-                || value["product"] != "PakarController"
+                || value["product"] != "BoardController"
                 || !value["boot_id"]
                     .as_str()
                     .is_some_and(|s| !s.is_empty() && s.len() <= 80)
@@ -1038,7 +1038,7 @@ mod tests {
             mqtt_host: "mqtt.example.invalid".into(),
             mqtt_port: 8883,
             mqtt_user: "fixture".into(),
-            mqtt_base_topic: "pakar/fixture".into(),
+            mqtt_base_topic: "board/fixture".into(),
             mqtt_password_set: true,
             websocket_enabled: false,
             websocket_tls: true,
@@ -1278,7 +1278,7 @@ mod tests {
         c.mqtt_port = 0;
         assert!(c.validate().is_err());
         c = cloud();
-        c.mqtt_base_topic = "pakar/#".into();
+        c.mqtt_base_topic = "board/#".into();
         assert!(c.validate().is_err());
         c = cloud();
         c.websocket_path = "path".into();

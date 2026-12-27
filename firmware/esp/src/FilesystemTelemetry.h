@@ -3,7 +3,7 @@
 
 // Diagnostic cache only. Never use it to admit a firmware download/write:
 // FirmwarePlatform::freeStorage retains its independent fresh storage check.
-namespace PakarFilesystem {
+namespace BoardFilesystem {
 struct RefreshSafety {
   bool outputEnabled=false,ota=false,reboot=false,remote=false,artifactReader=false;
   bool upload=false,avrUpload=false,urboot=false,networkChange=false,cloudChange=false,cloudIo=false;
@@ -70,4 +70,4 @@ template<class Object> void append(Object object,const Snapshot &value) {
   else object["last_attempt_uptime_ms"]=nullptr;
   object["refresh_error"]=code(value.error);
 }
-} // namespace PakarFilesystem
+} // namespace BoardFilesystem

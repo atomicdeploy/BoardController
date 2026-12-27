@@ -1,7 +1,7 @@
 #pragma once
 // Included after the common presentation dispatcher. Optional game is an
 // independent volatile layer, never a business mode or a saved cell scene.
-#if PAKAR_SNAKE_ENABLED
+#if BOARD_SNAKE_ENABLED
 #include <SnakeGame.h>
 BoardCore::SnakeGame boardSnake;
 bool boardSnakeAllowed=false;
@@ -41,7 +41,7 @@ bool boardSnakeCommand(JsonObjectConst request,String &result){
     const bool allowed=request["enabled"];
     if(allowed!=boardSnakeAllowed){
 #if defined(ARDUINO_ARCH_ESP32)
-      PakarS3::ScopedLedFlashPause pause;if(!pause){result="led_flash_guard_busy";return false;}
+      BoardS3::ScopedLedFlashPause pause;if(!pause){result="led_flash_guard_busy";return false;}
 #endif
       auto f=LittleFS.open("/snake-enabled.tmp","w");
       if(!f||f.write(allowed?'1':'0')!=1){result="snake_save_failed";return false;}f.close();
@@ -87,8 +87,8 @@ bool boardSnakeCommand(JsonObjectConst,String &result){result="snake_not_built";
 void serviceSnake(uint32_t){}
 #endif
 String boardSnakeJson(){
-  JsonDocument doc;doc["built"]=bool(PAKAR_SNAKE_ENABLED);
-#if PAKAR_SNAKE_ENABLED
+  JsonDocument doc;doc["built"]=bool(BOARD_SNAKE_ENABLED);
+#if BOARD_SNAKE_ENABLED
   doc["enabled"]=boardSnakeAllowed;doc["owner"]="board";
   static const char *const phases[]={"ready","running","paused","over","won","stopped"};
   doc["phase"]=phases[boardSnake.phase];doc["length"]=boardSnake.length;doc["score"]=boardSnake.score;
@@ -104,7 +104,7 @@ String boardSnakeJson(){
 // Legacy mode/input paths cannot launch this optional presentation implicitly.
 void startSnake(){}
 bool setSnakeDirection(uint8_t direction){
-#if PAKAR_SNAKE_ENABLED
+#if BOARD_SNAKE_ENABLED
   return boardSnakeAllowed&&boardSnakeLease&&boardSnake.turn(direction);
 #else
   (void)direction;return false;

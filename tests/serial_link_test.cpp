@@ -35,10 +35,10 @@ void drain(SerialLink &link, HardwareSerial &serial) {
   while (serial.available() > 0) { assert(++passes < 100); link.service(); }
 }
 int main() {
-  static_assert(UartFlow::unsolicited == (PAKAR_USE_BUSY_WIRE || PAKAR_UART_BUFFERED), "Flow profile");
+  static_assert(UartFlow::unsolicited == (BOARD_USE_BUSY_WIRE || BOARD_UART_BUFFERED), "Flow profile");
   assert(!UartFlow::ready(false, 0, kMaximumEncoded));
-  assert(UartFlow::ready(true, kMaximumEncoded - 1, kMaximumEncoded) == bool(PAKAR_USE_BUSY_WIRE));
-  assert(UartFlow::ready(false, kMaximumEncoded, kMaximumEncoded) == bool(PAKAR_UART_BUFFERED));
+  assert(UartFlow::ready(true, kMaximumEncoded - 1, kMaximumEncoded) == bool(BOARD_USE_BUSY_WIRE));
+  assert(UartFlow::ready(false, kMaximumEncoded, kMaximumEncoded) == bool(BOARD_UART_BUFFERED));
   assert(UartFlow::receiveBudget(-1) == 0 && UartFlow::receiveBudget(0) == 0);
   assert(UartFlow::receiveBudget(5000) == 64);
   FaultSerial serial; SerialLink link(serial); Capture value{&link,{}};

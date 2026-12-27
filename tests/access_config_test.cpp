@@ -10,25 +10,25 @@ int main() {
   assert(config.configure("", false));
   AccessConfig disabled; assert(disabled.begin(filesystem) && !disabled.enabled());
   assert(!config.configure("", true)); // Enabling requires explicit credentials.
-  assert(config.configure("", true, "admin", "pakarcontroller"));
-  PakarConfiguration::changes().reset();PakarConfiguration::Journal::Event change;
+  assert(config.configure("", true, "admin", "boardcontroller"));
+  BoardConfiguration::changes().reset();BoardConfiguration::Journal::Event change;
   assert(!config.change("wrong", "David", "new-password"));
-  assert(!config.change("pakarcontroller", "bad:user", "new-password"));
+  assert(!config.change("boardcontroller", "bad:user", "new-password"));
   filesystem.failWrite = true;
-  assert(!config.change("pakarcontroller", "David", "new-password"));
-  assert(config.verify("admin", "pakarcontroller"));
+  assert(!config.change("boardcontroller", "David", "new-password"));
+  assert(config.verify("admin", "boardcontroller"));
   filesystem.failWrite = false; filesystem.failRename = true;
-  assert(!config.change("pakarcontroller", "David", "new-password"));
-  assert(config.verify("admin", "pakarcontroller"));
-  assert(!PakarConfiguration::changes().peek(change));
+  assert(!config.change("boardcontroller", "David", "new-password"));
+  assert(config.verify("admin", "boardcontroller"));
+  assert(!BoardConfiguration::changes().peek(change));
   filesystem.failRename = false;
-  assert(config.change("pakarcontroller", "David", "new-password"));
-  assert(PakarConfiguration::changes().peek(change)&&change.scopes==PakarConfiguration::Auth);
-  assert(PakarConfiguration::changes().retire(change));
+  assert(config.change("boardcontroller", "David", "new-password"));
+  assert(BoardConfiguration::changes().peek(change)&&change.scopes==BoardConfiguration::Auth);
+  assert(BoardConfiguration::changes().retire(change));
   assert(!config.defaultsActive() && config.verify("David", "new-password"));
   AccessConfig reboot; assert(reboot.begin(filesystem)); assert(reboot.verify("David", "new-password"));
   const auto security=reboot.securityRevision();
-  assert(!reboot.verify("admin", "pakarcontroller"));
+  assert(!reboot.verify("admin", "boardcontroller"));
   assert(!reboot.configure("wrong", false));
   assert(reboot.securityRevision()==security);
   filesystem.failWrite=true;assert(!reboot.configure("new-password", false));assert(reboot.enabled());
@@ -37,14 +37,14 @@ int main() {
   AccessConfig offReboot;assert(offReboot.begin(filesystem) && !offReboot.enabled());
   filesystem.files["/access.bin"]->bytes[20] ^= 0x80;
   AccessConfig damaged; assert(!damaged.begin(filesystem)); assert(!damaged.ready());
-  assert(!damaged.verify("admin", "pakarcontroller"));
+  assert(!damaged.verify("admin", "boardcontroller"));
   assert(damaged.provisionFromPhysicalUsb("recovered", "new-secret"));
   AccessConfig recovered; assert(recovered.begin(filesystem)); assert(recovered.verify("recovered", "new-secret"));
   AccessConfig unmounted; assert(!unmounted.begin(filesystem, false));
   assert(!unmounted.ready() && !unmounted.provisionFromPhysicalUsb("admin", "new-secret"));
   struct Legacy {uint32_t magic;uint8_t schema;char username[33],password[65];uint32_t checksum;} __attribute__((packed));
   for (bool custom : {false,true}) {
-    fs::FS legacyFs;Legacy legacy{0x504b4155UL,1,"admin","pakarcontroller",0};
+    fs::FS legacyFs;Legacy legacy{0x504b4155UL,1,"admin","boardcontroller",0};
     if(custom){strcpy(legacy.username,"David");strcpy(legacy.password,"private-password");}
     uint32_t sum=2166136261UL;auto *bytes=reinterpret_cast<uint8_t *>(&legacy);
     for(size_t i=0;i<offsetof(Legacy,checksum);++i)sum=(sum^bytes[i])*16777619UL;

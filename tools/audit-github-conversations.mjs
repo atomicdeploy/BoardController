@@ -134,5 +134,5 @@ export function audit(repositories,cached=false){
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const repositories=process.argv.slice(2).filter(a=>a!=='--cached');
-  audit(repositories.length?repositories:['atomicdeploy/PakarController','ToghrolTP/pealayer','atomicdeploy/PCController'],process.argv.includes('--cached'));
+  audit(repositories.length?repositories:['atomicdeploy/BoardController','ToghrolTP/pealayer','atomicdeploy/PCController'],process.argv.includes('--cached'));
 }

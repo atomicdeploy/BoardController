@@ -179,7 +179,7 @@ pub fn run(
             .basic_auth(&endpoint.user, Some(&endpoint.password))
             .timeout(Duration::from_secs(180));
         if esp {
-            request = request.header("X-Pakar-Firmware-Size", total);
+            request = request.header("X-Board-Firmware-Size", total);
         }
         let response=request.multipart(multipart::Form::new().part(if esp {"firmware"}else{"image"},part))
             .send().map_err(|_|"Firmware upload outcome unknown; not replayed. Inspect the board before retrying")?;
@@ -285,17 +285,17 @@ mod tests {
                 let lower = text.to_lowercase();
                 let reply = if index == 0 {
                     assert!(text.starts_with("GET /image.bin "));
-                    assert!(!lower.contains("authorization:") && !lower.contains("x-pakar-board:"));
+                    assert!(!lower.contains("authorization:") && !lower.contains("x-board-board:"));
                     expected.clone()
                 } else if index == 1 {
                     assert!(text.starts_with("GET /api/status "));
                     serde_json::to_vec(&status).unwrap()
                 } else {
                     assert!(text.starts_with("POST /update "));
-                    assert!(lower.contains(&format!("x-pakar-firmware-size: {}", expected.len())));
+                    assert!(lower.contains(&format!("x-board-firmware-size: {}", expected.len())));
                     assert!(
-                        lower.contains("x-pakar-board: esp32s3-fixture")
-                            && lower.contains(&format!("x-pakar-boot: {}", "b".repeat(32)))
+                        lower.contains("x-board-board: esp32s3-fixture")
+                            && lower.contains(&format!("x-board-boot: {}", "b".repeat(32)))
                     );
                     assert!(request.windows(expected.len()).any(|v| v == expected));
                     b"{\"updated\":true,\"rebooting\":true}".to_vec()

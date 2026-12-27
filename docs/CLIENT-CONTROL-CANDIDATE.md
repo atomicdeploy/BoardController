@@ -1,6 +1,6 @@
 # Client controls and host presentation candidate
 
-Tracking: [issue #26](https://github.com/atomicdeploy/PakarController/issues/26).
+Tracking: [issue #26](https://github.com/atomicdeploy/BoardController/issues/26).
 This checkpoint prepares updates; it does not record a board or client deployment.
 
 ## Implemented and locally verified
@@ -59,7 +59,7 @@ upgrade. This is a compatibility deferral, not a toolchain/MSRV limitation.
 | --- | --- |
 | `build/esp32s3-buffered/esp32s3.ino.bin` | `9920bc9de5d07f8cd8dec169bd707d15eecdc8ced5f9e4fe73ff2447e7c3c755` |
 | `build/avr-buffered/avr.ino.with_bootloader.bin` | `15874f171a62eb39ce4acee55cdd732c06a3f57180dcbe3eb96cbd01e1701d5f` |
-| `desktop/target/release/pakarcontroller.exe` | `4ec7b28d21f3f9d4e5d8208456b15b5d8edfdc07018fdf6c867b3ab28612823d` |
+| `desktop/target/release/boardcontroller.exe` | `4ec7b28d21f3f9d4e5d8208456b15b5d8edfdc07018fdf6c867b3ab28612823d` |
 | `mobile/build/app/outputs/flutter-apk/app-release.apk` | `81006c55469a7d97f8055d73b9ec3ba949257cf16bdba51b07fc81f20c053ba5` |
 
 S3 candidate: table-selection, buffered UART, 16 MB flash/OPI PSRAM, GPIO4,

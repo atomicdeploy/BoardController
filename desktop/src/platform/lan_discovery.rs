@@ -87,8 +87,8 @@ impl Advertiser {
                 Ok(daemon) => {
                     let peer_policy = crate::peer_identity::advertised_policy();
                     let service = ServiceInfo::new(
-                        "_pakarcontroller._tcp.local.",
-                        &format!("PakarController on {}", settings.hostname),
+                        "_boardcontroller._tcp.local.",
+                        &format!("BoardController on {}", settings.hostname),
                         &format!("{}.local.", settings.hostname),
                         addresses
                             .iter()
@@ -97,7 +97,7 @@ impl Advertiser {
                             .join(","),
                         settings.port,
                         [
-                            ("product", "pakarcontroller"),
+                            ("product", "boardcontroller"),
                             ("kind", "bridge"),
                             ("api", "/api"),
                             ("ws", "/ws"),
@@ -152,7 +152,7 @@ impl Advertiser {
                             }
                         });
                     }
-                    for kind in ["_pakarcontroller._tcp.local.", "_http._tcp.local."] {
+                    for kind in ["_boardcontroller._tcp.local.", "_http._tcp.local."] {
                         match daemon.browse(kind) {
                             Ok(events) => {
                                 let stop = result.stop.clone();
@@ -405,8 +405,8 @@ fn verify(candidate: Candidate, registry: &Mutex<Registry>) {
     };
     let public = read("/api/peer/info", 8192)
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
-        .filter(|v| v["product"] == "PakarController"||v["application"]=="PakarController")
-        .or_else(||read("/api/discovery",8192).and_then(|b|serde_json::from_slice::<Value>(&b).ok()).filter(|v|v["product"]=="PakarController"));
+        .filter(|v| v["product"] == "BoardController"||v["application"]=="BoardController")
+        .or_else(||read("/api/discovery",8192).and_then(|b|serde_json::from_slice::<Value>(&b).ok()).filter(|v|v["product"]=="BoardController"));
     let status = read("/api/status", 32768)
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
         .filter(valid_status);
@@ -415,7 +415,7 @@ fn verify(candidate: Candidate, registry: &Mutex<Registry>) {
         else {
             return;
         };
-        if !xml.contains("PakarController")
+        if !xml.contains("BoardController")
             || !xml.contains("<manufacturer>AtomicDeploy</manufacturer>")
         {
             return;
@@ -550,7 +550,7 @@ pub(super) fn scan_origins(timeout: Duration) -> Vec<String> {
         .as_ref()
         .into_iter()
         .flat_map(|d| {
-            ["_pakarcontroller._tcp.local.", "_pakar-update._tcp.local.", "_http._tcp.local."]
+            ["_boardcontroller._tcp.local.", "_board-update._tcp.local.", "_http._tcp.local."]
                 .into_iter()
                 .filter_map(|kind| d.browse(kind).ok())
         })
@@ -605,7 +605,7 @@ pub(super) fn scan_origins(timeout: Duration) -> Vec<String> {
         thread::sleep(Duration::from_millis(10));
     }
     if let Some(daemon) = daemon {
-        for kind in ["_pakarcontroller._tcp.local.", "_http._tcp.local."] {
+        for kind in ["_boardcontroller._tcp.local.", "_http._tcp.local."] {
             let _ = daemon.stop_browse(kind);
         }
         let _ = daemon.shutdown();
@@ -616,7 +616,7 @@ pub(super) fn scan_origins(timeout: Duration) -> Vec<String> {
         origins.into_iter().collect()
     }
 }
-const SEARCH:&[u8]=concat!("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: ssdp:all\r\nUSER-AGENT: PakarController/",env!("CARGO_PKG_VERSION")," native\r\n\r\n").as_bytes();
+const SEARCH:&[u8]=concat!("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: ssdp:all\r\nUSER-AGENT: BoardController/",env!("CARGO_PKG_VERSION")," native\r\n\r\n").as_bytes();
 fn search_request(packet: &[u8]) -> bool {
     std::str::from_utf8(packet).is_ok_and(|s| {
         s.starts_with("M-SEARCH * HTTP/1.1\r\n")
@@ -633,7 +633,7 @@ fn ssdp(s: &crate::bridge::Settings, ip: Ipv4Addr, nts: &str) -> String {
         format!("NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nNTS: {nts}\r\nNT: {TYPE}\r\n")
     };
     format!(
-        "{first}CACHE-CONTROL: max-age=60\r\n{}ST: {TYPE}\r\nUSN: uuid:{}::{TYPE}\r\nLOCATION: http://{ip}:{}/description.xml\r\nX-Digitalogic-Product: pakarcontroller\r\nX-PCController-Name: {}\r\n\r\n",
+        "{first}CACHE-CONTROL: max-age=60\r\n{}ST: {TYPE}\r\nUSN: uuid:{}::{TYPE}\r\nLOCATION: http://{ip}:{}/description.xml\r\nX-Digitalogic-Product: boardcontroller\r\nX-PCController-Name: {}\r\n\r\n",
         crate::peer_identity::server_headers(),
         s.instance_id,
         s.port,
@@ -655,7 +655,7 @@ fn encode_mndp(name: &str, id: &str, port: u16, seq: u16) -> Vec<u8> {
         (11, id.as_bytes().to_vec()),
         (12, b"Application endpoint".to_vec()),
         (16, b"application".to_vec()),
-        (0xff01, b"pakarcontroller".to_vec()),
+        (0xff01, b"boardcontroller".to_vec()),
         (0xff02, port.to_be_bytes().to_vec()),
     ] {
         packet.extend(kind.to_be_bytes());
@@ -691,10 +691,10 @@ fn parse_mndp(packet: &[u8], source: SocketAddr) -> Option<Candidate> {
     }
     let port = if fields
         .get(&0xff01)
-        .is_some_and(|v| *v == b"pakarcontroller")
+        .is_some_and(|v| *v == b"boardcontroller")
     {
         u16::from_be_bytes((*fields.get(&0xff02)?).try_into().ok()?)
-    } else if fields.get(&12).is_some_and(|v| *v == b"PakarController") {
+    } else if fields.get(&12).is_some_and(|v| *v == b"BoardController") {
         80
     } else {
         return None;

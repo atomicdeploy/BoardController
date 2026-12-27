@@ -1,7 +1,7 @@
 #pragma once
 #include "ShellNames.h"
 // Presentation only: stable API/property identifiers remain unchanged.
-namespace PakarShell {
+namespace BoardShell {
 inline const char* propertyLabel(const char* key){
   struct Label {const char* key;const char* text;};
   static constexpr Label labels[]={

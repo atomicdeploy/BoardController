@@ -57,7 +57,7 @@ impl Delivery {
     pub fn next(&mut self, preferences: &Preferences, now: u64) -> Option<ToastRequest> {
         while let Some(request) = self.queue.pop_front() {
             let id = request.id.as_deref().unwrap_or("message");
-            let test = id == "pakar.notification-test";
+            let test = id == "board.notification-test";
             let important = important(&request);
             if preferences.system == Policy::Off
                 || (preferences.system == Policy::Important && !important && !test)
@@ -106,10 +106,10 @@ fn important(request: &ToastRequest) -> bool {
         || matches!(
             request.id.as_deref(),
             Some(
-                "pakar.settings"
-                    | "pakar.maintenance"
-                    | "pakar.connection"
-                    | "pakar.notification-test"
+                "board.settings"
+                    | "board.maintenance"
+                    | "board.connection"
+                    | "board.notification-test"
             )
         )
 }
@@ -133,12 +133,12 @@ pub fn private_text(request: &ToastRequest) -> (&'static str, &'static str) {
         );
     }
     match request.id.as_deref() {
-        Some("pakar.notification-test") => (
-            "PakarController notification test",
+        Some("board.notification-test") => (
+            "BoardController notification test",
             "Native Windows notifications are connected. Windows controls visibility and duration.",
         ),
-        Some("pakar.connection") => (
-            "PakarController connection changed",
+        Some("board.connection") => (
+            "BoardController connection changed",
             // Only our typed connection observations may cross into an OS
             // notification. Never substitute an untrusted peer/API message.
             match request.message.as_str() {
@@ -151,30 +151,30 @@ pub fn private_text(request: &ToastRequest) -> (&'static str, &'static str) {
                 _ => "Device connection status changed.",
             },
         ),
-        Some("pakar.maintenance") if request.severity == Severity::Success => (
-            "PakarController maintenance completed",
+        Some("board.maintenance") if request.severity == Severity::Success => (
+            "BoardController maintenance completed",
             "The requested maintenance operation completed.",
         ),
-        Some("pakar.settings") if request.severity == Severity::Success => (
-            "PakarController settings saved",
+        Some("board.settings") if request.severity == Severity::Success => (
+            "BoardController settings saved",
             "Saved public device settings were confirmed by readback. Secret values remain write-only.",
         ),
         _ if request.severity == Severity::Error => (
-            "PakarController operation failed",
+            "BoardController operation failed",
             "The requested operation failed.",
         ),
         _ if request.severity == Severity::Warning => (
-            "PakarController needs attention",
+            "BoardController needs attention",
             "The requested operation needs attention.",
         ),
         _ => (
-            "PakarController",
+            "BoardController",
             "Application status changed.",
         ),
     }
 }
 fn winner(request: &ToastRequest) -> Option<u8> {
-    let id = request.id.as_deref()?.strip_prefix("pakar.winner.")?;
+    let id = request.id.as_deref()?.strip_prefix("board.winner.")?;
     let (winner, round) = id.split_once('.')?;
     let winner = winner.parse::<u8>().ok()?;
     round.parse::<u64>().ok()?;
@@ -251,11 +251,11 @@ mod tests {
     #[test]
     fn policy_keeps_routine_commands_out_of_windows_by_default() {
         let mut d = Delivery::default();
-        d.enqueue(request("pakar.command", Severity::Success));
-        d.enqueue(request("pakar.settings", Severity::Success));
+        d.enqueue(request("board.command", Severity::Success));
+        d.enqueue(request("board.settings", Severity::Success));
         assert_eq!(
             d.next(&Preferences::default(), 0).unwrap().id.as_deref(),
-            Some("pakar.settings")
+            Some("board.settings")
         );
         assert_eq!(d.suppressed, 1);
         assert!(d.next(&Preferences::default(), 0).is_none());
@@ -265,16 +265,16 @@ mod tests {
         let mut d = Delivery::default();
         let p = Preferences::default();
         for round in 1..=6 {
-            let id = format!("pakar.winner.2.{round}");
+            let id = format!("board.winner.2.{round}");
             d.enqueue(request(&id, Severity::Success));
             d.enqueue(request(&id, Severity::Success));
             let notice = d.next(&p, round).unwrap();
             assert_eq!(private_text(&notice), ("Round winner", "Box 2 wins"));
             assert!(d.next(&p, round).is_none());
         }
-        d.enqueue(request("pakar.winner.0.7", Severity::Success));
+        d.enqueue(request("board.winner.0.7", Severity::Success));
         assert!(d.next(&p, 7).is_none());
-        d.enqueue(request("pakar.winner.2.8", Severity::Success));
+        d.enqueue(request("board.winner.2.8", Severity::Success));
         assert!(
             d.next(
                 &Preferences {
@@ -297,7 +297,7 @@ mod tests {
         assert_eq!(d.suppressed, 39);
         d.enqueue(request("warning", Severity::Warning));
         assert!(d.next(&Preferences::default(), 30_010).is_some());
-        d.enqueue(request("pakar.notification-test", Severity::Info));
+        d.enqueue(request("board.notification-test", Severity::Info));
         assert!(
             d.next(
                 &Preferences {
@@ -308,7 +308,7 @@ mod tests {
             )
             .is_none()
         );
-        d.enqueue(request("pakar.notification-test", Severity::Info));
+        d.enqueue(request("board.notification-test", Severity::Info));
         assert!(d.next(&Preferences::default(), 30_010).is_some());
         assert!(d.next(&Preferences::default(), 30_010).is_none());
     }
@@ -344,18 +344,18 @@ mod tests {
             ("The ESP is reachable, but it reports the AVR offline.", "ESP connected. AVR offline."),
             ("Fresh device status is available and the ESP reports the AVR online.", "ESP connected. AVR online."),
         ] {
-            let mut notice = request("pakar.connection", Severity::Warning);
+            let mut notice = request("board.connection", Severity::Warning);
             notice.message = message.into();
             assert_eq!(private_text(&notice).1, expected);
         }
-        let unknown = request("pakar.connection", Severity::Warning);
+        let unknown = request("board.connection", Severity::Warning);
         assert_eq!(private_text(&unknown).1, "Device connection status changed.");
     }
     #[test]
     fn success_does_not_suppress_the_following_failure() {
         let mut d = Delivery::default();
-        d.enqueue(request("pakar.maintenance", Severity::Success));
-        d.enqueue(request("pakar.maintenance", Severity::Error));
+        d.enqueue(request("board.maintenance", Severity::Success));
+        d.enqueue(request("board.maintenance", Severity::Error));
         assert_eq!(
             d.next(&Preferences::default(), 10).unwrap().severity,
             Severity::Success

@@ -174,7 +174,7 @@ impl Session {
             stop.clone(),
         );
         std::thread::Builder::new()
-            .name("pakar-firmware-feed".into())
+            .name("board-firmware-feed".into())
             .spawn(move || {
                 let result = listen(&cfg, &secret, &b, &boot_id, &identity, &cancel, |e| {
                     tx.try_send(e).map_err(|_| {
@@ -224,7 +224,7 @@ pub fn now_ms() -> u64 {
 }
 
 // Socket.IO v4 clients use Engine.IO EIO=4 and Socket.IO protocol5. These are
-// standards-required wire markers, never a versioned Pakar API.
+// standards-required wire markers, never a versioned Board API.
 pub struct Wire {
     settings: Settings,
     open: bool,
@@ -479,7 +479,7 @@ fn listen(
     Ok(())
 }
 
-impl crate::PakarControllerApp {
+impl crate::BoardControllerApp {
     pub fn source_operation(
         &self,
         source: crate::firmware_source::Source,

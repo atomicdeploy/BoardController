@@ -70,7 +70,9 @@ if($DismissSwipeLock -and $taskLock.Showing) {
 }
 if(($Launch -or $Screenshot) -and $taskLock.Showing){throw 'Unlock the device or explicitly request -DismissSwipeLock for an unsecured swipe lock.'}
 if($Launch) {
-    $taskLaunch=Invoke-DeviceAdb 'shell am start -W -n ir.digitalogic.pakar.pakarcontroller/.MainActivity'
+    $package = if ($env:BOARD_ANDROID_PACKAGE) { $env:BOARD_ANDROID_PACKAGE } else { 'ir.digitalogic.boardcontroller' }
+    if ($package -cnotmatch '^ir\.digitalogic\.[a-z]+(\.[a-z]+)?$') { throw 'Invalid package identifier' }
+    $taskLaunch=Invoke-DeviceAdb "shell am start -W -n $package/ir.digitalogic.boardcontroller.MainActivity"
     if($taskLaunch -notmatch '(?m)^Status:\s*ok\s*$'){throw "App launch did not report success: $taskLaunch"}
 }
 if($Screenshot) {

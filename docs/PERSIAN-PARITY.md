@@ -1,8 +1,8 @@
 # Persian support: actual donor code and acceptance boundaries
 
-Tracking: [settings #4](https://github.com/atomicdeploy/PakarController/issues/4),
-[exhaustive donor ledger #3](https://github.com/atomicdeploy/PakarController/issues/3),
-[storage #9](https://github.com/atomicdeploy/PakarController/issues/9).
+Tracking: [settings #4](https://github.com/atomicdeploy/BoardController/issues/4),
+[exhaustive donor ledger #3](https://github.com/atomicdeploy/BoardController/issues/3),
+[storage #9](https://github.com/atomicdeploy/BoardController/issues/9).
 
 ## Current CI acceptance boundary
 
@@ -47,7 +47,7 @@ Initial installation is owned once by `config::apply` before the first frame.
 
 ## Exact source-to-target mapping
 
-| Actual Pealayer source | Pakar implementation |
+| Actual Pealayer source | Board implementation |
 |---|---|
 | `src/ui/i18n.rs` (complete read) | `desktop/src/ui/i18n.rs`: actual font definitions, platform face fallback, bundled Vazirmatn, dictionary, logical Unicode, script detection, field alignment and directional layout. Added Monospace coverage and preference-refresh registry preservation. |
 | `src/config.rs` (named functions only; NOT certified as complete) | `desktop/src/config.rs`: adapted `parse_language_tag`, language resolution and direction overrides; existing Windows binding resolves the user locale. `System`, English/Persian and Auto/LTR/RTL persist compatibly. |
@@ -89,7 +89,7 @@ The actual embedded Web UI was rendered against the read-only, explicitly
 simulated fixture. Persian settings show joined text, translated hints and
 navigation. Browser inspection reports `lang=fa`, `dir=rtl`, Vazirmatn loaded,
 and no horizontal overflow. The inspected screenshot is retained in local
-`outputs/PakarController/localization/persian-settings-refined.jpg`.
+`outputs/BoardController/localization/persian-settings-refined.jpg`.
 
 The ESP busy-wire build passed: RAM 56620/80192, IRAM 63055/65536 and IROM
 844784/1048576 bytes. Candidate SHA-256:

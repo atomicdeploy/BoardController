@@ -18,7 +18,7 @@ Json object(dynamic value) => value is Map
 /// One self-package transfer, shared by UI and protected HTTP/WS/TCP/Intent RPC.
 /// Installed APK export is read-only; receiving/installing never auto-retries.
 class AppUpdates extends ChangeNotifier {
-  static const channel = MethodChannel('ir.digitalogic.pakar/app-updates');
+  static const channel = MethodChannel('ir.digitalogic.board/app-updates');
   static const maximum = 128 * 1024 * 1024, chunkSize = 16384;
   static const methods = {
     'app.package.info',
@@ -329,7 +329,7 @@ class AppUpdates extends ChangeNotifier {
       _emit();
       final health = await boundedPeerGet(client, origin.resolve('/healthz'));
       if (health['status'] != 'ok' ||
-          health['service'] != 'pakarcontroller-mobile') {
+          health['service'] != 'boardcontroller-mobile') {
         throw const FormatException('Peer is not a controller app');
       }
       validatePeerApp(health['version']);
@@ -446,7 +446,7 @@ class AppUpdates extends ChangeNotifier {
       _emit();
       final health = await boundedPeerGet(client, origin.resolve('/healthz'));
       if (health['status'] != 'ok' ||
-          health['service'] != 'pakarcontroller-mobile') {
+          health['service'] != 'boardcontroller-mobile') {
         throw const FormatException('Peer is not a controller app');
       }
       validatePeerApp(health['version']);

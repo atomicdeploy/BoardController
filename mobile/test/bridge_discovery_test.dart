@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:crypto/crypto.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/bridge.dart';
-import 'package:pakarcontroller/device_registry.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/firmware.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_identity.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/bridge.dart';
+import 'package:boardcontroller/device_registry.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/firmware.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_identity.dart';
 
 import 'peer_fixture.dart';
 
@@ -37,7 +37,7 @@ void main() {
   test('Same-host board/boot replacement retires firmware owners synchronously and never downgrades identity', () async {
     var value = bridgePeer();
     var retired = 0, writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         if (r.method == 'POST') writes++;
         return http.Response(jsonEncode(value.json), 200);
@@ -73,7 +73,7 @@ void main() {
       ..[0] = 0xe9
       ..[1] = 1;
     for (final digest in [md5.convert(bytes).toString(), '0' * 32, null]) {
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient(
           (r) async => r.url.path == '/api/status'
               ? http.Response(jsonEncode(bridgePeer().json), 200)
@@ -146,7 +146,7 @@ void main() {
       12,
       0,
       15,
-      ...utf8.encode('PakarController'),
+      ...utf8.encode('BoardController'),
       0,
       1,
       0,
@@ -201,12 +201,12 @@ void main() {
   test('Actual loopback bridge requires bearer and forwards once with board/boot fences', () async {
     DeviceStatus? observed = bridgePeer();
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         if (r.method == 'POST') {
           writes++;
-          expect(r.headers['X-Pakar-Board'], 'board-one');
-          expect(r.headers['X-Pakar-Boot'], 'boot-one');
+          expect(r.headers['X-Board-Board'], 'board-one');
+          expect(r.headers['X-Board-Boot'], 'boot-one');
           expect(r.followRedirects, false);
           expect(r.url.hasQuery, false);
           expect(r.bodyFields['value'], '90');
@@ -240,7 +240,7 @@ void main() {
       for (final version in [null, '0.2.7']) {
         final r = await client.getUrl(Uri.parse('$base/api/status'));
         r.headers.set('Authorization', 'Bearer ${bridge.token}');
-        if (version != null) r.headers.set('X-Pakar-Version', version);
+        if (version != null) r.headers.set('X-Board-Version', version);
         final response = await r.close();
         expect(response.statusCode, 426);
         await response.drain<void>();

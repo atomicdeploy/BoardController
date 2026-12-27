@@ -5,9 +5,9 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/app_updates.dart';
-import 'package:pakarcontroller/app_updates_peer.dart';
-import 'package:pakarcontroller/peer_identity.dart';
+import 'package:boardcontroller/app_updates.dart';
+import 'package:boardcontroller/app_updates_peer.dart';
+import 'package:boardcontroller/peer_identity.dart';
 
 // Same real loopback + MethodChannel binding as app_updates_test.dart.
 class _PeerPolicyTransportBinding extends AutomatedTestWidgetsFlutterBinding {
@@ -27,7 +27,7 @@ void main() {
         final bytes = Uint8List.fromList([1, 2, 3, 4]);
         if (call.method == 'read') return {'offset': 0, 'bytes': bytes};
         return {
-          'package': 'ir.digitalogic.pakar.pakarcontroller',
+          'package': 'ir.digitalogic.boardcontroller',
           'version_code': 15,
           'version_name': '0.2.8',
           'bytes': 4,
@@ -47,7 +47,7 @@ void main() {
   test('One installation identity reuses existing app discovery ID; sessions stay distinct', () async {
     final existing = '7' * 32;
     SharedPreferences.setMockInitialValues({
-      'pakar.app_updates': jsonEncode({'instance_id': existing}),
+      'board.app_updates': jsonEncode({'instance_id': existing}),
     });
     final first = PeerIdentity(), second = PeerIdentity();
     await first.initialize();
@@ -55,7 +55,7 @@ void main() {
     expect(first.installationId, existing);
     expect(second.installationId, existing);
     expect(first.sessionId, isNot(second.sessionId));
-    expect(first.headers['X-Pakar-Client-Id'], existing);
+    expect(first.headers['X-Board-Client-Id'], existing);
     expect(first.report()['id'], existing);
   });
 
@@ -69,7 +69,7 @@ void main() {
       final request = await client.getUrl(origin.resolve('/api/peer/info'));
       final response = await request.close();
       expect(response.headers.value('server'), PeerIdentity.current.userAgent);
-      expect(response.headers.value('x-pakar-version'), '0.2.8');
+      expect(response.headers.value('x-board-version'), '0.2.8');
       final info = jsonDecode(await utf8.decoder.bind(response).join()) as Map;
       expect(info['version'], '0.2.8');
       expect(info['compatibility']['enforced'], true);
@@ -80,7 +80,7 @@ void main() {
       // are the existing bounded self-package methods, not control adapters.
       for (final method in ['app.package.info', 'app.package.read']) {
         final read = await client.postUrl(origin.resolve('/api/rpc'));
-        read.headers.set('X-Pakar-Version', '0.2.7');
+        read.headers.set('X-Board-Version', '0.2.7');
         read.headers.contentType = ContentType.json;
         read.write(
           jsonEncode({
@@ -104,7 +104,7 @@ void main() {
       }
       final before = calls.length;
       final rejected = await client.postUrl(origin.resolve('/api/rpc'));
-      rejected.headers.set('X-Pakar-Version', '0.2.7');
+      rejected.headers.set('X-Board-Version', '0.2.7');
       rejected.headers.contentType = ContentType.json;
       rejected.write(
         jsonEncode({

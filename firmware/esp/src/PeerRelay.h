@@ -95,7 +95,7 @@ class PeerRelay {
     const size_t minimumBlock=worker_?4096:12288;
     if(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)+response_.length()<70000||
        heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)<minimumBlock)return error("peer_relay_low_memory");
-    if(!worker_&&xTaskCreate(worker,"pakar-peer",10240,this,1,&worker_)!=pdPASS)return error("worker_unavailable");
+    if(!worker_&&xTaskCreate(worker,"board-peer",10240,this,1,&worker_)!=pdPASS)return error("worker_unavailable");
     slot->id=id;memcpy(slot->digest,digest,sizeof(digest));slot->at=millis();
     id_=id;host_=host;board_=board;boot_=boot;path_=path;packet_=packet;self_=self;hint_=hint;
     // Arduino String's empty-string assignment retains its large allocation.
@@ -165,11 +165,11 @@ class PeerRelay {
     if(!http.begin(client,url))return String();
     // SDK HTTPClient ignores addHeader(Host/User-Agent). Retain its logical
     // URL host and override ONLY the dial, then use its dedicated UA setter.
-    http.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion+" (peer-relay)");
-    http.addHeader("X-Pakar-Version",BoardCore::BuildInfo::kVersion);
-    http.addHeader("X-Pakar-Board",board_);if(boot_.length())http.addHeader("X-Pakar-Boot",boot_);
-    http.addHeader("X-Pakar-Via",self_); // Metadata only, never downstream authority.
-    const char *headers[]={"X-Pakar-Board","X-Pakar-Boot"};http.collectHeaders(headers,2);
+    http.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion+" (peer-relay)");
+    http.addHeader("X-Board-Version",BoardCore::BuildInfo::kVersion);
+    http.addHeader("X-Board-Board",board_);if(boot_.length())http.addHeader("X-Board-Boot",boot_);
+    http.addHeader("X-Board-Via",self_); // Metadata only, never downstream authority.
+    const char *headers[]={"X-Board-Board","X-Board-Boot"};http.collectHeaders(headers,2);
     if(post) {
       String form;if(!form.reserve(7+packet_.length()*3)){http.end();return String();}
       form="packet=";const char hex[]="0123456789ABCDEF";
@@ -178,7 +178,7 @@ class PeerRelay {
       {std::lock_guard<std::mutex> lock(mutex_);commandDispatched_=true;}
       code=http.POST(form);
     }else code=http.GET();
-    fenced=http.header("X-Pakar-Board")==board_&&(boot_.length()?http.header("X-Pakar-Boot")==boot_:BoardCore::PeerRoutePolicy::hexId(http.header("X-Pakar-Boot").c_str()));
+    fenced=http.header("X-Board-Board")==board_&&(boot_.length()?http.header("X-Board-Boot")==boot_:BoardCore::PeerRoutePolicy::hexId(http.header("X-Board-Boot").c_str()));
     const int size=http.getSize();
     if(code==200&&fenced&&size>0&&size<=24576) {
       if(!result.reserve(size)){http.end();return String();}auto *stream=http.getStreamPtr();uint8_t block[512];
@@ -240,7 +240,7 @@ class PeerRelay {
       if(errorText.isEmpty()){
         const bool parsed=!deserializeJson(reply,body,DeserializationOption::Filter(filter))&&reply.is<JsonObject>();
         if(!fenced||!parsed)errorText=code==401||code==403?"peer_authentication_required":"peer_response_unavailable";
-        else if(identityRead&&(reply["application"]!="PakarController"||reply["board_id"]!=board_||
+        else if(identityRead&&(reply["application"]!="BoardController"||reply["board_id"]!=board_||
             !BoardCore::PeerRoutePolicy::hexId(reply["boot_id"]|"")||(boot_.length()&&reply["boot_id"]!=boot_)||
             (path_!="/api/peer/info"&&BoardCore::PeerCompatibility::enforced&&!BoardCore::PeerCompatibility::boardAllowed(reply["version"]|""))))errorText="peer_identity_not_verified";
         else if(!identityRead){verified=true;remember(ip,boot_);}

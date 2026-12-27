@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/minigame.dart';
-import 'package:pakarcontroller/minigame_panel.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/output_panel.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/minigame.dart';
+import 'package:boardcontroller/minigame_panel.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/output_panel.dart';
 
 import 'output_panel_test.dart' show keyObservation;
 

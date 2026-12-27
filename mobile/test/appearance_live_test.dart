@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/state_appearance_page.dart';
-import 'package:pakarcontroller/color_picker.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/state_appearance_page.dart';
+import 'package:boardcontroller/color_picker.dart';
 import 'peer_fixture.dart';
 
 DeviceStatus appearance({int motion = 0, String boot = 'boot'}) =>

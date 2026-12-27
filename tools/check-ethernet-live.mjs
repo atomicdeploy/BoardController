@@ -73,8 +73,8 @@ export async function checkEthernet({origin,run=false,manifest,manifestSha,image
   const url=deviceOrigin(origin);
   if(!run)throw Error('Explicit --run required. Optional --manifest starts ESP-only staging, never apply');
   if(!Number.isInteger(timeoutSeconds)||timeoutSeconds<5||timeoutSeconds>600)throw Error('Timeout must be5..600 seconds');
-  const user=environment.PAKAR_ETH_USERNAME,password=environment.PAKAR_ETH_PASSWORD;
-  if((user===undefined)!==(password===undefined))throw Error('Set both PAKAR_ETH_USERNAME/PASSWORD, or neither');
+  const user=environment.BOARD_ETH_USERNAME,password=environment.BOARD_ETH_PASSWORD;
+  if((user===undefined)!==(password===undefined))throw Error('Set both BOARD_ETH_USERNAME/PASSWORD, or neither');
   const headers=user===undefined?{}:{Authorization:'Basic '+Buffer.from(user+':'+password).toString('base64')};
   if(manifest){const source=new URL(manifest);
     if(source.protocol!=='https:'||source.username||source.password||source.hash||/[\s\\]/.test(manifest)||
@@ -85,7 +85,7 @@ export async function checkEthernet({origin,run=false,manifest,manifestSha,image
   let peer=null;
   const read=async(path,options={})=>{
     const response=await request(url,path,{...options,expectedAddress:peer?.address,
-      headers:{...headers,...(peer?{'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot}:{}),...options.headers}});
+      headers:{...headers,...(peer?{'X-Board-Board':peer.board,'X-Board-Boot':peer.boot}:{}),...options.headers}});
     if(response.status<200||response.status>=300)throw Error('Device rejected '+path.split('?')[0]+' (HTTP '+response.status+'); no retry');
     return response;
   };
@@ -111,7 +111,7 @@ export async function checkEthernet({origin,run=false,manifest,manifestSha,image
     if(previous.busy||!['idle','complete','cancelled'].includes(previous.phase))throw Error('Existing firmware job needs inspection; not overwritten');
     // One mutation only. Preserve any unknown result, never auto-apply/cancel.
     const stage=(await json('/api/firmware/fetch',{form:{url:manifest,sha256:manifestSha,targets:'1',apply:'false',
-      ...(environment.PAKAR_ETH_FIRMWARE_BEARER?{bearer:environment.PAKAR_ETH_FIRMWARE_BEARER}:{})}})).value;
+      ...(environment.BOARD_ETH_FIRMWARE_BEARER?{bearer:environment.BOARD_ETH_FIRMWARE_BEARER}:{})}})).value;
     if(!Number.isSafeInteger(stage.job_id)||stage.job_id<1||stage.boot_id!==peer.boot)throw Error('Unknown staging outcome; inspect original job');
     const deadline=Date.now()+timeoutSeconds*1000;
     for(;;){

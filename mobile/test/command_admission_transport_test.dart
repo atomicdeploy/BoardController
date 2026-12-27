@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'peer_fixture.dart';
 
@@ -35,7 +35,7 @@ void main() {
     'Late WS receipt settles same-ID HTTP recovery without a second intent',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
       final sockets = <WebSocket>[];
       final intents = <String>{};
       final deliveries = <String>[];
@@ -122,7 +122,7 @@ void main() {
     'Fresh same-boot WS admission overtakes a stalled background HTTP read',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
       final sockets = <WebSocket>[];
       final stalled = Completer<void>();
       var reads = 0, commits = 0;
@@ -196,7 +196,7 @@ void main() {
 
   test('HTTP command headers share the four-second receipt deadline and socket abort', () async {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final sockets = <Socket>{};
     final closed = Completer<void>();
     var commands = 0;

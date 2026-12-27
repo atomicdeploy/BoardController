@@ -1,7 +1,7 @@
 //! Adapted from Pealayer's PreferencesDraft and rail/body/footer editor.
 use super::dropdown::DropdownUiExt;
 use crate::{
-    PakarControllerApp,
+    BoardControllerApp,
     config::{AppConfig, AppDirection, AppLanguage, AppTheme, ColorPalette, UiControlDensity},
     ui::{dialog, icons},
 };
@@ -131,7 +131,7 @@ fn app_management(
     let mut action = None;
     dialog::section(ui, icons::ARROW_CLOCKWISE, "App updates", |ui| {
         ui.weak(format!(
-            "PakarController {} · build {} · Windows x64",
+            "BoardController {} · build {} · Windows x64",
             env!("CARGO_PKG_VERSION"),
             client_management::build()
         ));
@@ -588,7 +588,7 @@ fn editor_contents(draft: &mut PreferencesDraft, ui: &mut egui::Ui, board: &Boar
                     ui.label(format!("{} saved workspaces",draft.config.workspace_profiles.len()));
                     ui.label(crate::ui::i18n::text("Drag panel tabs to rearrange or detach them. Workspace profiles save the current layout."));
                     if ui.button(format!("{}  Export preferences…",icons::FLOPPY_DISK)).clicked(){
-                        if let Some(path)=rfd::FileDialog::new().set_file_name("PakarController-preferences.json").add_filter("JSON",&["json"]).save_file(){match serde_json::to_vec_pretty(&draft.config).map_err(|e|e.to_string()).and_then(|v|std::fs::write(path,v).map_err(|e|e.to_string())){Ok(())=>draft.status="Exported preferences".into(),Err(e)=>draft.status=e}}
+                        if let Some(path)=rfd::FileDialog::new().set_file_name("BoardController-preferences.json").add_filter("JSON",&["json"]).save_file(){match serde_json::to_vec_pretty(&draft.config).map_err(|e|e.to_string()).and_then(|v|std::fs::write(path,v).map_err(|e|e.to_string())){Ok(())=>draft.status="Exported preferences".into(),Err(e)=>draft.status=e}}
                     }
                     if ui.button(format!("{}  Import preferences…",icons::FOLDER_OPEN)).clicked(){
                         if let Some(path)=rfd::FileDialog::new().add_filter("JSON",&["json"]).pick_file(){match std::fs::read(path).map_err(|e|e.to_string()).and_then(|v|serde_json::from_slice::<AppConfig>(&v).map_err(|e|e.to_string())){Ok(v)=>draft.config=v,Err(e)=>draft.status=e}}
@@ -618,7 +618,7 @@ fn editor_contents(draft: &mut PreferencesDraft, ui: &mut egui::Ui, board: &Boar
     }
     outcome
 }
-pub fn draw(app: &mut PakarControllerApp, ctx: &egui::Context) {
+pub fn draw(app: &mut BoardControllerApp, ctx: &egui::Context) {
     let Some(mut draft) = app.preferences.take() else {
         return;
     };
@@ -670,10 +670,10 @@ pub fn draw(app: &mut PakarControllerApp, ctx: &egui::Context) {
     let mut outcome = Outcome::default();
     if native {
         ctx.show_viewport_immediate(
-            egui::ViewportId::from_hash_of("pakar-preferences"),
+            egui::ViewportId::from_hash_of("board-preferences"),
             egui::ViewportBuilder::default()
                 .with_title(format!(
-                    "{} — PakarController",
+                    "{} — BoardController",
                     super::i18n::text("Preferences")
                 ))
                 .with_inner_size([780.0, 590.0])
@@ -708,7 +708,7 @@ pub fn draw(app: &mut PakarControllerApp, ctx: &egui::Context) {
             icons::GEAR,
             super::i18n::text("Preferences")
         ))
-        .id(egui::Id::new("pakar-preferences"))
+        .id(egui::Id::new("board-preferences"))
         .open(&mut open)
         .default_rect(g.default_rect)
         .min_size(g.min_size)

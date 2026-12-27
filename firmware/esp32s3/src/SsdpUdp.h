@@ -5,7 +5,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Adapter for the actual PU850 SSDP/MNDP engines. ESP32 NetworkUDP cannot select a
 // multicast interface per packet; a socket with explicit membership and IF/TTL
 // preserves the donor's STA/AP lifecycle and response-address correctness.
@@ -94,4 +94,4 @@ class SsdpUdp {
   IPAddress remote_, destination_;
   uint16_t remotePort_ = 0, destinationPort_ = 0;
 };
-} // namespace PakarS3
+} // namespace BoardS3

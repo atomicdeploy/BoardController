@@ -10,15 +10,15 @@
 #include "../../esp32s3/src/BoardPins.h"
 // Must be explicitly enabled only after voltage-safe ISP wiring and reset
 // driver polarity have been confirmed. UART operation never needs this gate.
-#ifndef PAKAR_S3_ISP_ELECTRICAL_VERIFIED
-#define PAKAR_S3_ISP_ELECTRICAL_VERIFIED 0
+#ifndef BOARD_S3_ISP_ELECTRICAL_VERIFIED
+#define BOARD_S3_ISP_ELECTRICAL_VERIFIED 0
 #endif
-#ifndef PAKAR_S3_ISP_RESET_ASSERT_LEVEL
-#define PAKAR_S3_ISP_RESET_ASSERT_LEVEL LOW
+#ifndef BOARD_S3_ISP_RESET_ASSERT_LEVEL
+#define BOARD_S3_ISP_RESET_ASSERT_LEVEL LOW
 #endif
-static_assert(PAKAR_S3_ISP_ELECTRICAL_VERIFIED == 0 || PAKAR_S3_ISP_ELECTRICAL_VERIFIED == 1,
+static_assert(BOARD_S3_ISP_ELECTRICAL_VERIFIED == 0 || BOARD_S3_ISP_ELECTRICAL_VERIFIED == 1,
               "ISP electrical gate must be 0 or 1");
-static_assert(PAKAR_S3_ISP_RESET_ASSERT_LEVEL == LOW || PAKAR_S3_ISP_RESET_ASSERT_LEVEL == HIGH,
+static_assert(BOARD_S3_ISP_RESET_ASSERT_LEVEL == LOW || BOARD_S3_ISP_RESET_ASSERT_LEVEL == HIGH,
               "ISP reset driver assertion level must be LOW or HIGH");
 #endif
 

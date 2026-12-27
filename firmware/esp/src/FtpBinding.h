@@ -1,9 +1,10 @@
 #pragma once
-#if PAKAR_FTP_ENABLED
+#include <StorageIdentity.h>
+#if BOARD_FTP_ENABLED
 #include "FileTransferBinding.h"
 namespace DeviceFtp {
 ManagedTransferFiles files(transferFileRequest);
-using Session=PakarS3::FtpSession<ManagedTransferFiles>;
+using Session=BoardS3::FtpSession<ManagedTransferFiles>;
 Session session(files);
 Session::Action direction=Session::None;
 WiFiServer listener,passive;
@@ -17,20 +18,20 @@ uint32_t checksum(const Settings& s){uint32_t h=2166136261U;auto* p=reinterpret_
 void stopTransfer(){files.cancel();data.stop();passive.stop();passiveOpen=transferring=false;direction=Session::None;dataSize=dataAt=0;}
 void stop(){stopTransfer();control.stop();listener.stop();listening=false;closing=false;session.authenticated=false;lineSize=outSize=outAt=0;}
 void reply(const char* text){const size_t n=strlen(text);if(n>sizeof(out)-outSize){closing=true;return;}memcpy(out+outSize,text,n);outSize+=n;}
-void begin(){Preferences p;if(!p.begin("pakar-ftp",false))return;
+void begin(){Preferences p;if(!p.begin(BOARD_NVS("ftp"),false))return;
   if(!p.isKey("settings")){ready=true;p.end();return;}
   Settings s;const bool ok=p.getBytesLength("settings")==sizeof(s)&&p.getBytes("settings",&s,sizeof(s))==sizeof(s)&&s.magic==settings.magic&&s.enabled<=1&&s.port&&s.passivePort>=49152&&s.port!=s.passivePort&&s.check==checksum(s);
   p.end();if(ok){settings=s;ready=true;}
 }
 bool configure(bool enabled,uint16_t port,uint16_t passivePort){
   if(!ready||!port||port==80||port==443||port==23||port==22||port==shellSettings.port()||passivePort<49152||port==passivePort)return false;
-#if PAKAR_SSH_ENABLED
+#if BOARD_SSH_ENABLED
   if(port==deviceSsh.port()||passivePort==deviceSsh.port())return false;
 #endif
   if(passivePort==shellSettings.port())return false;
   Settings s=settings;s.enabled=enabled;s.port=port;s.passivePort=passivePort;s.check=checksum(s);
   if(!memcmp(&s,&settings,sizeof(s)))return true;
-  Preferences p;if(!p.begin("pakar-ftp",false))return false;Settings verify;
+  Preferences p;if(!p.begin(BOARD_NVS("ftp"),false))return false;Settings verify;
   const bool ok=p.putBytes("settings",&s,sizeof(s))==sizeof(s)&&p.getBytes("settings",&verify,sizeof(verify))==sizeof(verify)&&!memcmp(&s,&verify,sizeof(s));p.end();
   if(ok){stop();settings=s;}return ok;
 }
@@ -68,7 +69,7 @@ void service(){
   if(!allowed||security!=accessConfig.securityRevision()){stop();security=accessConfig.securityRevision();if(!allowed)return;}
   if(!listening){listener.begin(settings.port);listening=bool(listener);if(!listening)return;}
   if(control.fd()<0){
-    WiFiClient next=listener.accept();if(next){control=next;control.setNoDelay(true);session.authenticated=false;closing=false;failures=0;lineSize=outSize=outAt=0;lastActivity=now;reply("220 PakarController public file service\r\n");}return;
+    WiFiClient next=listener.accept();if(next){control=next;control.setNoDelay(true);session.authenticated=false;closing=false;failures=0;lineSize=outSize=outAt=0;lastActivity=now;reply("220 BoardController public file service\r\n");}return;
   }
   if(uint32_t(now-lastActivity)>60000U){stop();return;}
   if(outSize){if(!flush(control,out,outSize,outAt)){stop();return;}if(outAt==outSize)outSize=outAt=0;return;}
@@ -112,9 +113,9 @@ void api(){
     if(!authenticate())return;if(!maintenanceApiIdle()){server.send(409,"text/plain","Maintenance active");return;}
     bool enabled=settings.enabled;uint32_t port=settings.port,passivePort=settings.passivePort;
     if(server.hasArg("enabled")){const String value=server.arg("enabled");if(value!="true"&&value!="false"){server.send(400,"text/plain","Use true or false");return;}enabled=value=="true";}
-    if((server.hasArg("port")&&(!PakarShell::unsignedNumber(server.arg("port").c_str(),65535,port)||!port))||(server.hasArg("passive_port")&&(!PakarShell::unsignedNumber(server.arg("passive_port").c_str(),65535,passivePort)||!passivePort))){server.send(400,"text/plain","Invalid port");return;}
+    if((server.hasArg("port")&&(!BoardShell::unsignedNumber(server.arg("port").c_str(),65535,port)||!port))||(server.hasArg("passive_port")&&(!BoardShell::unsignedNumber(server.arg("passive_port").c_str(),65535,passivePort)||!passivePort))){server.send(400,"text/plain","Invalid port");return;}
     if(!configure(enabled,port,passivePort)){server.send(409,"text/plain","Invalid/conflicting ports or durable save failed");return;}
-    PakarConfiguration::changes().saved(PakarConfiguration::Shell);server.send(200,"application/json",status());
+    BoardConfiguration::changes().saved(BoardConfiguration::Shell);server.send(200,"application/json",status());
   });
 }
 }

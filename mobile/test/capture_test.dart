@@ -5,16 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/device_settings_page.dart';
-import 'package:pakarcontroller/firmware_page.dart';
-import 'package:pakarcontroller/bridge_page.dart';
-import 'package:pakarcontroller/mirroring.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/devices_page.dart';
-import 'package:pakarcontroller/app_updates_page.dart';
-import 'package:pakarcontroller/firmware_automation_page.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/device_settings_page.dart';
+import 'package:boardcontroller/firmware_page.dart';
+import 'package:boardcontroller/bridge_page.dart';
+import 'package:boardcontroller/mirroring.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/devices_page.dart';
+import 'package:boardcontroller/app_updates_page.dart';
+import 'package:boardcontroller/firmware_automation_page.dart';
 
 import 'update_pages_test.dart' show updatePageFixture, automationPageFixture;
 
@@ -27,8 +27,8 @@ import 'device_settings_page_test.dart' show SettingsApi;
 import 'firmware_page_test.dart' show FirmwareApi;
 
 void main() {
-  final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
-  final view = Platform.environment['PAKAR_MOBILE_CAPTURE_VIEW'] ?? 'Table';
+  final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
+  final view = Platform.environment['BOARD_MOBILE_CAPTURE_VIEW'] ?? 'Table';
   testWidgets(
     'Explicit simulated renderer capture, no production IPC or device writes',
     (tester) async {
@@ -110,7 +110,7 @@ void main() {
             theme: studioTheme(),
             home: Scaffold(
               appBar: AppBar(
-                title: const Text('PakarController · Simulated fixture'),
+                title: const Text('BoardController · Simulated fixture'),
               ),
               body: appUpdates
                   ? AppUpdatesPage(coordinator: updatesModel)

@@ -13,7 +13,7 @@ class BoardSoundPreferences extends StatefulWidget {
     required this.api,
     this.active = true,
   });
-  final PakarApi api;
+  final BoardApi api;
   final bool active;
   @override
   State<BoardSoundPreferences> createState() => _BoardSoundPreferencesState();
@@ -127,7 +127,7 @@ class _BoardSoundPreferencesState extends State<BoardSoundPreferences> {
     final verified = fresh && value != null && widget.api.freshStatus != null;
     return WorkspaceSection(
       title: 'Board sound',
-      icon: PakarIcons.musicNote,
+      icon: BoardIcons.musicNote,
       children: [
         SizedBox(
           height: 80,
@@ -202,7 +202,7 @@ class _BoardSoundPreferencesState extends State<BoardSoundPreferences> {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: busy ? null : () => unawaited(load()),
-            icon: const Icon(PakarIcons.arrowClockwise),
+            icon: const Icon(BoardIcons.arrowClockwise),
             label: const Text('Refresh'),
           ),
         ),

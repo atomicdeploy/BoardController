@@ -7,12 +7,12 @@ $taskSelected=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordin
 $taskRequested=@($Only.Split(',') | ForEach-Object {$_.Trim()} | Where-Object {$_})
 if(-not $taskRequested.Count -or @($taskRequested | Where-Object {$_ -notin @('All','Firmware','Desktop','Mobile')}).Count){throw 'Only must be a comma-separated subset of All,Firmware,Desktop,Mobile'}
 foreach($taskName in $taskRequested){if($taskName -eq 'All'){foreach($taskItem in @('Firmware','Desktop','Mobile')){[void]$taskSelected.Add($taskItem)}}else{[void]$taskSelected.Add($taskName)}}
-Assert-PakarExecutable -Name 'node' -InstallHint 'Use the existing Node.js20.19+ runtime.'
+Assert-BoardExecutable -Name 'node' -InstallHint 'Use the existing Node.js20.19+ runtime.'
 $taskRoot=Split-Path -Parent $PSScriptRoot
 $taskStarted=[Diagnostics.Stopwatch]::StartNew()
 foreach($taskName in @('Firmware','Desktop','Mobile')){
     if(-not $taskSelected.Contains($taskName)){continue}
-    Write-PakarStep "$taskName · $(if($Run){'execute'}else{'plan only'})"
+    Write-BoardStep "$taskName · $(if($Run){'execute'}else{'plan only'})"
     $taskArguments=switch($taskName){
         Firmware {@{Target='esp32s3'}}
         Desktop {@{Mode=$(if($Release){'Release'}else{'Check'})}}

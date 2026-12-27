@@ -6,7 +6,7 @@
 NetworkConfigStore networkConfig;
 static void unchanged(){assert(!NetworkPath::service());}
 static void discoveryPolicy(){
-  using namespace PakarS3;
+  using namespace BoardS3;
   DiscoveryInterfaces empty;assert(!empty.forRemote(0));
   DiscoveryInterface e;e.address=0x0a000005;e.mask=0xff000000;e.kind="ethernet";
   assert(empty.add(e));assert(!empty.add(e));
@@ -23,7 +23,7 @@ int main(){
   assert(!ready());unchanged();
   WiFi.mode=WIFI_AP;WiFi.ap=IPAddress(192,168,4,1);
   assert(!ready());unchanged(); // An AP is never an uplink.
-  auto interfaces=PakarS3::activeDiscoveryInterfaces();
+  auto interfaces=BoardS3::activeDiscoveryInterfaces();
   assert(interfaces.count==1 && strcmp(interfaces.entries[0].kind,"access-point")==0);
   assert(interfaces.entries[0].mac[5]==2);
   WiFi.connection=WL_CONNECTED;WiFi.mode=WIFI_AP_STA;
@@ -42,10 +42,10 @@ int main(){
   WiFi.STA.defaultResult=false;WiFi.address=IPAddress(192,168,10,22);
   assert(service() && !ready());assert(!service() && !ready());
   WiFi.STA.defaultResult=true;assert(service() && ready());unchanged();
-  interfaces=PakarS3::activeDiscoveryInterfaces();
+  interfaces=BoardS3::activeDiscoveryInterfaces();
   assert(interfaces.count==2 && strcmp(interfaces.entries[0].kind,"station")==0);
-  assert(interfaces.forRemote(PakarS3::discoveryAddress(IPAddress(192,168,4,7)))->mac[5]==2);
-#if PAKAR_S3_ETHERNET_ENABLED
+  assert(interfaces.forRemote(BoardS3::discoveryAddress(IPAddress(192,168,4,7)))->mac[5]==2);
+#if BOARD_S3_ETHERNET_ENABLED
   begin("ledboard");assert(ETH.begins==1 && ETH.configs==1 && ETH.defaults==0);
   unchanged(); // Configured W5500 without link/IP cannot displace Wi-Fi.
   ETH.start=ETH.carrier=ETH.up=ETH.ipKnown=true;ETH.address=IPAddress(10,20,30,40);
@@ -58,10 +58,10 @@ int main(){
   assert(state().resolver==ETH.dns[0] && state().routeChanges==ethernetRoutes);
   assert(state().resolverChanges==ethernetDns+1);
   assert(ETH.defaults==3);
-  interfaces=PakarS3::activeDiscoveryInterfaces();
+  interfaces=BoardS3::activeDiscoveryInterfaces();
   assert(interfaces.count==3 && strcmp(interfaces.entries[0].kind,"ethernet")==0);
   assert(interfaces.entries[0].mac[5]==3);
-  assert(interfaces.forRemote(PakarS3::discoveryAddress(IPAddress(10,20,30,7)))->mac[5]==3);
+  assert(interfaces.forRemote(BoardS3::discoveryAddress(IPAddress(10,20,30,7)))->mac[5]==3);
   ETH.defaultResult=false;ETH.address=IPAddress(10,20,30,42);
   assert(service() && ready() && strcmp(interfaceName(),"wifi")==0);
   const auto fallbackRoutes=state().routeChanges,fallbackDns=state().resolverChanges;
@@ -77,7 +77,7 @@ int main(){
   serviceDns(10001,true);assert(ETH.dnsWrites==1);
   ETH.carrier=false;
   assert(service() && strcmp(interfaceName(),"wifi")==0);unchanged();
-  interfaces=PakarS3::activeDiscoveryInterfaces();assert(interfaces.count==2);
+  interfaces=BoardS3::activeDiscoveryInterfaces();assert(interfaces.count==2);
   WiFi.connection=0;assert(service() && !ready());unchanged();
   assert(ETH.begins==1 && ETH.configs==1 && ETH.ends==0);
   assert(ethernet().end());

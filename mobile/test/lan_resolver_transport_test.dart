@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/lan_resolver.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/lan_resolver.dart';
 
 // Reuse mirroring_transport_test.dart's separate pure-transport isolate. A
 // testWidgets registration initializes TestWidgetsFlutterBinding and replaces
@@ -53,7 +53,7 @@ void main() {
       },
     );
     final logical = 'https://localhost:${server.port}';
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: logical,
       password: 'fixture-secret',
       resolver: resolver,
@@ -138,7 +138,7 @@ void main() {
         return [InternetAddress.loopbackIPv4];
       },
     );
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'https://localhost:${server.port}',
       resolver: resolver,
     );
@@ -169,7 +169,7 @@ void main() {
         ('https://ledboard.local', 'wss', 443),
         ('http://ledboard.local:18081', 'ws', 18081),
       ]) {
-        final api = PakarApi(baseUrl: entry.$1);
+        final api = BoardApi(baseUrl: entry.$1);
         expect(api.webSocketUri.scheme, entry.$2);
         expect(api.webSocketUri.port, entry.$3);
         expect(api.webSocketUri.hasPort, true);
@@ -204,7 +204,7 @@ void main() {
           ),
         );
       });
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
       try {
         final observed = await api.liveStatus().first.timeout(
           const Duration(seconds: 3),
@@ -236,7 +236,7 @@ void main() {
       );
       await request.response.close();
     });
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'http://localhost:${server.port}',
       resolver: LanResolver(
         nativeFirst: true,
@@ -329,7 +329,7 @@ void main() {
       await request.response.close();
       ++responses;
     });
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'http://ledboard.local:${server.port}',
       resolver: LanResolver(
         lookup: (_) async {
@@ -384,12 +384,12 @@ void main() {
         // Client certificate rejection intentionally aborts the server handshake.
       },
     );
-    final untrustedApi = PakarApi(baseUrl: 'https://localhost:${server.port}');
-    final verifiedApi = PakarApi(
+    final untrustedApi = BoardApi(baseUrl: 'https://localhost:${server.port}');
+    final verifiedApi = BoardApi(
       baseUrl: 'https://localhost:${server.port}',
       resolver: LanResolver(securityContext: trusted),
     );
-    final wrongHostApi = PakarApi(
+    final wrongHostApi = BoardApi(
       baseUrl: 'https://127.0.0.1:${server.port}',
       resolver: LanResolver(securityContext: trusted),
     );

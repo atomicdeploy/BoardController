@@ -8,7 +8,7 @@ still apply. This does not promise 60 FPS physical refresh.
 New labels, hints and dynamic receipts use the shared Persian/English catalog;
 changing language refreshes a receipt without translating board-provided values.
 
-The browser stores this client policy in `pakar-stream` only when it changes.
+The browser stores this client policy in `board-stream` only when it changes.
 It is not an ESP device parameter. Native streaming already has 60/default,
 0/uncapped pacing; Android streaming and complete cross-interface preferences
 parity remain separate acceptance work. Do not present this as all-client parity.

@@ -16,7 +16,7 @@ struct String:std::string {
   bool startsWith(const char *s)const{return rfind(s,0)==0;}
 };
 struct DeviceShellSession {
-  PakarShell::TelnetParser parser;PakarShell::ShellTui tui;
+  BoardShell::TelnetParser parser;BoardShell::ShellTui tui;
   bool unicode=true,color=true,alternateScreen=false,commandOnly=false,closing=false;String output;
   void write(const uint8_t *p,size_t n){output.append((const char*)p,n);}
   void print(const char *s){output+=s;}
@@ -34,7 +34,7 @@ struct Grid {
   const BoardCore::StateAppearance &appearance()const{return styles;}
   uint8_t state(unsigned id)const{return uint8_t((id-1)%4);}
 } grid;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 bool avrOnline=true,avrRemotePress=true,keyMaskApplied=true;
 struct KeySettings {unsigned enabledMask=511;} keySettings;
 unsigned winner=0;
@@ -69,7 +69,7 @@ static void capture(DeviceShellSession &s,const char *prefix,const char *name){
 }
 #endif
 int main(int argc,char **argv){
-  (void)argc;(void)argv;using V=PakarShell::ShellTui;
+  (void)argc;(void)argv;using V=BoardShell::ShellTui;
   DeviceShellSession s;s.parser.size(96,24);s.tui.begin();
 #ifdef PS_RENDER_FIXTURE
   if(argc==2){s.tui.setTabsInsideTable(true);capture(s,argv[1],"inside");
@@ -90,7 +90,7 @@ int main(int argc,char **argv){
     input("\t");assert(writes==0&&commands==0);
   }
   assert(visited.count(V::Device)&&visited.count(V::Network)&&visited.count(V::Led)&&visited.count(V::Pixel)&&visited.count(V::TerminalPage)&&visited.count(V::Cloud)&&visited.count(V::Notifications)&&visited.count(V::Clock));
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   assert(visited.count(V::Game));
 #endif
   while(s.tui.page()!=V::Led)input("\t");

@@ -15,7 +15,7 @@ struct Socket {
   void endPacket(){++replies;}
 };
 int main(){
-  Socket s;PakarShell::RemoteQuery service;unsigned reads=0;
+  Socket s;BoardShell::RemoteQuery service;unsigned reads=0;
   auto status=[&](char* value,size_t capacity){++reads;snprintf(value,capacity,"hostname=fixture boot_id=boot uptime=1");};
   auto run=[&](uint32_t now,uint32_t epoch=1,bool enabled=true){service.service(s,now,epoch,enabled,status);};
   run(0,0);assert(s.binds==0);s.bindOk=false;run(1);run(100);assert(s.binds==1);

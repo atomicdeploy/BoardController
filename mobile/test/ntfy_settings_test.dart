@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/device_settings.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/device_settings.dart';
 
 import 'settings_fixture.dart';
 import 'peer_fixture.dart';
@@ -43,7 +43,7 @@ void main() {
     }
   });
   test('ntfy secrets stay write-only, opt-in uses exact readback, topic is not exported', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (request) async => http.Response(
           jsonEncode(

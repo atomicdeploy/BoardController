@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'upgrade_progress_test.dart' show upgradeFixture, progressPeer;
 
@@ -13,7 +13,7 @@ import 'upgrade_progress_test.dart' show upgradeFixture, progressPeer;
 void main() {
   test('Actual WS lifecycle incrementally updates progress, not full-state lease or replay', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final observed = <DeviceStatus>[], full = <DeviceStatus>[];
     final done = Completer<void>();
     var statusRequests = 0;

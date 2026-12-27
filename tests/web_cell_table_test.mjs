@@ -89,7 +89,7 @@ run('renderCellPixels()');assert.equal(nodes.grid.children[0].children[0],face,'
 context.state={cells:Array(80).fill('red')};run('renderCellPixels()');assert.equal(nodes.grid.children[0].dataset.pixelSignature,signatureBefore,'WebSocket cell state is not fabricated RGB');
 nodes.cellShape.value='hexagon';run('saveTablePreferences()');
 assert(nodes.grid.children[0].children[0].children.some(n=>n.tag==='polygon'&&n.attributes.class==='pixel-outline'));
-assert.equal(JSON.parse(storage.get('pakar-table')).shape,'hexagon');
+assert.equal(JSON.parse(storage.get('board-table')).shape,'hexagon');
 assert.equal(run('validPixelFrame(state.pixel_frame)'),false);
 for(const bad of [{...frame,rgb:'ff'}, {...frame,rgb:'z'.repeat(2880)}, {...frame,physical:Array(80).fill(1)}, {...frame,brightness:256}])assert.equal(run('validPixelFrame('+JSON.stringify(bad)+')'),false);
 context.state={pixel_preview_requested:true,pixel_frame:null,cells:[]};run('renderCellPixels()');
@@ -142,9 +142,9 @@ assert.equal(nodes.cellSearch.value,'3–7','Range selection appears in Find cel
 run('selectCell(4,{ctrlKey:true})');assert.deepEqual(ids(),[3,5,6,7]);
 assert.equal(nodes.cellSearch.value,'3, 5–7');
 run('selectRow(1,{ctrlKey:true});selectRow(2,{ctrlKey:true})');assert(ids().includes(11)&&ids().includes(30));
-nodes.additiveSelection.checked=true;run('selectRow(1)');assert(!ids().includes(11));run('saveTablePreferences()');assert.equal(JSON.parse(storage.get('pakar-table')).additive,true);
+nodes.additiveSelection.checked=true;run('selectRow(1)');assert(!ids().includes(11));run('saveTablePreferences()');assert.equal(JSON.parse(storage.get('board-table')).additive,true);
 assert.equal(nodes.showCellIndicators.checked,true,'Indicators default on as requested; multi-select remains opt-in');
-nodes.showCellIndicators.checked=true;run('saveTablePreferences()');assert.equal(JSON.parse(storage.get('pakar-table')).indicators,true);
+nodes.showCellIndicators.checked=true;run('saveTablePreferences()');assert.equal(JSON.parse(storage.get('board-table')).indicators,true);
 assert(source.includes('.grid:not(.show-cell-indicators) .cell::before{display:none}'));
 assert(source.includes('.cell.selected:hover,.cell.selected:active,.cell.selected:focus-visible{border-color:var(--amber);background:var(--cell-surface,var(--surface-2));box-shadow:none;outline-color:transparent}'));
 assert(!source.includes('.cell.matched'));
@@ -206,7 +206,7 @@ for(const step of orderContract.steps){
 }
 assert.equal(run("cellNavigate(80,'ArrowRight')"),12,'After reordering, keyboard motion follows the visual column rather than numerical cell identity');
 assert.equal(run("cellNavigate(1,'Home',true)"),80);
-assert.deepEqual(JSON.parse(storage.get('pakar-table')).order,visualOrder());
+assert.deepEqual(JSON.parse(storage.get('board-table')).order,visualOrder());
 const savedOrder=visualOrder();run('setEditingOrder(false);resetCellOrder()');assert.deepEqual(visualOrder(),savedOrder);
 const dragged=nodes.grid.children.find(b=>b.dataset.id===80),target=nodes.grid.children.find(b=>b.dataset.id===3);
 let prevented=0;const transfer={setData(){},setDragImage(){}};

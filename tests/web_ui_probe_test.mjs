@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
 import {assertWebUi} from '../tools/check-ethernet-live.mjs';
-const html=Buffer.from('<!doctype html><html lang="en"><title>Pakar</title></html>');
+const html=Buffer.from('<!doctype html><html lang="en"><title>Board</title></html>');
 assertWebUi({headers:{},body:html});
 assertWebUi({headers:{'content-encoding':'gzip'},body:gzipSync(html)});
 assert.throws(()=>assertWebUi({headers:{'content-encoding':'gzip'},body:html}));

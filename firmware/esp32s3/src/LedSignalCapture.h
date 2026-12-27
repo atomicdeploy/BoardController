@@ -10,7 +10,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // One loop-requested capture, owned by the LED worker at a frame boundary.
 // RX DMA uses a small ring and allocation-free incremental comparison in its
 // partial callbacks. No 46KB contiguous allocation, PSRAM or ISR heap/copy.
@@ -38,7 +38,7 @@ class LedSignalCapture {
     buffer_=static_cast<rmt_symbol_word_t*>(heap_caps_aligned_alloc(32,capacity*sizeof(*buffer_),
         MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA|MALLOC_CAP_8BIT));
     if(!buffer_){error_=ESP_ERR_NO_MEM;return;}
-    rmt_rx_channel_config_t config{};config.gpio_num=static_cast<gpio_num_t>(PAKAR_S3_LED_DATA);
+    rmt_rx_channel_config_t config{};config.gpio_num=static_cast<gpio_num_t>(BOARD_S3_LED_DATA);
     config.clk_src=RMT_CLK_SRC_DEFAULT;config.resolution_hz=40000000;config.mem_block_symbols=capacity;
     // DMA RX uses the SDK GDMA interrupt allocation, not config.intr_priority.
     // Do not apply the TX-only cache-safe/level3 allocator override to this probe.

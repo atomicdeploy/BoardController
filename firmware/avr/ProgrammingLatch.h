@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-// Tiny checksum-backed EEPROM record owned by PakarController. The latch is
+// Tiny checksum-backed EEPROM record owned by BoardController. The latch is
 // intentionally independent of game state: if a flash/update is interrupted,
 // the AVR restarts with outputs off, audio muted, and "Prog" visible.
 class ProgrammingLatch {

@@ -14,7 +14,7 @@ param(
     [switch]$Plan
 )
 $ErrorActionPreference='Stop'
-& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --pakar --check | ForEach-Object { Write-Host $_ }
+& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --board --check | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw 'Canonical opcode bindings are stale.' }
 . (Join-Path $PSScriptRoot 'script-runtime.ps1')
 & (Join-Path $PSScriptRoot 'verify-versions.ps1')
@@ -37,7 +37,7 @@ foreach($taskGenerator in @('generate-font-assets.mjs','generate-interface-contr
     if($LASTEXITCODE -ne 0){throw "Shared mobile contract/assets stale: $taskGenerator"}
 }
 if(-not $FlutterPath){
-    $taskConfiguredFlutter=[Environment]::GetEnvironmentVariable('PAKAR_FLUTTER')
+    $taskConfiguredFlutter=[Environment]::GetEnvironmentVariable('BOARD_FLUTTER')
     if($taskConfiguredFlutter){$FlutterPath=$taskConfiguredFlutter}
     elseif(Get-Command flutter -ErrorAction SilentlyContinue){$FlutterPath=(Get-Command flutter).Source}
     elseif([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT -and (Test-Path -LiteralPath 'C:\development\flutter\bin\flutter.bat')){$FlutterPath='C:\development\flutter\bin\flutter.bat'}
@@ -73,8 +73,18 @@ elseif(-not $BuildOnly){
 }
 if($Mode -eq 'ApkPreview'){
     $taskApkArguments=@('build','apk','--release','--no-pub')
-    if($BoardProductionHold){$taskApkArguments+='--dart-define=PAKAR_BOARD_PRODUCTION_HOLD=true'}
-    if($DisablePeerVersionChecks){$taskApkArguments+='--dart-define=PAKAR_ENFORCE_PEER_VERSIONS=false'}
+    if ($env:BOARD_ANDROID_PACKAGE) {
+        if ($env:BOARD_STORAGE_PREFIX -cnotmatch '^[a-z]{3,9}$' -or
+            $env:BOARD_STORAGE_PRODUCT -cne "$($env:BOARD_STORAGE_PREFIX)controller" -or
+            $env:BOARD_ANDROID_PACKAGE -cne "ir.digitalogic.$($env:BOARD_STORAGE_PREFIX).$($env:BOARD_STORAGE_PRODUCT)") {
+            throw 'Incomplete installation identity. Source tools/use-existing-installation.ps1 before upgrading.'
+        }
+        $taskApkArguments += @("--dart-define=BOARD_ANDROID_PACKAGE=$env:BOARD_ANDROID_PACKAGE",
+            "--dart-define=BOARD_STORAGE_PRODUCT=$env:BOARD_STORAGE_PRODUCT",
+            "--dart-define=BOARD_STORAGE_PREFIX=$env:BOARD_STORAGE_PREFIX")
+    }
+    if($BoardProductionHold){$taskApkArguments+='--dart-define=BOARD_BOARD_PRODUCTION_HOLD=true'}
+    if($DisablePeerVersionChecks){$taskApkArguments+='--dart-define=BOARD_ENFORCE_PEER_VERSIONS=false'}
     $taskCommands.Add($taskApkArguments)
 }
 if($Plan){return [pscustomobject]@{
@@ -96,34 +106,34 @@ if(-not $Restore -and -not(Test-Path -LiteralPath (Join-Path $taskMobile '.dart_
     throw 'Dependencies not resolved. Use -Restore for checksum-locked offline restoration; no automatic upgrade or new SDK.'
 }
 $taskNoProxy=[Environment]::GetEnvironmentVariable('NO_PROXY','Process')
-$taskCapture=[Environment]::GetEnvironmentVariable('PAKAR_MOBILE_CAPTURE_PATH','Process')
-$taskCaptureView=[Environment]::GetEnvironmentVariable('PAKAR_MOBILE_CAPTURE_VIEW','Process')
+$taskCapture=[Environment]::GetEnvironmentVariable('BOARD_MOBILE_CAPTURE_PATH','Process')
+$taskCaptureView=[Environment]::GetEnvironmentVariable('BOARD_MOBILE_CAPTURE_VIEW','Process')
 if($CapturePath){
     if($Mode -eq 'Analyze' -or -not[IO.Path]::IsPathRooted($CapturePath)){throw 'Capture requires absolute output and Test/ApkPreview.'}
-    $taskOutputRoot=[IO.Path]::GetFullPath((Join-Path $taskRoot '../../outputs/PakarController'))
+    $taskOutputRoot=[IO.Path]::GetFullPath((Join-Path $taskRoot '../../outputs/BoardController'))
     $taskCaptureFull=[IO.Path]::GetFullPath($CapturePath)
     if(-not $taskCaptureFull.StartsWith($taskOutputRoot+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){
-        throw 'Mobile capture must stay in user deliverable outputs/PakarController.'
+        throw 'Mobile capture must stay in user deliverable outputs/BoardController.'
     }
     if(Test-Path -LiteralPath $taskCaptureFull){throw 'Capture exists; inspect it rather than overwriting evidence.'}
     New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($taskCaptureFull)) | Out-Null
 }
 try{
     $env:NO_PROXY='localhost,127.0.0.1,::1'
-    if($CapturePath){$env:PAKAR_MOBILE_CAPTURE_PATH=$taskCaptureFull}else{Remove-Item Env:PAKAR_MOBILE_CAPTURE_PATH -ErrorAction SilentlyContinue}
-    $env:PAKAR_MOBILE_CAPTURE_VIEW=$CaptureView
+    if($CapturePath){$env:BOARD_MOBILE_CAPTURE_PATH=$taskCaptureFull}else{Remove-Item Env:BOARD_MOBILE_CAPTURE_PATH -ErrorAction SilentlyContinue}
+    $env:BOARD_MOBILE_CAPTURE_VIEW=$CaptureView
     Push-Location $taskMobile
     try{
         foreach($taskArguments in $taskCommands){
-            Write-PakarStep "Mobile $Mode · $($taskArguments[0]) · canonical cache"
+            Write-BoardStep "Mobile $Mode · $($taskArguments[0]) · canonical cache"
             & $FlutterPath @taskArguments
             if($LASTEXITCODE -ne 0){throw "Mobile $Mode failed: $($taskArguments -join ' ')"}
         }
     }finally{Pop-Location}
 }finally{
     if($null -eq $taskNoProxy){Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue}else{$env:NO_PROXY=$taskNoProxy}
-    if($null -eq $taskCapture){Remove-Item Env:PAKAR_MOBILE_CAPTURE_PATH -ErrorAction SilentlyContinue}else{$env:PAKAR_MOBILE_CAPTURE_PATH=$taskCapture}
-    if($null -eq $taskCaptureView){Remove-Item Env:PAKAR_MOBILE_CAPTURE_VIEW -ErrorAction SilentlyContinue}else{$env:PAKAR_MOBILE_CAPTURE_VIEW=$taskCaptureView}
+    if($null -eq $taskCapture){Remove-Item Env:BOARD_MOBILE_CAPTURE_PATH -ErrorAction SilentlyContinue}else{$env:BOARD_MOBILE_CAPTURE_PATH=$taskCapture}
+    if($null -eq $taskCaptureView){Remove-Item Env:BOARD_MOBILE_CAPTURE_VIEW -ErrorAction SilentlyContinue}else{$env:BOARD_MOBILE_CAPTURE_VIEW=$taskCaptureView}
 }
 if($Mode -eq 'ApkPreview'){
     $taskApk=Join-Path $taskMobile 'build/app/outputs/flutter-apk/app-release.apk'

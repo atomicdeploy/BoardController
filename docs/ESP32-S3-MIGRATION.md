@@ -1,4 +1,4 @@
-# PakarController ESP32-S3 migration
+# BoardController ESP32-S3 migration
 
 Status: integrated S3 firmware and native build13 are delivered to ASUS; actual
 Wi-Fi OTA/full-image readback and discovery passed. Physical and broader parity
@@ -62,7 +62,7 @@ All thirteen assigned signals are disjoint and limited to GPIO4..18; UART17/18,
 ISP10..13 and LED4 stay unchanged. GPIO15/16 are reserved for the separate LCD
 bus described below. The optional
 native driver is enabled explicitly with `tools/build-firmware.ps1 -S3Ethernet`
-or `PAKAR_S3_ETHERNET_ENABLED=1`; ordinary builds do not allocate this SPI bus.
+or `BOARD_S3_ETHERNET_ENABLED=1`; ordinary builds do not allocate this SPI bus.
 
 Use 3.3 V GPIO signals and short wires. A bare W5500/3.3 V carrier needs a regulated
 3.3 V supply; a breakout's VCC/VIN may instead feed its own regulator and must be
@@ -97,7 +97,7 @@ This is the recommended separate-bus plan; a direct LCD substitution on the
 AVR's same A4/A5 connector is NOT enabled. Never attach both protocols to that
 connector or enable AVR Wire on those occupied pins. W5500, UART, ISP and LED
 pins remain unchanged. The S3 LCD adapter is compiled by default and can be
-excluded with PAKAR_S3_LCD_ENABLED=0 for a different hardware profile.
+excluded with BOARD_S3_LCD_ENABLED=0 for a different hardware profile.
 
 Power off before inserting/removing either module. A3V3-rated LCD/backpack with
 bus pull-ups to3V3 may connect directly to the S3; a5V module/backpack with5V
@@ -163,7 +163,7 @@ The S3 UART adapter uses UART1 at the existing 38400 baud, RX buffer 2048 bytes,
 TX buffer 256 bytes and hardware error counters. No busy wire is planned by
 default. The paired AVR **build** now has an explicit buffered profile:
 `./tools/build-firmware.ps1 -Target avr -LinkMode buffered`, defining
-`PAKAR_USE_BUSY_WIRE=0` and `PAKAR_UART_BUFFERED=1`. The existing polling build
+`BOARD_USE_BUSY_WIRE=0` and `BOARD_UART_BUFFERED=1`. The existing polling build
 remains polling-only; changing hardware must not silently reinterpret it.
 Buffered sends reserve room for a complete frame and do not access the busy GPIO.
 All three AVR profiles compiled at the earlier preparation checkpoint; the new
@@ -205,7 +205,7 @@ file-comparison ledger; donor's experimental blocking ND protocol is not NBNS.
 ## LED and protocol decisions
 
 Reuse LedGrid rather than add another effects engine. The current S3 driver is
-Pakar's own LedOutput worker, with explicit gpio-static or rmt-dma build selection;
+Board's own LedOutput worker, with explicit gpio-static or rmt-dma build selection;
 it is not FastLED's automatic RMT fallback. FastLED still supplies shared color/
 effect helpers and the ESP8266 transmitter. Production currently uses static
 GPIO4/BGR with actual rmt=false/dma=false capabilities. DMA optical/Wi-Fi/UART

@@ -11,7 +11,7 @@ param(
     [switch] $Plan
 )
 $ErrorActionPreference = 'Stop'
-& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --pakar --check | ForEach-Object { Write-Host $_ }
+& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --board --check | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw 'Canonical opcode bindings are stale.' }
 . (Join-Path $PSScriptRoot 'script-runtime.ps1')
 if ($TestFilter -and $Mode -ne 'Test') { throw 'TestFilter requires Test mode.' }
@@ -32,10 +32,10 @@ $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($LASTEXITCODE -ne 0) { throw 'Donor crate/resource guard failed before native build.' }
 . (Join-Path $PSScriptRoot 'windows-build-host.ps1')
 $taskManifest = Join-Path $taskRoot 'desktop/Cargo.toml'
-$taskTarget = Get-PakarCargoTargetDirectory -RepositoryRoot $taskRoot
+$taskTarget = Get-BoardCargoTargetDirectory -RepositoryRoot $taskRoot
 $taskVerb = if ($Mode -eq 'Check') { 'check' } elseif ($Mode -eq 'Test') { 'test' } else { 'build' }
 $taskArguments = @($taskVerb, '--locked', '--manifest-path', $taskManifest,
-    '--target-dir', $taskTarget, '--jobs', "$Jobs", '--bin', 'pakarcontroller')
+    '--target-dir', $taskTarget, '--jobs', "$Jobs", '--bin', 'boardcontroller')
 # Reuse the warm production dependency profile for routine checks/tests too.
 # Debug output is an explicit, essential-diagnostics opt-in, not another cache.
 if ($Mode -eq 'Release' -and $DebugArtifacts) { throw 'Release cannot request debug artifacts.' }
@@ -48,8 +48,8 @@ if ($Mode -eq 'Test') {
     # the earlier failures until a test-harness summary that never arrives.
     $taskArguments += @('--', '--test-threads=1', '--nocapture')
 }
-$taskOriginalConfig = [Environment]::GetEnvironmentVariable('PAKAR_CONFIG_FILE', 'Process')
-$taskOriginalPeerPolicy=[Environment]::GetEnvironmentVariable('PAKAR_ENFORCE_PEER_VERSIONS','Process')
+$taskOriginalConfig = [Environment]::GetEnvironmentVariable('BOARD_CONFIG_FILE', 'Process')
+$taskOriginalPeerPolicy=[Environment]::GetEnvironmentVariable('BOARD_ENFORCE_PEER_VERSIONS','Process')
 $taskTestConfig = if ($Mode -eq 'Test') {
     if ($taskOriginalConfig) { $taskOriginalConfig } else { Join-Path $taskRoot 'build/native/native-tests.json' }
 } else { $null }
@@ -73,21 +73,21 @@ if (Test-Path -LiteralPath $taskTarget) {
     }
 }
 # Cargo freshness does the work; never cargo clean or create another target tree.
-if ($ExpectedCommit) { Assert-PakarPackageSourceStable $taskRoot $ExpectedCommit }
+if ($ExpectedCommit) { Assert-BoardPackageSourceStable $taskRoot $ExpectedCommit }
 try {
-    if($DisablePeerVersionChecks){$env:PAKAR_ENFORCE_PEER_VERSIONS='0'}
+    if($DisablePeerVersionChecks){$env:BOARD_ENFORCE_PEER_VERSIONS='0'}
     # Donor CI isolates its tests. Local Test must also avoid the user profile;
     # retain an explicitly supplied fixture path and restore process environment.
-    if ($Mode -eq 'Test') { $env:PAKAR_CONFIG_FILE = $taskTestConfig }
-    Write-PakarStep "Desktop $Mode · canonical cache · $Jobs compile jobs"
-    Invoke-PakarNative -WorkingDirectory $taskRoot -FilePath 'cargo' -Arguments $taskArguments
-    if ($ExpectedCommit) { Assert-PakarPackageSourceStable $taskRoot $ExpectedCommit }
+    if ($Mode -eq 'Test') { $env:BOARD_CONFIG_FILE = $taskTestConfig }
+    Write-BoardStep "Desktop $Mode · canonical cache · $Jobs compile jobs"
+    Invoke-BoardNative -WorkingDirectory $taskRoot -FilePath 'cargo' -Arguments $taskArguments
+    if ($ExpectedCommit) { Assert-BoardPackageSourceStable $taskRoot $ExpectedCommit }
 } finally {
     if($DisablePeerVersionChecks){
-        if($null -eq $taskOriginalPeerPolicy){Remove-Item Env:PAKAR_ENFORCE_PEER_VERSIONS -ErrorAction SilentlyContinue}
-        else{[Environment]::SetEnvironmentVariable('PAKAR_ENFORCE_PEER_VERSIONS',$taskOriginalPeerPolicy,'Process')}
+        if($null -eq $taskOriginalPeerPolicy){Remove-Item Env:BOARD_ENFORCE_PEER_VERSIONS -ErrorAction SilentlyContinue}
+        else{[Environment]::SetEnvironmentVariable('BOARD_ENFORCE_PEER_VERSIONS',$taskOriginalPeerPolicy,'Process')}
     }
     if ($Mode -eq 'Test') {
-        [Environment]::SetEnvironmentVariable('PAKAR_CONFIG_FILE', $taskOriginalConfig, 'Process')
+        [Environment]::SetEnvironmentVariable('BOARD_CONFIG_FILE', $taskOriginalConfig, 'Process')
     }
 }

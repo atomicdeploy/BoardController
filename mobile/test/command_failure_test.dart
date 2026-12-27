@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/command_failure.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/command_failure.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'peer_fixture.dart';
 
@@ -28,7 +28,7 @@ void main() {
         'REST ${jsonMethod ? 'postJson' : 'post'} HTTP $status rejects a negative receipt exactly once',
         () async {
           var writes = 0;
-          final api = PakarApi(
+          final api = BoardApi(
             client: MockClient((request) async {
               if (request.method == 'GET') {
                 return http.Response(jsonEncode(snapshot()), 200);
@@ -75,7 +75,7 @@ void main() {
     'Write timeout remains uncertain, detailed and is not replayed',
     () async {
       var writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) async {
           if (request.method == 'GET') {
             return http.Response(jsonEncode(snapshot()), 200);
@@ -125,7 +125,7 @@ void main() {
       () async {
         var writes = 0;
         const probe = PixelProbe(index: 479, rgb: 0x1234ab);
-        final api = PakarApi(
+        final api = BoardApi(
           client: MockClient((request) async {
             if (request.method == 'GET') {
               return http.Response(jsonEncode(snapshot()), 200);

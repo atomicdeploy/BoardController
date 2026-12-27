@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 const source=await readFile(new URL('../assets/web/application-utilities.js',import.meta.url),'utf8');
 const context=vm.createContext({});vm.runInContext(source,context);
-const helpers=context.PakarApplicationUtilities,plain=value=>JSON.parse(JSON.stringify(value));
+const helpers=context.BoardApplicationUtilities,plain=value=>JSON.parse(JSON.stringify(value));
 assert.deepEqual(plain(helpers.normalizePreferences(null)),{density:'comfortable',labels:'colors',autoHideErrors:true,httpFallback:true});
 assert.deepEqual(plain(helpers.normalizePreferences({density:'compact',labels:'states',autoHideErrors:false,httpFallback:false,unknown:'discard'})),{density:'compact',labels:'states',autoHideErrors:false,httpFallback:false});
 assert.deepEqual(plain(helpers.normalizePreferences({density:'huge',labels:'random',autoHideErrors:'false',httpFallback:0})),{density:'comfortable',labels:'colors',autoHideErrors:true,httpFallback:true});

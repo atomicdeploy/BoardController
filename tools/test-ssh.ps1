@@ -32,7 +32,7 @@ try {
 } finally {Pop-Location}
 & g++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_transport_api_test.cpp')
 if($LASTEXITCODE){throw 'Actual SSH transport does not compile against the pinned libssh API'}
-& g++ -std=c++17 -DPAKAR_SCP_ENABLED=1 -fsyntax-only -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_transport_api_test.cpp')
+& g++ -std=c++17 -DBOARD_SCP_ENABLED=1 -fsyntax-only -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_transport_api_test.cpp')
 if($LASTEXITCODE){throw 'Actual SCP-enabled SSH transport API compile failed'}
 $taskSettingsOutput=Join-Path $taskRoot 'build/native/ssh_settings_test.exe'
 & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_settings_test.cpp') -o $taskSettingsOutput
@@ -45,7 +45,7 @@ if($LASTEXITCODE){throw 'Actual SCP/public file binding compilation failed'}
 & $taskBindingOutput
 if($LASTEXITCODE){throw 'Actual SCP/public file binding fixture failed'}
 Write-Host 'SSH policy and production transport API compile checks passed; no SSH handshake, target link or hardware acceptance implied.'
-& g++ -std=c++17 -DPAKAR_SCP_ENABLED=1 -DPAKAR_SFTP_ENABLED=1 -fsyntax-only -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_transport_api_test.cpp')
+& g++ -std=c++17 -DBOARD_SCP_ENABLED=1 -DBOARD_SFTP_ENABLED=1 -fsyntax-only -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-deprecated-declarations '-I' (Join-Path $taskRoot 'tests/ssh_stubs') '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' $LibSshPath (Join-Path $taskRoot 'tests/ssh_transport_api_test.cpp')
 if($LASTEXITCODE){throw 'SFTP-enabled SSH transport API compile failed'}
 $taskTransferOutput=Join-Path $taskRoot 'build/native/file_transfer_test.exe'
 & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -Wno-misleading-indentation '-I' (Join-Path $taskRoot 'tests/file_stubs') '-I' (Join-Path $taskRoot 'tests/access_stubs') '-I' $taskJson '-I' (Join-Path $taskRoot 'libraries/BoardCore/src') '-I' (Join-Path $taskRoot 'firmware/esp/src') (Join-Path $taskRoot 'tests/file_transfer_test.cpp') -o $taskTransferOutput

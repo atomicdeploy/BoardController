@@ -7,7 +7,7 @@ import 'workspace_widgets.dart';
 
 class NetworkToolsPage extends StatefulWidget {
   const NetworkToolsPage({super.key, required this.api});
-  final PakarApi api;
+  final BoardApi api;
   @override
   State<NetworkToolsPage> createState() => _NetworkToolsPageState();
 }

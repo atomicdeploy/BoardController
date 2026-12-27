@@ -2,19 +2,19 @@
 #include <cassert>
 #include <cstring>
 int main() {
-  PakarHost::begin();
-#if PAKAR_S3_HOST_TRANSPORT==2
-  assert(!strcmp(PakarHost::transport(),"otg")&&PakarHost::native());
+  BoardHost::begin();
+#if BOARD_S3_HOST_TRANSPORT==2
+  assert(!strcmp(BoardHost::transport(),"otg")&&BoardHost::native());
   assert((hostInitSteps==std::vector<int>{0,4,1,2,3,5}));
-  assert(!PakarHost::port().reboot); // Before enumeration, not after a host DTR.
-  assert(!PakarHost::connected());hostNativeConnected=true;assert(PakarHost::connected());
-#elif PAKAR_S3_HOST_TRANSPORT==1
-  assert(!strcmp(PakarHost::transport(),"hwcdc")&&PakarHost::native());
+  assert(!BoardHost::port().reboot); // Before enumeration, not after a host DTR.
+  assert(!BoardHost::connected());hostNativeConnected=true;assert(BoardHost::connected());
+#elif BOARD_S3_HOST_TRANSPORT==1
+  assert(!strcmp(BoardHost::transport(),"hwcdc")&&BoardHost::native());
   assert((hostInitSteps==std::vector<int>{1,2,3}));
-  assert(!PakarHost::connected());hostNativeConnected=true;assert(PakarHost::connected());
+  assert(!BoardHost::connected());hostNativeConnected=true;assert(BoardHost::connected());
 #else
-  assert(!strcmp(PakarHost::transport(),"uart0")&&!PakarHost::native());
-  assert(&PakarHost::port()==&Serial0&&PakarHost::connected());
+  assert(!strcmp(BoardHost::transport(),"uart0")&&!BoardHost::native());
+  assert(&BoardHost::port()==&Serial0&&BoardHost::connected());
   assert((hostInitSteps==std::vector<int>{3}));
 #endif
 }

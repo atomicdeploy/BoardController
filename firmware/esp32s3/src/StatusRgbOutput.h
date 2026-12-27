@@ -6,7 +6,7 @@
 #pragma once
 #include <esp32-hal-rmt.h>
 #include "StatusRgb.h"
-namespace PakarS3 {
+namespace BoardS3 {
 inline bool writeStatusPixel(int pin,uint8_t red,uint8_t green,uint8_t blue) {
   if(!StatusRgb::supportedPin(pin))return false;
   if(!rmtInit(pin,RMT_TX_MODE,RMT_MEM_NUM_BLOCKS_1,10000000))return false;

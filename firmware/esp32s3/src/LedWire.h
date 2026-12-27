@@ -3,27 +3,27 @@
 #include <stddef.h>
 #include <GameRole.h>
 
-namespace PakarS3 {
-#ifndef PAKAR_S3_LED_SWAP_RED_BLUE
-#define PAKAR_S3_LED_SWAP_RED_BLUE PAKAR_TABLE_SELECTION
+namespace BoardS3 {
+#ifndef BOARD_S3_LED_SWAP_RED_BLUE
+#define BOARD_S3_LED_SWAP_RED_BLUE BOARD_TABLE_SELECTION
 #endif
-#ifndef PAKAR_S3_LED_SWAP_RED_GREEN
-#define PAKAR_S3_LED_SWAP_RED_GREEN PAKAR_FIRST_WINS_ENABLED
+#ifndef BOARD_S3_LED_SWAP_RED_GREEN
+#define BOARD_S3_LED_SWAP_RED_GREEN BOARD_FIRST_WINS_ENABLED
 #endif
-static_assert(PAKAR_S3_LED_SWAP_RED_GREEN==0 || PAKAR_S3_LED_SWAP_RED_GREEN==1,"LED channel swap must be boolean");
-static_assert(!(PAKAR_S3_LED_SWAP_RED_GREEN && PAKAR_S3_LED_SWAP_RED_BLUE),"Select one calibrated channel order");
-inline constexpr size_t logicalWireChannel(size_t c){return PAKAR_S3_LED_SWAP_RED_GREEN?(c<2?1-c:c):(PAKAR_S3_LED_SWAP_RED_BLUE?2-c:c);}
-inline constexpr const char *wireChannelOrder=PAKAR_S3_LED_SWAP_RED_GREEN?"grb":(PAKAR_S3_LED_SWAP_RED_BLUE?"bgr":"rgb");
-static_assert(PAKAR_S3_LED_SWAP_RED_BLUE==0 || PAKAR_S3_LED_SWAP_RED_BLUE==1,"LED channel swap must be boolean");
+static_assert(BOARD_S3_LED_SWAP_RED_GREEN==0 || BOARD_S3_LED_SWAP_RED_GREEN==1,"LED channel swap must be boolean");
+static_assert(!(BOARD_S3_LED_SWAP_RED_GREEN && BOARD_S3_LED_SWAP_RED_BLUE),"Select one calibrated channel order");
+inline constexpr size_t logicalWireChannel(size_t c){return BOARD_S3_LED_SWAP_RED_GREEN?(c<2?1-c:c):(BOARD_S3_LED_SWAP_RED_BLUE?2-c:c);}
+inline constexpr const char *wireChannelOrder=BOARD_S3_LED_SWAP_RED_GREEN?"grb":(BOARD_S3_LED_SWAP_RED_BLUE?"bgr":"rgb");
+static_assert(BOARD_S3_LED_SWAP_RED_BLUE==0 || BOARD_S3_LED_SWAP_RED_BLUE==1,"LED channel swap must be boolean");
 // Preserve API RGB exactly by default. The former implicit TypicalLEDStrip
 // attenuation (RGB255/176/240) is available only as an explicit calibrated
-// build: -DPAKAR_S3_LED_RGB_GAINS=0xffb0f0. Never silently tint full white.
-#ifndef PAKAR_S3_LED_RGB_GAINS
-#define PAKAR_S3_LED_RGB_GAINS 0xffffff
+// build: -DBOARD_S3_LED_RGB_GAINS=0xffb0f0. Never silently tint full white.
+#ifndef BOARD_S3_LED_RGB_GAINS
+#define BOARD_S3_LED_RGB_GAINS 0xffffff
 #endif
-static_assert(PAKAR_S3_LED_RGB_GAINS>=0 && uint64_t(PAKAR_S3_LED_RGB_GAINS)<=0xffffffU,
+static_assert(BOARD_S3_LED_RGB_GAINS>=0 && uint64_t(BOARD_S3_LED_RGB_GAINS)<=0xffffffU,
               "S3 LED RGB gains must be exactly three unsigned8-bit channels");
-inline constexpr uint32_t rgbGains=PAKAR_S3_LED_RGB_GAINS;
+inline constexpr uint32_t rgbGains=BOARD_S3_LED_RGB_GAINS;
 inline constexpr uint8_t channelGains[]={uint8_t(rgbGains>>16),uint8_t(rgbGains>>8),uint8_t(rgbGains)};
 // API/effect buffers remain logical RGB; this board's wire order swaps R/B.
 // WS2811 V1.4 p3: T0H220..380ns, T1H/T0L/T1L580..1000ns.
@@ -50,8 +50,8 @@ inline constexpr uint32_t maximumWireFpsMilli=1000000000U/minimumFrameMicros;
 // four-byte symbols give two4092-byte windows: the largest legal native ring.
 // A whole480-pixel pre-expanded buffer cannot be substituted for this ring.
 inline constexpr size_t dmaRingSymbols=2046;
-static_assert((PAKAR_TABLE_SELECTION && outputBytes==1440 && dataSymbols==11520 && dataMicros==14400) ||
-              (PAKAR_FIRST_WINS_ENABLED && outputBytes==648 && dataSymbols==5184 && dataMicros==6480),
+static_assert((BOARD_TABLE_SELECTION && outputBytes==1440 && dataSymbols==11520 && dataMicros==14400) ||
+              (BOARD_FIRST_WINS_ENABLED && outputBytes==648 && dataSymbols==5184 && dataMicros==6480),
               "Recheck the WS2811 wire budget if the production table changes");
 static_assert(minimumFrameMicros<1000000U/60U,
               "The wire alone must leave room for60 complete480-pixel frames/s");

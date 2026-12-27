@@ -22,7 +22,7 @@ constexpr uint8_t ShiftOutputEnable = PIN_PB0; // D8, 74HC595 /OE
 
 constexpr uint8_t Buzzer = PIN_PB1;            // D9
 // Optional flow-control input. HIGH means the ESP is timing-critical and the
-// AVR must defer unsolicited UART frames. D10 is free because PakarController
+// AVR must defer unsolicited UART frames. D10 is free because BoardController
 // has no 1-Wire hardware fitted.
 constexpr uint8_t EspBusy = PIN_PB2;            // D10 <- NodeMCU D3/GPIO0
 // PuzzleBoard wiring deliberately reuses the labelled SDA/SCL header for the

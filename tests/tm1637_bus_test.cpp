@@ -6,7 +6,7 @@
 
 // Actual PCController Tools/VirtualBoard/tests/firmware_controls_test.cpp
 // require/testDisplayBrightnessFade/testDisplayAckDetectionAndRecovery adapted
-// to Pakar's separate health service and confirmed A4/A5 pins. The other donor
+// to Board's separate health service and confirmed A4/A5 pins. The other donor
 // contracts remain in the ledger, not certified by these display tests.
 namespace {
 void require(bool condition,const std::string &message) {

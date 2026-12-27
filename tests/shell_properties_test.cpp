@@ -10,13 +10,13 @@ int main(){
  0;
 #endif
  constexpr unsigned gameAdded=
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
  11;
 #else
  0;
 #endif
  constexpr unsigned sshAdded=
-#if PAKAR_SSH_ENABLED
+#if BOARD_SSH_ENABLED
  2;
 #else
  0;
@@ -26,7 +26,7 @@ int main(){
  for(size_t index=0;index<shellPropertyCount;++index){
   const auto property=shellPropertyAt(index);ShellProperty found{};
   assert(property.key&&property.domain&&property.field);
-  const char* label=PakarShell::propertyLabel(property.key);
+  const char* label=BoardShell::propertyLabel(property.key);
   assert(label&&strcmp(label,"Setting")&&strcmp(label,property.key));
   assert(shellProperty(property.key,found));
   assert(!strcmp(property.key,found.key)&&!strcmp(property.domain,found.domain)&&!strcmp(property.field,found.field));
@@ -37,7 +37,7 @@ int main(){
  assert(secrets==3+added/2&&writable==44+added+gameAdded+sshAdded);
  ShellProperty ssh{};
  assert(shellProperty("ssh.enabled",ssh)==(sshAdded!=0));
-#if PAKAR_SSH_ENABLED
+#if BOARD_SSH_ENABLED
  assert(ssh.writable&&!ssh.secret&&!strcmp(ssh.domain,"ssh"));
  assert(shellProperty("ssh.port",ssh)&&ssh.type=='n'&&ssh.writable&&!ssh.secret);
 #endif
@@ -64,7 +64,7 @@ int main(){
  assert(!shellProperty(nullptr,other)&&!other.key);
  assert(!shellPropertyAt(shellPropertyCount).key&&!shellPropertyAt(static_cast<size_t>(-1)).key);
 #if defined(ARDUINO_ARCH_ESP8266)
- assert(pakarPropertyFlashReads>shellPropertyCount*2);
+ assert(boardPropertyFlashReads>shellPropertyCount*2);
  puts("All shell descriptors read through copied PROGMEM records; secret/read-only flags and lookup ownership retained.");
 #else
  puts("All shell descriptors retain ordinary-memory S3/host semantics; ntfy is S3-only and topic/token are private.");

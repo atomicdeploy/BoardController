@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
 
 import 'pixel_corrections_editor_test.dart'
     show EditorApi, rule, tabletViewport;

@@ -26,7 +26,7 @@ bool _sameSecret(String a, String b) {
 }
 
 /// Actual PCController peer_upgrades.dart approval/capability mechanism,
-/// adapted to the living Pakar /api/rpc contract. Advertising has one separate
+/// adapted to the living Board /api/rpc contract. Advertising has one separate
 /// owner (AppUpdateDiscovery), not another competing multicast/board server.
 /// Explicit opt-in, foreground only: no settings/commands/installer exposed.
 class AppUpdatePeers extends ChangeNotifier {
@@ -105,9 +105,9 @@ class AppUpdatePeers extends ChangeNotifier {
               : <String>[])
           ..sort();
     return {
-      'product': 'PakarController',
+      'product': 'BoardController',
       'kind': 'android-app',
-      'name': 'PakarController Android',
+      'name': 'BoardController Android',
       'instance_id': instanceId,
       'version': PeerIdentity.current.version,
       'build': PeerIdentity.current.build,
@@ -125,7 +125,7 @@ class AppUpdatePeers extends ChangeNotifier {
         if (package['sha256'] is String && signers.isNotEmpty)
           {
             'family':
-                'pakar-android:${package['package']}:${signers.join(',')}',
+                'board-android:${package['package']}:${signers.join(',')}',
             'version': package['version_name'],
             'build': package['version_code'],
             'bytes': package['bytes'],
@@ -162,7 +162,7 @@ class AppUpdatePeers extends ChangeNotifier {
         response.write(
           jsonEncode({
             'status': 'ok',
-            'service': 'pakarcontroller-mobile',
+            'service': 'boardcontroller-mobile',
             'version': PeerIdentity.current.version,
             'build': PeerIdentity.current.build,
             'compatibility': peerCompatibility(enabled: enforceVersions),
@@ -175,14 +175,14 @@ class AppUpdatePeers extends ChangeNotifier {
       } else if (request.method == 'GET' &&
           request.uri.path == '/api/clients') {
         validatePeerApp(
-          request.headers.value('x-pakar-version'),
+          request.headers.value('x-board-version'),
           enabled: enforceVersions,
         );
         response.write(jsonEncode({'clients': peerRegistry.peers}));
       } else if (request.method == 'POST' &&
           request.uri.path == '/api/clients/report') {
         validatePeerApp(
-          request.headers.value('x-pakar-version'),
+          request.headers.value('x-board-version'),
           enabled: enforceVersions,
         );
         if (request.headers.value('origin') != null ||
@@ -231,7 +231,7 @@ class AppUpdatePeers extends ChangeNotifier {
         }.contains(value['method']);
         if (!bootstrap) {
           validatePeerApp(
-            request.headers.value('x-pakar-version'),
+            request.headers.value('x-board-version'),
             enabled: enforceVersions,
           );
         }

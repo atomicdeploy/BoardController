@@ -4,13 +4,13 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/ble_codec.dart';
-import 'package:pakarcontroller/ble_transport.dart';
-import 'package:pakarcontroller/connection_preferences.dart';
-import 'package:pakarcontroller/device_registry.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/mirroring.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/ble_codec.dart';
+import 'package:boardcontroller/ble_transport.dart';
+import 'package:boardcontroller/connection_preferences.dart';
+import 'package:boardcontroller/device_registry.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/mirroring.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'connection_preferences_test.dart' show TestSecrets;
@@ -20,7 +20,7 @@ import 'mirroring_test.dart' show SilentOutput, mirroredPeer, toneEvent;
 // Actual Dart codec/transport/API; the fixture replaces only Android GATT.
 // It is not radio, Android permission, installed-phone or hardware proof.
 class GattFixture {
-  final channel = const MethodChannel('pakar-test-ble');
+  final channel = const MethodChannel('board-test-ble');
   final events = StreamController<dynamic>.broadcast(sync: true);
   final requests = <Map<String, dynamic>>[];
   final packets = <Uint8List>[];
@@ -55,7 +55,7 @@ class GattFixture {
         'session': session,
         'mtu': mtu,
         'info': jsonEncode({
-          'product': 'PakarController',
+          'product': 'BoardController',
           'board_id': board,
           'boot_id': boot,
           'auth_required': authenticated,
@@ -163,8 +163,8 @@ class GattFixture {
     emit(value);
   }
 
-  PakarBleTransport transport() =>
-      PakarBleTransport(channel: channel, nativeEvents: events.stream);
+  BoardBleTransport transport() =>
+      BoardBleTransport(channel: channel, nativeEvents: events.stream);
   Future<void> close() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
@@ -233,7 +233,7 @@ void main() {
     () async {
       final peer = GattFixture()..install();
       var network = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         baseUrl: 'ble://aabbccddeeff',
         bluetooth: peer.transport(),
         discovery: () async {
@@ -435,7 +435,7 @@ void main() {
         '',
         bluetoothBoard: 'same-board',
       );
-      final api = PakarApi();
+      final api = BoardApi();
       try {
         await settings.restore(api);
         expect(api.connectionMethod, ConnectionMethod.bluetooth);

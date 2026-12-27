@@ -7,7 +7,7 @@ uint32_t testNow=1000;
 fs::FS LittleFS;TestEsp ESP;TestUpdater Update;
 std::map<std::string,TestResponse>testResponses;
 std::vector<TestRequest>testRequests;
-BearSSL::X509List &pakarTrustAnchor(){static BearSSL::X509List anchor;return anchor;}
+BearSSL::X509List &boardTrustAnchor(){static BearSSL::X509List anchor;return anchor;}
 unsigned prepares=0,programs=0,releases=0;
 bool prepareOk=true,programOk=true,releaseOk=true,crashRelease=false,corruptEsp=false;
 bool prepare(const RemoteFirmware::Plan&,String &why){++prepares;if(!prepareOk)why="prepare refused";return prepareOk;}
@@ -20,17 +20,17 @@ int8_t finish(const RemoteFirmware::Plan&,bool commit,String &why){
 String hash(const std::vector<uint8_t>&bytes){br_sha256_context c;br_sha256_init(&c);br_sha256_update(&c,bytes.data(),bytes.size());uint8_t out[32];char hex[65];br_sha256_out(&c,out);for(unsigned i=0;i<32;++i)snprintf(hex+i*2,3,"%02x",out[i]);return hex;}
 std::vector<uint8_t>bytes(const String&s){return {s.begin(),s.end()};}
 struct Fixture{
- String url="https://updates.example.test/PakarController/manifest.json",sha;
+ String url="https://updates.example.test/BoardController/manifest.json",sha;
  std::vector<uint8_t>esp=std::vector<uint8_t>(4096,0),avr=std::vector<uint8_t>(32768,0xff);
  Fixture(){
   testNow=1000;LittleFS=fs::FS{};ESP=TestEsp{};Update=TestUpdater{};testResponses.clear();testRequests.clear();
   prepares=programs=releases=0;prepareOk=programOk=releaseOk=true;crashRelease=corruptEsp=false;
   // Synthetic valid policy headers, NOT an executable board firmware image.
   esp[0]=0xe9;esp[1]=1;esp[2]=2;avr[0]=0x0c;avr[1]=0x94;avr.back()=1;
-  JsonDocument d;d["product"]="PakarController";d["profile"]="pakar-nodemcu-atmega328p";d["link_mode"]="busy-wire";
-  for(const char*key:{"esp","avr"}){bool e=!strcmp(key,"esp");auto o=d[key].to<JsonObject>();o["url"]=e?"https://updates.example.test/PakarController/esp.bin":"https://images.example.test/avr.bin";o["size"]=e?esp.size():avr.size();o["sha256"]=hash(e?esp:avr);o["version"]="0.2.8";o["model"]=e?"nodemcuv2":"atmega328p";if(!e){o["signature"]="1E950F";o["bootloader_included"]=true;}}
+  JsonDocument d;d["product"]="BoardController";d["profile"]="board-nodemcu-atmega328p";d["link_mode"]="busy-wire";
+  for(const char*key:{"esp","avr"}){bool e=!strcmp(key,"esp");auto o=d[key].to<JsonObject>();o["url"]=e?"https://updates.example.test/BoardController/esp.bin":"https://images.example.test/avr.bin";o["size"]=e?esp.size():avr.size();o["sha256"]=hash(e?esp:avr);o["version"]="0.2.8";o["model"]=e?"nodemcuv2":"atmega328p";if(!e){o["signature"]="1E950F";o["bootloader_included"]=true;}}
   String manifest;serializeJson(d,manifest);sha=hash(bytes(manifest));
-  testResponses[url].bytes=bytes(manifest);testResponses["https://updates.example.test/PakarController/esp.bin"].bytes=esp;testResponses["https://images.example.test/avr.bin"].bytes=avr;
+  testResponses[url].bytes=bytes(manifest);testResponses["https://updates.example.test/BoardController/esp.bin"].bytes=esp;testResponses["https://images.example.test/avr.bin"].bytes=avr;
  }
  RemoteFirmware start(){RemoteFirmware j;j.begin("boot-A",prepare,program,finish);return j;}
  void stage(RemoteFirmware &j){assert(j.queue(url,sha,3,false,false,"private-test-bearer"));pump(j,"ready");assert(prepares==0&&programs==0&&releases==0);}
@@ -54,7 +54,7 @@ int main(){
  {Fixture f;auto j=f.start();f.stage(j);LittleFS.failRename=true;auto d=Fixture::state(j);assert(!j.apply(d["job_id"],"boot-A",f.sha));assert(prepares==0&&programs==0);}
  {Fixture f;auto j=f.start();assert(j.queue(f.url,f.sha,3,false,false,""));assert(!j.cancel(2,"boot-A"));assert(!j.cancel(1,"boot-B"));assert(j.cancel(1,"boot-A"));assert(!strcmp(j.phase(),"cancelled")&&prepares==0);}
  for(unsigned which=0;which<4;++which){Fixture f;auto j=f.start();auto&r=testResponses[f.url];if(which==0)r.status=302;if(which==1)r.encoding="gzip";if(which==2)r.transfer="chunked";if(which==3)r.bytes[30]^=1;assert(j.queue(f.url,f.sha,3,false,false,""));Fixture::pump(j,"failed");assert(prepares==0&&programs==0&&releases==0);}
- {Fixture f;auto j=f.start();testResponses["https://updates.example.test/PakarController/esp.bin"].length=123;assert(j.queue(f.url,f.sha,3,false,false,""));Fixture::pump(j,"failed");assert(prepares==0&&programs==0);}
+ {Fixture f;auto j=f.start();testResponses["https://updates.example.test/BoardController/esp.bin"].length=123;assert(j.queue(f.url,f.sha,3,false,false,""));Fixture::pump(j,"failed");assert(prepares==0&&programs==0);}
  {Fixture f;auto j=f.start();LittleFS.failWrite=true;assert(!j.queue(f.url,f.sha,3,false,false,""));assert(prepares==0&&programs==0);}
  {Fixture f;RemoteFirmware j;j.begin("",prepare,program,finish);assert(!j.queue(f.url,f.sha,3,false,false,""));assert(!strcmp(j.phase(),"failed"));}
  puts("Actual RemoteFirmware state machine: complete pair, staging-only, boot ownership, tampered stage/postboot, interrupted prepare/program/release journals, lost release ACK, callback/OTA/storage/HTTP failures, cross-origin bearer isolation and cancellation passed (host doubles, not physical/TLS proof).");

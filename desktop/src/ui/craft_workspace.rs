@@ -1,8 +1,8 @@
 //! CraftUI chrome over the existing, capability-filtered egui Dock workspace.
 //! Adapted from Pealayer ui/egui_dock.rs. No second layout, persistence writer,
 //! panel implementation, device session or command authority is introduced.
-use super::layout::{PakarTabViewer, Panel};
-use crate::PakarControllerApp;
+use super::layout::{BoardTabViewer, Panel};
+use crate::BoardControllerApp;
 use craft_ui::{
     docking::{
         Action, DockArea, DockContent, DockStyle, Floating, Layout, Node, PanelLimits, Permissions,
@@ -206,7 +206,7 @@ fn apply(dock: &mut DockState<Panel>, action: Action<Panel>) -> Result<(), Strin
     Ok(())
 }
 
-impl DockContent<Panel> for PakarTabViewer<'_> {
+impl DockContent<Panel> for BoardTabViewer<'_> {
     fn body(&mut self, ui: &mut egui::Ui, panel: &Panel) {
         let mut tab = *panel;
         TabViewer::ui(self, ui, &mut tab);
@@ -227,7 +227,7 @@ impl DockContent<Panel> for PakarTabViewer<'_> {
     }
 }
 
-pub fn show(app: &mut PakarControllerApp, ui: &mut egui::Ui) {
+pub fn show(app: &mut BoardControllerApp, ui: &mut egui::Ui) {
     let layout = project(&app.dock);
     let layer = ui.layer_id();
     let blocked = !ui.ctx().memory(|m| m.is_above_modal_layer(layer));
@@ -240,7 +240,7 @@ pub fn show(app: &mut PakarControllerApp, ui: &mut egui::Ui) {
     style.panels_label = super::i18n::text("Panels");
     let output = ui
         .add_enabled_ui(!blocked, |ui| {
-            DockArea::new(egui::Id::new("pakar-craft-workspace")).show_customized(
+            DockArea::new(egui::Id::new("board-craft-workspace")).show_customized(
                 ui,
                 &layout,
                 &style,
@@ -253,7 +253,7 @@ pub fn show(app: &mut PakarControllerApp, ui: &mut egui::Ui) {
                     }
                 },
                 |_| PanelLimits::default(),
-                &mut PakarTabViewer { app },
+                &mut BoardTabViewer { app },
             )
         })
         .inner;

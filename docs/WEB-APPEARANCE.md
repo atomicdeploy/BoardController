@@ -1,8 +1,8 @@
 # Actual Pealayer Web appearance import
 
-Tracking: [settings #4](https://github.com/atomicdeploy/PakarController/issues/4),
-[donor comparisons #3](https://github.com/atomicdeploy/PakarController/issues/3),
-[storage #9](https://github.com/atomicdeploy/PakarController/issues/9).
+Tracking: [settings #4](https://github.com/atomicdeploy/BoardController/issues/4),
+[donor comparisons #3](https://github.com/atomicdeploy/BoardController/issues/3),
+[storage #9](https://github.com/atomicdeploy/BoardController/issues/9).
 
 ## Exact source and implementation
 
@@ -11,7 +11,7 @@ Original-byte source and normalized target/test hashes are bound in the existing
 file-comparison-evidence.json and expanded into file-comparison.csv. This is not
 a separate approval ledger or whole-repository parity claim.
 
-| Actual donor | Pakar use | Remaining |
+| Actual donor | Board use | Remaining |
 |---|---|---|
 | web_ui/src/appearance.ts | All five actual functions in assets/themes/appearance.js, generated into WebUi.h | Native/Web/mobile preference transport and authoritative host events |
 | web_ui/scripts/appearance.test.mjs | All four contract tests ported in tests/web_appearance_test.mjs, plus six shipped-code tests | Connected-host acceptance is separate |
@@ -59,7 +59,7 @@ run that check before compiling; no parallel manually maintained palette engine.
   adapting shrinkable layout, document width was 375 and grid scroll width 319;
   all eighty cells fit without horizontal scrolling. Dense phone targets are not
   yet certified as complete mobile/touch usability.
-- Saved and inspected small JPEG evidence under outputs/PakarController/audit:
+- Saved and inspected small JPEG evidence under outputs/BoardController/audit:
   web-appearance-table.jpg, web-appearance-preferences.jpg and
   web-appearance-responsive.jpg. Earlier dark/dialog images remain unmodified.
   Temporary viewport override reset, owned browser tab closed and fixture stopped.

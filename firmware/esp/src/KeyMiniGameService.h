@@ -1,7 +1,7 @@
 #pragma once
 // Included after the sketch's transport/settings owners. No second writer,
 // polling game input, delayed command replay, or filesystem writes per tick.
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 bool miniReady(){return miniGame.config().valid()&&avrOnline&&avrMiniGames&&avrMiniOwned&&avrMiniEpoch==miniEpoch&&keyMaskApplied&&!programmingLatched&&
   !urbootBusy.get()&&!urbootQueued&&!urbootRawOwned&&!otaActive&&!otaRebootAt&&!avrUploadOwner;}
 String miniJson(){
@@ -73,7 +73,7 @@ bool miniCommand(JsonObjectConst request,String &result){
 #if defined(ARDUINO_ARCH_ESP32)
     // The same flash/LED owner as other persistent settings. Filesystem writes
     // must not race a frame or driver switch; failure keeps the live game intact.
-    PakarS3::ScopedLedFlashPause pause;
+    BoardS3::ScopedLedFlashPause pause;
     if(!pause){result=F("led_flash_guard_busy");return false;}
 #endif
     if(!next.save(LittleFS)){result=F("minigame_settings_not_saved");return false;}

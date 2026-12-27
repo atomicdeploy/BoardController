@@ -43,7 +43,7 @@ update phase. Actual deployment is blocked pending an approved execution path
 or user-operated update. AVR untouched; no physical success is claimed.
 
 The immutable recovery candidate and manifest are on office under
-`/pakarcontroller/firmware/esp32s3/885f2384208f3af11c3eec439b240850656d943354115e81a54d8b78d84b0648/`.
+`/boardcontroller/firmware/esp32s3/885f2384208f3af11c3eec439b240850656d943354115e81a54d8b78d84b0648/`.
 Manifest SHA256`fb227ecefb38f0eea24ff39557bafde1f2bd200bcd5c7e41ff1ad2f45d028b95`.
 Publishing files did not apply or announce an automatic firmware job. Manual
 application and all80-cell optical feedback remain pending.
@@ -61,7 +61,7 @@ The existing prepared build is deployed; newer PU reuse source is not in it.
 
 Internet manifest SHA256
 `ff49acbf038a48d9e3be015b198c784a4ac34888abf284cebe9c67a530ad6597` at
-`https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/23e660ec3dd4d7a89ba6370c7c6eb1075cb0ed26e86a8d77f2b75f119c40e731/manifest.json`
+`https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/23e660ec3dd4d7a89ba6370c7c6eb1075cb0ed26e86a8d77f2b75f119c40e731/manifest.json`
 was received/checked by actual stage22, then separately applied. Stage21 failed
 TLS allocation; two local uploads independently aborted737292/1188264B without
 reboot. Verified old2193760B backup SHA cb1f18f16c62e369e52120ec0986bd30d1b5d38e71204216c47aded721a6de0f
@@ -260,7 +260,7 @@ were not proven production IPC outages. No GUI input, forced restart or reconnec
 mutation was needed. Settings, selection, saved layout and rollbacks remain.
 
 The final raw image and manifest are published atomically without replacing any
-prior release at `https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/2909fdb06411d3ea935a29d16889a13cd1b1fa6065061da66741cf965cd49e36/manifest.json`.
+prior release at `https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/2909fdb06411d3ea935a29d16889a13cd1b1fa6065061da66741cf965cd49e36/manifest.json`.
 Public HTTPS independently verifies419 manifest bytes/SHA256
 `228c7cba39527aec134849f6412020057e90d05f910e2690626d8e47356a4ea5`
 and the complete image SHA. Publication is not a new ESP Internet fetch/apply
@@ -359,7 +359,7 @@ the immutable recovery manifest completed: job19 Ready,2046320 ESP bytes with
 SHA256`d46b74b74d3471215fff3ac85cc4777287a7f9718f42cfd504804e195628f88f`;
 manifest SHA256`b68a7ad22aa19dd2f8fa654d72342c523fede2109be93e7bd63487efade79ab5`.
 The image/manifest are published under the image SHA at
-`https://office.digitalogic.ir/pakarcontroller/firmware/esp32s3/`.
+`https://office.digitalogic.ir/boardcontroller/firmware/esp32s3/`.
 No AVR image, credential, automatic retry or apply request was published.
 
 The apply preflight deliberately stopped: a fresh status showed output enabled
@@ -477,7 +477,7 @@ Private local receipts: verification/led-signal-recovery-verified.json
 (SHAacc55175e2f6d1a512d9b94a38536f1d336ac019b9799558b29e4d7fdf98d48b),
 led-signal-recovery-service.json and rmt-recovery-native-final.json
 (SHA98d850c48d9a8294af76ded96907207a0a0b1b9cac691dd33e81c31d295923e2)
-under outputs/PakarController. Do not publish the boot-metadata dump: it also
+under outputs/BoardController. Do not publish the boot-metadata dump: it also
 contains private NVS. USB-disconnected operation and current all-off/color
 optical acceptance remain unchecked. The older checkpoints below are history,
 not current shipping identity.
@@ -518,7 +518,7 @@ the app remains on Wi-Fi. USB serial errors and AVR UART errors were0 at final
 readback. AP+STA, NTP synchronization and MQTT connected were observed. Internal
 heap was85164free/38900largest/59980minimum after concurrent traffic.
 
-Evidence: outputs/PakarController/verification/service-recovery-verified.json,
+Evidence: outputs/BoardController/verification/service-recovery-verified.json,
 service-probe-after-cached.json, http-adapter-native-final.json and
 http-adapter-native-routes.json (private runtime receipts, not shipping assets).
 The 46-second app check is not a soak or optical/audio acceptance. Some native
@@ -646,7 +646,7 @@ the unknown firmware currently on the AVR has acknowledged this protocol.
 ESP32-S3 GPIOs are not 5 V tolerant. Reconfirm AVR VCC, clock and any level
 translation before driving the connected circuit. GPIO10 must not be connected
 to AVR D10 or ESP EN. The integrated ISP implementation defaults to disabled
-until `PAKAR_S3_ISP_ELECTRICAL_VERIFIED=1` is deliberately selected after reviewing
+until `BOARD_S3_ISP_ELECTRICAL_VERIFIED=1` is deliberately selected after reviewing
 the actual RESET circuit and its assertion polarity. A successful S3 build is
 not permission to alter AVR fuses, EEPROM or bootloader.
 
@@ -692,7 +692,7 @@ NVS **before** formatting. Ordinary builds never auto-format damaged settings.
 Do not erase the whole flash to resolve a mount error.
 
 The normal host protocol uses UART0/CH343. Defining
-`PAKAR_S3_HOST_NATIVE_USB` selects native USB instead; do not expect the same
+`BOARD_S3_HOST_NATIVE_USB` selects native USB instead; do not expect the same
 physical COM port to carry both implementations. The AVR UART remains separate.
 
 ## Network setup and persistent configuration
@@ -711,10 +711,10 @@ actual association/AP startup. Credentials are never printed. Prefer
 `http://ledboard.local/` after live DNS-SD/mDNS verification; use a current
 observed address only for diagnosing discovery failures.
 
-Fresh filesystem Web authentication is `admin` / `pakarcontroller`; change it
+Fresh filesystem Web authentication is `admin` / `boardcontroller`; change it
 through Device settings before untrusted network access. The recovery AP uses
 the configured hostname as its SSID. Its current commissioning password is
-`pakarcontroller`. Neither value is the private station password.
+`boardcontroller`. Neither value is the private station password.
 
 Web/native Device settings expose persistent station/AP/both and DHCP/static
 configuration. Changing mode without providing a password preserves the saved
@@ -921,13 +921,13 @@ node tools/check-ethernet-live.mjs --run --origin http://ledboard.local
 This checks a compatible board/boot, the real TCP peer against the Ethernet IP,
 Web UI, JSON, SSDP description and firmware HEAD/Range serving. It does not
 automatically change settings or apply firmware. If auth is enabled, provide
-`PAKAR_ETH_USERNAME` and `PAKAR_ETH_PASSWORD` privately in the environment.
+`BOARD_ETH_USERNAME` and `BOARD_ETH_PASSWORD` privately in the environment.
 
 To verify Ethernet-only Internet download, first disconnect Wi-Fi station using
 the existing network settings while retaining the recovery AP, then add
 `--manifest HTTPS_URL --manifest-sha256 SHA256 --image-sha256 SHA256` to the same
 command. Use a known-compatible manifest/image and optional private environment
-`PAKAR_ETH_FIRMWARE_BEARER`. It sends exactly one ESP-only stage request with
+`BOARD_ETH_FIRMWARE_BEARER`. It sends exactly one ESP-only stage request with
 `apply=false`, follows the original fenced job to Ready and compares its image
 hash. Unknown dispatch, timeout, reboot, wrong interface or busy firmware state
 stops without replay/apply/cancel; inspect the original job. This staging step
@@ -962,8 +962,8 @@ S3 compilation: `.bss` ended at0x3fffe6c0, beyond the SDK's dram0_0_seg end
 eight-entry inline registry from2304 to10624bytes; this is separate from the
 connected S3's HTTP snapshot heap error and interrupted Internet job23.
 
-ESP8266 now defaults `PAKAR_CLIENT_TELEMETRY_CAPACITY=2` and
-`PAKAR_WS_LOOP_CAPACITY=1`, both configurable within1..8. Full report fields and
+ESP8266 now defaults `BOARD_CLIENT_TELEMETRY_CAPACITY=2` and
+`BOARD_WS_LOOP_CAPACITY=1`, both configurable within1..8. Full report fields and
 complete1300-byte messages remain; capacity exhaustion rejects a new report or
 message without evicting an active peer or altering command admission. Telemetry
 reports the actual compiled client capacity. The two caps save11904 inline bytes
@@ -1022,7 +1022,7 @@ Android0.2.8+15 preview APK SHA256
 `f569684bcdfe95d413afc9b5f4de21eec3ca46fd2852fa243c9f71bdaf222150`
 built and is staged on ASUS. Fresh `adb devices -l` is empty: it is NOT installed
 or phone-accepted, and remains preview/debug signed. Private deployment receipts
-are under outputs/PakarController/verification/pixel-diagnostics and ASUS
+are under outputs/BoardController/verification/pixel-diagnostics and ASUS
 maintenance/receipts; the private prewrite header contains NVS and must not be
 published. Inspected [native](screenshots/diagnostics-native-simulated.png) and
 [mobile](screenshots/diagnostics-mobile-simulated.png) captures are explicitly

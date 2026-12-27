@@ -5,7 +5,7 @@ function move(v,source,target){const a=v.order.indexOf(source),b=v.order.indexOf
 function offset(k,rtl){return k==='ArrowUp'?-1:k==='ArrowDown'?1:k==='ArrowLeft'?(rtl?1:-1):k==='ArrowRight'?(rtl?-1:1):null}
 function attach(container,{owner,button,icon}){
  const cards=[...container.children].filter(c=>c.classList.contains('card'));if(!cards.length)return null;
- const ids=cards.map((c,i)=>c.dataset.panelId||String(i)),key='pakar-web:layout:'+owner+':'+container.id;
+ const ids=cards.map((c,i)=>c.dataset.panelId||String(i)),key='board-web:layout:'+owner+':'+container.id;
  let layout=normalize(null,ids),editing=false,drag=null;try{layout=normalize(JSON.parse(localStorage.getItem(key)||'null'),ids)}catch{}
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(layout))}catch{}};
  function apply(){cards.forEach((c,i)=>{const id=ids[i],collapsed=layout.collapsed.includes(id);c.style.order=layout.order.indexOf(id);c.hidden=layout.hidden.includes(id);c.classList.toggle('is-collapsed',collapsed);c.querySelector('.card-body').hidden=collapsed;c.querySelector('.panel-collapse').setAttribute('aria-expanded',String(!collapsed))});container.classList.toggle('is-editing',editing)}

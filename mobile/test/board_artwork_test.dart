@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/peer_context.dart';
-import 'package:pakarcontroller/board_artwork.dart';
-import 'package:pakarcontroller/application_artwork.dart';
+import 'package:boardcontroller/peer_context.dart';
+import 'package:boardcontroller/board_artwork.dart';
+import 'package:boardcontroller/application_artwork.dart';
 import 'dart:convert';
 
 void main() {
-  final app = {'id':'atomicdeploy.pakarcontroller','name':'Board','title':'Board',
+  final app = {'id':'atomicdeploy.boardcontroller','name':'Board','title':'Board',
     'icon_png_base64':applicationArtworkBase64};
   test('Acknowledged roles choose distinct cached artwork, not hostnames', () {
     final table=PeerApplication.parse(app,role:'table-selection')!;

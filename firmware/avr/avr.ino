@@ -14,7 +14,7 @@
 #include "LedDiagnostic.h"
 #include "BusyInput.h"
 #include "FrontPanel.h"
-#include "PakarBoardConfig.h"
+#include "ControllerBoardConfig.h"
 #include "PcControllerRuntime.h"
 #include <avr/wdt.h>
 #include "ProgrammingLatch.h"
@@ -32,7 +32,7 @@ constexpr uint32_t kBaud = 38400;
 // The Puzzles donor sampled the shared register every loop. Preserve the
 // table-role cadence, but keep first-wins input latency below one scheduler
 // tick without busy-waiting or starving UART/front-panel work.
-constexpr uint16_t kShiftPeriodMs = PAKAR_FIRST_WINS_ENABLED ? 1 : 5;
+constexpr uint16_t kShiftPeriodMs = BOARD_FIRST_WINS_ENABLED ? 1 : 5;
 
 BoardCore::SerialLink link(Serial);
 
@@ -40,7 +40,7 @@ GameMode mode = static_cast<GameMode>(BoardCore::GameRole::mode);
 CellState selectedState = kCellWhite;
 uint8_t selectedCell = 1;
 uint8_t winner = 0;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 uint16_t enabledKeys = 0; // Fail closed until the ESP has supplied its saved mask.
 bool espGameOwned = false;
 uint8_t gameWinnerCue=kCueWinner, gameResetCue=kCueWelcome;
@@ -53,7 +53,7 @@ uint8_t cellActionRevision = 0;
 uint8_t resetRevision = 0;
 Effect cellActionEffect = kEffectImmediate;
 bool stateDirty = true;
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
 RadioAdapter radio;
 #endif
 Key boardKeys[9];
@@ -88,9 +88,9 @@ class BoardHardware final : public PcControllerHardware {
   }
   Error execute(uint8_t opcode, const uint8_t *p, uint8_t n, uint32_t now) override {
     if (programmingLatch.active()) return kUnsafe;
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
     if(opcode==ControllerProtocol::RadioTransmit)
-      return radio.transmit(p,n,PAKAR_FIRST_WINS_ENABLED && winner==0);
+      return radio.transmit(p,n,BOARD_FIRST_WINS_ENABLED && winner==0);
 #endif
     if (opcode == ControllerProtocol::Buzzer) {
       if (n != 4) return kBadPayload;
@@ -215,7 +215,7 @@ void showState() {
 void sendHello(uint8_t sequence = 0) {
   const uint16_t capabilities = kCapShiftInputs | kCapShiftOutputs | kCapAdc9 |
                                 kCapTm1637 | kCapDisplayText | kCapBuzzer
-#if PAKAR_PC_MENU
+#if BOARD_PC_MENU
                                 | kCapEspPanel
 #endif
                                 ;
@@ -233,10 +233,10 @@ void sendHello(uint8_t sequence = 0) {
       1, // Explicit timestamped tone telemetry acknowledgement, not an API generation.
       1, // Explicit finite maintenance-panel priority acknowledgement.
       BoardCore::GameRole::mode, // Baked-in business role; never a runtime mode menu.
-      PAKAR_FIRST_WINS_ENABLED ? 1 : 0, // Optional cached round melodies in kKeyMask.
-      PAKAR_FIRST_WINS_ENABLED ? 1 : 0, // Explicit remote first-wins press support.
+      BOARD_FIRST_WINS_ENABLED ? 1 : 0, // Optional cached round melodies in kKeyMask.
+      BOARD_FIRST_WINS_ENABLED ? 1 : 0, // Explicit remote first-wins press support.
       1, // Explicit buffered AVR audio stream support.
-      PAKAR_FIRST_WINS_ENABLED ? 1 : 0, // Raw key edges and ESP-owned game outputs.
+      BOARD_FIRST_WINS_ENABLED ? 1 : 0, // Raw key edges and ESP-owned game outputs.
       7, // Audio: bit0 flash timeline, bit1 atomic finite batch, bit2 idle-only batch.
   };
   link.send(kHelloResponse, sequence, payload, sizeof(payload));
@@ -258,7 +258,7 @@ bool sendGameState(uint8_t sequence = 0) {
       pcController.menuPage(), static_cast<uint8_t>(pcController.menuActive()),
       static_cast<uint8_t>(pcController.running()), static_cast<uint8_t>(frontPanel.captured()),
       static_cast<uint8_t>(frontPanel.capturedMeta()), static_cast<uint8_t>(frontPanel.capturedMeta() >> 8),
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
       static_cast<uint8_t>(enabledKeys), static_cast<uint8_t>(enabledKeys >> 8),
       gameWinnerCue, gameResetCue,
       static_cast<uint8_t>(espGameOwned),
@@ -269,9 +269,9 @@ bool sendGameState(uint8_t sequence = 0) {
 }
 
 bool espReadyForUnsolicitedFrame() {
-#if PAKAR_USE_BUSY_WIRE
+#if BOARD_USE_BUSY_WIRE
   return AvrBusyInput::ready();
-#elif PAKAR_UART_BUFFERED
+#elif BOARD_UART_BUFFERED
   // Admit a whole bounded frame without blocking autonomous peripherals.
   // A failed send leaves stateDirty armed; do not mistake a queue attempt for
   // successful transmission, let alone for peer acceptance.
@@ -289,7 +289,7 @@ void recordCellAction(Effect effect) {
 }
 
 void resetGame(bool playWelcome = true) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   // Reset is idempotent, including audio: retries and a held reset button may
   // repair outputs/ACK again but only a won -> ready transition earns a cue.
   const bool roundWasWon=winner!=0;
@@ -303,7 +303,7 @@ void resetGame(bool playWelcome = true) {
   }
   showState();
   if (playWelcome && !programmingLatch.active()) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     if(roundWasWon) {
       buzzer.stop();
       if(gameResetCue<kCueCount)playAudioCue(static_cast<AudioCue>(gameResetCue),buzzer);
@@ -316,7 +316,7 @@ void resetGame(bool playWelcome = true) {
 }
 
 void chooseWinner(uint8_t button) {
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if (espGameOwned || mode != kModeFirstWins || winner != 0 || button < 1 || button > 9 ||
       !(enabledKeys & (1U << (button-1)))) return;
   winner = button;
@@ -333,7 +333,7 @@ void chooseWinner(uint8_t button) {
 }
 
 void handleCellKey(uint8_t button) {
-#if PAKAR_TABLE_SELECTION
+#if BOARD_TABLE_SELECTION
   switch (button) {
     case 1: selectedCell = selectedCell <= 1 ? 80 : selectedCell - 1; break;
     case 2: selectedCell = selectedCell >= 80 ? 1 : selectedCell + 1; break;
@@ -391,7 +391,7 @@ void handleFrame(const BoardCore::Protocol::Frame &frame, void *) {
       if (pcController.observeEspPanel(frame, millis())) markStateDirty();
       else if (frame.opcode == kEspPanel)
         link.error(frame.sequence, frame.opcode,
-                   PAKAR_PC_MENU ? kBadPayload : kUnsupported);
+                   BOARD_PC_MENU ? kBadPayload : kUnsupported);
       break;
     case kGetTelemetry:
       if(frame.payloadLength) link.error(frame.sequence,frame.opcode,kBadPayload);
@@ -410,7 +410,7 @@ void handleFrame(const BoardCore::Protocol::Frame &frame, void *) {
       break;
     case kGetStatus:
       sendGameState(frame.sequence);
-#if !PAKAR_USE_BUSY_WIRE && !PAKAR_UART_BUFFERED
+#if !BOARD_USE_BUSY_WIRE && !BOARD_UART_BUFFERED
       pcController.companionPoll(millis(),micros());
 #else
       pcController.companionHeartbeat(millis());
@@ -429,7 +429,7 @@ void handleFrame(const BoardCore::Protocol::Frame &frame, void *) {
       link.ack(frame.sequence, frame.opcode);
       break;
     case kCellAction:
-      if (!PAKAR_TABLE_SELECTION || frame.payloadLength < 2 || frame.payloadLength > 3 ||
+      if (!BOARD_TABLE_SELECTION || frame.payloadLength < 2 || frame.payloadLength > 3 ||
           frame.payload[0] < 1 || frame.payload[0] > 80 ||
           frame.payload[1] > kCellOff ||
           (frame.payloadLength == 3 && frame.payload[2] > kEffectPulse)) {
@@ -507,7 +507,7 @@ void handleFrame(const BoardCore::Protocol::Frame &frame, void *) {
       pcController.companionHeartbeat(millis());
       link.send(kPong, frame.sequence, frame.payload, frame.payloadLength);
       break;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     case kKeyMask:
       if((frame.payloadLength!=2 && frame.payloadLength!=4 && frame.payloadLength!=7) || frame.payload[1]>1 ||
           !(frame.payload[0]|frame.payload[1])) {link.error(frame.sequence,frame.opcode,kBadPayload);break;}
@@ -527,7 +527,7 @@ void handleFrame(const BoardCore::Protocol::Frame &frame, void *) {
       }
 #endif
     case kGamePress:
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
       if(espGameOwned){link.error(frame.sequence,frame.opcode,kUnsupported);break;}
       if(frame.payloadLength!=1||frame.payload[0]<1||frame.payload[0]>9||
          !(enabledKeys&(1U<<(frame.payload[0]-1)))){link.error(frame.sequence,frame.opcode,kBadPayload);break;}
@@ -571,7 +571,7 @@ void boardKeyGesture(uint8_t bit, KeyEvent event, void *) {
     } else stableInput9 = pressed;
     markStateDirty();
   }
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(espGameOwned){
     if(event==KeyEvent::Down||event==KeyEvent::Up)pcController.gameInput(bit,event);
     return;
@@ -590,7 +590,7 @@ void serviceInputs(uint32_t now) {
   const uint8_t raw = shiftRegisters.activeInputs();
   // ADC6 is disconnected/unreliable. First-wins uses the dedicated pulled-up
   // D6 input through the same key classifier as the shift-register buttons.
-#if PAKAR_FIRST_WINS_ENABLED && !PAKAR_AVR_LED_DIAGNOSTIC
+#if BOARD_FIRST_WINS_ENABLED && !BOARD_AVR_LED_DIAGNOSTIC
   const bool raw9 = digitalRead(BoardPins::NinthButton)==LOW;
 #else
   const bool raw9 = false;
@@ -605,14 +605,14 @@ void setup() {
   programmingLatch.begin();
   // .init3 has disabled stale WDT; Prog must keep the ISP EEPROM backup exact.
   resetTelemetry.begin(!programmingLatch.active());
-#if PAKAR_USE_BUSY_WIRE
+#if BOARD_USE_BUSY_WIRE
   pinMode(BoardPins::EspBusy, INPUT_PULLUP);
 #endif
   shiftRegisters.begin();
-#if PAKAR_FIRST_WINS_ENABLED && !PAKAR_AVR_LED_DIAGNOSTIC
+#if BOARD_FIRST_WINS_ENABLED && !BOARD_AVR_LED_DIAGNOSTIC
   pinMode(BoardPins::NinthButton,INPUT_PULLUP);
 #endif
-#if PAKAR_AVR_LED_DIAGNOSTIC
+#if BOARD_AVR_LED_DIAGNOSTIC
   LedDiagnostic::begin();
 #endif
   buzzer.begin(BoardPins::Buzzer);
@@ -626,7 +626,7 @@ void setup() {
     boardKeys[bit].setEventCallback(boardKeyGesture);
   }
   link.begin(kBaud, handleFrame);
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
   radio.begin(BoardPins::RcTransmit,digitalPinToInterrupt(BoardPins::RcReceive));
 #endif
   const uint8_t flags=pcController.settings().values().flags;
@@ -638,13 +638,13 @@ void loop() {
   link.service();
   const uint32_t now = millis(); // A received command may already have started a timed note.
   if (!programmingLatch.active()) serviceInputs(now);
-#if PAKAR_UART_BUFFERED && PAKAR_FIRST_WINS_ENABLED
+#if BOARD_UART_BUFFERED && BOARD_FIRST_WINS_ENABLED
   // Publish the latched key/winner before display, RF and menu work.
   // Failed bounded enqueue retains the dirty flag; never block input scanning.
   if (stateDirty && espReadyForUnsolicitedFrame()) stateDirty = !sendGameState();
 #endif
   buzzer.update(now);
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
   radio.service(pcController);
 #endif
   frontPanel.service(now, mode, selectedCell, winner,
@@ -654,7 +654,7 @@ void loop() {
                             pcController.settings().values().displayBrightness, now);
   if (tm1637Ack != display.detected()) { tm1637Ack = display.detected(); markStateDirty(); }
   pcController.service(now, micros());
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(espGameOwned&&!pcController.gameOwnerActive()){
     espGameOwned=false;enabledKeys=0;resetGame(false); // Fresh handshake, no local fallback/replay.
   }
@@ -676,14 +676,14 @@ void loop() {
     previousBrightness = display.brightness();
   }
   taskManager.update(now);
-#if PAKAR_AVR_LED_DIAGNOSTIC
+#if BOARD_AVR_LED_DIAGNOSTIC
   // Diagnostic only: 48 pixels mask interrupts for ~1.44 ms. Do not transmit
   // during programming or already-buffered UART commands. Winner/reset changes
   // render immediately; repeated refreshes pause during tone playback.
   if(!programmingLatch.active() && !Serial.available())
     LedDiagnostic::service(now,winner,!buzzer.isBusy());
 #endif
-#if PAKAR_USE_BUSY_WIRE || PAKAR_UART_BUFFERED
+#if BOARD_USE_BUSY_WIRE || BOARD_UART_BUFFERED
   // Busy-wire builds are event-driven. Reconnect convergence comes from the
   // ESP's HELLO -> GET_STATUS exchange, so periodic unsolicited frames only
   // waste UART bandwidth and increase the chance of colliding with FastLED.

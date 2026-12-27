@@ -23,7 +23,7 @@ native single-instance contract and remaining parity are documented in
 
 ## Custom element mapping
 
-| User-visible element | Exact donor source | PakarController implementation | Proof contract |
+| User-visible element | Exact donor source | BoardController implementation | Proof contract |
 |---|---|---|---|
 | Studio/Native themes | `Pealayer/assets/themes/palettes.json`, `src/ui/palette.rs` | `assets/themes/palettes.json`, `desktop/src/ui/palette.rs` | Same 14 semantic roles and the same four light/dark palettes; unit test requires all roles. |
 | Vector icon language | `Pealayer/src/ui/icons.rs` | `desktop/src/ui/icons.rs` | Same `egui-phosphor` 0.14 regular font; toolbar/navigation use glyph constants instead of emoji. |

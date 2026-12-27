@@ -30,7 +30,7 @@ class AppSupportSession extends ChangeNotifier with WidgetsBindingObserver {
     this.applyAssets,
     this.checkAssets,
   });
-  final PakarApi? Function() api;
+  final BoardApi? Function() api;
   final DeviceStatus? Function() observed;
   final Map<String, Object?> Function() health;
   final Future<void> Function(
@@ -49,7 +49,7 @@ class AppSupportSession extends ChangeNotifier with WidgetsBindingObserver {
   bool _commands = false, _assets = false, _uncertain = false;
   bool _observing = false;
   int _epoch = 0, _requests = 0;
-  PakarApi? _owner;
+  BoardApi? _owner;
   int? _ownerRevision;
   String? _board, _boot;
   String _token = '', _session = '';
@@ -132,7 +132,7 @@ class AppSupportSession extends ChangeNotifier with WidgetsBindingObserver {
     final current = observed();
     return {
       'session': session,
-      'application': 'PakarController',
+      'application': 'BoardController',
       'version': PeerIdentity.current.version,
       'build': PeerIdentity.current.build,
       'foreground': _foreground,

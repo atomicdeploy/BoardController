@@ -30,7 +30,7 @@ jobs:
       - run: node tools/firmware-dependencies.mjs --check
       - id: mode
         env:
-          ENABLED: ${{ vars.PAKAR_DEPENDENCY_PULL_REQUESTS }}
+          ENABLED: ${{ vars.BOARD_DEPENDENCY_PULL_REQUESTS }}
           CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only }}
         run: |
           if [[ "$ENABLED" == true && "$CHECK_ONLY" != true ]]; then
@@ -40,7 +40,7 @@ jobs:
           fi
   propose:
     needs: check
-    if: needs.check.outputs.propose == 'true' && github.repository == 'atomicdeploy/PakarController'
+    if: needs.check.outputs.propose == 'true' && github.repository == 'atomicdeploy/BoardController'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

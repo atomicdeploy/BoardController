@@ -6,7 +6,7 @@ It deliberately separates electrical observations from source/build results.
 ## Confirmed
 
 - ESP ISP reads the ATmega328P signature as `1E950F`.
-- The full PakarController ESP application entered ISP, backed up the target,
+- The full BoardController ESP application entered ISP, backed up the target,
   wrote the AVR application plus Urboot as a complete 32,768-byte image, and
   byte-verified it without installing a separate programmer image. The built
   merged image SHA-256 is

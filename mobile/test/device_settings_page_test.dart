@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/device_settings.dart';
-import 'package:pakarcontroller/device_settings_page.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/device_settings.dart';
+import 'package:boardcontroller/device_settings_page.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 import 'settings_fixture.dart';
@@ -33,7 +33,7 @@ class SettingsFirmwareApi extends SettingsApi {
   }
 }
 
-class SettingsApi extends PakarApi {
+class SettingsApi extends BoardApi {
   Map<String, dynamic> cloud = Map.of(simulatedCloud);
   Map<String, dynamic> access = {
     'ready': true,

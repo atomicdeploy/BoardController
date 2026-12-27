@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/usb_transport.dart';
+import 'package:boardcontroller/usb_transport.dart';
 
 import 'usb_transport_test.dart' show UsbFixture;
 

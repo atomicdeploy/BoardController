@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'peer_fixture.dart';
 
@@ -15,19 +15,19 @@ void main() {
   test(
     'Explicit live same-board diagnostic readback, no optical acceptance',
     () async {
-      final origin = Platform.environment['PAKAR_DIAGNOSTIC_LIVE_ORIGIN'];
+      final origin = Platform.environment['BOARD_DIAGNOSTIC_LIVE_ORIGIN'];
       if (origin == null) return;
-      final api = PakarApi(baseUrl: origin);
+      final api = BoardApi(baseUrl: origin);
       StreamSubscription<DeviceStatus>? live;
       try {
         final before = await api.status();
         expect(
           before.json['board_id'],
-          Platform.environment['PAKAR_DIAGNOSTIC_BOARD'],
+          Platform.environment['BOARD_DIAGNOSTIC_BOARD'],
         );
         expect(
           before.json['boot_id'],
-          Platform.environment['PAKAR_DIAGNOSTIC_BOOT'],
+          Platform.environment['BOARD_DIAGNOSTIC_BOOT'],
         );
         expect(before.mode, 'cell');
         expect(before.effect, 'none');
@@ -84,7 +84,7 @@ void main() {
       }
     },
     timeout: const Timeout(Duration(minutes: 2)),
-    skip: Platform.environment['PAKAR_DIAGNOSTIC_LIVE_ORIGIN'] == null,
+    skip: Platform.environment['BOARD_DIAGNOSTIC_LIVE_ORIGIN'] == null,
   );
   for (final scenario in [
     'exact',
@@ -96,7 +96,7 @@ void main() {
   ]) {
     test('Pixel diagnostic $scenario: one complete frame, no replay', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
       final sockets = <WebSocket>[];
       var frame = Uint8List(1440),
           stage = Uint8List(1440),

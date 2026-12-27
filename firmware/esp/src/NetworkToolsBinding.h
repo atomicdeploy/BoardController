@@ -9,7 +9,7 @@ String networkToolsJson(){
   clock["valid"]=epoch>1700000000;clock["source"]=clockSource;clock["ntp_observed"]=ntpObserved;
   clock["ntp_authenticated"]=false;clock["last_set_uptime_ms"]=lastClockSetAt;clock["uptime_ms"]=millis();
 #if defined(ARDUINO_ARCH_ESP32)
-  d["supported"]=bool(PAKAR_NETWORK_ENABLED);d["dhcp_ntp_supported"]=true;
+  d["supported"]=bool(BOARD_NETWORK_ENABLED);d["dhcp_ntp_supported"]=true;
   d["dhcp_ntp_policy_applies_on_next_lease"]=true;
   auto servers=clock["effective_ntp_servers"].to<JsonArray>();
   for(unsigned i=0;i<3;++i){const ip_addr_t *address=esp_sntp_getserver(i);
@@ -32,7 +32,7 @@ bool setBoardClock(JsonVariantConst epoch,String &result){
   ntpSyncPending=false;
 #endif
   clockSource="client";lastClockSetAt=millis();
-  PakarConfiguration::changes().applied(PakarConfiguration::NetworkTools);cloudServices.requestTelemetry();
+  BoardConfiguration::changes().applied(BoardConfiguration::NetworkTools);cloudServices.requestTelemetry();
   result=networkToolsJson();return true;
 }
 bool updateNetworkTools(JsonObjectConst patch,String &result){
@@ -41,7 +41,7 @@ bool updateNetworkTools(JsonObjectConst patch,String &result){
   }
   NetworkToolsSettings next=networkToolsSettings;
 #if defined(ARDUINO_ARCH_ESP32)
-  PakarS3::ScopedLedFlashPause pause;if(!pause){result="led_flash_guard_busy";return false;}
+  BoardS3::ScopedLedFlashPause pause;if(!pause){result="led_flash_guard_busy";return false;}
 #endif
   if(!next.patch(patch,result)||!next.save(result))return false;
   const bool clockChanged=next.ntpEnabled!=networkToolsSettings.ntpEnabled||next.ntpDhcp!=networkToolsSettings.ntpDhcp||next.ntpServer!=networkToolsSettings.ntpServer;
@@ -50,14 +50,14 @@ bool updateNetworkTools(JsonObjectConst patch,String &result){
 #if defined(ARDUINO_ARCH_ESP32)
   nextDateLookup=nextPublicIpLookup=0;
 #endif
-  PakarConfiguration::changes().saved(PakarConfiguration::NetworkTools);
-  PakarConfiguration::changes().applied(PakarConfiguration::NetworkTools);
+  BoardConfiguration::changes().saved(BoardConfiguration::NetworkTools);
+  BoardConfiguration::changes().applied(BoardConfiguration::NetworkTools);
   cloudServices.requestTelemetry();result=networkToolsJson();return true;
 }
 String wifiScanJson(bool request){
   JsonDocument d;int count=WiFi.scanComplete();
   if(request&&count!=-1){
-    if(!PAKAR_NETWORK_ENABLED)d["error"]="station_scan_unavailable";
+    if(!BOARD_NETWORK_ENABLED)d["error"]="station_scan_unavailable";
     else if(ConfigurationManagement::busy()||artifactReaders||cloudServices.ioActive())d["error"]="maintenance_busy";
     else {wifiScanQueued=true;wifiScanReportPending=true;count=-1;}
   }
@@ -66,7 +66,7 @@ String wifiScanJson(bool request){
   d["running"]=count==-1;d["complete"]=count>=0;d["accepted"]=d["error"].isNull();
   // The SDK enables the station radio for scanning while retaining the AP;
   // requiring a saved station SSID here would prevent first-time provisioning.
-  d["scan_supported"]=bool(PAKAR_NETWORK_ENABLED);
+  d["scan_supported"]=bool(BOARD_NETWORK_ENABLED);
   d["total_found"]=count>=0?count:0;d["truncated"]=count>12;d["max_results"]=12;
   auto rows=d["networks"].to<JsonArray>();
   for(int i=0;i<count&&i<12;++i){auto row=rows.add<JsonObject>();row["ssid"]=WiFi.SSID(i);row["rssi"]=WiFi.RSSI(i);
@@ -80,7 +80,7 @@ String wifiScanJson(bool request){
   return ConfigurationManagement::json(d);
 }
 bool submitNetworkProbe(const String &kind,const String &requested,String &result){
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   if(ConfigurationManagement::busy()||artifactReaders||!NetworkPath::ready()||urbootBusy.get()||uploadFile){result="network_or_maintenance_busy";return false;}
   const String target=kind=="http-date"?networkToolsSettings.dateUrl:kind=="public-ip"?networkToolsSettings.publicIpUrl:requested;
   if(!networkTools.submit(kind,target,result))return false;
@@ -90,7 +90,7 @@ bool submitNetworkProbe(const String &kind,const String &requested,String &resul
 #endif
 }
 void serviceNetworkTools(){
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED
   if(wifiScanReportPending&&!wifiScanQueued&&WiFi.scanComplete()!=-1){
     wifiScanReportPending=false;
     JsonDocument event,scan;event["type"]="wifi-scan";event["board_id"]=pcBoardId;event["boot_id"]=pcBootId;
@@ -99,7 +99,7 @@ void serviceNetworkTools(){
   }
   if(ntpSyncPending.exchange(false)&&networkToolsSettings.ntpEnabled){
     clockSource="ntp";ntpObserved=true;lastClockSetAt=millis();
-    PakarConfiguration::changes().applied(PakarConfiguration::NetworkTools);cloudServices.requestTelemetry();
+    BoardConfiguration::changes().applied(BoardConfiguration::NetworkTools);cloudServices.requestTelemetry();
   }
   if(!cloudServices.ioActive())networkTools.startPending();
   uint32_t date=0;

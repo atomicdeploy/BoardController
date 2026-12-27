@@ -2,15 +2,15 @@
 set -euo pipefail
 test "$(id -u)" = 0
 test "$(/usr/bin/node -p 'Number(process.versions.node.split(".")[0])>=24')" = true
-incoming=/root/.cache/pakarcontroller-remote-panel
-app=/opt/pakarcontroller-remote-panel
-config=/etc/pakarcontroller-remote-panel
+incoming=/root/.cache/boardcontroller-remote-panel
+app=/opt/boardcontroller-remote-panel
+config=/etc/boardcontroller-remote-panel
 test ! -L "$app"
-if test -d "$app" && test ! -f "$app/.pakar-managed"; then echo 'Unowned application directory' >&2; exit 1; fi
-getent passwd pakarremote >/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin pakarremote
+if test -d "$app" && test ! -f "$app/.board-managed"; then echo 'Unowned application directory' >&2; exit 1; fi
+getent passwd boardremote >/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin boardremote
 install -d -m 0755 "$app"
-install -d -m 0750 -o root -g pakarremote "$config"
-touch "$app/.pakar-managed"
+install -d -m 0750 -o root -g boardremote "$config"
+touch "$app/.board-managed"
 for file in services/remote-panel/service.mjs services/remote-panel/gateway.mjs services/remote-panel/package.json services/remote-panel/package-lock.json tools/telemetry-reassembly.mjs tools/peer-identity.mjs interfaces/peer-policy.json interfaces/client-release.json assets/fonts/Vazirmatn-Regular.ttf ui/WebUi.h ui/peer-http.js ui/basic-cells.js ui/basic.html; do
     source="$incoming/$(basename "$file")"
     test -f "$source"
@@ -33,18 +33,18 @@ import {randomBytes,createHash} from 'node:crypto';
 const dir=process.argv[2],privatePath=dir+'/access.json';
 if(!existsSync(privatePath))writeFileSync(privatePath,JSON.stringify({url:'https://ledboard.digitalogic.ir/',username:'david',password:randomBytes(24).toString('base64url')}),{mode:0o600,flag:'wx'});
 chmodSync(privatePath,0o600);
-const access=JSON.parse(readFileSync(privatePath)),broker=JSON.parse(readFileSync('/root/.config/pakarcontroller/ledboard-mqtt.json'));
-if(broker.topic!=='pakarcontroller/ledboard'||broker.control.username!=='pakar-ledboard-control')throw Error('Unexpected MQTT scope');
+const access=JSON.parse(readFileSync(privatePath)),broker=JSON.parse(readFileSync('/root/.config/boardcontroller/ledboard-mqtt.json'));
+if(broker.topic!=='boardcontroller/ledboard'||broker.control.username!=='board-ledboard-control')throw Error('Unexpected MQTT scope');
 writeFileSync(dir+'/mqtt.json',JSON.stringify({host:broker.host,port:broker.port,username:broker.control.username,password:broker.control.password}),{mode:0o640});
-writeFileSync(dir+'/config.json',JSON.stringify({origin:'https://ledboard.digitalogic.ir',username:access.username,password_sha256:createHash('sha256').update(access.password).digest('hex'),topic:broker.topic,board:'esp32s3-907069eac800',mqtt_file:dir+'/mqtt.json',ui_directory:'/opt/pakarcontroller-remote-panel/ui',port:18744}),{mode:0o640});
+writeFileSync(dir+'/config.json',JSON.stringify({origin:'https://ledboard.digitalogic.ir',username:access.username,password_sha256:createHash('sha256').update(access.password).digest('hex'),topic:broker.topic,board:'esp32s3-907069eac800',mqtt_file:dir+'/mqtt.json',ui_directory:'/opt/boardcontroller-remote-panel/ui',port:18744}),{mode:0o640});
 JAVASCRIPT
-chown root:pakarremote "$config/config.json" "$config/mqtt.json"
+chown root:boardremote "$config/config.json" "$config/mqtt.json"
 chmod 0640 "$config/config.json" "$config/mqtt.json"
-install -m 0644 "$incoming/pakarcontroller-remote-panel.service" /etc/systemd/system/pakarcontroller-remote-panel.service
+install -m 0644 "$incoming/boardcontroller-remote-panel.service" /etc/systemd/system/boardcontroller-remote-panel.service
 vhost=/etc/apache2/sites-available/ledboard.digitalogic.ir.conf
 test ! -L "$vhost"
 if test -f "$vhost"; then
-    grep -q '^# PakarController managed private remote panel' "$vhost"
+    grep -q '^# BoardController managed private remote panel' "$vhost"
     cp -p "$vhost" "$config/apache.previous"
 fi
 install -m 0644 "$incoming/apache.conf" "$vhost"
@@ -54,8 +54,8 @@ if ! apache2ctl configtest; then
     echo 'Apache validation failed; no reload performed' >&2; exit 1
 fi
 systemctl daemon-reload
-systemctl enable pakarcontroller-remote-panel
-systemctl restart pakarcontroller-remote-panel
+systemctl enable boardcontroller-remote-panel
+systemctl restart boardcontroller-remote-panel
 for attempt in 1 2 3 4 5; do
     code=$(curl --noproxy '*' --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18744/ || true)
     if test "$code" = 401; then break; fi
@@ -63,5 +63,5 @@ for attempt in 1 2 3 4 5; do
 done
 test "$code" = 401
 systemctl reload apache2
-systemctl is-active pakarcontroller-remote-panel apache2 mosquitto asterisk
-echo 'Private access file: /etc/pakarcontroller-remote-panel/access.json (root only).'
+systemctl is-active boardcontroller-remote-panel apache2 mosquitto asterisk
+echo 'Private access file: /etc/boardcontroller-remote-panel/access.json (root only).'

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/minigame.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/minigame.dart';
 
 import 'minigame_test.dart' show miniStatus;
 
@@ -14,7 +14,7 @@ void main() {
     state['boot_id'] = 'a' * 32;
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final commands = <Map<String, dynamic>>[], paths = <String>[];
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final listener = server.listen((request) async {
       request.response.headers.contentType = ContentType.json;
       if (request.method == 'POST') {

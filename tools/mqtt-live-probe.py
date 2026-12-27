@@ -18,7 +18,7 @@ import paho.mqtt.client as mqtt
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--credentials', default='/root/.config/pakarcontroller/ledboard-mqtt.json')
+    parser.add_argument('--credentials', default='/root/.config/boardcontroller/ledboard-mqtt.json')
     parser.add_argument('--board', required=True)
     parser.add_argument('--seconds', type=int, default=18)
     parser.add_argument('--command', choices=('telemetry', 'status', 'firmware-status'), default='telemetry')
@@ -45,7 +45,7 @@ def main():
         if request.get('board_id') != args.board or not isinstance(expiry, int) or not time.time() < expiry <= time.time() + 60 or not re.fullmatch(r'[a-zA-Z0-9_-]{1,40}', request.get('request_id', '')) or not re.fullmatch(r'[a-f0-9]{32}', request.get('boot_id', '')):
             raise SystemExit('Mutation requires explicit current peer/deadline/unique request identity')
     callback_api = {'callback_api_version': mqtt.CallbackAPIVersion.VERSION2} if hasattr(mqtt, 'CallbackAPIVersion') else {}
-    client = mqtt.Client(client_id='pakar-probe-' + uuid.uuid4().hex, **callback_api)
+    client = mqtt.Client(client_id='board-probe-' + uuid.uuid4().hex, **callback_api)
     client.username_pw_set(config['control']['username'], config['control']['password'])
     client.tls_set(cert_reqs=ssl.CERT_REQUIRED)
 
@@ -113,7 +113,7 @@ def main():
                     if len(full) != total or hashlib.sha256(full).hexdigest() != p['sha256']:
                         raise ValueError('Telemetry checksum mismatch')
                     telemetry = json.loads(full)
-                    if telemetry.get('type') != 'telemetry' or telemetry.get('product') != 'PakarController' or telemetry.get('board_id') != args.board:
+                    if telemetry.get('type') != 'telemetry' or telemetry.get('product') != 'BoardController' or telemetry.get('board_id') != args.board:
                         raise ValueError('Foreign full telemetry')
                     result['telemetry'] = telemetry
                     result['telemetry_sha256'] = p['sha256']

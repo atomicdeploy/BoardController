@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -12,7 +12,7 @@ import 'peer_fixture.dart';
 void main() {
   test('Older same-boot WS producer frame cannot revive an expired lease or publish stale state', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final state = {
       ...peerFixture().json,
       'board_id': 'fixture-board',
@@ -73,7 +73,7 @@ void main() {
   });
   test('HTTP refresh cannot impersonate a fresh socket; resume probe reuses the existing connection', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final base = peerFixture();
     final state = {...base.json, 'board_id': 'fixture', 'boot_id': 'a' * 32};
     WebSocket? socket;
@@ -133,7 +133,7 @@ void main() {
       'Realtime $scenario returns correlated state without a second mutation',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+        final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
         final base = peerFixture();
         var cells = List.filled(80, 'white'), writes = 0, posts = 0, gets = 0;
         final packets = <String, String>{};

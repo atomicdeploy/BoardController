@@ -557,11 +557,11 @@ impl Pin {
     pub fn client(&self) -> Result<Client, String> {
         let mut headers = crate::peer_identity::headers();
         headers.insert(
-            "x-pakar-board",
+            "x-board-board",
             self.board.parse().map_err(|_| "Invalid board identity")?,
         );
         headers.insert(
-            "x-pakar-boot",
+            "x-board-boot",
             self.boot.parse().map_err(|_| "Invalid boot identity")?,
         );
         device_client_builder()
@@ -1458,8 +1458,8 @@ mod tests {
         assert_eq!(requests.len(), 1);
         assert!(requests[0].starts_with("GET /api/cells/mapping "));
         let request = requests[0].to_lowercase();
-        assert!(request.contains("x-pakar-board: esp8266-aabbccddeeff"));
-        assert!(request.contains(&format!("x-pakar-boot: {}", "a".repeat(32))));
+        assert!(request.contains("x-board-board: esp8266-aabbccddeeff"));
+        assert!(request.contains(&format!("x-board-boot: {}", "a".repeat(32))));
     }
     #[test]
     fn gui_mapping_foreign_or_previous_boot_response_is_never_adopted() {
@@ -1588,8 +1588,8 @@ mod tests {
         assert!(requests[2].starts_with("GET /api/network "));
         for request in &requests[1..3] {
             let request = request.to_lowercase();
-            assert!(request.contains("x-pakar-board: esp8266-aabbccddeeff"));
-            assert!(request.contains(&format!("x-pakar-boot: {}", "a".repeat(32))));
+            assert!(request.contains("x-board-board: esp8266-aabbccddeeff"));
+            assert!(request.contains(&format!("x-board-boot: {}", "a".repeat(32))));
         }
     }
     #[test]

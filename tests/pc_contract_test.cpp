@@ -101,7 +101,7 @@ void dispatcher() {
   send(r,h,PC::RemoteKeyGesture,{3,5}); assert(h.frames[0].p[0]==PC::Ack);
   send(r,h,PC::ProgramState,{1,0xAA}); assert(r.running());
   // Every hardware-mismatched operation fails without mutation, including the
-  // donor PWM 0x11: this MUST NOT invoke Pakar's legacy audio-cue opcode.
+  // donor PWM 0x11: this MUST NOT invoke Board's legacy audio-cue opcode.
   const uint8_t disabled[] = {PC::TemperatureList,PC::PwmSet,PC::PwmAllOff,PC::PwmGet,
     PC::StatusRgb,PC::StatusEffect,PC::StatusProfileGet,PC::StatusProfileSet,
     PC::AddressableLed,PC::RadioTransmit,PC::RadioLearnStart,PC::RadioLearnCancel,
@@ -110,7 +110,7 @@ void dispatcher() {
   const unsigned commands = h.commands;
   for (auto op : disabled) { send(r,h,op); error(h,op,P::kHardwareUnavailable); }
   assert(h.commands==commands);
-  for (auto op : {PC::HostMenuDirectory,PC::HostMenuContent,PC::HostMenuStateGet}) {
+  for (auto op : {PC::HostMenuDirectory,PC::HostMenuContent,PC::HostMenuStateGet,PC::VirtualKeyHold}) {
     send(r,h,op); error(h,op,P::kUnsupported);
   }
   h.live.programming=true;

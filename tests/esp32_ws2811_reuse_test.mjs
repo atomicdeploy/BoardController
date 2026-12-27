@@ -24,7 +24,7 @@ driverContract(driver);
 assert.throws(()=>driverContract(driver.replace('if(!pinError)pinError=gpio_set_level','if(!pinError)pinError=missing_set_level')));
 assert.match(header,/Frame current_\{\}/);assert.match(header,/Frame producer_\{\}/);
 assert.match(wire,/resetMicros=300/);
-assert.match(wire,/PAKAR_S3_LED_SWAP_RED_BLUE/);
+assert.match(wire,/BOARD_S3_LED_SWAP_RED_BLUE/);
 assert.match(grid,/bool LedGrid::stagePixels/);assert.match(grid,/String LedGrid::pixelFrameJson/);
 assert.match(grid,/void LedGrid::setOutputEnabled/);
 assert.doesNotMatch(grid,/WS2811Effect|effectTask|vTaskDelete\(|\bdelay\(/);

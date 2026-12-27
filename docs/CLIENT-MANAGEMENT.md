@@ -1,6 +1,6 @@
 # Client updates and management
 
-Temporary service: [office.digitalogic.ir/pakar](https://office.digitalogic.ir/pakar/).
+Temporary service: [office.digitalogic.ir/board](https://office.digitalogic.ir/board/).
 The endpoint is configurable; it is independent of ESP/AVR firmware updates.
 APIs remain unversioned. The dashboard requires the private operator token;
 public catalogs/package downloads do not grant management access.
@@ -43,13 +43,13 @@ Root-local office commands after deploying the current repository-relative
 service layout (operator credentials are never command arguments):
 
 ```sh
-node /opt/pakarcontroller-management/services/client-management/operator.mjs enroll windows-x64
-node /opt/pakarcontroller-management/services/client-management/operator.mjs enroll android
-node /opt/pakarcontroller-management/services/client-management/operator.mjs clients
-node /opt/pakarcontroller-management/services/client-management/operator.mjs command CLIENT_ID check-update
-node /opt/pakarcontroller-management/services/client-management/operator.mjs command CLIENT_ID cleanup
-node /opt/pakarcontroller-management/services/client-management/operator.mjs commands
-node /opt/pakarcontroller-management/services/client-management/operator.mjs revoke CLIENT_ID
+node /opt/boardcontroller-management/services/client-management/operator.mjs enroll windows-x64
+node /opt/boardcontroller-management/services/client-management/operator.mjs enroll android
+node /opt/boardcontroller-management/services/client-management/operator.mjs clients
+node /opt/boardcontroller-management/services/client-management/operator.mjs command CLIENT_ID check-update
+node /opt/boardcontroller-management/services/client-management/operator.mjs command CLIENT_ID cleanup
+node /opt/boardcontroller-management/services/client-management/operator.mjs commands
+node /opt/boardcontroller-management/services/client-management/operator.mjs revoke CLIENT_ID
 ```
 
 Enrollment output is a secret, single-use, platform-bound token valid ten
@@ -68,16 +68,16 @@ shell, URL, package name or filesystem command is accepted.
 
 ## HTTP and WebSocket contract
 
-Under the configured service base (`https://office.digitalogic.ir/pakar`):
+Under the configured service base (`https://office.digitalogic.ir/board`):
 
 | Method/path | Access / result |
 |---|---|
 | GET /api/health | Public readiness and product identity |
 | GET /api/peer/info | Public application version/build and support policy |
 | GET /api/releases?platform=windows-x64 or android | Public newest package descriptors |
-| GET /api/app-updates | Android `X-Pakar-App-Session` and `X-Pakar-App-Package`; session/deadline-bound offers |
+| GET /api/app-updates | Android `X-Board-App-Session` and `X-Board-App-Package`; session/deadline-bound offers |
 | WS /api/events | Public Android release feed; `subscribe` with exact self-package/session |
-| GET/HEAD /packages/SHA256/PakarController.exe or .apk | Immutable exact package; bytes/ranges/checksum headers |
+| GET/HEAD /packages/SHA256/BoardController.exe or .apk | Immutable exact package; bytes/ranges/checksum headers |
 | POST /api/clients/enroll | Single-use enrollment; returns protected client credential |
 | POST /api/clients/report | Enrolled Bearer; allowlisted identity-bound report |
 | GET /api/client/commands | Enrolled Bearer; short-lived allowlisted commands |
@@ -93,17 +93,17 @@ are distinct states. Firmware versions are descriptive, not API generations.
 The service uses the same canonical `interfaces/client-release.json`,
 `interfaces/peer-policy.json` and `tools/peer-identity.mjs` as local tools, not a
 second hardcoded version. Its HTTP responses, including errors and WebSocket
-upgrades, identify `Server`, `X-Pakar-Application`, `X-Pakar-Version`,
-`X-Pakar-Build`, `X-Pakar-Min-App-Version` and `X-Pakar-Version-Check`.
+upgrades, identify `Server`, `X-Board-Application`, `X-Board-Version`,
+`X-Board-Build`, `X-Board-Min-App-Version` and `X-Board-Version-Check`.
 An outer reverse proxy may identify itself in `Server`; the product-specific
 headers and API retain the actual application identity.
 
 Enrollment and authenticated client control/report routes require a supported
-`X-Pakar-Version` by default. Rejection is HTTP426 and does not consume an
+`X-Board-Version` by default. Rejection is HTTP426 and does not consume an
 enrollment token or claim a command. Catalogs, packages, public release-feed
 WebSocket, health and peer info remain explicit recovery/bootstrap paths so an
 older app can obtain its update. Private operator Bearer authorization is
-unchanged. `PAKAR_ENFORCE_PEER_VERSIONS=0` or `false` disables only the service's
+unchanged. `BOARD_ENFORCE_PEER_VERSIONS=0` or `false` disables only the service's
 support check; authentication and critical identity checks remain enforced.
 Telemetry keeps allowlisted hardware, capability and operational setting
 summaries; secrets and arbitrary nested records are not retained. The actual
@@ -125,9 +125,9 @@ next build number, verify/sign it and publish a new package. Publishing source
 or a CI artifact is not proof of installed client acceptance.
 
 Office uses a dedicated low-privilege systemd service, loopback port18743,
-SQLite WAL and private content store at `/var/lib/pakarcontroller-management`.
-Its root-only operator token is `/etc/pakarcontroller-management/admin-token`.
-Apache has a scoped `/pakar/` include; existing PBX/MQTT configuration is untouched.
+SQLite WAL and private content store at `/var/lib/boardcontroller-management`.
+Its root-only operator token is `/etc/boardcontroller-management/admin-token`.
+Apache has a scoped `/board/` include; existing PBX/MQTT configuration is untouched.
 To migrate, preserve the service database, packages and private credentials and
 change client service/catalog/feed origins explicitly. Never publish these secrets.
 
@@ -158,8 +158,8 @@ Cleanup found no obsolete pending package to delete. This is actual client/servi
 acceptance, not proof of the future automatic two-new-version helper exchange.
 
 The exact new APK is staged on ASUS at
-`C:\Users\David\Documents\PakarController\staging\PakarController.client-management.apk`;
+`C:\Users\David\Documents\BoardController\staging\BoardController.client-management.apk`;
 fresh ADB inventory is empty. No phone installation is claimed. The local native
-EXE is staged at `C:\Users\David\AppData\Local\Programs\PakarController\PakarController.exe`;
+EXE is staged at `C:\Users\David\AppData\Local\Programs\BoardController\BoardController.exe`;
 host policy rejected initialization/launch before execution. Its preexisting
 2024-byte profile remains unchanged and no alternate launch route was attempted.

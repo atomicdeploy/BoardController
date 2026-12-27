@@ -1,6 +1,6 @@
 //! One density policy for native inputs, selectors and their choice rows.
 //! Imported from Pealayer's actual native UI rather than approximating its
-//! control geometry independently in PakarController.
+//! control geometry independently in BoardController.
 use crate::config::UiControlDensity;
 use eframe::egui;
 

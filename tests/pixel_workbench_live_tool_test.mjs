@@ -50,8 +50,8 @@ async function runFixture(scenario='success',{run=true}={}){
     assert(calls.length<100,'Bound every route/read loop without touching a real device');
     if(calls.length){
       assert.equal(options.expectedAddress,address);
-      assert.equal(options.headers?.['X-Pakar-Board'],board);
-      assert.equal(options.headers?.['X-Pakar-Boot'],boot);
+      assert.equal(options.headers?.['X-Board-Board'],board);
+      assert.equal(options.headers?.['X-Board-Boot'],boot);
     }
     calls.push({path,form:options.form?clone(options.form):null});
     if(!options.form&&path==='/api/status?pixels=1'){

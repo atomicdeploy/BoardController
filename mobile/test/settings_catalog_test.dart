@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/models.dart';
 
 void main() {
   test('settings catalog follows explicit peer ACKs and build info has no defaults', () {

@@ -1,7 +1,7 @@
 //! Persisted in-application accelerators adapted from Pealayer's
 //! `src/application_shortcuts.rs` and physical-key matching contract.
 //!
-//! PakarController deliberately keeps these separate from board keys and RF
+//! BoardController deliberately keeps these separate from board keys and RF
 //! bindings: application accelerators only act while this window receives the
 //! corresponding egui event.
 

@@ -2,10 +2,10 @@
 #include <WiFi.h>
 #include <stdint.h>
 
-#ifndef PAKAR_S3_DNS_GATEWAY_FALLBACK
-#define PAKAR_S3_DNS_GATEWAY_FALLBACK 1
+#ifndef BOARD_S3_DNS_GATEWAY_FALLBACK
+#define BOARD_S3_DNS_GATEWAY_FALLBACK 1
 #endif
-namespace PakarS3 {
+namespace BoardS3 {
 // A DHCP/RDNSS resolver can be IPv6-only while STA has no global IPv6 route.
 // Preserve working DNS/static profiles; promote a usable backup, or use only
 // this authorized network's IPv4 gateway. No public resolver, static IP, flash
@@ -13,7 +13,7 @@ namespace PakarS3 {
 class DnsRecovery {
  public:
   bool service(uint32_t now,bool dhcp,bool immediate=false) {
-#if PAKAR_S3_DNS_GATEWAY_FALLBACK
+#if BOARD_S3_DNS_GATEWAY_FALLBACK
     if(!immediate && static_cast<uint32_t>(now-lastCheck_)<5000U) return false;
     lastCheck_=now;
     if(!dhcp || WiFi.status()!=WL_CONNECTED) return false;

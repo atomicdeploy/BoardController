@@ -45,10 +45,10 @@ const browserHapticsRuntime = {
 };
 const webHaptics=new WebHaptics();
 let webHapticsEnabled=false;
-try { webHapticsEnabled=localStorage.getItem('pakar-haptics')==='true'; } catch {}
+try { webHapticsEnabled=localStorage.getItem('board-haptics')==='true'; } catch {}
 function saveHaptics() {
   webHapticsEnabled=document.getElementById('uiHaptics').checked;
-  try { const value=String(webHapticsEnabled);if(localStorage.getItem('pakar-haptics')!==value)localStorage.setItem('pakar-haptics',value); } catch {}
+  try { const value=String(webHapticsEnabled);if(localStorage.getItem('board-haptics')!==value)localStorage.setItem('board-haptics',value); } catch {}
 }
 function commandHaptic(cue) { return webHapticsEnabled && webHaptics.trigger(cue); }
 
@@ -60,7 +60,7 @@ function validLocalePreferences(value) {
 }
 function persistLocalePreferences(value) {
   try {
-    for(const [key,item] of [['pakar-locale',value.language],['pakar-direction',value.direction]])
+    for(const [key,item] of [['board-locale',value.language],['board-direction',value.direction]])
       if(localStorage.getItem(key)!==item)localStorage.setItem(key,item);
   } catch {} // In-memory preferences remain usable in storage-restricted browsers.
 }
@@ -68,10 +68,10 @@ function announceLocalePreferences(value) {
   if(!validLocalePreferences(value))return false;
   persistLocalePreferences(value);
   if(typeof window!=='undefined'&&typeof CustomEvent==='function')
-    window.dispatchEvent(new CustomEvent('pakar:locale-preferences',{detail:value}));
+    window.dispatchEvent(new CustomEvent('board:locale-preferences',{detail:value}));
   if(typeof BroadcastChannel==='function') {
     let channel;
-    try { channel=new BroadcastChannel('pakar-locale');channel.postMessage(value); }
+    try { channel=new BroadcastChannel('board-locale');channel.postMessage(value); }
     catch {} finally { try { channel?.close(); } catch {} }
   }
   return true;
@@ -82,18 +82,18 @@ function subscribeLocalePreferences(callback) {
   const onLocal=event=>receive(event.detail);
   const onBroadcast=event=>receive(event.data);
   const onStorage=event=>{
-    if(!['pakar-locale','pakar-direction',null].includes(event.key))return;
-    try { receive({language:localStorage.getItem('pakar-locale')||'system',
-      direction:localStorage.getItem('pakar-direction')||'auto'}); } catch {}
+    if(!['board-locale','board-direction',null].includes(event.key))return;
+    try { receive({language:localStorage.getItem('board-locale')||'system',
+      direction:localStorage.getItem('board-direction')||'auto'}); } catch {}
   };
-  window.addEventListener('pakar:locale-preferences',onLocal);
+  window.addEventListener('board:locale-preferences',onLocal);
   window.addEventListener('storage',onStorage);
   let channel;
   try { if(typeof BroadcastChannel==='function'){
-    channel=new BroadcastChannel('pakar-locale');channel.addEventListener('message',onBroadcast);
+    channel=new BroadcastChannel('board-locale');channel.addEventListener('message',onBroadcast);
   }} catch {}
   return ()=>{
-    window.removeEventListener('pakar:locale-preferences',onLocal);
+    window.removeEventListener('board:locale-preferences',onLocal);
     window.removeEventListener('storage',onStorage);
     channel?.removeEventListener('message',onBroadcast);channel?.close();
   };

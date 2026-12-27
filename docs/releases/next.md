@@ -1,4 +1,4 @@
-# PakarController development packages
+# BoardController development packages
 
 - Contextual Windows workspace and embedded device-settings contract.
 - ESP32-S3 + ATmega328P buffered firmware pair; AVR polling and busy-wire build coverage.

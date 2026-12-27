@@ -173,7 +173,7 @@ class FirmwareAutomation extends ChangeNotifier {
     _status = api.statusUpdates.listen(_observe);
     feed.addListener(_feedChanged);
   }
-  final PakarApi api;
+  final BoardApi api;
   final bool Function(String feature) authorized;
   final Future<void> Function(Map<String, dynamic>) save;
   final http.Client _client;
@@ -455,9 +455,9 @@ class FirmwareAutomation extends ChangeNotifier {
       request.headers.addAll({
         ...PeerIdentity.current.headers,
         'Accept': 'application/json',
-        'X-Pakar-Firmware-Session': session,
-        'X-Pakar-Board': policy.boardId,
-        'X-Pakar-Boot': _boot!,
+        'X-Board-Firmware-Session': session,
+        'X-Board-Board': policy.boardId,
+        'X-Board-Boot': _boot!,
       });
       if (_feedToken.isNotEmpty) {
         request.headers['Authorization'] = 'Bearer $_feedToken';

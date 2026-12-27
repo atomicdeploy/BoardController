@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Adapted from PCController Project/ResetTelemetry.{h,cpp}: early hardware reset
-// cause plus MCU-owned, CRC/commit-last, wear-levelled boot count. Pakar owns a
+// cause plus MCU-owned, CRC/commit-last, wear-levelled boot count. Board owns a
 // separate EEPROM region; this service never touches settings or the Prog latch.
 class ResetTelemetry {
  public:

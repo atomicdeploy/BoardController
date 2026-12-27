@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'mirroring_test.dart' show mirroredPeer, toneEvent;
 import 'panel_event_test.dart' show panelEvent;
@@ -15,7 +15,7 @@ void main() {
   test('Semantic WebSocket events require current full-status ownership and never become full status', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final observed = <Map<String, dynamic>>[], done = Completer<void>();
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     StreamSubscription<DeviceStatus>? subscription;
     var statuses = 0;
     final requests = server.listen((request) async {
@@ -58,7 +58,7 @@ void main() {
   test('Actual authenticated WebSocket routes only verified-owner peripheral events', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final observed = <Map<String, dynamic>>[], done = Completer<void>();
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'http://127.0.0.1:${server.port}',
       user: 'fixture',
       password: 'fixture',

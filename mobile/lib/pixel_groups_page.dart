@@ -21,7 +21,7 @@ class PixelGroupsPage extends StatefulWidget {
     this.workspace,
     this.mapping,
   });
-  final PakarApi api;
+  final BoardApi api;
   final ValueChanged<bool> busyChanged;
   final PixelDiagnosticWorkspace? workspace;
   final CellMap? Function()? mapping;

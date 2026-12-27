@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'peer_fixture.dart';
 
@@ -18,7 +18,7 @@ void main() {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       final clients = List.generate(
         2,
-        (_) => PakarApi(baseUrl: 'http://127.0.0.1:${server.port}'),
+        (_) => BoardApi(baseUrl: 'http://127.0.0.1:${server.port}'),
       );
       final sockets = <WebSocket>[];
       final subscriptions = <StreamSubscription<DeviceStatus>>[];
@@ -157,7 +157,7 @@ void main() {
       'Atomic pixel command $scenario: complete readback and one intent',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+        final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
         final sockets = <WebSocket>[];
         final requests = <String>[];
         final accepted = <String>{};

@@ -76,7 +76,7 @@ try {
   if($old){throw 'Owner did not exit; no kill or replacement'}
   Start-ScheduledTask -TaskName $LaunchTask
   $until=[DateTime]::UtcNow.AddSeconds(15)
-  do{Start-Sleep -Milliseconds 200;$owners=@(Get-CimInstance Win32_Process -Filter "Name='pakarcontroller.exe'" | Where-Object {$_.ExecutablePath -ieq $ExecutablePath -and $_.SessionId -eq $session})}while($owners.Count -ne 1 -and [DateTime]::UtcNow -lt $until)
+  do{Start-Sleep -Milliseconds 200;$owners=@(Get-CimInstance Win32_Process -Filter "Name='boardcontroller.exe'" | Where-Object {$_.ExecutablePath -ieq $ExecutablePath -and $_.SessionId -eq $session})}while($owners.Count -ne 1 -and [DateTime]::UtcNow -lt $until)
   if($owners.Count -ne 1){throw 'New owner not observed'}
   $ownerId=$owners[0].ProcessId
   $proof.restarted=Online;Selected $proof.restarted;NoDraft $proof.restarted

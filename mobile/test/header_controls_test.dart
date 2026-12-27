@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/header_controls.dart';
-import 'package:pakarcontroller/main.dart';
+import 'package:boardcontroller/header_controls.dart';
+import 'package:boardcontroller/main.dart';
 
 import 'connection_lifecycle_test.dart' show LifecycleApi;
 
@@ -68,7 +68,7 @@ void main() {
     'Healthy header hides refresh; status opens retained connection dialog without commands',
     (tester) async {
       final api = LifecycleApi()..healthyWs = true;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('header-refresh')), findsNothing);
       expect(find.byTooltip('Disconnect'), findsOneWidget);
@@ -100,7 +100,7 @@ void main() {
     'Header customization saves and restores without changing board state',
     (tester) async {
       var api = LifecycleApi()..healthyWs = true;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Device context menu'));
       await tester.pumpAndSettle();
@@ -131,7 +131,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
       api = LifecycleApi()..healthyWs = true;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('header-connection')), findsNothing);
       await tester.tap(find.byTooltip('Device context menu'));
@@ -147,7 +147,7 @@ void main() {
     tester,
   ) async {
     final api = LifecycleApi()..healthyWs = true;
-    await tester.pumpWidget(PakarControllerApp(api: api));
+    await tester.pumpWidget(BoardControllerApp(api: api));
     await tester.pumpAndSettle();
     api.failReads = true;
     api.healthyWs = false;

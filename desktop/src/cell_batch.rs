@@ -1,7 +1,7 @@
 //! One board-owned atomic selection mutation, never a fan-out/replay queue.
 //! Reuses PCController Session's intent admission/ACK/no-late-write rule through
 //! the existing HTTP Pin and USB Admission; the board owns transition timing.
-use crate::protocol_opcodes::pakar as wire;
+use crate::protocol_opcodes::board as wire;
 use crate::{DeviceStatus, Endpoint, peer_http};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -267,7 +267,7 @@ mod tests {
         assert!(
             requests[1]
                 .to_lowercase()
-                .contains(&format!("x-pakar-boot: {}", "a".repeat(32)))
+                .contains(&format!("x-board-boot: {}", "a".repeat(32)))
         );
     }
     #[test]

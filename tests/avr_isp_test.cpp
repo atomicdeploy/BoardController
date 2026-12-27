@@ -126,14 +126,14 @@ int main(){
   assert(!f.isp.programFlash(image,eep,&flash,&armed)&&!SPI.erased && armed.size()==0);}
  // Reproduce the real incident: separate backup and program pulse RESET twice,
  // so a boot-journal byte changes after capture. The exact guard must refuse.
- {Fixture f;resetHeld=false;resetReleases=0;pakarTestPinWrite=bootJournalOnRelease;
+ {Fixture f;resetHeld=false;resetReleases=0;boardTestPinWrite=bootJournalOnRelease;
   assert(f.isp.backup(f.fs,"/separate"));
   auto image=f.image(),eep=f.fs.open("/separate/eeprom.bin","r"),flash=f.originalFlash(),armed=f.armed();
   assert(!f.isp.programFlash(image,eep,&flash,&armed) && !SPI.erased && resetReleases==2);
-  pakarTestPinWrite=nullptr;
+  boardTestPinWrite=nullptr;
  }
  for(bool eesave:{false,true}){
-  Fixture f(eesave);resetHeld=false;resetReleases=0;pakarTestPinWrite=bootJournalOnRelease;
+  Fixture f(eesave);resetHeld=false;resetReleases=0;boardTestPinWrite=bootJournalOnRelease;
   // A prior boot legitimately changed the journal since the original archive.
   // The pinned original flash must still match; fresh EEPROM is captured under
   // the one continuously held RESET, rather than comparing to stale settings.
@@ -153,12 +153,12 @@ int main(){
   }
   auto again=f.image(),original=f.originalFlash();const auto releases=resetReleases;
   assert(!f.isp.recoverFlash(f.fs,"/fresh",again,original) && resetReleases==releases && SPI.erased==1);
-  pakarTestPinWrite=nullptr;
+  boardTestPinWrite=nullptr;
  }
  // Every failed held-session preflight releases RESET exactly once and leaves
  // the old archive intact. An interrupted fresh directory is not reusable.
  for(unsigned failure=0;failure<5;++failure){
-  Fixture f;resetHeld=false;resetReleases=0;pakarTestPinWrite=bootJournalOnRelease;
+  Fixture f;resetHeld=false;resetReleases=0;boardTestPinWrite=bootJournalOnRelease;
   const auto old=f.fs.files["/backup/eeprom.bin"]->bytes;
   auto image=f.image(),flash=f.originalFlash();
   if(failure==0)f.fs.failWrite=true;
@@ -169,12 +169,12 @@ int main(){
   assert(!f.isp.recoverFlash(f.fs,"/failed",image,flash));
   assert(resetReleases==1 && !resetHeld && !SPI.erased && !SPI.fuseWrites);
   assert(f.fs.files["/backup/eeprom.bin"]->bytes==old);
-  pakarTestPinWrite=nullptr;
+  boardTestPinWrite=nullptr;
  }
- {Fixture f;resetHeld=false;resetReleases=0;pakarTestPinWrite=bootJournalOnRelease;
+ {Fixture f;resetHeld=false;resetReleases=0;boardTestPinWrite=bootJournalOnRelease;
   File absent;auto flash=f.originalFlash();
   assert(!f.isp.recoverFlash(f.fs,"/invalid",absent,flash) && !resetHeld && !resetReleases && !SPI.erased);
-  pakarTestPinWrite=nullptr;
+  boardTestPinWrite=nullptr;
  }
  puts("Actual AvrIsp: exact stale-snapshot refusal, one continuous RESET lease across fresh durable flash/EEPROM/fuse capture and programming, old archive retention, exact five-byte Prog arming and all pre-erase/error cleanup checks passed (SPI emulator, not hardware).");
 }

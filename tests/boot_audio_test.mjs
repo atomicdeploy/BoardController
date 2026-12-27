@@ -37,7 +37,7 @@ const job=urboot.slice(urboot.indexOf('void serviceUrbootJob()'),urboot.indexOf(
 assert.ok(job.indexOf('shutdownMs')<job.indexOf('requestAndWaitForAck('));
 assert.ok(job.indexOf('acquireFlashPause()')<job.indexOf('avrUart.acquireRaw()'));
 assert.match(job,/if\(!grid.maintenancePresented\(\)\)/);
-assert.match(job,/if\(outputHeld\)PakarS3::LedOutput::releaseFlashPause\(\)/);
+assert.match(job,/if\(outputHeld\)BoardS3::LedOutput::releaseFlashPause\(\)/);
 const setup = avr.slice(avr.indexOf('void setup()'), avr.indexOf('void loop()'));
 function checkWelcome(body) {
   assert.match(body,/const uint8_t flags=pcController\.settings\(\)\.values\(\)\.flags;/);

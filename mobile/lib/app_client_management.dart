@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +19,7 @@ typedef ManagedRequest = Future<Map<String, dynamic>> Function(
 class ManagedClientSecrets implements SecretStore {
   const ManagedClientSecrets();
   static const vault = FlutterSecureStorage();
-  static const key = 'pakarcontroller.managed_client';
+  static const key = '$storageProduct.managed_client';
   @override
   Future<String?> read() => vault.read(key: key);
   @override
@@ -121,7 +122,7 @@ class AppClientManagement {
           'enrollment_token': enrollmentToken,
           'client_id': clientId,
           'platform': 'android',
-          'application': 'PakarController',
+          'application': 'BoardController',
         },
       );
       if (receipt['client_id'] != clientId ||
@@ -196,7 +197,7 @@ class AppClientManagement {
       };
       await request('POST', endpoint(_base, '/api/clients/report'), _token, {
         'client_id': _client,
-        'application': 'PakarController',
+        'application': 'BoardController',
         'platform': 'android',
         'version': info['version_name'] is String ? info['version_name'] : '',
         'build': info['version_code'] is int ? info['version_code'] : 0,

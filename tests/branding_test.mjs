@@ -18,7 +18,7 @@ assert.equal(high.readUInt32BE(16),1024);assert.equal(high.readUInt32BE(20),1024
 assert.deepEqual([...high.subarray(24,29)],[8,6,0,0,0]);
 assert(read('assets/branding/app-icon.svg').includes('illuminated control grid'));
 assert(readFileSync(new URL('../docs/assets/app-icon.png',import.meta.url)).equals(high));
-assert(readFileSync(new URL('../mobile/android/app/src/main/res/drawable-nodpi/pakar_application.png',import.meta.url)).equals(high));
+assert(readFileSync(new URL('../mobile/android/app/src/main/res/drawable-nodpi/board_application.png',import.meta.url)).equals(high));
 const checkArt=spawnSync(process.execPath,['tools/generate-application-artwork.mjs','--check'],{encoding:'utf8'});
 assert.equal(checkArt.status,0,checkArt.stderr);
 const web = read('firmware/esp/src/WebUi.h');
@@ -26,7 +26,7 @@ const icons = [...web.matchAll(/(?:href|src)="data:image\/png;base64,([^"]+)"/g)
 assert.equal(icons.length, 4, 'header, login, favicon and touch artwork');
 assert(icons.every(icon=>icon===master));
 assert(!web.includes('class="brandmark">◆'));
-assert.equal((web.match(/alt="PakarController application logo"/g)||[]).length, 2);
+assert.equal((web.match(/alt="BoardController application logo"/g)||[]).length, 2);
 const build = read('desktop/build.rs'), native = read('desktop/src/main.rs'), shell = read('desktop/src/ui/shell.rs');
 assert(build.includes('brand_image::native_icon_bytes(brand_image::icon_bytes())'));
 assert(build.includes('brand_image::rgba_at_size(size)'));
@@ -37,7 +37,7 @@ assert(shell.includes('crate::branding::sync_peer'));
 assert(read('firmware/esp/src/ApplicationArtwork.h').includes(master));
 assert(read('mobile/lib/application_artwork.dart').includes(JSON.stringify(master)));
 assert(read('mobile/lib/main.dart').includes('peer.application?.icon ?? bundledApplicationArtwork'));
-assert(read('desktop/src/platform/windows_tray.rs').includes('/pakar-icon-32.rgba'));
+assert(read('desktop/src/platform/windows_tray.rs').includes('/board-icon-32.rgba'));
 assert(read('desktop/src/brand_image.rs').includes('assets/branding/app-icon.png.base64'));
 assert(read('desktop/src/brand_image.rs').includes('assets/branding/app-icon-1024.png'));
 assert(read('desktop/src/branding.rs').includes('b.as_slice() != compact_icon_bytes()'),'Generic compact peer art must still resolve by board role');

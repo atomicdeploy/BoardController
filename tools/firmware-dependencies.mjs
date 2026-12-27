@@ -93,7 +93,7 @@ export function dependencyMarkdown(rows) {
 export async function main(args=process.argv.slice(2)) {
   const allowed=new Set(['--check','--apply','--install','--plan','--json','--help']);
   if(args.some(arg=>!allowed.has(arg)))throw new ToolError('Unknown dependency option');
-  if(args.includes('--help')){console.log('PakarController dependencies: --plan (offline) | --check (default) | --apply (pin edits) | --install (locked SDK install). --json supported.');return;}
+  if(args.includes('--help')){console.log('BoardController dependencies: --plan (offline) | --check (default) | --apply (pin edits) | --install (locked SDK install). --json supported.');return;}
   if(['--apply','--install','--check'].filter(arg=>args.includes(arg)).length>1)throw new ToolError('Select one dependency operation');
   const json=args.includes('--json'),logger=createLogger({json}),before=readFileSync(pinFile,'utf8'),pins=validatePins(JSON.parse(before));
   if(args.includes('--plan')){console.log(JSON.stringify({pins,commands:installationPlan(pins),installed:false,device_contacted:false},null,2));return;}

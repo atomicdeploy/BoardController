@@ -1,6 +1,6 @@
 #pragma once
 #include <stddef.h>
-namespace PakarShell {
+namespace BoardShell {
 // PU850 Shell.cpp CompStr semantics, bounded and locale-independent. Only
 // identifiers are folded: SSIDs, passwords and user-provided values stay intact.
 inline char foldName(char c){return c>='A'&&c<='Z'?char(c+('a'-'A')):c;}

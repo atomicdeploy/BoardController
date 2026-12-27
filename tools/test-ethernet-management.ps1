@@ -16,7 +16,7 @@ $taskArguments=@('-std=c++17','-Wall','-Wextra','-Werror','-DESP32','-DARDUINO_A
 if($Plan){[pscustomobject]@{Executable='g++';Arguments=$taskArguments;Scope='Actual shared Ethernet management/store fixture, not SDK/W5500/network acceptance'};return}
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $taskOutput) | Out-Null
 foreach($taskEnabled in 0,1) {
-  & g++ "-DPAKAR_S3_ETHERNET_ENABLED=$taskEnabled" @taskArguments
+  & g++ "-DBOARD_S3_ETHERNET_ENABLED=$taskEnabled" @taskArguments
   if($LASTEXITCODE){throw 'Ethernet management fixture compilation failed'}
   & $taskOutput
   if($LASTEXITCODE){throw 'Ethernet management fixture assertions failed'}

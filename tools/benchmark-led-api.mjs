@@ -11,8 +11,8 @@ export async function runLedApiBenchmark(options={}) {
   const url=new URL(origin);
   if(typeof origin!=='string'||/[\s\\#]/.test(origin)||!['http:','https:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/'||url.search||url.hash||url.port==='0'||isIP(url.hostname)||!url.hostname.split('.').every(v=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(v)))throw Error('Use an explicit hostname-only HTTP(S) origin without credentials, path, query or fragment.');
   if(!['gpio-static','rmt-dma'].includes(expectedBackend)||!(durationSeconds>0&&durationSeconds<=30)||!Number.isInteger(readers)||readers<1||readers>4||!(hz>=1&&hz<=10))throw Error('Require --backend gpio-static|rmt-dma; seconds(0,30], readers1..4, hz1..10.');
-  const user=environment.PAKAR_BENCH_USERNAME,password=environment.PAKAR_BENCH_PASSWORD;
-  if((user===undefined)!==(password===undefined))throw Error('Set both PAKAR_BENCH_USERNAME and PAKAR_BENCH_PASSWORD, or neither.');
+  const user=environment.BOARD_BENCH_USERNAME,password=environment.BOARD_BENCH_PASSWORD;
+  if((user===undefined)!==(password===undefined))throw Error('Set both BOARD_BENCH_USERNAME and BOARD_BENCH_PASSWORD, or neither.');
   const authorization=user===undefined?null:'Basic '+Buffer.from(user+':'+password).toString('base64');
   const stop=new AbortController(),started=performance.now(),latencies=[],phases=[],errors=[];
   let owner=null,initial=null,latest=null,phase='preflight',dispatched=0,completed=0,minHeap=null,failure=null,restored=false;
@@ -24,7 +24,7 @@ export async function runLedApiBenchmark(options={}) {
     stop.signal.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,3000);
     try {
       const headers=toolHeaders({Accept:'application/json'});if(authorization)headers.Authorization=authorization;
-      if(owner){headers['X-Pakar-Board']=owner.board;headers['X-Pakar-Boot']=owner.boot}
+      if(owner){headers['X-Board-Board']=owner.board;headers['X-Board-Boot']=owner.boot}
       if(body)dispatched++;
       const response=await fetch(new URL(path,url),{method:body?'POST':'GET',headers,body:body?new URLSearchParams(body):undefined,redirect:'error',cache:'no-store',signal:controller.signal});
       const chunks=[],reader=response.body.getReader();let bytes=0;
@@ -85,7 +85,7 @@ export async function runLedApiBenchmark(options={}) {
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   const args=process.argv.slice(2),o={};
   try {
-    for(let i=0;i<args.length;i++){const k=args[i];if(k==='--run'){o.run=true;continue}const name={'--origin':'origin','--backend':'expectedBackend','--seconds':'durationSeconds','--readers':'readers','--hz':'hz'}[k];if(!name||i+1===args.length)throw Error('Usage: node tools/benchmark-led-api.mjs --run --origin http://ledboard.local --backend rmt-dma [--seconds 8 --readers 2 --hz 5]. Credentials: PAKAR_BENCH_USERNAME/PASSWORD environment only.');o[name]=['origin','expectedBackend'].includes(name)?args[++i]:Number(args[++i])}
+    for(let i=0;i<args.length;i++){const k=args[i];if(k==='--run'){o.run=true;continue}const name={'--origin':'origin','--backend':'expectedBackend','--seconds':'durationSeconds','--readers':'readers','--hz':'hz'}[k];if(!name||i+1===args.length)throw Error('Usage: node tools/benchmark-led-api.mjs --run --origin http://ledboard.local --backend rmt-dma [--seconds 8 --readers 2 --hz 5]. Credentials: BOARD_BENCH_USERNAME/PASSWORD environment only.');o[name]=['origin','expectedBackend'].includes(name)?args[++i]:Number(args[++i])}
     const report=await runLedApiBenchmark(o);process.stdout.write(JSON.stringify(report,null,2)+'\n');if(!report.ok)process.exitCode=1;
   }catch(error){process.stderr.write(error.message+'\n');process.exitCode=1}
 }

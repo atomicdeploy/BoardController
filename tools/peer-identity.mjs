@@ -4,18 +4,22 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
 import os from 'node:os';
+// Serve one installation family per feed. Never accept a peer-supplied override.
+export const androidPackage = process.env.BOARD_ANDROID_PACKAGE ?? 'ir.digitalogic.boardcontroller';
+if (!/^ir\.digitalogic\.(?:boardcontroller|([a-z]{3,9})\.\1controller)$/.test(androidPackage))
+  throw Error('Invalid configured Android application ID');
 export const toolRelease=Object.freeze(JSON.parse(readFileSync(new URL('../interfaces/client-release.json',import.meta.url),'utf8')));
 export const toolPolicy=Object.freeze(JSON.parse(readFileSync(new URL('../interfaces/peer-policy.json',import.meta.url),'utf8')));
-if(toolRelease.product!=='PakarController'||!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(toolRelease.version)||!Number.isSafeInteger(toolRelease.build)||toolRelease.build<1)throw Error('Invalid installed tool release identity');
+if(toolRelease.product!=='BoardController'||!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(toolRelease.version)||!Number.isSafeInteger(toolRelease.build)||toolRelease.build<1)throw Error('Invalid installed tool release identity');
 const session=randomUUID();
 export function toolHeaders(additional={}) {
-  const reserved=new Set(['user-agent','x-pakar-client','x-pakar-version','x-pakar-client-id','x-pakar-build']);
+  const reserved=new Set(['user-agent','x-board-client','x-board-version','x-board-client-id','x-board-build']);
   const retained=Object.fromEntries(Object.entries(additional).filter(([key])=>!reserved.has(key.toLowerCase())));
-  return {...retained,'User-Agent':'PakarController/'+toolRelease.version+' (tool; '+os.platform()+'; '+os.arch()+')',
-    'X-Pakar-Client':'pakarcontroller-tool','X-Pakar-Version':toolRelease.version,'X-Pakar-Client-Id':session,'X-Pakar-Build':String(toolRelease.build)};
+  return {...retained,'User-Agent':'BoardController/'+toolRelease.version+' (tool; '+os.platform()+'; '+os.arch()+')',
+    'X-Board-Client':'boardcontroller-tool','X-Board-Version':toolRelease.version,'X-Board-Client-Id':session,'X-Board-Build':String(toolRelease.build)};
 }
 export function toolReport() {
-  return {id:session,session_id:session,application:'pakarcontroller-tool',version:toolRelease.version,build:String(toolRelease.build),
+  return {id:session,session_id:session,application:'boardcontroller-tool',version:toolRelease.version,build:String(toolRelease.build),
     os:os.platform(),architecture:os.arch(),hostname:os.hostname().slice(0,64),hardware:{cpu_count:os.availableParallelism(),memory_mb:Math.floor(os.totalmem()/1048576),os_version:os.release().slice(0,96)},
     capabilities:['http','websocket','firmware-upload','peer-version-policy'],settings:{transport:'http'}};
 }
@@ -37,7 +41,7 @@ export function toolVersionCompare(left,right) {
   }
   return 0;
 }
-export function toolVersionEnforced(environment=process.env) {return toolPolicy.enforce&&!['0','false'].includes(String(environment.PAKAR_ENFORCE_PEER_VERSIONS??'').toLowerCase());}
+export function toolVersionEnforced(environment=process.env) {return toolPolicy.enforce&&!['0','false'].includes(String(environment.BOARD_ENFORCE_PEER_VERSIONS??'').toLowerCase());}
 export function peerVersionAllowed(version,minimum,maximum) {
   const lo=toolVersionCompare(version,minimum),hi=maximum==null?-1:toolVersionCompare(version,maximum);
   return lo!==null&&lo>=0&&hi!==null&&hi<0;

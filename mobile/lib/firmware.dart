@@ -178,7 +178,7 @@ class AvrMaintenanceJob {
 class FirmwareController {
   FirmwareController(this.api, {required this.authorized})
     : owner = api.connectionRevision;
-  final PakarApi api;
+  final BoardApi api;
   final int owner;
   final bool Function(String feature) authorized;
   bool disposed = false;

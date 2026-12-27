@@ -1,0 +1,27 @@
+[Unit]
+Description=BoardController client updates and management
+After=network.target
+
+[Service]
+Type=simple
+User=boardcontroller
+Group=boardcontroller
+WorkingDirectory=/opt/boardcontroller-management/services/client-management
+EnvironmentFile=/etc/boardcontroller-management/service.env
+ExecStart=/usr/bin/node /opt/boardcontroller-management/services/client-management/service.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/boardcontroller-management
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+MemoryMax=384M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/firmware.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/firmware.dart';
 
 import 'firmware_test.dart' show MaintenanceClient, jsonResponse, firmwareJob;
 
@@ -133,7 +133,7 @@ void main() {
   test('Hashed HTTP S3 source above 2MiB uploads once, and export uses the same policy', () async {
     final bytes = image(2220352);
     var writes = 0, downloads = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((request) async {
         if (request.url.path == '/api/status') {
           return jsonResponse({
@@ -156,7 +156,7 @@ void main() {
         expect(request.url.path, '/update');
         expect(request.method, 'POST');
         writes++;
-        expect(request.headers['X-Pakar-Firmware-Size'], '${bytes.length}');
+        expect(request.headers['X-Board-Firmware-Size'], '${bytes.length}');
         expect(
           (request as http.MultipartRequest).files.single.length,
           bytes.length,
@@ -215,7 +215,7 @@ void main() {
     'Wrong chip or observed small slot cannot reach manual mutation',
     () async {
       var writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
             return jsonResponse({

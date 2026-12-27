@@ -5,8 +5,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/firmware.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/firmware.dart';
 
 const manifestHash =
     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -155,7 +155,7 @@ void main() {
   );
   test('Stage uses one authenticated form BODY, pinned targets, stage-only, no redirect', () async {
     var mutations = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((request) async {
         if (request.url.path == '/api/status') {
           return jsonResponse({'hostname': 'ledboard'});
@@ -211,7 +211,7 @@ void main() {
             _ => 'prepare',
           },
         };
-        final api = PakarApi(
+        final api = BoardApi(
           client: MaintenanceClient((request) async {
             if (request.url.path == '/api/status') {
               return jsonResponse({'hostname': 'ledboard'});
@@ -235,7 +235,7 @@ void main() {
     () async {
       var mutations = 0;
       final original = firmwareJob(phase: 'ready', id: 7);
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
             return jsonResponse({'hostname': 'ledboard'});
@@ -266,7 +266,7 @@ void main() {
   );
   test('Lost mutating GET probe is never replayed through SSDP', () async {
     var probes = 0, discoveries = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       discovery: () async {
         ++discoveries;
         return {};
@@ -293,7 +293,7 @@ void main() {
   test('Owner/capability change during identity verification sends no maintenance command', () async {
     final pending = Completer<http.StreamedResponse>();
     var writes = 0, authorized = true;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((request) async {
         if (request.url.path == '/api/status') return pending.future;
         ++writes;
@@ -319,7 +319,7 @@ void main() {
     () async {
       final pending = Completer<http.StreamedResponse>();
       var writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
             return jsonResponse({'hostname': 'ledboard'});
@@ -358,7 +358,7 @@ void main() {
     test(
       'Stored EEPROM export exact length $count before creating a file',
       () async {
-        final api = PakarApi(
+        final api = BoardApi(
           client: MaintenanceClient((request) async {
             if (request.url.path == '/api/status') {
               return jsonResponse({
@@ -395,7 +395,7 @@ void main() {
       'Urboot ${eeprom ? 'EEPROM' : 'flash'} export uses the current request artifact',
       () async {
         final paths = <Uri>[];
-        final api = PakarApi(
+        final api = BoardApi(
           baseUrl: 'http://keycontroller.local',
           client: MaintenanceClient((request) async {
             expect(request.method, 'GET');
@@ -439,7 +439,7 @@ void main() {
   ]) {
     test('Changed AVR backup owner discards export: $change', () async {
       var reads = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         baseUrl: 'http://keycontroller.local',
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
@@ -475,7 +475,7 @@ void main() {
       'No backup substituted for unavailable Urboot request: $change',
       () async {
         var artifacts = 0;
-        final api = PakarApi(
+        final api = BoardApi(
           baseUrl: 'http://keycontroller.local',
           client: MaintenanceClient((request) async {
             if (request.url.path == '/api/status') {
@@ -509,7 +509,7 @@ void main() {
     () async {
       final pending = Completer<http.StreamedResponse>();
       final dispatched = Completer<void>();
-      final api = PakarApi(
+      final api = BoardApi(
         baseUrl: 'http://keycontroller.local',
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
@@ -547,7 +547,7 @@ void main() {
           cancelled = true;
         },
       );
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
             return jsonResponse({'hostname': 'ledboard'});
@@ -573,7 +573,7 @@ void main() {
     'Redirect is rejected without forwarding credentials or replaying mutation',
     () async {
       var writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((request) async {
           if (request.url.path == '/api/status') {
             return jsonResponse({'hostname': 'ledboard'});

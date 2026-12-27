@@ -16,12 +16,12 @@ $serial.DtrEnable = $false; $serial.RtsEnable = $false; $serial.ReadTimeout = 10
 $script:nameSequence = 0
 function Send-NameChunk([byte[]] $Payload) {
     $script:nameSequence++
-    $null = Send-PakarNetworkRequest $serial ([byte][PakarOpcode]::DeviceName) ([byte]$script:nameSequence) $Payload ([byte][PakarOpcode]::Ack) 5000
+    $null = Send-BoardNetworkRequest $serial ([byte][BoardOpcode]::DeviceName) ([byte]$script:nameSequence) $Payload ([byte][BoardOpcode]::Ack) 5000
 }
 try {
     $serial.Open(); Start-Sleep -Milliseconds 250; $serial.DiscardInBuffer()
-    $hello=Send-PakarNetworkRequest $serial ([byte][PakarOpcode]::Hello) 1 (New-PakarToolUsbHello) ([byte][PakarOpcode]::HelloResponse) 5000
-    Assert-PakarToolUsbHello $hello
+    $hello=Send-BoardNetworkRequest $serial ([byte][BoardOpcode]::Hello) 1 (New-BoardToolUsbHello) ([byte][BoardOpcode]::HelloResponse) 5000
+    Assert-BoardToolUsbHello $hello
     $script:nameSequence=1
     Send-NameChunk ([byte[]] @(0))
     [byte[]] $bytes = [Text.Encoding]::ASCII.GetBytes($label)

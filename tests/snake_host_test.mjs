@@ -129,10 +129,10 @@ test('hidden native and Android launchers only open external UI; board build def
   const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
   assert.match(await read('desktop/src/ui/shell.rs'),/Command::Snake => ctx.open_url/);
   assert.match(await read('mobile/android/app/src/main/AndroidManifest.xml'),/android:path="\/snake"/);
-  const activity=await read('mobile/android/app/src/main/kotlin/ir/digitalogic/pakar/pakarcontroller/SnakeLauncherActivity.kt');
+  const activity=await read('mobile/android/app/src/main/kotlin/ir/digitalogic/boardcontroller/SnakeLauncherActivity.kt');
   assert.match(activity,/http:\/\/127.0.0.1:18490\/snake/);assert.doesNotMatch(activity,/api\/command|action.*start/);
-  const role=await read('libraries/BoardCore/src/GameRole.h');assert.match(role,/#define PAKAR_BOARD_SNAKE 0/);
-  assert.match(role,/#if PAKAR_BOARD_SNAKE && !PAKAR_TABLE_SELECTION/);
+  const role=await read('libraries/BoardCore/src/GameRole.h');assert.match(role,/#define BOARD_BOARD_SNAKE 0/);
+  assert.match(role,/#if BOARD_BOARD_SNAKE && !BOARD_TABLE_SELECTION/);
 });
 test('unknown receipt blocks replay and cleanup mutations',async()=>{
   const f=fixture({reject:true}),p=new Presenter({origin:'http://ledcontroller.local',request:f.request,environment:{}});await p.connect();

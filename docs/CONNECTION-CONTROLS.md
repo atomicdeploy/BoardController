@@ -16,14 +16,14 @@ even while no board is acknowledged. Device offline/connected remains factual.
 
 Actual donor comparison: Pealayer `src/ui/menu.rs`'s connection cluster uses
 `selectable_value`, persisted endpoint changes and a custom OS-path fallback.
-Pakar adapts those real mechanisms in `ui/connection_controls.rs` and the existing
+Board adapts those real mechanisms in `ui/connection_controls.rs` and the existing
 connection dialog. It uses the imported Phosphor catalog and egui menu styling,
 not its media controls. The donor's single coordinator worker cannot be copied
 as two independent connection workers. The same-endpoint WebSocket reconnect
 request now exits the old socket loop; previously that request was ignored.
 
 Pealayer `src/ui/status_bar.rs` was reread fully. Its per-item visibility/context
-menus are retained in Pakar's status bar; the requested controls live in the
+menus are retained in Board's status bar; the requested controls live in the
 front-panel header. Timeline/media timing and E-stop-specific dependencies are
 not part of this change. Useful status lifetime, physical RGB, readiness and
 localization differences remain explicit in the existing comparison ledger.

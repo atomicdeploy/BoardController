@@ -1,7 +1,7 @@
 //! Frozen USB table reads reuse the existing identity chunk shape, not its
 //! mutable identity revision. PCController Session's matched ACK/admission and
 //! no-replay rules apply to one operation on the selected USB owner.
-use crate::protocol_opcodes::pakar as wire;
+use crate::protocol_opcodes::board as wire;
 use crate::{CellMapping, CellMappingResponse, DeviceStatus, peer_http};
 use std::time::{Duration, Instant};
 pub const READ: u8 = wire::GET_TABLE_SNAPSHOT;

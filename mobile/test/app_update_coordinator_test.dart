@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/app_update_coordinator.dart';
-import 'package:pakarcontroller/app_update_discovery.dart';
-import 'package:pakarcontroller/app_updates.dart';
+import 'package:boardcontroller/app_update_coordinator.dart';
+import 'package:boardcontroller/app_update_discovery.dart';
+import 'package:boardcontroller/app_updates.dart';
 
 // Retain platform messenger support while allowing the HTTP fixture to use its
 // real loopback server, rather than the binding's default HTTP-400 stub.
@@ -34,7 +34,7 @@ Map<String, dynamic> offer(
   ...package(version: 8),
   'session': session,
   'expires_at_ms': DateTime.now().millisecondsSinceEpoch + 30000,
-  'url': '$origin/PakarController.apk',
+  'url': '$origin/BoardController.apk',
 };
 
 class PackageUpdates extends AppUpdates {
@@ -337,7 +337,7 @@ void main() {
   test('Compatible app update defaults are enabled; remote management remains opt-in', () {
     expect(
       AppUpdateCoordinator.defaults['catalog'],
-      'https://office.digitalogic.ir/pakar/api/app-updates',
+      'https://office.digitalogic.ir/board/api/app-updates',
     );
     expect(AppUpdateCoordinator.defaults['auto_check'], true);
     for (final key in [
@@ -445,10 +445,10 @@ void main() {
       {
         'signers': ['c' * 64],
       },
-      {'url': 'https://updates.example:444/PakarController.apk'},
-      {'url': 'https://other.example/PakarController.apk'},
-      {'url': 'https://user:secret@updates.example/PakarController.apk'},
-      {'url': 'https://updates.example/PakarController.apk#fragment'},
+      {'url': 'https://updates.example:444/BoardController.apk'},
+      {'url': 'https://other.example/BoardController.apk'},
+      {'url': 'https://user:secret@updates.example/BoardController.apk'},
+      {'url': 'https://updates.example/BoardController.apk#fragment'},
       {'expires_at_ms': DateTime.now().millisecondsSinceEpoch - 1},
       {'expires_at_ms': DateTime.now().millisecondsSinceEpoch + 61000},
     ]) {
@@ -671,7 +671,7 @@ void main() {
       requests.add(request.uri.path);
       expect(request.method, 'GET');
       expect(request.headers.value('authorization'), isNull);
-      final session = request.headers.value('x-pakar-app-session')!;
+      final session = request.headers.value('x-board-app-session')!;
       request.response.write(
         jsonEncode({
           'offers': [offer(session, origin: origin)],

@@ -1,19 +1,19 @@
 #include "../firmware/esp32s3/src/EthernetPort.h"
 #include <cassert>
 #include <cstdio>
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
 void resetFixture() {
   ETH = EthernetFixtureDevice{}; Network = EthernetFixtureNetwork{};
   SPIClass::starts=SPIClass::stops=0; SPIClass::beginResult=true;
 }
 #else
-#ifdef PAKAR_ETHERNET_STUB_INCLUDED
+#ifdef BOARD_ETHERNET_STUB_INCLUDED
 #error "Disabled firmware must not include or instantiate the native ETH driver"
 #endif
 #endif
 int main() {
-  using PakarS3::EthernetPort;
-#if PAKAR_S3_ETHERNET_ENABLED
+  using BoardS3::EthernetPort;
+#if BOARD_S3_ETHERNET_ENABLED
   resetFixture();
   {
     EthernetPort port;
@@ -50,12 +50,12 @@ int main() {
     assert(port.connected() && port.localIP().toString()=="192.168.1.21");
     ETH.configResult=false; assert(!port.configureAddressing(true) && !port.connected());
     ETH.configResult=true; assert(port.configureAddressing(true));
-    assert(port.setLldp(true,true));pakarTestMillis=1000;port.service();ethernetSdk.drain();
+    assert(port.setLldp(true,true));boardTestMillis=1000;port.service();ethernetSdk.drain();
     uint8_t bytes[192],peerMac[]={2,0,0,0,0,7};
-    const auto length=PakarS3::Lldp::frame(bytes,sizeof(bytes),peerMac,"fixture-switch");
-    const auto input=ethernetSdk.inputs.at(ETH.handle());pakarTestMillis=1100;
+    const auto length=BoardS3::Lldp::frame(bytes,sizeof(bytes),peerMac,"fixture-switch");
+    const auto input=ethernetSdk.inputs.at(ETH.handle());boardTestMillis=1100;
     assert(input.callback(ETH.handle(),bytes,length,input.priv,nullptr)==77);
-    PakarS3::LldpStatus lldp;port.lldpStatus(lldp);assert(lldp.receiveActive&&lldp.neighborCount==1);
+    BoardS3::LldpStatus lldp;port.lldpStatus(lldp);assert(lldp.receiveActive&&lldp.neighborCount==1);
     ETH.carrier=false;port.lldpStatus(lldp);assert(!lldp.receiveActive&&lldp.neighborCount==0); // Live link masks before service clears.
     ETH.carrier=false; port.service();
     assert(port.linkSpeedMbps()==0&&!port.fullDuplex());

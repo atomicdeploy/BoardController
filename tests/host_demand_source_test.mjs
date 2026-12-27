@@ -11,11 +11,11 @@ assert(panel.includes('if(webSocket.count())webSocket.textAll(panelEventJson(eve
 assert(main.includes('if(hostDemand.wants(UsbDemand::Status,millis())&&hostSerial.availableForWrite()>=kMaximumEncoded)sendHostStatus(0)'));
 assert(main.includes('if(hostDemand.wants(UsbDemand::Peripheral,millis())'));
 assert(main.includes('hostDemand.clear();usbTableCapture.clear();hostCallerAdmitted=false'));
-const disconnected=main.slice(main.indexOf('  if(!PakarHost::connected()) {'),main.indexOf('  hostDemand.remaining(millis());'));
+const disconnected=main.slice(main.indexOf('  if(!BoardHost::connected()) {'),main.indexOf('  hostDemand.remaining(millis());'));
 assert(disconnected.includes('hostFrameIngress.discard()'));
 assert(disconnected.includes('hostLink.discardInput();hostLink.begin(115200,onHostFrameIngress)'));
 assert(disconnected.indexOf('hostLink.discardInput()')<disconnected.indexOf('hostLink.begin('));
-assert(!disconnected.includes('PakarHost::begin()'),'Reconnect retires framing without restarting USB hardware');
+assert(!disconnected.includes('BoardHost::begin()'),'Reconnect retires framing without restarting USB hardware');
 const snapshotStart=main.indexOf('String buildUsbTableSnapshot(bool includePixels) {');
 assert(snapshotStart>=0,'Snapshot definition missing');
 const snapshotEnd=main.indexOf('void configureNtp()',snapshotStart);
@@ -35,8 +35,8 @@ assert(helper.includes('grid.diagnostic(index,count,rgb,off,options)')&&!helper.
 assert(helper.includes('BoardCore::PixelDiagnostic{}')&&!helper.includes('winner=0'),'Binary basic and advanced JSON share guarded, non-destructive renderer');
 assert(serial.indexOf('serial.enableReboot(false)')<serial.indexOf('serial.begin(115200)'));
 assert(serial.indexOf('serial.enableReboot(false)')<serial.indexOf('USB.begin()'));
-assert(serial.indexOf('USB.productName("PakarController")')<serial.indexOf('serial.begin(115200)'));
-assert(serial.indexOf('USB.productName("PakarController")')<serial.indexOf('USB.begin()'));
+assert(serial.indexOf('USB.productName("BoardController")')<serial.indexOf('serial.begin(115200)'));
+assert(serial.indexOf('USB.productName("BoardController")')<serial.indexOf('USB.begin()'));
 assert(serial.includes('return tud_cdc_n_connected(0)'));
 assert(serial.includes('inline bool connected(){return true;}'),'UART0 cannot truthfully observe bridge DTR');
 assert(build.includes("[ValidateSet('uart0','hwcdc','otg')] [string] $S3HostTransport = 'uart0'"));

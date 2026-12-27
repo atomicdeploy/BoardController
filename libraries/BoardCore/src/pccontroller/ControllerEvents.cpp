@@ -122,7 +122,7 @@ void ControllerEvents::alert(ControllerAlertKind kind, bool active) {
   send(payload, sizeof(payload));
 }
 
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
 void ControllerEvents::automation(ControllerAutomationState state,
                                   uint8_t recordId, uint8_t actionKind,
                                   uint8_t actionTarget) {

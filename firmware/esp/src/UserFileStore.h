@@ -67,7 +67,7 @@ template<class Digest> class UserFileStore {
       if(old.isNull()&&index["files"].size()>=maxFiles)return error("file_limit");
       if(!newToken)return error("token_unavailable");
       if(fs_->exists(blob(hash,newToken).c_str()))return error("token_collision_retry_begin");
-      if(!freeSpace_||!PakarUploadSpace::begin(freeSpace_(),body["size"].as<uint32_t>()))return error("storage_reserved_space_required");
+      if(!freeSpace_||!BoardUploadSpace::begin(freeSpace_(),body["size"].as<uint32_t>()))return error("storage_reserved_space_required");
       if(!fs_->exists("/.user-files")&&!fs_->mkdir("/.user-files"))return error("storage_unavailable");
       auto file=fs_->open(stage(),"w");if(!file)return error("file_stage_failed");file.close();
       name_=name;hash_=hash;size_=body["size"];modified_=body["modified_ms"];revision_=body["revision"];
@@ -86,7 +86,7 @@ template<class Digest> class UserFileStore {
       if(offset>received_||offset>size_||count>size_-offset)return error("invalid_chunk_offset");
       auto file=fs_->open(stage(),"r+");if(!file||!file.seek(offset))return error("file_stage_failed");
       if(offset<received_){if(count>received_-offset||file.read(check,count)!=count||memcmp(bytes,check,count))return error("duplicate_chunk_mismatch");return progress();}
-      if(!freeSpace_||!PakarUploadSpace::write(freeSpace_(),offset,count))return error("storage_reserved_space_required");
+      if(!freeSpace_||!BoardUploadSpace::write(freeSpace_(),offset,count))return error("storage_reserved_space_required");
       if(file.write(bytes,count)!=count){file.close();clear();return error("file_write_failed");}file.flush();
       if(!file.seek(offset)||file.read(check,count)!=count||memcmp(bytes,check,count)){file.close();clear();return error("file_verify_failed");}
       digest_.add(bytes,count);received_+=count;return progress();

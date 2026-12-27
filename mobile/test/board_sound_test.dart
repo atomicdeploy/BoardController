@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/board_sound.dart';
-import 'package:pakarcontroller/board_sound_preferences.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/board_sound.dart';
+import 'package:boardcontroller/board_sound_preferences.dart';
+import 'package:boardcontroller/models.dart';
 
-class SoundFixture extends PakarApi {
+class SoundFixture extends BoardApi {
   bool acknowledged = true;
   bool muted = false;
   int reads = 0;
@@ -249,7 +249,7 @@ void main() {
               },
             };
           } else if (request.method == 'POST') {
-            expect(request.headers['X-Pakar-Board'], 'esp32s3-fixture');
+            expect(request.headers['X-Board-Board'], 'esp32s3-fixture');
             final opcode = int.parse(request.bodyFields['opcode']!);
             id++;
             if (opcode == 5) {
@@ -282,7 +282,7 @@ void main() {
             headers: {'content-type': 'application/json'},
           );
         });
-        final api = PakarApi(client: client);
+        final api = BoardApi(client: client);
         if (failure) {
           await expectLater(
             api.boardSound(silent: true),

@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.app.Activity
 import android.content.Intent
@@ -40,7 +40,7 @@ class MainActivity : FlutterActivity() {
         toneMirror = ToneMirrorChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         appUpdates = AppUpdateChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         appUpdateDiscovery = AppUpdateDiscoveryChannel(this, flutterEngine.dartExecutor.binaryMessenger)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.digitalogic.pakar/documents")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.digitalogic.board/documents")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {

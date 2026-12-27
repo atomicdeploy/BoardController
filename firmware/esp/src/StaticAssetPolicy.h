@@ -2,7 +2,7 @@
 #include <string_view>
 
 // RFC 9110 negotiation/validators, without per-token heap allocation.
-namespace PakarStatic {
+namespace BoardStatic {
 inline std::string_view trim(std::string_view s){
   while(!s.empty()&&(s.front()==' '||s.front()=='\t'))s.remove_prefix(1);
   while(!s.empty()&&(s.back()==' '||s.back()=='\t'))s.remove_suffix(1);

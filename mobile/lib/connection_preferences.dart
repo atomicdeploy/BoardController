@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
@@ -17,7 +18,7 @@ class ConnectionDraft extends ChangeNotifier {
     user ??= name is String && name.length <= 96 ? name : null;
   }
 
-  void edit(String host, String name, PakarApi api) {
+  void edit(String host, String name, BoardApi api) {
     final nextHost = host != api.baseUrl && host.length <= 1024 ? host : null;
     final nextUser = name != api.user && name.length <= 96 ? name : null;
     if (nextHost == endpoint && nextUser == user) return;
@@ -46,7 +47,7 @@ abstract interface class SecretStore {
 class PlatformSecretStore implements SecretStore {
   const PlatformSecretStore();
   static const storage = FlutterSecureStorage();
-  static const key = 'pakarcontroller.device_password';
+  static const key = '$storageProduct.device_password';
   @override
   Future<String?> read() => storage.read(key: key);
   @override
@@ -59,12 +60,12 @@ class ConnectionPreferences {
   final SharedPreferences preferences;
   final SecretStore secrets;
 
-  Future<void> restore(PakarApi api) async {
+  Future<void> restore(BoardApi api) async {
     api.commandHttpFallback =
         preferences.getBool('command_http_fallback') ?? true;
     api.automaticDiscovery =
         preferences.getBool('automatic_board_connection') ?? true;
-    final endpoint = PakarApi.normalizeEndpoint(
+    final endpoint = BoardApi.normalizeEndpoint(
       preferences.getString('endpoint') ?? 'http://ledboard.local',
     );
     if (endpoint.startsWith('usb://')) {
@@ -111,7 +112,7 @@ class ConnectionPreferences {
 
   /// Low-write same-board observations only. Never persists unverified UDP or
   /// an arbitrary reply IP, and never rewrites a user's in-progress UI draft.
-  Future<void> saveNetworkRecovery(PakarApi api) async {
+  Future<void> saveNetworkRecovery(BoardApi api) async {
     final recovery = api.networkRecovery;
     if (recovery == null) return;
     final encoded = jsonEncode(recovery);
@@ -138,7 +139,7 @@ class ConnectionPreferences {
     String password, {
     String bluetoothBoard = '',
   }) async {
-    final normalized = PakarApi.normalizeEndpoint(endpoint);
+    final normalized = BoardApi.normalizeEndpoint(endpoint);
     if (user.length > 96 || password.length > 256) {
       throw const FormatException('Credentials exceed their limits');
     }

@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/pixel_diagnostic_page.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/pixel_diagnostic_page.dart';
 
 import 'pixel_diagnostic_advanced_fixture.dart';
 import 'pixel_diagnostic_page_test.dart' show DiagnosticApi, diagnosticFixture;

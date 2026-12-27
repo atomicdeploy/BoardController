@@ -10,8 +10,8 @@ on #2; authoritative donor decisions remain in the existing file comparison ledg
 | Fully read source | Actual adapted code |
 |---|---|
 | Pealayer web_ui/src/components/PreferencesTab.tsx, all 593 lines; original SHA256 bada7d4b1cdd332fc51bcbc00ac59544c860f7012eca7d425e477ef932170c27 | mobile/lib/device_settings_page.dart: contract-driven sections, searchable navigation, grouped typed fields, descriptions, reload/save status and retained edits between pages. Flutter replaces Ant Design; existing Studio colors, Vazirmatn and verified Phosphor codepoints remain actual assets, not approximated icon names. |
-| Pakar desktop/src/device_settings.rs | mobile/lib/device_settings.dart: required-field/type/UTF-8/bounds validation, distinct secret keep/replace/clear, dirty/conflicting drafts, positive ACK and exact public readback. |
-| Pakar assets/web/device-settings.js and assets/contracts/device-settings.json | One shared generated mobile settings catalog, actual network/cloud form semantics, owner/request epochs, explicit single-dispatch save and no uncertain replay. |
+| Board desktop/src/device_settings.rs | mobile/lib/device_settings.dart: required-field/type/UTF-8/bounds validation, distinct secret keep/replace/clear, dirty/conflicting drafts, positive ACK and exact public readback. |
+| Board assets/web/device-settings.js and assets/contracts/device-settings.json | One shared generated mobile settings catalog, actual network/cloud form semantics, owner/request epochs, explicit single-dispatch save and no uncertain replay. |
 | RayanLamp internal/i18n/digits.go | Existing mobile/lib/cell_search.dart latinDigits now also normalizes Persian/Arabic-Indic port and interval input. It never rewrites passwords, hostnames, topics or peer names. |
 | ESP routes in esp8266.ino, WebAccess.h and AccessPolicy.h | Board hostname/display name and access forms use the real accepted/persisted and updated/reauthenticate replies, ASCII/UTF-8 limits, explicit confirmations and session-revocation semantics. |
 

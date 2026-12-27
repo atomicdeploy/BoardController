@@ -49,7 +49,7 @@ impl Geometry {
 }
 pub fn reconcile(ctx: &egui::Context) {
     let viewport = ctx.input(|i| i.viewport().clone());
-    let id = egui::Id::new("pakar.normal-window-geometry");
+    let id = egui::Id::new("board.normal-window-geometry");
     let restore = ctx.data_mut(|data| {
         let mut geometry = data.get_temp::<Geometry>(id).unwrap_or_default();
         let restore = geometry.observe(&viewport);

@@ -14,7 +14,7 @@ const md5=createHash('md5').update(firmware).digest('hex'),sha=createHash('sha25
 const peer={board:'esp32s3-fixture',boot:'a'.repeat(32),address:'192.0.2.7'};
 const status={version:toolRelease.version,board_id:peer.board,boot_id:peer.boot,hostname:'fixture',http_peer_fencing:true,
   capabilities:{hostname:'fixture',acknowledged_features:['network']}};
-const identity={'x-pakar-board':peer.board,'x-pakar-boot':peer.boot,'x-firmware-md5':md5,etag:`"${md5}"`,digest:'md5='+Buffer.from(md5,'hex').toString('base64')};
+const identity={'x-board-board':peer.board,'x-board-boot':peer.boot,'x-firmware-md5':md5,etag:`"${md5}"`,digest:'md5='+Buffer.from(md5,'hex').toString('base64')};
 const absent=async path=>{try{await lstat(path);return false}catch(e){if(e.code==='ENOENT')return true;throw e;}};
 const owned=new Set();
 async function reserve(name){const output=resolve(fixture,name+'.bin');for(const p of [output,output+'.part'])assert(await absent(p),'Unexpected retained fixture; inspect '+p);owned.add(output);owned.add(output+'.part');return output;}
@@ -39,15 +39,15 @@ try {
     const request=async(url,path,options)=>{
       reads++;assert.equal(url.hostname,'fixture.local');assert.ok(!options.form);assert(['GET','HEAD'].includes(options.method??'GET'));
       if(scenario==='basic')assert.equal(options.headers.Authorization,'Basic '+Buffer.from('fixture:fixture-password').toString('base64'));
-      if(reads>1){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Pakar-Board'],peer.board);assert.equal(options.headers['X-Pakar-Boot'],peer.boot);}
+      if(reads>1){assert.equal(options.expectedAddress,peer.address);assert.equal(options.headers['X-Board-Board'],peer.board);assert.equal(options.headers['X-Board-Boot'],peer.boot);}
       if(path==='/api/status'){
         if(scenario==='changed-part'&&statusReads===1)await writeFile(output+'.part',Buffer.alloc(firmware.length));
         statusReads++;const value={...status,...(scenario==='changed-version'?{version:'0.0.0'}:{}),...(scenario==='changed-final'&&statusReads>1?{boot_id:'b'.repeat(32)}:{})};
         return {status:200,headers:identity,remote:peer.address,body:Buffer.from(JSON.stringify(value))};
       }
       if(path==='/update/info')return {status:200,headers:identity,remote:peer.address,
-        body:Buffer.from(JSON.stringify({product:'PakarController',hash:scenario==='bad-metadata'?'invalid':md5,size:firmware.length}))};
-      if(options.method==='HEAD')return {status:200,headers:{...identity,...(scenario==='uppercase'?{'x-firmware-md5':md5.toUpperCase(),etag:`"${md5.toUpperCase()}"`}:{}),...(scenario==='bad-head-hash'?{'content-md5':'0'.repeat(32)}:{}),...(scenario==='bad-digest'?{digest:'md5='+Buffer.alloc(16).toString('base64')}:{}),'content-length':String(firmware.length+(scenario==='bad-head'?1:0))},distinctHeaders:scenario==='duplicate-digest'?{digest:[identity.digest,identity.digest]}:scenario==='duplicate-boot'?{'x-pakar-boot':[peer.boot,peer.boot]}:{},remote:peer.address,body:Buffer.alloc(0)};
+        body:Buffer.from(JSON.stringify({product:'BoardController',hash:scenario==='bad-metadata'?'invalid':md5,size:firmware.length}))};
+      if(options.method==='HEAD')return {status:200,headers:{...identity,...(scenario==='uppercase'?{'x-firmware-md5':md5.toUpperCase(),etag:`"${md5.toUpperCase()}"`}:{}),...(scenario==='bad-head-hash'?{'content-md5':'0'.repeat(32)}:{}),...(scenario==='bad-digest'?{digest:'md5='+Buffer.alloc(16).toString('base64')}:{}),'content-length':String(firmware.length+(scenario==='bad-head'?1:0))},distinctHeaders:scenario==='duplicate-digest'?{digest:[identity.digest,identity.digest]}:scenario==='duplicate-boot'?{'x-board-boot':[peer.boot,peer.boot]}:{},remote:peer.address,body:Buffer.alloc(0)};
       assert.equal(path,'/firmware/download');ranges++;
       const match=/^bytes=(\d+)-(\d+)$/.exec(options.headers.Range);assert(match);const [start,end]=match.slice(1).map(Number);
       assert.equal(options.headers['Accept-Encoding'],'identity');
@@ -60,13 +60,13 @@ try {
       if(scenario==='bad-etag')headers.etag='"'+'0'.repeat(32)+'"';
       if(scenario==='bad-whole-header')headers['x-firmware-md5']='0'.repeat(32);
       if(scenario==='bad-encoding')headers['content-encoding']='gzip';
-      if(scenario==='changed-peer')headers['x-pakar-boot']='b'.repeat(32);
+      if(scenario==='changed-peer')headers['x-board-boot']='b'.repeat(32);
       if(scenario==='cancelled')controller.abort();
       if(scenario==='destination-race'&&ranges===1)await writeFile(output,Buffer.from('keep existing backup'),{flag:'wx'});
       return {status:206,headers,remote:peer.address,body};
     };
     const operation=downloadFirmware({origin:'http://fixture.local',output,resume:['resume','complete'].includes(scenario),run:true,
-      request,environment:scenario==='basic'?{PAKAR_DOWNLOAD_USERNAME:'fixture',PAKAR_DOWNLOAD_PASSWORD:'fixture-password'}:{},signal:controller.signal,...(scenario==='deadline'?{now:()=>++reads*100000}: {})});
+      request,environment:scenario==='basic'?{BOARD_DOWNLOAD_USERNAME:'fixture',BOARD_DOWNLOAD_PASSWORD:'fixture-password'}:{},signal:controller.signal,...(scenario==='deadline'?{now:()=>++reads*100000}: {})});
     if(['success','uppercase','basic','resume','complete'].includes(scenario)){
       const result=await operation;assert.equal(result.sha256,sha);assert.equal(result.md5,md5);assert.equal(result.firmware_written,false);
       assert.deepEqual(await readFile(output),firmware);assert(await absent(output+'.part'));

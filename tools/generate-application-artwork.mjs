@@ -15,7 +15,7 @@ if(!render){
  for(const [path,expected] of Object.entries(manifest.outputs))assert.equal(hash(await readFile(new URL(path,root))),expected,'Stale application artwork: '+path);
  assert.equal(Object.keys(manifest.outputs).length,8);
 }else{
- const require=createRequire(import.meta.url),sharp=require(process.env.PAKAR_SHARP_MODULE||'sharp');
+ const require=createRequire(import.meta.url),sharp=require(process.env.BOARD_SHARP_MODULE||'sharp');
  const outputs={};
  for(const size of [24,32,64,128,256,512,1024]){
   const png=await sharp(svg).resize(size,size).png(size===64?{palette:true,colours:48,dither:0}:{compressionLevel:9}).toBuffer();

@@ -3637,7 +3637,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pakarcontroller"
+name = "boardcontroller"
 version = "0.2.8"
 dependencies = [
  "ab_glyph",

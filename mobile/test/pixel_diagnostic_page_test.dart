@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/pixel_diagnostic_page.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/pixel_diagnostic_page.dart';
 
 import 'peer_fixture.dart';
 
@@ -28,7 +28,7 @@ const knownDiagnosticFeatures = [
   'table',
 ];
 
-class DiagnosticApi extends PakarApi {
+class DiagnosticApi extends BoardApi {
   final pushes = StreamController<DeviceStatus>.broadcast(sync: true);
   DeviceStatus? current;
   DateTime? observedAt;
@@ -508,7 +508,7 @@ void main() {
   testWidgets('Explicit simulated pixel diagnostic screenshot, no board writes', (
     tester,
   ) async {
-    final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
+    final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
     if (path == null) return;
     final output = File(path);
     expect(output.isAbsolute, true);

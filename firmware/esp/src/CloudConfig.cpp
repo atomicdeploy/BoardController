@@ -104,7 +104,7 @@ void CloudConfigStore::defaults() {
   record_.mqttTls = 1;
   record_.mqttPort = 8883;
   strlcpy(record_.mqttHost, "mqtt.digitalogic.ir", sizeof(record_.mqttHost));
-  strlcpy(record_.mqttBaseTopic, "pakarcontroller", sizeof(record_.mqttBaseTopic));
+  strlcpy(record_.mqttBaseTopic, "boardcontroller", sizeof(record_.mqttBaseTopic));
   record_.webSocketPort = 443;
   strlcpy(record_.webSocketPath, "/", sizeof(record_.webSocketPath));
   record_.telemetrySeconds = 5;
@@ -171,7 +171,7 @@ bool CloudConfigStore::save() {
   if (!complete || !verified || !filesystem_->rename(kPending, kPath)) {
     error_ = F("cloud settings commit failed; previous settings preserved"); return false;
   }
-  error_ = String(); PakarConfiguration::changes().saved(PakarConfiguration::Cloud); return true;
+  error_ = String(); BoardConfiguration::changes().saved(BoardConfiguration::Cloud); return true;
 }
 
 bool CloudConfigStore::setMqtt(bool enabled, bool tls, const String &host,

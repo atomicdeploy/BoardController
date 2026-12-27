@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-const pakarBleService = 'a4b68d10-5c3f-4c5a-9f12-50616b617243';
+const boardBleService = 'a4b68d10-5c3f-4c5a-9f12-50616b617243';
 
 class BleFrame {
   BleFrame(this.kind, this.id, this.offset, this.total, [Uint8List? payload])

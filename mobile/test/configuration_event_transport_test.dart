@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 void main() {
   test('Retiring a silent WebSocket allows bounded subscription cancellation and replacement without resetting peer/UI owner', () async {
@@ -26,7 +26,7 @@ void main() {
         ),
       );
     });
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     StreamSubscription<DeviceStatus>? active;
     try {
       final first = Completer<void>();
@@ -76,7 +76,7 @@ void main() {
         if (!ready.isCompleted) ready.complete(socket);
       });
     });
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     StreamSubscription<DeviceStatus>? subscription;
     WebSocket? socket;
     final first = Completer<void>(), updated = Completer<void>();

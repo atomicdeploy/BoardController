@@ -270,7 +270,7 @@ class FrontPanelWorkspace extends ChangeNotifier {
     final value = saved['text'];
     text.text = value is String && value.length <= 40
         ? value
-        : 'PAKAR CONTROLLER';
+        : 'BOARD CONTROLLER';
     _repeat = ['once', 'loop', 'interval'].contains(saved['repeat'])
         ? saved['repeat'] as String
         : 'once';

@@ -41,16 +41,16 @@ for(const mutate of [
   assert.throws(()=>parseHex(text.replace(':00000001FF','')),'Missing EOF');
   assert.throws(()=>parseHex(text+':00000001FF\r\n'),'Data after EOF');
   const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-  const chain=[read('build.sh'),read('pakar.sh'),read('tools/pakar.mjs'),read('tools/build-firmware.ps1')];
+  const chain=[read('build.sh'),read('board.sh'),read('tools/board.mjs'),read('tools/build-firmware.ps1')];
   const checkChain=([shell,launcher,dispatcher,source])=>{
-    assert(shell.includes('pakar.sh'),'Shell/CI must delegate to the shared launcher');
-    assert(launcher.includes('tools/pakar.mjs'),'Shared launcher must use the same dispatcher');
+    assert(shell.includes('board.sh'),'Shell/CI must delegate to the shared launcher');
+    assert(launcher.includes('tools/board.mjs'),'Shared launcher must use the same dispatcher');
     assert(dispatcher.includes("name='build-firmware'"),'Build command must reach the guarded compiler');
     assert(source.includes("'prepare-avr-image.mjs'"),'Canonical build must patch and verify the boot chain');
     assert(source.includes('32768'),'Canonical build must enforce the complete flash size');
   };
   checkChain(chain);
-  for(const [index,token] of [[0,'pakar.sh'],[1,'tools/pakar.mjs'],[2,"name='build-firmware'"],[3,"'prepare-avr-image.mjs'"]]){
+  for(const [index,token] of [[0,'board.sh'],[1,'tools/board.mjs'],[2,"name='build-firmware'"],[3,"'prepare-avr-image.mjs'"]]){
     const broken=[...chain];broken[index]=broken[index].replaceAll(token,'removed');assert.throws(()=>checkChain(broken));
   }
 }

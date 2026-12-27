@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/main.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/main.dart';
 
 void main() {
   testWidgets(
     'Command fallback saves offline without reconnecting or losing drafts',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
-      final api = PakarApi()..disconnect();
+      final api = BoardApi()..disconnect();
       addTearDown(api.close);
       await tester.pumpWidget(
         MaterialApp(

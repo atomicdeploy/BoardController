@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/presentation_assets.dart';
+import 'package:boardcontroller/presentation_assets.dart';
 
 void main() {
   test('Actual HTTP data updates coalesce, verify and follow notices without any APK', () async {

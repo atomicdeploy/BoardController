@@ -34,7 +34,7 @@ export async function checkPeerRelay({origin,targetHostname,targetBoard,targetAd
   const status=JSON.parse(initial.body),peer=boardPeer(status,initial.remote);
   await checkWebSocket(url,peer);
   if(!status.capabilities?.acknowledged_features?.includes('peer-relay-http'))throw Error('Relay capability not acknowledged');
-  const headers=toolHeaders({'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot});
+  const headers=toolHeaders({'X-Board-Board':peer.board,'X-Board-Boot':peer.boot});
   const result=[];
   let targetBoot='';
   for(const path of ['/api/peer/info',...Array(samples).fill('/api/status')]) {
@@ -49,7 +49,7 @@ export async function checkPeerRelay({origin,targetHostname,targetBoard,targetAd
       },res=>{let bytes=0,chunks=[];
         res.on('data',c=>{bytes+=c.length;if(bytes>65536)req.destroy(Error('Oversized admission'));else chunks.push(c)});
         res.on('error',reject);res.on('end',()=>{try{
-          if(res.statusCode!==200||res.headers['x-pakar-board']!==peer.board||res.headers['x-pakar-boot']!==peer.boot)throw Error('Relay identity/status changed');
+          if(res.statusCode!==200||res.headers['x-board-board']!==peer.board||res.headers['x-board-boot']!==peer.boot)throw Error('Relay identity/status changed');
           resolve(JSON.parse(Buffer.concat(chunks)));
         }catch(e){reject(e)}});
       });
@@ -62,7 +62,7 @@ export async function checkPeerRelay({origin,targetHostname,targetBoard,targetAd
     while(receipt.busy===true&&Date.now()<until){
       await delay(200);
       const r=await deviceRequest(url,'/api/peers/result?request_id='+id,{headers,expectedAddress:peer.address});
-      if(r.status!==200||r.headers['x-pakar-board']!==peer.board||r.headers['x-pakar-boot']!==peer.boot)throw Error('Relay changed while reading result');
+      if(r.status!==200||r.headers['x-board-board']!==peer.board||r.headers['x-board-boot']!==peer.boot)throw Error('Relay changed while reading result');
       receipt=JSON.parse(r.body);
     }
     if(receipt.request_id!==id||receipt.target_board_id!==targetBoard||receipt.response_verified!==true||receipt.phase!=='complete')throw Error('Peer read failed: '+(receipt.error||receipt.phase));

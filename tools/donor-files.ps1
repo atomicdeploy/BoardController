@@ -1,5 +1,5 @@
 # Immutable blob evidence is distinct from a live filesystem donor.
-function Test-PakarDonorSnapshot {
+function Test-BoardDonorSnapshot {
     param($Row,$Review)
     if($Row.availability -eq 'present'){return $true}
     if($Row.availability -ne 'pinned-blob' -or -not $Review){return $false}

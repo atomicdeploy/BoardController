@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-namespace PakarLed {
+namespace BoardLed {
 // ESP8266 SoftwareSerial must finish its reply before IRQ-masked LED output.
 // The S3 buffered hardware UART/independent output worker has no such lease.
 // Always pass a freshly sampled clock AFTER bounded UART/upgrade service.

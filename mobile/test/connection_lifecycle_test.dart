@@ -7,16 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/cell_search.dart';
-import 'package:pakarcontroller/cell_controls.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/cell_search.dart';
+import 'package:boardcontroller/cell_controls.dart';
 
 import 'peer_fixture.dart';
 
-class LifecycleApi extends PakarApi {
+class LifecycleApi extends BoardApi {
   int reads = 0, writes = 0;
   int mappingReads = 0;
   bool healthyWs = false;
@@ -88,7 +88,7 @@ void main() {
     'Healthy WS avoids hidden settings/status polling and needless map reads',
     (tester) async {
       final api = LifecycleApi()..healthyWs = true;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -112,7 +112,7 @@ void main() {
   });
   test('USB intent and Disconnect never dispatch network reads, writes, or discovery', () async {
     var requests = 0, discovery = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((_) async {
         ++requests;
         return http.Response('{"version":"0.2.8","hostname":"ledboard"}', 200);
@@ -201,7 +201,7 @@ void main() {
     'Mapping is rejected when the peer reboots between GET and postflight',
     () async {
       var reads = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) async {
           if (request.url.path == '/api/cells/mapping') {
             return http.Response(
@@ -232,7 +232,7 @@ void main() {
     'Disconnect retires live updates and polling until explicit Connect',
     (tester) async {
       final api = LifecycleApi();
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Disconnect'));
       await tester.pumpAndSettle();
@@ -254,7 +254,7 @@ void main() {
     'Lost post-ACK readback stops bulk without discarding a fresh workspace',
     (tester) async {
       final api = LifecycleApi()..failAfterWrite = true;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();

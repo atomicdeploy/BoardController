@@ -8,7 +8,7 @@
 
 // Imported from atomicdeploy/pu850-esp LocalLib/FirmwareTransfer.cpp.
 // Identity/auth adapted; full-flash dumps stay disabled to protect stored secrets.
-#define FW_PRODUCT_ID "PakarController"
+#define FW_PRODUCT_ID "BoardController"
 #if defined(ARDUINO_ARCH_ESP32)
 #define FW_PRODUCT_MODEL_NAME "ESP32-S3 + ATmega328P"
 #else

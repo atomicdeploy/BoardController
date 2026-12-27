@@ -8,15 +8,15 @@ int main(){
   assert(!store.save(draft.as<JsonObjectConst>()));assert(store.revision()==1&&store.mapping.source(2)==2);
   const auto writes=files.writes;Store reboot;reboot.begin(files,true);assert(reboot.revision()==1&&reboot.mapping.source(2)==2);
   draft["revision"]=1;draft["rules"][0]["enabled"]=true;draft["ttl_ms"]=250;
-  pakarTestMillis=UINT32_MAX-100;assert(!reboot.preview(draft.as<JsonObjectConst>(),millis()));
+  boardTestMillis=UINT32_MAX-100;assert(!reboot.preview(draft.as<JsonObjectConst>(),millis()));
   assert(reboot.mapping.source(2)==3&&files.writes==writes&&reboot.revision()==1);
   JsonDocument view;assert(!deserializeJson(view,reboot.json()));
   assert(view["sources"][2]==2&&view["active_sources"][2]==3);
   const uint32_t lease=view["preview"]["lease_id"];assert(lease);
   assert(reboot.save(draft.as<JsonObjectConst>())); // Another editor cannot save over live preview.
   assert(reboot.preview(draft.as<JsonObjectConst>(),millis())); // No blind reacquire/retry.
-  draft["lease_id"]=lease;pakarTestMillis=20;assert(!reboot.service(millis()));
-  pakarTestMillis=149;assert(reboot.service(millis())&&reboot.mapping.source(2)==2&&files.writes==writes);
+  draft["lease_id"]=lease;boardTestMillis=20;assert(!reboot.service(millis()));
+  boardTestMillis=149;assert(reboot.service(millis())&&reboot.mapping.source(2)==2&&files.writes==writes);
   assert(reboot.preview(draft.as<JsonObjectConst>(),millis())); // Expired owner cannot renew.
   draft.remove("lease_id");assert(!reboot.preview(draft.as<JsonObjectConst>(),millis()));
   assert(!deserializeJson(view,reboot.json()));const uint32_t newer=view["preview"]["lease_id"];assert(newer!=lease);

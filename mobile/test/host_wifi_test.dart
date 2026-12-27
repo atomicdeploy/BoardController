@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/host_wifi.dart';
+import 'package:boardcontroller/host_wifi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -128,8 +128,8 @@ void main() {
       expect(calls.single.method, 'save');
       expect(find.textContaining('Network saved in Android.'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('pakar.host-wifi.board-1'), 'known-network');
-      expect(prefs.getKeys(), {'pakar.host-wifi.board-1'});
+      expect(prefs.getString('board.host-wifi.board-1'), 'known-network');
+      expect(prefs.getKeys(), {'board.host-wifi.board-1'});
     },
   );
 }

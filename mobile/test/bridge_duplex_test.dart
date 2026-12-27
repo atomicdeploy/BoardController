@@ -5,10 +5,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/bridge.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_identity.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/bridge.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_identity.dart';
 
 import 'peer_fixture.dart';
 
@@ -58,7 +58,7 @@ void main() {
   test('HTTP commands fan out one correlated result to WS; live board changes bypass heartbeat', () async {
     DeviceStatus observed = board();
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((r) async {
         if (r.method == 'POST') writes++;
         return http.Response(jsonEncode(observed.json), 200);

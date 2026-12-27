@@ -13,7 +13,7 @@ bool DeviceIdentity::begin(fs::FS &filesystem, bool mounted) {
   ready_ = false; error_ = String(); filesystem_ = mounted ? &filesystem : nullptr;
   memset(&record_, 0, sizeof(record_)); record_.magic = 0x504b4944UL; record_.schema = 2;
   char initial[64];
-  if (!BoardCore::Identity::normalizeName(PAKAR_DEFAULT_HOSTNAME, initial)) {
+  if (!BoardCore::Identity::normalizeName(BOARD_DEFAULT_HOSTNAME, initial)) {
     error_ = F("Invalid build default hostname"); return false;
   }
   memcpy(record_.hostname, initial, sizeof(initial)); memcpy(record_.displayName, initial, sizeof(initial)); record_.checksum = checksum(record_);
@@ -76,5 +76,5 @@ bool DeviceIdentity::configure(const String &name, const String &displayName) {
     error_ = F("Cannot commit device name; previous name remains active"); return false;
   }
   record_ = next; ready_ = true; error_ = String();
-  PakarConfiguration::changes().saved(PakarConfiguration::Identity);return true;
+  BoardConfiguration::changes().saved(BoardConfiguration::Identity);return true;
 }

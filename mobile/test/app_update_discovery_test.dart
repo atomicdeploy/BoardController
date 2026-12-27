@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_update_discovery.dart';
+import 'package:boardcontroller/app_update_discovery.dart';
 
 // These fixtures verify actual bounded loopback TCP, not Flutter's synthetic
 // HTTP-400 client. Keep the messenger binding for native-channel test doubles.
@@ -15,7 +15,7 @@ class _SocketTestBinding extends AutomatedTestWidgetsFlutterBinding {
 
 Map<String, dynamic> manifest({String instance = 'fixture-package-instance'}) =>
     {
-      'product': 'PakarController',
+      'product': 'BoardController',
       'kind': 'android-app',
       'instance_id': instance,
       'package_sharing': true,
@@ -92,10 +92,10 @@ void main() {
     Uint8List packet(String value) => Uint8List.fromList(utf8.encode(value));
     const response =
         'HTTP/1.1 200 OK\r\n'
-        'ST: urn:atomicdeploy:device:PakarControllerApp\r\n'
+        'ST: urn:atomicdeploy:device:BoardControllerApp\r\n'
         'LOCATION: http://192.0.2.8:18992/api/app-updates\r\n'
-        'X-Pakar-Product: pakarcontroller-mobile\r\n'
-        'X-Pakar-Instance: phone-instance\r\nX-Pakar-Name: Phone\r\n';
+        'X-Board-Product: boardcontroller-mobile\r\n'
+        'X-Board-Instance: phone-instance\r\nX-Board-Name: Phone\r\n';
     final candidate = parseAppUpdateSsdp(packet(response), '192.0.2.8');
     expect(candidate?.origin, 'http://192.0.2.8:18992');
     expect(candidate?.verified, false);
@@ -109,7 +109,7 @@ void main() {
     );
     expect(
       parseAppUpdateSsdp(
-        packet(response.replaceAll('pakarcontroller-mobile', 'router')),
+        packet(response.replaceAll('boardcontroller-mobile', 'router')),
         '192.0.2.8',
       ),
       isNull,
@@ -127,7 +127,7 @@ void main() {
     'MNDP has explicit application port, distinct product and bounded TLVs',
     () {
       Uint8List packet({
-        String product = 'pakarcontroller-mobile',
+        String product = 'boardcontroller-mobile',
         bool port = true,
       }) {
         final out = BytesBuilder()..add([0, 0, 0, 1]);
@@ -154,7 +154,7 @@ void main() {
       expect(candidate?.verified, false);
       expect(parseAppUpdateMndp(packet(port: false), '192.0.2.8'), isNull);
       expect(
-        parseAppUpdateMndp(packet(product: 'pakarcontroller'), '192.0.2.8'),
+        parseAppUpdateMndp(packet(product: 'boardcontroller'), '192.0.2.8'),
         isNull,
       );
       expect(parseAppUpdateMndp(packet(), '239.0.0.1'), isNull);

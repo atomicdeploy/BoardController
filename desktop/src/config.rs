@@ -1,4 +1,4 @@
-//! Pealayer shell preferences with PakarController-owned persistence and panels.
+//! Pealayer shell preferences with BoardController-owned persistence and panels.
 pub use crate::ui::palette::Palette as ColorPalette;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -252,7 +252,7 @@ impl Default for AppConfig {
             keyboard_shortcuts_enabled: true,
             application_shortcuts: Default::default(),
             notifications: Default::default(),
-            endpoint: "http://pakarcontroller".into(),
+            endpoint: "http://boardcontroller".into(),
             user: "admin".into(),
             serial_port: String::new(),
             connection_method: Default::default(),
@@ -287,13 +287,15 @@ impl AppConfig {
                 || !self.serial_port.trim().is_empty())
     }
     pub fn path() -> PathBuf {
-        if let Some(path) = std::env::var_os("PAKAR_CONFIG_FILE") {
+        if let Some(path) = std::env::var_os("BOARD_CONFIG_FILE") {
             return path.into();
         }
         std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(std::env::temp_dir)
-            .join("Programs/PakarController/config/preferences.json")
+            .join("Programs")
+            .join(option_env!("BOARD_INSTALLATION_NAME").unwrap_or("BoardController"))
+            .join("config/preferences.json")
     }
     pub fn load() -> Result<Self, String> {
         match std::fs::read(Self::path()) {

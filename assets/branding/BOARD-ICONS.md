@@ -7,20 +7,20 @@ alongside bounded 64px transport artwork. No text, board hostname, or pixel
 count is used to infer a role.
 
 `node tools/generate-board-artwork.mjs` uses the external Sharp SVG rasterizer;
-set PAKAR_SHARP_MODULE to an existing Sharp installation or install Sharp in the
+set BOARD_SHARP_MODULE to an existing Sharp installation or install Sharp in the
 tool environment. `--check` verifies embedded outputs without that dependency.
 Flutter and ESP outputs are generated from the same PNG bytes. Rust embeds the
 same base64 sources, without network fetching or writing an icon cache.
 
 Firmware selects artwork by the existing role build flags. Flutter uses the
-acknowledged role when older firmware supplies the generic Pakar icon; valid
+acknowledged role when older firmware supplies the generic Board icon; valid
 custom icons retain priority. Verified discovery metadata carries the resolved
 application artwork into the device list. Rust includes role in its change
 signature and uses the same generic-artwork fallback. Renaming a hostname does
 not switch identity; fresh capability metadata does. No new protocol selector.
 
 OS launcher packaging is separate: these are board identities, not two new
-applications. Pakar's application mark is now app-icon.svg with a 1024px native/
+applications. Board's application mark is now app-icon.svg with a 1024px native/
 README/Android master and a bounded 64px peer derivative; see BRANDING-PARITY.md.
 Dedicated Apple
 layered/tinted icon catalogs, Android role shortcuts, and per-role Windows

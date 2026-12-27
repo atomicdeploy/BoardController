@@ -7,19 +7,19 @@
 #include <build/config/esp32s3/LedBackend.h>
 #endif
 
-#ifndef PAKAR_S3_BLE_ENABLED
-#define PAKAR_S3_BLE_ENABLED 1
+#ifndef BOARD_S3_BLE_ENABLED
+#define BOARD_S3_BLE_ENABLED 1
 #endif
-#if PAKAR_S3_BLE_ENABLED != 0 && PAKAR_S3_BLE_ENABLED != 1
-#error "PAKAR_S3_BLE_ENABLED must be 0 or 1"
+#if BOARD_S3_BLE_ENABLED != 0 && BOARD_S3_BLE_ENABLED != 1
+#error "BOARD_S3_BLE_ENABLED must be 0 or 1"
 #endif
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Pure boot policy: a saved request is not proof that the SDK/radio is running.
 // Keep it outside the ESP32 includes so host fixtures exercise this real owner.
 class BleLifecyclePolicy {
  public:
-  explicit constexpr BleLifecyclePolicy(bool available=PAKAR_S3_BLE_ENABLED):available_(available) {}
+  explicit constexpr BleLifecyclePolicy(bool available=BOARD_S3_BLE_ENABLED):available_(available) {}
   bool restore(const uint8_t *bytes,size_t length,bool exists) {
     requested_=false;
     if(!exists)return true; // Missing settings are deliberately Wi-Fi-first.
@@ -47,7 +47,7 @@ class BleLifecyclePolicy {
  private:
   bool available_,requested_=false,attempted_=false;
 };
-} // namespace PakarS3
+} // namespace BoardS3
 
 #if defined(ARDUINO_ARCH_ESP32)
 #include <Arduino.h>
@@ -67,7 +67,7 @@ class BleLifecyclePolicy {
 #include <mutex>
 #include <new>
 
-namespace PakarS3 {
+namespace BoardS3 {
 class BleService {
  public:
   static constexpr const char *serviceUuid="a4b68d10-5c3f-4c5a-9f12-50616b617243";
@@ -108,7 +108,7 @@ class BleService {
     if(check)check.close();
     if(!ok || !fs_->rename(pendingPath,configPath)){error="BLE configuration verification failed";return false;}
     lifecycle_.request(enabled);applyAt_=millis()+250U;applyPending_=true;
-    PakarConfiguration::changes().saved(PakarConfiguration::Bluetooth);
+    BoardConfiguration::changes().saved(BoardConfiguration::Bluetooth);
     error_=lifecycle_.buildRequired()?String("BLE is excluded from this build; saved preference retained"):String();return true;
   }
   void setInfo(const String &info) {
@@ -351,7 +351,7 @@ class BleService {
       error_="BLE advertisement failed";
   }
   void start() {
-#if PAKAR_S3_BLE_ENABLED
+#if BOARD_S3_BLE_ENABLED
     if(started_||!lifecycle_.mayStartAtBoot())return;
     // App buffers must not compete with the SDK's internal-only BLE pools and
     // Wi-Fi/OTA heap. Allocate before creating any host task or callback owner.
@@ -396,5 +396,5 @@ class BleService {
   BleLifecyclePolicy lifecycle_;
   bool mounted_=false,started_=false,maintenance_=false,bootstrapped_=false,applyPending_=false,renamePending_=false;
 };
-} // namespace PakarS3
+} // namespace BoardS3
 #endif

@@ -5,8 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {createLogger} from './script-console.mjs';
 export const phases={
   "quality": [
-    ["node", "interfaces/controller-wire/consumer.mjs", "--pakar", "--check"],
+    ["node", "interfaces/controller-wire/consumer.mjs", "--board", "--check"],
     ["node", "tests/opcode_registry_test.mjs"],
+    ["node", "tests/installation_identity_test.mjs"],
     ["python", "-B", "tests/mqtt_provisioning_test.py"],
     ["pwsh", "-NoProfile", "-File", "tools/test-cloud-services.ps1"],
     ["pwsh", "-NoProfile", "-File", "tools/test-tls-memory.ps1"],
@@ -259,7 +260,7 @@ export const phases={
       "-Mode",
       "Release"
     ],
-    ["pwsh", "-NoProfile", "-File", "tests/windows_startup_test.ps1", "-Executable", "desktop/target/release/pakarcontroller.exe"],
+    ["pwsh", "-NoProfile", "-File", "tests/windows_startup_test.ps1", "-Executable", "desktop/target/release/boardcontroller.exe"],
     [
       "node",
       "tests/terminal_ui_test.mjs"

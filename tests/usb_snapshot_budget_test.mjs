@@ -53,7 +53,7 @@ assert(driver.includes('String LedOutput::json(bool compact)const'));
 const detail=driver.slice(driver.indexOf('  if(!compact) {',driver.indexOf('String LedOutput::json')),driver.indexOf('  value+=F(",\\"submitted'));
 for(const field of ['signal_capture','frame_timing','refill_irq','done_symbols'])assert(detail.includes(field));
 for(const field of ['transmitted','failed','revision','error_code'])assert(!detail.includes(`\\"${field}\\"`));
-assert(ethernet.indexOf('if(!compact) {')<ethernet.indexOf('PakarS3::LldpStatus lldp'));
+assert(ethernet.indexOf('if(!compact) {')<ethernet.indexOf('BoardS3::LldpStatus lldp'));
 
 const physical=Array.from({length:80},(_,i)=>i+1);
 const pixels={revision:4294967295,brightness:255,pending:false,rgb:'ffffff'.repeat(480),physical};

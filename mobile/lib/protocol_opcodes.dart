@@ -1,5 +1,5 @@
 // Generated from PCController Project/ProtocolContract.json; DO NOT EDIT.
-abstract final class PakarOpcode {
+abstract final class BoardOpcode {
   static const magic = 165;
   static const reserved = 0;
   static const maximumPayload = 48;
@@ -70,7 +70,7 @@ abstract final class ControllerOpcode {
   static const magic = 165;
   static const reserved = 1;
   static const maximumPayload = 48;
-  static const requests = <int>{1, 2, 3, 4, 5, 6, 16, 17, 18, 20, 21, 22, 23, 24, 25, 32, 33, 34, 35, 36, 37, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73};
+  static const requests = <int>{1, 2, 3, 4, 5, 6, 16, 17, 18, 20, 21, 22, 23, 24, 25, 32, 33, 34, 35, 36, 37, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 75};
   static const hello = 0x01;
   static const getStatus = 0x02;
   static const setStreamPeriod = 0x03;
@@ -118,6 +118,7 @@ abstract final class ControllerOpcode {
   static const automationPut = 0x47;
   static const automationRemove = 0x48;
   static const automationClear = 0x49;
+  static const virtualKeyHold = 0x4B;
   static const ack = 0x80;
   static const helloResponse = 0x81;
   static const errorResponse = 0x82;

@@ -1,6 +1,6 @@
 #pragma once
 #include "ShellWire.h"
-namespace PakarShell {
+namespace BoardShell {
 struct ToneCommand {uint16_t frequency=1000,duration=100;};
 // PU850's Request_Beep(args[0]) used an unparsed ASCII byte. Retain the useful
 // finite-tone command, but validate human numeric units before the shared AVR

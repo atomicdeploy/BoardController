@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'pixel_corrections_editor_test.dart'
     show EditorApi, rule, tabletViewport;

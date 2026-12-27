@@ -16,7 +16,7 @@ not the application, controls visibility/duration and quiet-time behavior.
 
 Donor revision: `78563ff7501e13cb8e40a60dd181f69f127c550d`.
 
-| Donor code | Pakar integration | Disposition and evidence |
+| Donor code | Board integration | Disposition and evidence |
 |---|---|---|
 | `src/messaging.rs`, complete | `desktop/src/messaging.rs` | Unchanged actual hub and upstream tests; in-app messages remain separate from OS delivery. |
 | `src/ui/toasts.rs`, complete | `desktop/src/ui/toasts.rs` | Actual overlay preserved; live configuration accessor adapted and explicit enable preference added. |
@@ -39,9 +39,9 @@ to complete-file parity. `FILE-COMPARISON.md` and its CSV remain the authority.
 - Preferences → Notifications: in-app banners, Off/Important/All Windows
   delivery, optional sound and a test action. Important is the default; sound
   is off. Save/Cancel/discard and exact `notifications` deep-link work.
-- `PakarController.exe --preferences-page notifications`
-- `PakarController.exe --notification-test`
-- `PakarController.exe --app-status`: native accepted/failed/suppressed counts,
+- `BoardController.exe --preferences-page notifications`
+- `BoardController.exe --notification-test`
+- `BoardController.exe --app-status`: native accepted/failed/suppressed counts,
   actual Shell shown/hidden/timeout/click callbacks, policy and tray availability.
 - `--device-settings`, `--refresh`, `--fullscreen` (also F11) and the shared
   launch/IPC/Jump List actions. No device mutation is issued by these actions.
@@ -96,5 +96,5 @@ and ASUS installation remain external acceptance gates.
 | Registry/config-folder integration, `platform/registry.rs`, `windows.rs::configure_config_directory` | Current JSON persistence is real, but the remaining generic donor facilities have not been completely compared. No claim of equivalence or accepted exclusion is made. |
 | Translation, complete workspace snapshots and richer diagnostic views | Imported vocabulary/dock placement do not provide full business captions, all panel state or complete hardware telemetry. Existing foundation notes already listed these; they remain uncompleted work. |
 
-Track native restoration and these acceptance gates in [issue #5](https://github.com/atomicdeploy/PakarController/issues/5); full project production acceptance remains issue #2 and complete
+Track native restoration and these acceptance gates in [issue #5](https://github.com/atomicdeploy/BoardController/issues/5); full project production acceptance remains issue #2 and complete
 file-by-file parity remains issue #3. No blanket “all bells and whistles” claim.

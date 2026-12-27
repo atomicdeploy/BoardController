@@ -106,8 +106,8 @@ class DevicesPage extends StatefulWidget {
   final Future<void> Function(SavedDevice, String) select;
   final DeviceRegistry? registry;
   final DeviceDiscovery? discovery;
-  final PakarApi Function(SavedDevice, String)? apiFactory;
-  final PakarApi? api;
+  final BoardApi Function(SavedDevice, String)? apiFactory;
+  final BoardApi? api;
   final VoidCallback? onDiscovered;
   final AppUpdateCoordinator? updates;
   final Future<void> Function()? openUpdates;
@@ -133,8 +133,8 @@ class _DevicesPageState extends State<DevicesPage> {
 
   late ConnectionMethod method =
       widget.api?.connectionMethod ?? ConnectionMethod.network;
-  final bluetooth = PakarBleTransport();
-  final usb = PakarUsbTransport();
+  final bluetooth = BoardBleTransport();
+  final usb = BoardUsbTransport();
   final bleCatalog = DiscoveryCatalog();
   Map<String, dynamic> adapter = {};
   @override
@@ -176,7 +176,7 @@ class _DevicesPageState extends State<DevicesPage> {
           attached.map(
             (d) => DiscoveredDevice(
               '${d['name']} · USB ${d['device_id']}',
-              PakarUsbTransport.endpoint(
+              BoardUsbTransport.endpoint(
                 d['device_id'] as int,
                 d['interface'] as int,
               ),
@@ -190,8 +190,8 @@ class _DevicesPageState extends State<DevicesPage> {
         v = bleCatalog.merge(
           devices.map(
             (device) => DiscoveredDevice(
-              '${device['name'] ?? 'PakarController'}',
-              PakarBleTransport.endpoint('${device['address']}'),
+              '${device['name'] ?? 'BoardController'}',
+              BoardBleTransport.endpoint('${device['address']}'),
               'Bluetooth LE',
             ),
           ),
@@ -447,7 +447,7 @@ class _DevicesPageState extends State<DevicesPage> {
       for (var attempt = 0; attempt < 2; ++attempt) {
         final api =
             widget.apiFactory?.call(device, secret) ??
-            PakarApi(
+            BoardApi(
               baseUrl: device.endpoint,
               user: device.user,
               password: secret,
@@ -462,7 +462,7 @@ class _DevicesPageState extends State<DevicesPage> {
               !RegExp(r'^[!-~]{1,80}$')
                   .hasMatch('${status.json['boot_id'] ?? ''}')) {
             throw const FormatException(
-              'Not a compatible PakarController board',
+              'Not a compatible BoardController board',
             );
           }
           final boardId = status.json['board_id'] as String? ?? '';
@@ -596,12 +596,12 @@ class _DevicesPageState extends State<DevicesPage> {
       children: [
         WorkspaceHeader(
           title: 'Devices',
-          icon: PakarIcons.circuitry,
+          icon: BoardIcons.circuitry,
           subtitle: '$count available · $savedCount saved',
           actions: [
             if (method == ConnectionMethod.network)
               OutlinedButton.icon(
-                icon: const Icon(PakarIcons.broadcast),
+                icon: const Icon(BoardIcons.broadcast),
                 label: const Text('Peers'),
                 onPressed: () => Navigator.push<void>(
                   context,
@@ -637,17 +637,17 @@ class _DevicesPageState extends State<DevicesPage> {
                           widget.api?.latestStatus?.json,
                         ),
                       ),
-                icon: const Icon(PakarIcons.wifiHigh),
+                icon: const Icon(BoardIcons.wifiHigh),
               ),
             OutlinedButton.icon(
               onPressed: busy || connecting ? null : scan,
-              icon: const Icon(PakarIcons.arrowClockwise),
+              icon: const Icon(BoardIcons.arrowClockwise),
               label: const Text('Discover'),
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
               onPressed: connecting ? null : () => edit(),
-              icon: const Icon(PakarIcons.link),
+              icon: const Icon(BoardIcons.link),
               label: const Text('Add device'),
             ),
           ],
@@ -686,7 +686,7 @@ class _DevicesPageState extends State<DevicesPage> {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Text(
-              'Connect the ESP32-S3 native USB port using an OTG cable. Requires the PakarController TinyUSB CDC build. UART bridges and USB-JTAG recovery ports are not controlled or reset.',
+              'Connect the ESP32-S3 native USB port using an OTG cable. Requires the BoardController TinyUSB CDC build. UART bridges and USB-JTAG recovery ports are not controlled or reset.',
             ),
           ),
         if (method == ConnectionMethod.bluetooth) ...[
@@ -702,7 +702,7 @@ class _DevicesPageState extends State<DevicesPage> {
             spacing: 8,
             children: [
               OutlinedButton.icon(
-                icon: const Icon(PakarIcons.lock),
+                icon: const Icon(BoardIcons.lock),
                 label: const Text('Nearby Devices permission'),
                 onPressed: busy || connecting
                     ? null
@@ -716,7 +716,7 @@ class _DevicesPageState extends State<DevicesPage> {
                       },
               ),
               OutlinedButton.icon(
-                icon: const Icon(PakarIcons.radio),
+                icon: const Icon(BoardIcons.radio),
                 label: const Text('Enable Bluetooth'),
                 onPressed: busy || connecting
                     ? null
@@ -768,7 +768,7 @@ class _DevicesPageState extends State<DevicesPage> {
         if (visible.isEmpty)
           WorkspaceSection(
             title: busy ? 'Looking for boards…' : 'No matching devices',
-            icon: PakarIcons.radio,
+            icon: BoardIcons.radio,
             children: [
               Text(
                 search.isNotEmpty
@@ -805,8 +805,8 @@ class _DevicesPageState extends State<DevicesPage> {
                         )
                       : Icon(
                           entry.saved?.location == DeviceLocation.remote
-                              ? PakarIcons.cloud
-                              : PakarIcons.circuitry,
+                              ? BoardIcons.cloud
+                              : BoardIcons.circuitry,
                         ),
                   title: Text(
                     entry.name,
@@ -845,7 +845,7 @@ class _DevicesPageState extends State<DevicesPage> {
                                       origin,
                                     )) ...[
                                       const SizedBox(width: 8),
-                                      const Icon(PakarIcons.check, size: 16),
+                                      const Icon(BoardIcons.check, size: 16),
                                     ],
                                   ],
                                 ),
@@ -891,12 +891,12 @@ class _DevicesPageState extends State<DevicesPage> {
                           if (entry.saved != null)
                             const WorkspaceBadge(
                               'Saved',
-                              icon: PakarIcons.floppyDisk,
+                              icon: BoardIcons.floppyDisk,
                             ),
                           if (entry.available && entry.peer.authRequired)
                             const WorkspaceBadge(
                               'Sign-in required',
-                              icon: PakarIcons.lock,
+                              icon: BoardIcons.lock,
                             ),
                           if (entry.available && entry.peer.protocol.isNotEmpty)
                             WorkspaceBadge(entry.peer.protocol),
@@ -934,7 +934,7 @@ class _DevicesPageState extends State<DevicesPage> {
                           value: 'wifi',
                           child: Row(
                             children: [
-                              Icon(PakarIcons.wifiHigh, size: 18),
+                              Icon(BoardIcons.wifiHigh, size: 18),
                               SizedBox(width: 10),
                               Text('Join Wi-Fi…'),
                             ],
@@ -946,8 +946,8 @@ class _DevicesPageState extends State<DevicesPage> {
                           children: [
                             Icon(
                               entry.saved == null
-                                  ? PakarIcons.floppyDisk
-                                  : PakarIcons.gear,
+                                  ? BoardIcons.floppyDisk
+                                  : BoardIcons.gear,
                               size: 18,
                             ),
                             const SizedBox(width: 10),

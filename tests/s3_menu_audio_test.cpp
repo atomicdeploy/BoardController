@@ -14,8 +14,8 @@ struct Sender {
   }
 };
 int main() {
-  static_assert(PakarS3::safePins());
-  PakarS3::MenuAudio sound; Sender sender;
+  static_assert(BoardS3::safePins());
+  BoardS3::MenuAudio sound; Sender sender;
   assert(!sound.navigate(sender, 1, true, 0)); // No fabricated hardware.
   Frame hello{}; hello.opcode = kHelloResponse; hello.payloadLength = 13;
   hello.payload[1] = kRoleAvr; hello.payload[2] = kCapBuzzer;

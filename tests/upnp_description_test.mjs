@@ -12,7 +12,7 @@ const fixture=read('tests/upnp_description_test.cpp').replace('/*__PRODUCTION_SC
 const dir=resolve('build/native');mkdirSync(dir,{recursive:true});
 const cpp=resolve(dir,'upnp_description_fixture.cpp'),exe=resolve(dir,'upnp_description_test.exe');
 let old;try{old=read(cpp)}catch(e){if(e.code!=='ENOENT')throw e;}if(old!==fixture)writeFileSync(cpp,fixture);
-for(const [role,flags] of [['table',['-DPAKAR_GAME_MODE=1']],['keys',['-DPAKAR_GAME_MODE=2']],['app-icon',['-DPAKAR_GAME_MODE=1','-DPAKAR_TABLE_ENABLED=0']]]){
+for(const [role,flags] of [['table',['-DBOARD_GAME_MODE=1']],['keys',['-DBOARD_GAME_MODE=2']],['app-icon',['-DBOARD_GAME_MODE=1','-DBOARD_TABLE_ENABLED=0']]]){
  const compile=spawnSync(process.env.CXX||'g++',['-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror',...flags,'-I',resolve('tests/upnp_stubs'),'-I',resolve('libraries/BoardCore/src'),'-I',resolve('firmware/esp/src'),cpp,'-o',exe],{stdio:'inherit',timeout:60000});
  assert.equal(compile.status,0,'UPnP fixture compile');
  const run=spawnSync(exe,[],{encoding:'utf8',timeout:10000});assert.equal(run.status,0,run.stderr);
@@ -35,5 +35,5 @@ const app=read('firmware/esp/application.ino'),access=read('firmware/esp/src/Web
 assert(app.includes('AsyncURIMatcher::exact("/board-icon.png"), HTTP_GET|HTTP_HEAD'));
 assert(app.includes('serveStaticAsset(request,"image/png",kBoardIconPng,sizeof(kBoardIconPng),kBoardIconEtag)'));
 assert(access.includes('path == F("/board-icon.png")'));
-assert(app.includes('PakarDiscovery::description(output,'),'Retained ESP8266 also shares XML renderer');
+assert(app.includes('BoardDiscovery::description(output,'),'Retained ESP8266 also shares XML renderer');
 console.log('Actual UPnP schema: role PNG bytes/dimensions/depth, escaping, cache ID, no phantom services and AP/STA/Ethernet-relative URLs passed. Not LAN/router acceptance.');

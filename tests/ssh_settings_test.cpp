@@ -8,14 +8,14 @@
 static std::map<std::string,std::vector<uint8_t>> storage;
 static bool openAllowed=true,writeAllowed=true,readAllowed=true;
 static unsigned writes=0;
-bool Preferences::begin(const char* name,bool){assert(std::string(name)=="pakar-ssh");return openAllowed;}
+bool Preferences::begin(const char* name,bool){assert(std::string(name)=="board-ssh");return openAllowed;}
 void Preferences::end(){}
 bool Preferences::isKey(const char* key){return storage.count(key);}
 size_t Preferences::getBytesLength(const char* key){return storage[key].size();}
 size_t Preferences::getBytes(const char* key,void* out,size_t count){if(!readAllowed||storage[key].size()!=count)return 0;memcpy(out,storage[key].data(),count);return count;}
 size_t Preferences::putBytes(const char* key,const void* input,size_t count){if(!writeAllowed)return 0;++writes;const auto* bytes=static_cast<const uint8_t*>(input);storage[key]={bytes,bytes+count};return count;}
 int main(){
-  using PakarS3::SshTransport;
+  using BoardS3::SshTransport;
   SshTransport fresh;assert(fresh.begin()&&!fresh.enabled()&&fresh.port()==22&&writes==0);
   for(auto port:{0,23,80,443,7777})assert(!fresh.configure(true,port,23));
   assert(fresh.configure(true,2222,23)&&fresh.enabled()&&fresh.port()==2222&&writes==1);

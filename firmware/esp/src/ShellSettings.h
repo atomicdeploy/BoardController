@@ -32,7 +32,7 @@ class ShellSettings {
       verify.read(reinterpret_cast<uint8_t*>(&observed),sizeof(observed))==sizeof(observed)&&!memcmp(&next,&observed,sizeof(next));
     if(verify){verify.close();}
     if(!written||!readback||!fs_->rename("/shell.pending","/shell.bin"))return false;
-    record_=next;PakarConfiguration::changes().saved(PakarConfiguration::Shell);return true;
+    record_=next;BoardConfiguration::changes().saved(BoardConfiguration::Shell);return true;
   }
  private:
   struct Record {uint32_t magic;uint8_t layout,enabled;uint16_t port;uint8_t color;uint32_t check;} __attribute__((packed));

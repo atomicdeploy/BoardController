@@ -17,7 +17,7 @@ class NtfyService {
     return false; // No blocking HTTPS added to the ESP8266 LED/UART loop.
 #endif
   }
-  void observe(const PakarUpdate::Lifecycle &l,uint32_t now);
+  void observe(const BoardUpdate::Lifecycle &l,uint32_t now);
   void configurationChanged();
   void service(bool networkReady,bool timeReady,bool maintenance,const char *hostname,uint32_t now);
   bool pending() const {return notices_.pending();}
@@ -25,7 +25,7 @@ class NtfyService {
   uint32_t accepted() const;
   uint32_t failed() const;
  private:
-  PakarUpdate::NtfyNotice notices_;
+  BoardUpdate::NtfyNotice notices_;
 #if defined(ARDUINO_ARCH_ESP32)
   struct Job {uint32_t generation;char host[64],topic[65],token[65],message[256];};
   static void worker(void *owner);

@@ -1,11 +1,11 @@
 //! Descriptive peer identity and minimum supported releases. API paths and
 //! optional fields remain one living contract, never version-selected adapters.
-use crate::protocol_opcodes::pakar as wire;
+use crate::protocol_opcodes::board as wire;
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const PRODUCT: &str = "pakarcontroller-native";
+pub const PRODUCT: &str = "boardcontroller-native";
 pub const USB_REPORT: u8 = wire::PEER_REPORT;
 const POLICY: &str = include_str!("../../interfaces/peer-policy.json");
 pub fn session_id() -> &'static str {
@@ -22,7 +22,7 @@ pub fn reported_settings() -> serde_json::Value {
 }
 pub fn enforced() -> bool {
     !matches!(
-        option_env!("PAKAR_ENFORCE_PEER_VERSIONS"),
+        option_env!("BOARD_ENFORCE_PEER_VERSIONS"),
         Some("false" | "0")
     ) && policy().enforced
 }
@@ -202,13 +202,13 @@ pub fn validate_client(version: Option<&str>) -> Result<(), String> {
 }
 pub fn user_agent() -> String {
     format!(
-        "PakarController/{VERSION} ({}; {}; native)",
+        "BoardController/{VERSION} ({}; {}; native)",
         std::env::consts::OS,
         std::env::consts::ARCH
     )
 }
 pub fn build_identity() -> String {
-    option_env!("PAKAR_BUILD_ID")
+    option_env!("BOARD_BUILD_ID")
         .filter(|v| !v.is_empty() && v.len() <= 32 && v.bytes().all(|b| (33..=126).contains(&b)))
         .map(str::to_owned)
         .unwrap_or_else(|| crate::client_management::build().to_string())
@@ -217,13 +217,13 @@ pub fn headers() -> reqwest::header::HeaderMap {
     let mut result = reqwest::header::HeaderMap::new();
     for (key, value) in [
         ("user-agent", user_agent()),
-        ("x-pakar-client", PRODUCT.into()),
-        ("x-pakar-version", VERSION.into()),
-        ("x-pakar-client-id", session_id().into()),
+        ("x-board-client", PRODUCT.into()),
+        ("x-board-version", VERSION.into()),
+        ("x-board-client-id", session_id().into()),
     ] {
         result.insert(key, value.parse().expect("constant safe peer header"));
     }
-    result.insert("x-pakar-build", build_identity().parse().unwrap());
+    result.insert("x-board-build", build_identity().parse().unwrap());
     result
 }
 pub fn client_builder() -> reqwest::blocking::ClientBuilder {
@@ -237,7 +237,7 @@ pub fn validate_response_headers(headers: &reqwest::header::HeaderMap) -> Result
         return Ok(());
     }
     let p = policy();
-    if let Some(version) = headers.get("x-pakar-version") {
+    if let Some(version) = headers.get("x-board-version") {
         range(
             version.to_str().unwrap_or_default(),
             &p.minimum_app,
@@ -245,7 +245,7 @@ pub fn validate_response_headers(headers: &reqwest::header::HeaderMap) -> Result
             "HTTP server",
         )?;
     }
-    if let Some(version) = headers.get("x-pakar-board-version") {
+    if let Some(version) = headers.get("x-board-board-version") {
         range(
             version.to_str().unwrap_or_default(),
             &p.minimum_board,
@@ -256,7 +256,7 @@ pub fn validate_response_headers(headers: &reqwest::header::HeaderMap) -> Result
     if let Some(server) = headers
         .get("server")
         .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("PakarController/"))
+        .and_then(|v| v.strip_prefix("BoardController/"))
     {
         range(
             server.split_ascii_whitespace().next().unwrap_or_default(),
@@ -269,7 +269,7 @@ pub fn validate_response_headers(headers: &reqwest::header::HeaderMap) -> Result
 }
 pub fn server_headers() -> String {
     format!(
-        "Server: PakarController/{VERSION}\r\nX-Pakar-Version: {VERSION}\r\nX-Pakar-Build: {}\r\nX-Pakar-Client-Id: {}\r\nX-Pakar-Version-Check: {}\r\nX-Pakar-Min-App-Version: {}\r\n",
+        "Server: BoardController/{VERSION}\r\nX-Board-Version: {VERSION}\r\nX-Board-Build: {}\r\nX-Board-Client-Id: {}\r\nX-Board-Version-Check: {}\r\nX-Board-Min-App-Version: {}\r\n",
         build_identity(),
         session_id(),
         enforced(),
@@ -556,8 +556,8 @@ mod tests {
     #[test]
     fn one_session_across_headers_reports_and_usb() {
         let headers = headers();
-        assert_eq!(headers["x-pakar-version"], VERSION);
-        assert_eq!(headers["x-pakar-client-id"], session_id());
+        assert_eq!(headers["x-board-version"], VERSION);
+        assert_eq!(headers["x-board-client-id"], session_id());
         assert!(headers["user-agent"].to_str().unwrap().contains(VERSION));
         let report = crate::client_telemetry::Reporter::new().value();
         assert_eq!(report["id"], session_id());
@@ -579,12 +579,12 @@ mod tests {
     #[test]
     fn usb_report_optional_only_correlated_explicit_unsupported_can_disable_reports() {
         let headers = server_headers();
-        assert!(headers.contains(&format!("X-Pakar-Version-Check: {}\r\n", enforced())));
+        assert!(headers.contains(&format!("X-Board-Version-Check: {}\r\n", enforced())));
         assert!(headers.contains(&format!(
-            "X-Pakar-Min-App-Version: {}\r\n",
+            "X-Board-Min-App-Version: {}\r\n",
             policy().minimum_app
         )));
-        assert!(!headers.contains("X-Pakar-Version-Enforced:"));
+        assert!(!headers.contains("X-Board-Version-Enforced:"));
         for enforce in [false, true] {
             for (request, response, payload) in [
                 ((USB_REPORT, 9), (0x82, 8), vec![USB_REPORT, 2]),
@@ -651,9 +651,9 @@ mod tests {
     fn server_header_gate_is_additive_but_never_substitutes_for_body_identity() {
         let mut headers = reqwest::header::HeaderMap::new();
         assert!(validate_response_headers(&headers).is_ok());
-        headers.insert("server", "PakarController/0.2.6".parse().unwrap());
+        headers.insert("server", "BoardController/0.2.6".parse().unwrap());
         assert!(validate_response_headers(&headers).is_err());
-        headers.insert("server", "PakarController/0.2.8+new".parse().unwrap());
+        headers.insert("server", "BoardController/0.2.8+new".parse().unwrap());
         assert!(validate_response_headers(&headers).is_ok());
         let missing = crate::DeviceStatus::default();
         assert!(validate_board(&missing).is_err());

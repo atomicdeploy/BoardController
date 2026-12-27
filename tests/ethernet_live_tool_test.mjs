@@ -31,7 +31,7 @@ for(const scenario of ['success','local-only','wrong-interface','wifi-egress','b
   const request=async(_origin,path,options={})=>{
     calls.push({path,options});
     if(options.form){assert.equal(path,'/api/firmware/fetch');assert.equal(options.form.targets,'1');assert.equal(options.form.apply,'false');
-      assert.equal(options.headers['X-Pakar-Board'],status.board_id);assert.equal(options.headers['X-Pakar-Boot'],status.boot_id);
+      assert.equal(options.headers['X-Board-Board'],status.board_id);assert.equal(options.headers['X-Board-Boot'],status.boot_id);
       dispatched=true;if(scenario==='lost-fetch')throw Error('lost reply');
     }
     const response={status:200,headers:{},remote:scenario==='wrong-interface'?'192.168.4.1':status.ethernet.ip,body:Buffer.alloc(0)};

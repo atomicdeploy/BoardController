@@ -3,13 +3,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/api.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/api.dart';
 
 const description =
     '<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>'
-    '<friendlyName>Studio &amp; table</friendlyName><modelName>Pakar Table</modelName>'
-    '<manufacturer>AtomicDeploy</manufacturer><modelURL>https://github.com/atomicdeploy/PakarController</modelURL>'
+    '<friendlyName>Studio &amp; table</friendlyName><modelName>Board Table</modelName>'
+    '<manufacturer>AtomicDeploy</manufacturer><modelURL>https://github.com/atomicdeploy/BoardController</modelURL>'
     '<UDN>uuid:38323636-4558-4dda-9188-cda0e6112233</UDN></device></root>';
 void main() {
   test('Saved multi-interface aliases are probed separately before board coalescing', () async {
@@ -82,7 +82,7 @@ void main() {
         request.response.headers.set('location', '/must-not-follow');
         await request.response.close();
       });
-      final api = PakarApi(
+      final api = BoardApi(
         baseUrl: 'http://127.0.0.1:${server.port}',
         password: 'fixture-only',
       );
@@ -97,33 +97,33 @@ void main() {
     },
   );
   test(
-    'Bounded XML verifies Pakar identity, not router/DTD/duplicate tags',
+    'Bounded XML verifies Board identity, not router/DTD/duplicate tags',
     () {
-      expect(pakarXmlIdentity(description)?.$1, 'Studio & table');
+      expect(boardXmlIdentity(description)?.$1, 'Studio & table');
       expect(
-        pakarXmlIdentity(
+        boardXmlIdentity(
           description.replaceAll(
-            '<modelURL>https://github.com/atomicdeploy/PakarController</modelURL>',
+            '<modelURL>https://github.com/atomicdeploy/BoardController</modelURL>',
             '',
           ),
         ),
         isNotNull,
       );
       expect(
-        pakarXmlIdentity(description.replaceAll('Pakar Table', 'Router')),
+        boardXmlIdentity(description.replaceAll('Board Table', 'Router')),
         isNull,
       );
-      expect(pakarXmlIdentity('<!DOCTYPE root>$description'), isNull);
+      expect(boardXmlIdentity('<!DOCTYPE root>$description'), isNull);
       expect(
-        pakarXmlIdentity(
+        boardXmlIdentity(
           description.replaceAll(
             '</device>',
-            '<modelName>Pakar Table</modelName></device>',
+            '<modelName>Board Table</modelName></device>',
           ),
         ),
         isNull,
       );
-      expect(pakarXmlIdentity('x' * 17000), isNull);
+      expect(boardXmlIdentity('x' * 17000), isNull);
     },
   );
   test(
@@ -145,7 +145,7 @@ void main() {
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       final requests = <String>[];
-      var response = 'pakar';
+      var response = 'board';
       final listener = server.listen((request) async {
         requests.add(request.uri.path);
         expect(request.method, 'GET');
@@ -156,7 +156,7 @@ void main() {
             request.response.headers.set('location', '/must-not-follow');
           } else {
             request.response.write(
-              response == 'pakar' ? description : '<root>Router</root>',
+              response == 'board' ? description : '<root>Router</root>',
             );
           }
         } else {

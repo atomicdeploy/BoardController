@@ -1,4 +1,4 @@
 @echo off
 setlocal
-call "%~dp0pakar.cmd" dependencies %*
+call "%~dp0board.cmd" dependencies %*
 exit /b %errorlevel%

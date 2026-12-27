@@ -10,7 +10,7 @@
 
 // Actual PCController donorb0111ae0 Project/ResetTelemetry.cpp supplies capture,
 // record validation, serial-number ordering and invalidate/publish-last journal.
-// Adaptations: Pakar416..799 reservation, existing identical CRC-8/ATM helper,
+// Adaptations: Board416..799 reservation, existing identical CRC-8/ATM helper,
 // idempotent begin, final EEPROM readback and explicit welcome-reset policy.
 namespace {
 constexpr uint8_t kMarker=0xA7;
@@ -23,8 +23,8 @@ static_assert(EepromLayout::ResetJournalEnd<=1008,"Reset journal overlaps Prog")
 #if defined(__AVR__)
 static_assert(EepromLayout::ResetJournalEnd<=E2END+1,"Reset journal exceeds AVR EEPROM");
 uint8_t capturedResetCause __attribute__((section(".noinit")));
-void capturePakarResetCause() __attribute__((naked,used,section(".init3")));
-void capturePakarResetCause(){
+void captureBoardResetCause() __attribute__((naked,used,section(".init3")));
+void captureBoardResetCause(){
   uint8_t cause=MCUSR;
   if(cause==0){
     // Urboot preserves the original MCUSR in r2 before clearing it.
@@ -50,8 +50,8 @@ bool newer(uint32_t candidate,uint32_t reference){return static_cast<int32_t>(ca
 int slotAddress(uint8_t slot){return EepromLayout::ResetJournalAddress+static_cast<int>(slot)*sizeof(ResetRecord);}
 }
 
-#if defined(PAKAR_RESET_NATIVE_TEST)
-void pakarTestSetResetCause(uint8_t cause){capturedResetCause=cause;}
+#if defined(BOARD_RESET_NATIVE_TEST)
+void boardTestSetResetCause(uint8_t cause){capturedResetCause=cause;}
 #endif
 ResetTelemetry resetTelemetry;
 void ResetTelemetry::begin(bool allowWrite){

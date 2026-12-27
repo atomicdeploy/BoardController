@@ -13,7 +13,7 @@ use std::{
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-pub const DEFAULT_BASE: &str = "https://office.digitalogic.ir/pakar";
+pub const DEFAULT_BASE: &str = "https://office.digitalogic.ir/board";
 const PLATFORM: &str = "windows-x64";
 const MAX_PACKAGE: u64 = 256 * 1024 * 1024;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -288,7 +288,7 @@ pub fn newer(
     current_build: u64,
     settings: &Settings,
 ) -> bool {
-    release.product == "PakarController"
+    release.product == "BoardController"
         && release.platform == PLATFORM
         && release.build > current_build
         && version(&release.version)
@@ -517,7 +517,8 @@ fn cleanup(protected: Option<&str>, settings: &Settings, epoch: u64) -> Result<u
 }
 fn secret_key(settings: &Settings) -> Result<String, String> {
     Ok(format!(
-        "PakarController/client-management/{}",
+        "{}/client-management/{}",
+        option_env!("BOARD_INSTALLATION_NAME").unwrap_or("BoardController"),
         Sha256::digest(
             base(&settings.base)?
                 .as_str()
@@ -545,7 +546,7 @@ fn enroll(settings: &Settings, epoch: u64, mut token: String) -> Result<(), Stri
     let id = enrollment(settings)?
         .map(|e| e.client_id)
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
-    let response=client()?.post(endpoint(settings,"/api/clients/enroll")?).json(&serde_json::json!({"enrollment_token":token,"client_id":id,"platform":PLATFORM,"application":"PakarController"}))
+    let response=client()?.post(endpoint(settings,"/api/clients/enroll")?).json(&serde_json::json!({"enrollment_token":token,"client_id":id,"platform":PLATFORM,"application":"BoardController"}))
         .send().map_err(|_|"Enrollment outcome unknown; request was not replayed")?;
     token.clear();
     let value = json(response)?;
@@ -624,7 +625,7 @@ fn heartbeat(settings: &Settings, epoch: u64) -> Result<(), String> {
     let current = snapshot();
     if settings.telemetry {
         json(c.post(endpoint(settings,"/api/clients/report")?).bearer_auth(&e.token).json(&serde_json::json!({
-        "client_id":e.client_id,"application":"PakarController","platform":PLATFORM,"version":env!("CARGO_PKG_VERSION"),"build":build(),
+        "client_id":e.client_id,"application":"BoardController","platform":PLATFORM,"version":env!("CARGO_PKG_VERSION"),"build":build(),
         "uptime_seconds":engine().started.elapsed().as_secs(),"update_state":current.state,"managed_installation":current.managed_installation,
         "auto_check":settings.auto_check,"auto_update":settings.auto_download&&settings.auto_apply,"auto_cleanup":settings.auto_cleanup,"allow_remote_uninstall":false,
         "architecture":std::env::consts::ARCH,"os":std::env::consts::OS,"hostname":std::env::var("COMPUTERNAME").unwrap_or_default(),
@@ -950,7 +951,7 @@ mod tests {
     use super::*;
     fn release() -> Release {
         Release {
-            product: "PakarController".into(),
+            product: "BoardController".into(),
             platform: PLATFORM.into(),
             version: "0.2.7".into(),
             build: 10,
@@ -1016,10 +1017,10 @@ mod tests {
     #[test]
     fn server_settings_reject_credentials_queries_fragments_and_non_https() {
         for value in [
-            "http://office.digitalogic.ir/pakar",
-            "https://u:p@office.digitalogic.ir/pakar",
-            "https://office.digitalogic.ir/pakar?x=1",
-            "https://office.digitalogic.ir/pakar#secret",
+            "http://office.digitalogic.ir/board",
+            "https://u:p@office.digitalogic.ir/board",
+            "https://office.digitalogic.ir/board?x=1",
+            "https://office.digitalogic.ir/board#secret",
         ] {
             assert!(
                 Settings {

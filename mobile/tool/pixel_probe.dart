@@ -5,9 +5,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 Future<Map<String, dynamic>> networkReadback(String endpoint) async {
   final uri = Uri.parse(endpoint).replace(path: '/api/status');
@@ -87,7 +87,7 @@ Future<void> main(List<String> args) async {
   }
   receipt.createSync(exclusive: true);
   final output = receipt.openSync(mode: FileMode.writeOnly);
-  final api = PakarApi(baseUrl: options['--endpoint']!);
+  final api = BoardApi(baseUrl: options['--endpoint']!);
   StreamSubscription<DeviceStatus>? live;
   final proof = <String, dynamic>{
     'board': options['--board'],

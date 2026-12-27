@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/peer_identity.dart';
-import 'package:pakarcontroller/peer_policy.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/peer_identity.dart';
+import 'package:boardcontroller/peer_policy.dart';
 
 import 'peer_fixture.dart';
 
@@ -87,7 +87,7 @@ void main() {
 
   test('Unsupported peer never becomes online, dispatches no command and does not retry reads', () async {
     var requests = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         requests++;
         expect(request.method, 'GET');
@@ -116,7 +116,7 @@ void main() {
   test(
     'Version enforcement override does not disable hostname identity checks',
     () async {
-      final api = PakarApi(
+      final api = BoardApi(
         enforcePeerVersions: false,
         client: MockClient(
           (_) async => http.Response(
@@ -134,18 +134,18 @@ void main() {
   );
 
   test('HTTP identity headers sent; relay Server version cannot replace board JSON', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         expect(
           request.headers['User-Agent'],
-          contains('PakarController/0.2.8'),
+          contains('BoardController/0.2.8'),
         );
-        expect(request.headers['X-Pakar-Version'], '0.2.8');
-        expect(request.headers['X-Pakar-Build'], PeerIdentity.current.build);
-        expect(request.headers.containsKey('X-Pakar-Client-Build'), isFalse);
-        expect(request.headers['X-Pakar-Client'], 'pakarcontroller-mobile');
+        expect(request.headers['X-Board-Version'], '0.2.8');
+        expect(request.headers['X-Board-Build'], PeerIdentity.current.build);
+        expect(request.headers.containsKey('X-Board-Client-Build'), isFalse);
+        expect(request.headers['X-Board-Client'], 'boardcontroller-mobile');
         expect(
-          request.headers['X-Pakar-Client-Id'],
+          request.headers['X-Board-Client-Id'],
           PeerIdentity.current.installationId,
         );
         return http.Response(
@@ -155,17 +155,17 @@ void main() {
           }),
           200,
           headers: {
-            'server': 'PakarController/9.4.0',
-            'x-pakar-version': '9.4.0',
-            'x-pakar-board-version': '0.2.8',
+            'server': 'BoardController/9.4.0',
+            'x-board-version': '9.4.0',
+            'x-board-board-version': '0.2.8',
           },
         );
       }),
     );
     try {
       expect((await api.status()).json['version'], '0.2.8');
-      expect(api.receivedServerHeaders['server'], 'PakarController/9.4.0');
-      expect(api.receivedServerHeaders['x-pakar-board-version'], '0.2.8');
+      expect(api.receivedServerHeaders['server'], 'BoardController/9.4.0');
+      expect(api.receivedServerHeaders['x-board-board-version'], '0.2.8');
       expect(api.selectedRouteLocalIp, isNull); // MockClient is not a socket.
       expect(PeerIdentity.current.report(), isNot(contains('reported_ip')));
     } finally {
@@ -175,7 +175,7 @@ void main() {
 
   test('WebSocket introduces one bounded peer report per verified boot, not per frame', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     final introduced = Completer<void>();
     var reports = 0;
     String? actualClientIp;
@@ -188,14 +188,14 @@ void main() {
         PeerIdentity.current.userAgent,
       );
       expect(
-        request.headers.value('x-pakar-client-session'),
+        request.headers.value('x-board-client-session'),
         PeerIdentity.current.sessionId,
       );
       expect(
-        request.headers.value('x-pakar-build'),
+        request.headers.value('x-board-build'),
         PeerIdentity.current.build,
       );
-      expect(request.headers.value('x-pakar-client-build'), isNull);
+      expect(request.headers.value('x-board-client-build'), isNull);
       actualClientIp = request.connectionInfo?.remoteAddress.address;
       socket = await WebSocketTransformer.upgrade(request);
       socket!.listen((message) {
@@ -232,7 +232,7 @@ void main() {
 
   test('HTTP reports only the verified selected socket address and revokes it on disconnect', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://localhost:${server.port}');
+    final api = BoardApi(baseUrl: 'http://localhost:${server.port}');
     final reported = Completer<void>();
     String? actualIp;
     final listener = server.listen((request) async {
@@ -243,7 +243,7 @@ void main() {
       } else {
         expect(request.uri.path, '/api/clients/report');
         expect(
-          request.headers.value('x-pakar-build'),
+          request.headers.value('x-board-build'),
           PeerIdentity.current.build,
         );
         final form = Uri.splitQueryString(
@@ -286,7 +286,7 @@ void main() {
           PeerIdentity.current.userAgent,
         );
         expect(
-          request.headers.value('x-pakar-version'),
+          request.headers.value('x-board-version'),
           PeerIdentity.current.version,
         );
         accepted = await WebSocketTransformer.upgrade(request);
@@ -310,7 +310,7 @@ void main() {
 
   test('An unsupported full WebSocket status revokes ownership before publishing online', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+    final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
     var httpReads = 0, observations = 0;
     WebSocket? socket;
     final listener = server.listen((request) async {

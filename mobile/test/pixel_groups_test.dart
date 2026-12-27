@@ -3,13 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/cell_pixel_preview.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/pixel_groups.dart';
-import 'package:pakarcontroller/pixel_groups_page.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/cell_pixel_preview.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/pixel_groups.dart';
+import 'package:boardcontroller/pixel_groups_page.dart';
 
 import 'peer_fixture.dart';
 
@@ -51,7 +51,7 @@ DeviceStatus groupBoard(Map<String, dynamic> groups) => DeviceStatus({
   'cells': List.filled(80, 'white'),
 });
 
-class GroupsFixture extends PakarApi {
+class GroupsFixture extends BoardApi {
   Map<String, dynamic> groups = groupJson();
   final pushes = StreamController<DeviceStatus>.broadcast(sync: true);
   DeviceStatus? observed;

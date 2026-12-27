@@ -9,7 +9,7 @@ export function violations(path, source) {
   const rules=[
     ['numbered REST namespace', /\/api\/v\d+(?=[/\s"'\x60]|$)/g],
     ['product contract selector', /\b(?:schemaVersion|schema_version|api_version|apiVersion|protocol_version|protocolVersion|contractVersion|contract_version|kProtocolVersion|kEnvelopeSchema)\b/g],
-    ['numbered product discriminator', /(?:pakarcontroller-v\d+|pakar-nodemcu-atmega328p-v\d+|pakar-locale-v\d+|PKR1)/g],
+    ['numbered product discriminator', /(?:boardcontroller-v\d+|board-nodemcu-atmega328p-v\d+|board-locale-v\d+|PKR1)/g],
     ['JSON generation field', /(?:["']schema["']\s*:|\[\s*(?:F\()?["']schema["']\)?\s*\]|\.schema\s*(?:===|!==)|pub\s+schema\s*:|self\.schema\b)/g],
   ];
   return rules.flatMap(([reason,re])=>[...source.matchAll(re)].map(m=>({

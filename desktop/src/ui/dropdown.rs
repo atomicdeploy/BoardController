@@ -18,7 +18,7 @@ struct MenuFrame {
     ready: bool,
 }
 fn active_id() -> egui::Id {
-    egui::Id::new("pakar-active-dropdown")
+    egui::Id::new("board-active-dropdown")
 }
 
 /// Keep egui's IDs, popup behavior and existing API; add an explicit focus owner.

@@ -22,14 +22,14 @@ class BleBusy implements Exception {
 
 /// One selected GATT session. Actual command acknowledgement lives in the
 /// correlated JSON reply, not an Android write callback or fragment ACK.
-class PakarBleTransport {
+class BoardBleTransport {
   // One native EventChannel listener per engine. Temporary identity probes
   // must not replace or cancel the selected API's notification subscription.
   static final Stream<dynamic> _platformEvents = const EventChannel(
-    'ir.digitalogic.pakar/ble-events',
+    'ir.digitalogic.board/ble-events',
   ).receiveBroadcastStream();
-  PakarBleTransport({MethodChannel? channel, Stream<dynamic>? nativeEvents})
-    : channel = channel ?? const MethodChannel('ir.digitalogic.pakar/ble'),
+  BoardBleTransport({MethodChannel? channel, Stream<dynamic>? nativeEvents})
+    : channel = channel ?? const MethodChannel('ir.digitalogic.board/ble'),
       nativeEvents = nativeEvents ?? _platformEvents;
   final MethodChannel channel;
   final Stream<dynamic> nativeEvents;
@@ -133,7 +133,7 @@ class PakarBleTransport {
     bool token(Object? value) =>
         value is String && RegExp(r'^[!-~]{1,80}$').hasMatch(value);
     if (identity is! Map<String, dynamic> ||
-        identity['product'] != 'PakarController' ||
+        identity['product'] != 'BoardController' ||
         !token(identity['board_id']) ||
         !token(identity['boot_id']) ||
         identity['auth_required'] != false ||
@@ -144,7 +144,7 @@ class PakarBleTransport {
             .catchError((Object _) {}),
       );
       throw const FormatException(
-        'Pakar Bluetooth identity/authentication not accepted',
+        'Board Bluetooth identity/authentication not accepted',
       );
     }
     info = identity;
@@ -246,7 +246,7 @@ class PakarBleTransport {
           'expires_at_ms': expires,
           'client_version': PeerIdentity.current.version,
           'client_id': PeerIdentity.current.installationId,
-          'client_application': 'pakarcontroller-mobile',
+          'client_application': 'boardcontroller-mobile',
           'client_build': PeerIdentity.current.build,
         }),
       ),

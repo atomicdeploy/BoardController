@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -75,7 +76,7 @@ class AppUpdateCoordinator extends ChangeNotifier {
       request: managementRequest,
     );
   }
-  static const storageKey = 'pakar.app_updates';
+  static const storageKey = '$storagePrefix.app_updates';
   final AppUpdates updates;
   final AppUpdateDiscovery discovery;
   final Future<void> Function(String)? saveSnapshot;
@@ -94,13 +95,13 @@ class AppUpdateCoordinator extends ChangeNotifier {
     'auto_install': true,
     'auto_cleanup': true,
     'notify_updates': true,
-    'catalog': 'https://office.digitalogic.ir/pakar/api/app-updates',
+    'catalog': 'https://office.digitalogic.ir/board/api/app-updates',
     'origin': 'https://office.digitalogic.ir',
-    'management_base': 'https://office.digitalogic.ir/pakar',
+    'management_base': 'https://office.digitalogic.ir/board',
     'management_enabled': false,
     'allow_remote_check': false,
     'allow_remote_cleanup': false,
-    'feed': 'wss://office.digitalogic.ir/pakar/api/events',
+    'feed': 'wss://office.digitalogic.ir/board/api/events',
     'socket_io': false,
     'namespace': '/',
     'event': 'app-update-offer',
@@ -371,7 +372,7 @@ class AppUpdateCoordinator extends ChangeNotifier {
       if (port == null || !foreground || closed || generation != epoch) return;
       await discovery.advertise(
         port: port,
-        name: 'PakarController',
+        name: 'BoardController',
         instanceId: peers.instanceId,
       );
     } else {
@@ -496,10 +497,10 @@ class AppUpdateCoordinator extends ChangeNotifier {
               .timeout(const Duration(seconds: 8));
           request.followRedirects = false;
           identifyRequest(request);
-          request.headers.set('X-Pakar-App-Session', catalogSession);
-          request.headers.set('X-Pakar-App-Package', '${package['package']}');
+          request.headers.set('X-Board-App-Session', catalogSession);
+          request.headers.set('X-Board-App-Package', '${package['package']}');
           if (presentationOffer != null) {
-            request.headers.set('X-Pakar-Presentation', 'true');
+            request.headers.set('X-Board-Presentation', 'true');
           }
           final response = await request.close().timeout(
             const Duration(seconds: 8),
@@ -664,7 +665,7 @@ class AppUpdateCoordinator extends ChangeNotifier {
     _availableAt = DateTime.now();
     if (!same) {
       message =
-          'PakarController ${manifest['version_name'] ?? manifest['version_code']} is available';
+          'BoardController ${manifest['version_name'] ?? manifest['version_code']} is available';
     }
     changed();
     final hash = manifest['sha256'] as String;

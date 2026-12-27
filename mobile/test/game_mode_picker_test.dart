@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/game_mode_picker.dart';
-import 'package:pakarcontroller/minigame.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/game_mode_picker.dart';
+import 'package:boardcontroller/minigame.dart';
 
 import 'minigame_test.dart' show miniStatus, fixture;
 
@@ -332,8 +332,8 @@ void main() {
   });
 
   testWidgets('Capture the actual expanded game picker', (tester) async {
-    final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
-    final view = Platform.environment['PAKAR_MOBILE_CAPTURE_VIEW'];
+    final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
+    final view = Platform.environment['BOARD_MOBILE_CAPTURE_VIEW'];
     if (path == null ||
         !const ['GameModePhone', 'GameModeTablet'].contains(view)) {
       return;

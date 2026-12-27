@@ -6,7 +6,7 @@
 // PCController's finite host lease, label dwell and one-pass/terminal-blank
 // marquee adapted to the ESP loop owner. No allocation, flash writes, SDK IO,
 // timers or UART in producers; observed events and display admission differ.
-namespace PakarPanel {
+namespace BoardPanel {
 enum Kind : uint8_t { Rest, Cell, Mode, Effect, Pixel, Network, Progress,
   Fault, Complete, Output, Menu, Scan, State };
 enum Blink : uint8_t { Steady, Slow, DoubleFast };
@@ -144,4 +144,4 @@ inline uint8_t encode(const Event &event,uint8_t out[48]) {
   out[13]=event.value;out[14]=event.value>>8;
   out[15]=strlen(event.text);memcpy(out+16,event.text,out[15]);return 16+out[15];
 }
-} // namespace PakarPanel
+} // namespace BoardPanel

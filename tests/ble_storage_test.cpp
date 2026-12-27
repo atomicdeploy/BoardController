@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <vector>
-using namespace PakarS3;
+using namespace BoardS3;
 using namespace BoardCore::BleWire;
 int main() {
   {
@@ -50,7 +50,7 @@ int main() {
   }
   static_assert(sizeof(BleBulkOwner)==sizeof(void*),"Do not retain an internal bulk-buffer fallback");
   static_assert(sizeof(BleBulkStorage)>=8*512+kRequest+kPacket,"All BLE application buffers must move together");
-  using namespace PakarPsramFixture;
+  using namespace BoardPsramFixture;
   {
     BleBulkOwner missing;
     assert(!missing&&missing.get()==nullptr&&allocations==0);

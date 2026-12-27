@@ -7,12 +7,12 @@ not current deployment or complete donor parity. Current source release is
 In particular, current tone mirroring has timestamp fields and S3 uses buffered
 hardware UART; the older five-byte/ESP8266-only wording is historical.
 
-Focused issue: https://github.com/atomicdeploy/PakarController/issues/6.
+Focused issue: https://github.com/atomicdeploy/BoardController/issues/6.
 Parent production scope: #2. Source parity: #3. Device settings GUI: #4. Native Windows: #5.
 
 ## Delivered source and host acceptance
 
-- [x] Actual PCController registry/generated constants imported; isolate donor PWM 0x11 from legacy Pakar audio.
+- [x] Actual PCController registry/generated constants imported; isolate donor PWM 0x11 from legacy Board audio.
 - [x] Full 48-byte request/chunk transport; no mutation from incomplete/expired assembly.
 - [x] Explicit current-hardware profile; observed capabilities, not fictitious sensor fields.
 - [x] Settings persistence, CRC dual banks, readback, deferred coalescing, failed-write pending-edit preservation.

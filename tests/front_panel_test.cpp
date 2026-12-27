@@ -41,7 +41,7 @@ void accept(FrontPanel &panel, const std::vector<uint8_t> &p, uint32_t now) {
 
 int main() {
   // The ESP's actual progress encoder is accepted by the unchanged AVR owner.
-  PakarUpdate::Panel updateEncoder; uint8_t updatePayload[12];
+  BoardUpdate::Panel updateEncoder; uint8_t updatePayload[12];
   assert(updateEncoder.next(1000,true,true,"P042",updatePayload));
   FrontPanel update;
   assert(update.acceptDisplayPayload(updatePayload,sizeof(updatePayload),1000));

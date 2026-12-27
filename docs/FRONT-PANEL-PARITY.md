@@ -48,7 +48,7 @@ comparison, not a claim that every PCController subsystem has been imported.
 The file inventory in `legacy-source-ledger.csv` distinguishes screening from
 manual integration in `reuse-decisions.csv`.
 
-| Actual PCController source | Pakar implementation | Scope / evidence |
+| Actual PCController source | Board implementation | Scope / evidence |
 |---|---|---|
 | `Project/Runtime/FrontPanelRuntime.inc.h::showHostSegmentText` | `firmware/avr/FrontPanel.cpp` | terminal empty frame; once, loop, interval; local display during interval pause; native tests execute production AVR code |
 | `Project/Runtime/ProtocolRuntime.inc.h::DisplayText` | `FrontPanel::acceptDisplayPayload` | scheduled target 5, speed/hold/repeat/interval/forced scroll, raw masks, explicit release target 4; legacy long text deliberately changed from implicit loop to once |
@@ -84,9 +84,9 @@ also exposes the timing/repeat parameters and explicit release.
 CLI/TUI examples:
 
 ```
-PakarController --command display segments --speed-ms 260 --repeat once -- HELLO WORLD
-PakarController --command display segments --repeat interval --interval-ms 30000 --scroll -- HI
-PakarController --command display stop
+BoardController --command display segments --speed-ms 260 --repeat once -- HELLO WORLD
+BoardController --command display segments --repeat interval --interval-ms 30000 --scroll -- HI
+BoardController --command display stop
 ```
 
 Run `tools/test-protocol.ps1` or `tools/test-protocol.sh` for wire and actual AVR

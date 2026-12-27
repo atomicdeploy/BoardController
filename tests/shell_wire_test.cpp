@@ -3,7 +3,7 @@
 #include <cassert>
 #include <cstdio>
 int main(){
-  using C=PakarShell::SerialChannel;C channel;const uint8_t command[]={'e','c','h','o',' ','o','k','\r'};
+  using C=BoardShell::SerialChannel;C channel;const uint8_t command[]={'e','c','h','o',' ','o','k','\r'};
   assert(channel.accept(1,0,command,sizeof(command))==C::Stale);channel.open(42);
   assert(channel.accept(41,0,command,sizeof(command))==C::Stale);
   assert(channel.accept(42,1,command,sizeof(command))==C::Sequence);
@@ -15,7 +15,7 @@ int main(){
   assert(channel.accept(42,UINT16_MAX,command,sizeof(command))==C::Sequence);
   assert(channel.accept(42,0,command,sizeof(command))==C::Sequence);
   channel.close();channel.open(43);assert(channel.accept(42,0,command,sizeof(command))==C::Stale);
-  PakarShell::OutputWindow output;size_t consumed=99;
+  BoardShell::OutputWindow output;size_t consumed=99;
   assert(output.acknowledge(65535,consumed)&&consumed==0);output.stage(command,sizeof(command));
   assert(output.size()==sizeof(command)&&output.sequence()==0);
   assert(output.acknowledge(65535,consumed)&&consumed==0); // Lost read reply replays same bytes, never consumes them.
@@ -25,8 +25,8 @@ int main(){
   for(uint32_t i=1;i<UINT16_MAX;++i){assert(output.stage(command,sizeof(command)));assert(output.sequence()==i);assert(output.acknowledge(uint16_t(i),consumed));}
   assert(output.sequence()==UINT16_MAX&&!output.stage(command,sizeof(command)));
   assert(!output.acknowledge(0,consumed)&&!output.acknowledge(UINT16_MAX,consumed)&&consumed==0);
-  uint32_t n=0;assert(PakarShell::unsignedNumber("4294967295",UINT32_MAX,n)&&n==UINT32_MAX);
-  for(const char *bad:{"","-1","1,2","1.0","1x","4294967296","999999999999999999999"})assert(!PakarShell::unsignedNumber(bad,UINT32_MAX,n));
+  uint32_t n=0;assert(BoardShell::unsignedNumber("4294967295",UINT32_MAX,n)&&n==UINT32_MAX);
+  for(const char *bad:{"","-1","1,2","1.0","1x","4294967296","999999999999999999999"})assert(!BoardShell::unsignedNumber(bad,UINT32_MAX,n));
   fs::FS fs;ShellSettings settings;assert(settings.begin(fs)&&settings.port()==23&&settings.enabled());
   assert(settings.configure(true,2323,true));const auto original=fs.files["/shell.bin"];
   assert(settings.configure(true,2323,true)&&fs.files["/shell.bin"]==original); // No identical-write churn.

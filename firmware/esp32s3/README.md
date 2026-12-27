@@ -1,6 +1,6 @@
 # ESP32-S3 integrated firmware
 
-S3 is the primary PakarController target. Its entrypoint includes the shared
+S3 is the primary BoardController target. Its entrypoint includes the shared
 application at `../esp/application.ino`; S3 `Shared*.cpp` units compile common
 modules with S3 hardware adapters. It is not an ESP8266 binary or a separate
 programmer-only image. Source support/builds do not certify a production board.
@@ -30,7 +30,7 @@ The first-wins reset button clears the winner and restores enabled boxes to the
 configured idle color (white by default), after the AVR acknowledges reset.
 It does not reboot either MCU. It is ignored during programming/update or when
 the AVR is not ready; held buttons do not repeat and presses are not replayed
-after recovery. `PAKAR_S3_GAME_RESET_PIN=-1` disables it; table builds disable it
+after recovery. `BOARD_S3_GAME_RESET_PIN=-1` disables it; table builds disable it
 by default. EN/RST only reboots, GPIO10 belongs to AVR ISP, and BOOT is unchanged.
 
 ## Build profiles
@@ -42,8 +42,8 @@ Use the canonical `tools/build-firmware.ps1` wrapper from the repository root:
   table pixels or216 Keys pixels. Paired AVR must use the same role.
 - `-S3LedGpio -S3LedRmtDma` includes both wire drivers, selectable at runtime.
   Either flag can be used alone; neither means no LED driver and no LED-pin
-  ownership. The corresponding macros are `PAKAR_S3_LED_GPIO_ENABLED` and
-  `PAKAR_S3_LED_RMT_ENABLED`, each defaulting to zero.
+  ownership. The corresponding macros are `BOARD_S3_LED_GPIO_ENABLED` and
+  `BOARD_S3_LED_RMT_ENABLED`, each defaulting to zero.
 - `-S3LedDefault auto|gpio-static|rmt-dma` chooses the initial preference only
   when no valid board-saved choice exists. Auto prefers GPIO if included.
   This is independent of runtime `static|effects` rendering; GPIO can animate.

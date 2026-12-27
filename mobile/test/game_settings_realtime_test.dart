@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/bridge.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_identity.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/bridge.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_identity.dart';
 
 import 'peer_fixture.dart';
 
@@ -50,7 +50,7 @@ void main() {
     final state=gameState({'winner_cue':'winner','reset_cue':'welcome'})
       ..['game_audio_applied']=true;
     final server=await HttpServer.bind(InternetAddress.loopbackIPv4,0);
-    final api=PakarApi(baseUrl:'http://127.0.0.1:${server.port}')..commandHttpFallback=false;
+    final api=BoardApi(baseUrl:'http://127.0.0.1:${server.port}')..commandHttpFallback=false;
     final sockets=<WebSocket>[];
     StreamSubscription<DeviceStatus>? stream;
     var mutations=0;
@@ -110,7 +110,7 @@ void main() {
         'auto_reset_ms': 0,
       };
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}')
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}')
         ..commandHttpFallback = false;
       final sockets = <WebSocket>[];
       final commands = <Map<String, dynamic>>[];

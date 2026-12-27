@@ -103,7 +103,7 @@ export function connectShell({host,port=23,execute,deadlineMs=8000,input=process
   });
 }
 export async function main(args=process.argv.slice(2)){
-  if(args.includes('--help')){console.log('PakarController shell\nnode tools/telnet-shell.mjs --host ledcontroller.local [--port 23] [--execute "status"] [--deadline-ms 8000]\nInteractive input supports password prompts, editing, history and edit/TUI. One-command mode never retries.');return;}
+  if(args.includes('--help')){console.log('BoardController shell\nnode tools/telnet-shell.mjs --host ledcontroller.local [--port 23] [--execute "status"] [--deadline-ms 8000]\nInteractive input supports password prompts, editing, history and edit/TUI. One-command mode never retries.');return;}
   const options={};for(let i=0;i<args.length;i+=2){const key={'--host':'host','--port':'port','--execute':'execute','--deadline-ms':'deadlineMs'}[args[i]];
     if(!key||args[i+1]===undefined||options[key]!==undefined)throw Error('Use --help; unknown, duplicate or missing option');
     options[key]=['port','deadlineMs'].includes(key)?Number(args[i+1]):args[i+1];}

@@ -35,7 +35,7 @@ function installStudio(){
  const top=workspace.querySelector('.top'),preferences=document.getElementById('appearanceOpen');if(!top)return;
  if(preferences){top.querySelector('.row')?.append(preferences);document.querySelector('.appearance-toolbar')?.remove()}
  for(const logo of workspace.querySelectorAll('.app-logo')){logo.src='/app-icon.png';logo.width=36;logo.height=36}
- const sidebar=make('aside','studio-sidebar'),brand=make('div','studio-wordmark'),brandImage=make('img'),brandCopy=make('div');brandImage.src='/app-icon.png';brandImage.width=30;brandImage.height=30;brandImage.alt='';const brandTitle=make('strong'),brandCaption=make('small');brandTitle.textContent='PakarController';copy(brandCaption,'Workspace');brandCopy.append(brandTitle,brandCaption);brand.append(brandImage,brandCopy);
+ const sidebar=make('aside','studio-sidebar'),brand=make('div','studio-wordmark'),brandImage=make('img'),brandCopy=make('div');brandImage.src='/app-icon.png';brandImage.width=30;brandImage.height=30;brandImage.alt='';const brandTitle=make('strong'),brandCaption=make('small');brandTitle.textContent='BoardController';copy(brandCaption,'Workspace');brandCopy.append(brandTitle,brandCaption);brand.append(brandImage,brandCopy);
  const nav=make('nav');nav.id='studioNav';nav.setAttribute('aria-label','Workspace');sidebar.append(brand,nav);
  const content=make('div','studio-content'),heading=make('div','studio-page-heading'),pageTitle=make('h2'),pageActions=make('div','studio-page-actions');pageTitle.id='studioPageTitle';heading.append(pageTitle,pageActions);content.append(heading);
  // Keep runtime insertion anchors alive. Dynamic panels mount on .layout.

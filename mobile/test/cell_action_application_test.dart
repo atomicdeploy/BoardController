@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/cell_controls.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/semantic_cells.dart';
-import 'package:pakarcontroller/table_workspace.dart';
+import 'package:boardcontroller/cell_controls.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/semantic_cells.dart';
+import 'package:boardcontroller/table_workspace.dart';
 
 import 'peer_fixture.dart';
 

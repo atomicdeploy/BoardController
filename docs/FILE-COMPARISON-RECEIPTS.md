@@ -1,4 +1,4 @@
-# PakarController comparison receipts
+# BoardController comparison receipts
 
 ## Staged correction-preview ownership controller
 
@@ -72,7 +72,7 @@ posted; publish those together with this checkpoint only after final ledger
 validation, preserving the distinction between local candidates and pushed code.
 
 Publication completed after that validation:
-https://github.com/atomicdeploy/PakarController/issues/2#issuecomment-6405340227.
+https://github.com/atomicdeploy/BoardController/issues/2#issuecomment-6405340227.
 This supersedes the earlier pending-comment notes, not their runtime/visual or
 uncommitted-source limitations.
 
@@ -171,7 +171,7 @@ pass. Full/onboard source/gzip/header equality passes: HTML SHA256
 a new commit, device deployment or production acceptance.
 
 Refreshed existing simulated diagnostics preview after checking it had no
-correction draft. Screenshot ../../outputs/PakarController/web-diagnostic-workspace-current.png
+correction draft. Screenshot ../../outputs/BoardController/web-diagnostic-workspace-current.png
 SHA256 425f4b6d94957193cc0dfacbdcd664e2c440a8aca66aa6cb45a30da8370b1830
 was inspected at1280x720. It deliberately matches the unchanged basic layout;
 it does not prove draft restoration, expanded Advanced controls, real browser
@@ -343,7 +343,7 @@ Adapted surfaceFromLocation/setActiveTab/followLocation into existing Studio:
 explicit allowlist, fragment-only pushState preserving path/query/state, identical
 URL skip, hashchange/popstate restore without adding history, and capability-safe
 pending selection while panels arrive. Existing card/draft/model/transport owners
-are retained. Generic player-tab storage is not another Pakar workspace store.
+are retained. Generic player-tab storage is not another Board workspace store.
 Supported workspace routes: #/controls, #/diagnostics, #/effects, #/hardware,
 #/api and #/all. Network/Firmware settings may be guarded modals, so they are
 excluded until draft-safe modal history exists; no half-working routes advertised.
@@ -360,7 +360,7 @@ f3d45e1a8ac382bf677e856621c305dff401642477bc7d356a60d4ec56e8f1d1,
 Created fresh canonical http://localhost:63200/#/diagnostics preview (same app,
 not NG). It visibly selected Diagnostics with both original correction/diagnostic
 cards and current fixture state at1280x720. Screenshot:
-outputs/PakarController/web-routed-diagnostics-desktop.png SHA256
+outputs/BoardController/web-routed-diagnostics-desktop.png SHA256
 e14a8a470f6ef6637d07aab03f665c2ee641245124a8ad94fac35f7febecb031.
 Captured first route candidate2695f007; final candidate only narrows modal-only
 allowlist and comments, with unchanged Diagnostics DOM/CSS. Add-rule input still
@@ -517,7 +517,7 @@ Only Web assets were built; no APK/native/firmware image build or deployment.
 Existing phone-width loopback preview added six disposable local rules. End moved
 the named rules region to its last rule (scrollTop1002.4, viewport168, total1169)
 while Save, Reload and Add remained visible. Actual screenshot:
-outputs/PakarController/web-corrections-fixed-actions-phone.png SHA256
+outputs/BoardController/web-corrections-fixed-actions-phone.png SHA256
 d3a749293cc5fc14c7ff6d8dc86fc5e058b02f8a83a4014fd5c2cc138192ec48.
 No Save was sent. Discard was requested, but browser focus commands then timed
 out; confirmation completion and clean-preview restoration are not verified.
@@ -557,7 +557,7 @@ Existing preview http://localhost:63200 serves the updated canonical source.
 Actual phone-width interaction added two local rules, toggled rule2 Off and
 visually confirmed compact controls, icons and dashed disabled styling. The
 test draft was discarded using the editor's confirmation; Save was not sent.
-Screenshot outputs/PakarController/web-correction-row-toggle-phone.png SHA256
+Screenshot outputs/BoardController/web-correction-row-toggle-phone.png SHA256
 8548050336f30ded7dd67c6c981ad9c5feea42f87422ed9cceaec72ae5e29654.
 The loopback peer remains visibly SIMULATED; its unsupported WebSocket reports
 retrying and is not a live-board connection failure. Real board writes, firmware
@@ -638,7 +638,7 @@ Save-to-board, LED actuation, firmware update or reboot was requested by these
 checks. Final app PID16225 had zero E/flutter/FATAL/Unhandled lines in the bounded
 600-line process-filtered log check; this is not a soak or zero-bugs claim.
 
-Actual2960x1848 screenshots, viewed under outputs/PakarController:
+Actual2960x1848 screenshots, viewed under outputs/BoardController:
 
 - tablet-diagnostics-compact-final.png: SHA256
   `9cb608b2f651423e68e83fc111bbe63734f156b899dba5bd421e0172e2d87574`.
@@ -739,7 +739,7 @@ configuration, LED output, firmware or device deployment was performed here.
 ## Android asynchronous discovery failure ownership
 
 Actual installed-tablet logcat PID7058 reported UDP `Network is unreachable`
-errno101 escaping `PakarApi._discoverSsdp` and `DeviceDiscovery._udp`. Both
+errno101 escaping `BoardApi._discoverSsdp` and `DeviceDiscovery._udp`. Both
 listeners lacked `onError`, so surrounding awaited try/catch did not own those
 stream failures. The complete actual PCController discovery.dart and
 lanresolver/resolver.go were reread and their original hashes matched the
@@ -825,7 +825,7 @@ Android or audible AVR playback evidence; no push or deployment performed.
 ## Flutter semantic color controls and retained selection, local source only
 
 Reread the actual Pealayer src/ui/workspace_profiles.rs stable-ID workspace
-ownership source. Reused Pakar's already adapted per-board TableWorkspace,
+ownership source. Reused Board's already adapted per-board TableWorkspace,
 coalesced save writer and semantic state commands, rather than adding a second
 preferences store or deriving state from RGB. Saved selections now take precedence
 over stale search drafts on reconstruction; all, none and subsets round-trip.
@@ -948,7 +948,7 @@ full-source parity/runtime/physical/human acceptance are not claimed.
 secret example and WebSocket sample). Same pinned current donor; exact function
 map and source/blob/target/proof hashes remain in the existing authorities.
 Actual download range/resume/all-hash/verified-part commit and file-stability
-code is ported to the shipped Node/PowerShell/pakar consumer. Actual editor
+code is ported to the shipped Node/PowerShell/board consumer. Actual editor
 associations/exclusions and guarded process-plan tasks are imported too.
 
 Executable local fixtures pass multi-range, 13-byte resume, complete partial,
@@ -1017,7 +1017,7 @@ HTTP/WebSocket User-Agent, selected-route socket IP and canonical build header.
 Peer-server/BLE/proxy self-IP is omitted when unavailable; the SDK's
 HttpConnectionInfo exposes remoteAddress/localPort, not a localAddress getter.
 Final canonical warm ApkPreview-BuildOnly succeeds; package identity independently
-checked with SDK aapt: ir.digitalogic.pakar.pakarcontroller,0.2.8/code15,
+checked with SDK aapt: ir.digitalogic.boardcontroller,0.2.8/code15,
 58132833B/SHA256f21eb1d2e984b3bd0339eeeeb70814cdce70d94b47df87768e32f72c7a54e813.
 Preview signing only; no phone installation or production-signing acceptance.
 
@@ -1279,7 +1279,7 @@ tests. No complete new source read is invented for the previously reviewed Rayan
 file; its selected functions/tests were reread and original hashes remain current.
 Remaining dictionary/inputs/monospace/platform/pixel acceptance is explicit.
 
-PR14/15 merged normally with evidence repair, no open Pakar PR or non-main remote
+PR14/15 merged normally with evidence repair, no open Board PR or non-main remote
 branch at readback. Full paginated donor conversation collection is not semantic
 completion; hash-bound manual decisions mark five full issue records and four
 unresolved thread comments, with the rest pending. Source quality plus affected
@@ -1426,7 +1426,7 @@ passes. Native re-execution after this repair remains a separate requirement.
 ## Native serial/isolation contract recovery
 
 Actual Pealayer CI source reread fully: serial tests, isolated test config and
-RUST_BACKTRACE=1 are now restored in Pakar's mandatory wrapper/workflow. Added
+RUST_BACKTRACE=1 are now restored in Board's mandatory wrapper/workflow. Added
 immediate panic output, stable local test configuration and environment cleanup;
 compile job count, profiles/assertions/cache/storage gates unchanged. Actual Plan
 and source-quality regressions pass; local compilation is refused by the existing
@@ -1561,7 +1561,7 @@ the logical table remains LTR. Expected WebSocket retries reflect deliberately
 absent fixture socket, not a live-board failure/pass. Non-GET is refused by
 fixture. Temporary tab closed and fixture stopped after PID/command-line check.
 
-Inspected actual browser screenshots in outputs/PakarController:
+Inspected actual browser screenshots in outputs/BoardController:
 - rayan-theme-light-persian.jpg SHA256 765ea49ee7c12c874aea244f53261026fab2300f2411c7bb6d6e2bb8d71ca378.
 - rayan-theme-dark-persian.jpg SHA256 df116f31383b96debd7c8c65f0f32ac83d0bafd9e8b22c145d2ec7db301b5de7.
 
@@ -1673,8 +1673,8 @@ no physical name/firmware/EEPROM write is claimed. CI is not waited on.
 
 These are source-comparison and test-execution receipts, not a production
 release certificate. Application/firmware source version remains 0.2.5.
-File-by-file continuation/checklist is [issue #3](https://github.com/atomicdeploy/PakarController/issues/3);
-the full production scope stays open in [issue #2](https://github.com/atomicdeploy/PakarController/issues/2).
+File-by-file continuation/checklist is [issue #3](https://github.com/atomicdeploy/BoardController/issues/3);
+the full production scope stays open in [issue #2](https://github.com/atomicdeploy/BoardController/issues/2).
 No board flash, physical measurement or new live UI deployment was performed
 for this audit. The new code changes restore donor tests and strengthen audit
 checks; they do not resolve the reported firmware/UI parity gaps.
@@ -1701,14 +1701,14 @@ products are not donor source. Sparse paths remain recorded rather than erased.
 Both sides of each pair were checked using SHA-256 over the original bytes.
 There is no whitespace-normalization escape in these equality claims.
 
-| Donor file | Exact Pakar target | Equal SHA-256 |
+| Donor file | Exact Board target | Equal SHA-256 |
 |---|---|---|
 | Pealayer `src/messaging.rs` | `desktop/src/messaging.rs` | `471236bd7e8b1733fef743c81a9dff407816cd221a4d290d0cfa5a9fc753c573` |
 | Pealayer `assets/themes/palettes.json` | `assets/themes/palettes.json` | `11990ef4b31ba6eb1275c6e76b9156e0f05bacb2f59a8fa0372b778c6caf1501` |
 | PCController `LocalLib/ShiftRegisters.h` | `firmware/avr/ShiftRegisters.h` | `397dc4abff3e865e922cfd94dc66d554345368a3f95f899c75b49c3dc1215bff` |
 | PCController `LocalLib/ShiftRegisters.cpp` | `firmware/avr/ShiftRegisters.cpp` | `43f944f0767f3cb59d5224e1241ca0aff2793c40c7ededdb95bd7553a0268133` |
 
-All 90 Puzzles note/REST `#define` lines also match the target exactly; Pakar
+All 90 Puzzles note/REST `#define` lines also match the target exactly; Board
 adds `#pragma once`. This retains pitches, not every donor melody or caller.
 For adapted files, normalized target hashes and exact source-byte hashes are
 separately labeled in the comparison manifest and CSV.
@@ -1718,7 +1718,7 @@ separately labeled in the comparison manifest and CSV.
 | Command / check | Observed result | Proof boundary |
 |---|---|---|
 | `cargo test --locked --release --manifest-path desktop/Cargo.toml` | 42 passed, 0 failed | Native unit tests and egui synthetic-frame interaction; not whole-application visual parity |
-| Pealayer icon subset within that run | All 11 passed | Ten actual donor tests plus one adapted Pakar editor call-site test; not proof every panel uses every imported helper |
+| Pealayer icon subset within that run | All 11 passed | Ten actual donor tests plus one adapted Board editor call-site test; not proof every panel uses every imported helper |
 | Native palette tests within that run | All four palette/theme combinations contain 14 valid roles; surfaces/text and geometry checks pass | Native role mapping only; embedded Web palette/contract still missing |
 | `pwsh -File tools/test-protocol.ps1` | All 10 C++ suites passed | Actual shared/production code with host/register/transport/filesystem doubles; not physical hardware |
 | `pwsh -File tests/file_comparison_test.ps1` | Passed | Rejects stale source/target hash, missing anchor, absolute/escaping path, duplicate/orphan donor, incomplete manual-read marker, vague omission, unproven improvement and unactionable gap |
@@ -1752,11 +1752,11 @@ Current PCController's TM1637 ACK/reconnect recovery, Puzzles' generic scheduler
 and key callback/debounce contract, shared native/Web appearance, configurable
 LED channel order, generic PU shell parameters/events/utilities and serial shell
 remain actionable findings in `FILE-COMPARISON.md`. The report must not be used
-to claim that Pakar is already superior overall.
+to claim that Board is already superior overall.
 
 Earlier CI for `f190c9cd1cb7a2cd6df304ad99fd00a31472e126` completed successfully
-in runs [38031399766](https://github.com/atomicdeploy/PakarController/actions/runs/38031399766)
-and [38031396790](https://github.com/atomicdeploy/PakarController/actions/runs/38031396790).
+in runs [38031399766](https://github.com/atomicdeploy/BoardController/actions/runs/38031399766)
+and [38031396790](https://github.com/atomicdeploy/BoardController/actions/runs/38031396790).
 Those runs predate these restored tests/audit checks and do not certify this
 checkpoint. New CI status is recorded in the GitHub tracking issue.
 
@@ -1908,7 +1908,7 @@ Those tests are source/DOM/HTTP-double evidence, not native renderer or hardware
 Actual embedded Web read-only fixture capture was inspected with lang=fa,
 dir=rtl, Vazirmatn loaded, no horizontal overflow; joined Persian settings hints,
 navigation, placeholders and status are visible. Retained refined screenshot:
-outputs/PakarController/localization/persian-settings-refined.jpg (local output).
+outputs/BoardController/localization/persian-settings-refined.jpg (local output).
 
 Native wrapper Test refused its unchanged oversized-cache guard before Cargo.
 Native glyph/shaping/registry-retention/locale tests are added but NOT executed;
@@ -1932,14 +1932,14 @@ MOBILE-CONTEXT.md.
 
 Flutter analyzer has no issues and 29 tests passed through build-mobile.ps1.
 Actual simulated renderer capture with loaded Vazirmatn/Phosphor inspected at
-outputs/PakarController/mobile/table-selection-complete.png. Image SHA256:
+outputs/BoardController/mobile/table-selection-complete.png. Image SHA256:
 60e2077ed3a842b966b5e73a7ba3d13c5f35e9cba4d455ade360b19af2e7b148.
 All 80 cells/stagger/dark alternation/amber selection/hidden indicators are visible.
 First clipped capture was preserved, not overwritten. This is not a phone device.
 
 Existing installed SDK was found from mobile README, correcting the earlier PATH
 limitation without another download. Preview APK built in the warm canonical cache
-and copied once to outputs/PakarController/mobile/PakarController-preview.apk.
+and copied once to outputs/BoardController/mobile/BoardController-preview.apk.
 SHA256: 4aabc188bdab5f984b064e17ec417f85e467436d8e08d0eb94eaf984fbbeb1b4.
 Version 0.2.7; debug-template signing, NOT production. Mobile cache 1.021 GiB.
 No native-cache cleanup/bypass, running desktop replacement or hardware flash.
@@ -1952,7 +1952,7 @@ remain open; no product-wide completion or superior-repository certificate.
 Owning issues #4/#3/#2. Fully read actual Pealayer PreferencesTab.tsx, 593 lines,
 original-byte SHA256 bada7d4b1cdd332fc51bcbc00ac59544c860f7012eca7d425e477ef932170c27.
 One new parity-gap comparison: contract-driven navigation/groups/typed controls
-adapted to Flutter with real Pakar save/readback ownership. Concrete remaining
+adapted to Flutter with real Board save/readback ownership. Concrete remaining
 appearance, generic controls, localization, file-picking and dynamic-option code
 is not declared unnecessary. Total 4237/68/4169/43; RayanLamp still six reads.
 
@@ -2000,8 +2000,8 @@ Warm APK build compiled actual Kotlin SAF integration. Preview SHA256
 16d5c7d421d60cbc737dbd947cee56fb9219c8e1181ef47447934f1934c09432,
 53971590 bytes. Source version 0.2.7; template debug identity, not production.
 Staged once using existing gates/content equality/file identity/pending copy.
-Prior 8b014927... settings APK retained as PakarController-settings-preview.apk;
-older PakarController-preview-previous.apk also retained. No cleanup or silent
+Prior 8b014927... settings APK retained as BoardController-settings-preview.apk;
+older BoardController-preview-previous.apk also retained. No cleanup or silent
 overwrite of published rollback. Canonical mobile cache 1.029 GiB, 4303 files. No duplicate SDK/cache,
 donor build, desktop replacement, physical flash, EEPROM write or CI wait.
 
@@ -2095,7 +2095,7 @@ MainActivity is foreground. Initial stale/reconnecting state recovered to live
 status; output controls and the diagnostics page became enabled. Diagnostics
 retained physical cursor7, green and six-pixel grouping. Root opened only the
 page: no Show, shift, color, Off, mute or other output-changing control was sent.
-Read-only captures: outputs/PakarController/verification/tablet-unsecured-settled.png
+Read-only captures: outputs/BoardController/verification/tablet-unsecured-settled.png
 and tablet-build18-diagnostics.png (outside Git). Hostname resolution works on
 tablet; one of two ping probes answered, so initial reacquisition/loss remains an
 observed issue, not a claimed sustained-connection or physical acceptance pass.

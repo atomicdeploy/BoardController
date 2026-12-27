@@ -12,7 +12,7 @@ import {validateDownloadResponse, parseContentMD5, parseDigestMD5, maxDownloadSi
 export {verificationRangeBytes} from './download-firmware.mjs';
 import {boardPeer} from './peer-identity.mjs';
 
-const criticalHeaders=['content-length','content-range','content-md5','digest','x-firmware-md5','etag','x-pakar-board','x-pakar-boot'];
+const criticalHeaders=['content-length','content-range','content-md5','digest','x-firmware-md5','etag','x-board-board','x-board-boot'];
 
 function runningMetadata(value,peer,image) {
   const esp=value?.esp,ota=esp?.ota;
@@ -69,12 +69,12 @@ export async function verifyRunningFirmware({origin,board,image,receipt,
   const read=async(path,options={})=>{
     const response=await boundedReadRequest(guardedRequest,url,path,{...options,method:options.method??'GET',
       expectedAddress:peer?.address,headers:{'Accept-Encoding':'identity',
-        ...(peer?{'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot}:{}),...options.headers}},event=>{retries++;log(event);});
+        ...(peer?{'X-Board-Board':peer.board,'X-Board-Boot':peer.boot}:{}),...options.headers}},event=>{retries++;log(event);});
     for(const name of criticalHeaders)if(response.distinctHeaders?.[name]&&response.distinctHeaders[name].length!==1)
       throw Error('Duplicate critical response header; no retry');
     if(response.status<200||response.status>=300)throw Error(`Read rejected (HTTP ${response.status}); no retry`);
     if(response.headers['content-encoding']&&response.headers['content-encoding']!=='identity')throw Error('Encoded verification response rejected');
-    if(peer&&(response.remote!==peer.address||response.headers['x-pakar-board']!==peer.board||response.headers['x-pakar-boot']!==peer.boot))
+    if(peer&&(response.remote!==peer.address||response.headers['x-board-board']!==peer.board||response.headers['x-board-boot']!==peer.boot))
       throw Error('Readback peer/boot changed; no retry');
     return response;
   };
@@ -84,11 +84,11 @@ export async function verifyRunningFirmware({origin,board,image,receipt,
   };
   const first=await json('/api/status');peer=boardPeer(first.value,first.response.remote);
   if(peer.board!==board)throw Error('Connected board does not match exact requested ID; no further requests');
-  if(first.response.headers['x-pakar-board']!==peer.board||first.response.headers['x-pakar-boot']!==peer.boot)
+  if(first.response.headers['x-board-board']!==peer.board||first.response.headers['x-board-boot']!==peer.boot)
     throw Error('Initial response board/boot headers do not match admitted peer');
   const metadata=async()=>{
     const info=(await json('/update/info')).value;
-    if(info?.product!=='PakarController'||!info.model?.startsWith('esp32s3')||info.size!==expected.size||info.hash!==expected.md5)
+    if(info?.product!=='BoardController'||!info.model?.startsWith('esp32s3')||info.size!==expected.size||info.hash!==expected.md5)
       throw Error('Running firmware metadata differs from candidate; no firmware write attempted');
     return runningMetadata((await json('/api/telemetry')).value,peer,expected);
   };

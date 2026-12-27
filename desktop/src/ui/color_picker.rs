@@ -19,7 +19,7 @@ pub fn semantic_swatches() -> &'static [PaletteSwatch] {
 }
 
 fn recent_id() -> egui::Id {
-    egui::Id::new("pakar-recent-colors")
+    egui::Id::new("board-recent-colors")
 }
 
 pub fn remember_color(ctx: &egui::Context, color: egui::Color32) {
@@ -239,7 +239,7 @@ pub fn color_button_srgb(ui: &mut egui::Ui, rgb: &mut [u8; 3]) -> egui::Response
 
 /// Actual Pealayer Preferences Accent branch: closed swatch, shared choices,
 /// one Custom row and a separately anchored palette (not a competing submenu).
-/// Pakar currently persists RGB, not the donor's System-accent selector mode.
+/// Board currently persists RGB, not the donor's System-accent selector mode.
 pub fn accent_picker(ui: &mut egui::Ui, hex: &mut String, width: f32) -> bool {
     let rgb = crate::config::parse_rgb_hex(hex).unwrap_or([56, 210, 122]);
     let preset = semantic_swatches()

@@ -1,4 +1,4 @@
-# PakarController device settings
+# BoardController device settings
 
 Mobile continuation: actual Wi-Fi/cloud/identity/access editors now share the
 same contracts, with retained drafts, single-dispatch ACK/readback, context loss
@@ -9,10 +9,10 @@ Historical native build/GUI evidence below remains scoped to its checkpoint.
 Open **File → Device settings**, press **Ctrl+Shift+,**, or run:
 
 ```powershell
-.\PakarController.exe --device-settings
-.\PakarController.exe --settings-page wifi
-.\PakarController.exe --settings-page firmware
-.\PakarController.exe --app-status
+.\BoardController.exe --device-settings
+.\BoardController.exe --settings-page wifi
+.\BoardController.exe --settings-page firmware
+.\BoardController.exe --app-status
 ```
 
 Stable pages: `overview`, `identity`, `wifi`, `mqtt`, `websocket`, `access`,
@@ -105,7 +105,7 @@ the firmware's public JSON serialization is not universally escaped.
 
 ## Evidence and remaining acceptance
 
-`cargo test --locked --bin pakarcontroller`: **60 tests pass**. Tests cover
+`cargo test --locked --bin boardcontroller`: **60 tests pass**. Tests cover
 missing required fields, all cloud/network fields, public readback mismatch,
 negative acknowledgment/no replay, secret semantics, dirty/conflicting drafts,
 peer identity, close protection, USB staging/chunks, image bounds, multipart

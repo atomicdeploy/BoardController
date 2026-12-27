@@ -7,18 +7,18 @@ mod windows_quick_actions;
 #[path = "src/platform/windows_shell_icons.rs"]
 mod windows_shell_icons;
 fn main() {
-    println!("cargo:rerun-if-env-changed=PAKAR_ENFORCE_PEER_VERSIONS");
-    println!("cargo:rerun-if-env-changed=PAKAR_BUILD_ID");
+    println!("cargo:rerun-if-env-changed=BOARD_ENFORCE_PEER_VERSIONS");
+    println!("cargo:rerun-if-env-changed=BOARD_BUILD_ID");
     println!("cargo:rerun-if-changed=../interfaces/peer-policy.json");
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     std::fs::write(
-        out.join("pakarcontroller.ico"),
+        out.join("boardcontroller.ico"),
         brand_image::native_icon_bytes(brand_image::icon_bytes()).expect("shared application ICO"),
     )
     .unwrap();
     for size in [32, 64] {
         std::fs::write(
-            out.join(format!("pakar-icon-{size}.rgba")),
+            out.join(format!("board-icon-{size}.rgba")),
             brand_image::rgba_at_size(size),
         )
         .unwrap();
@@ -38,7 +38,7 @@ fn main() {
             .set("ProductName", application_identity::APP_NAME)
             .set("InternalName", application_identity::WINDOWS_APP_ID)
             .set("CompanyName", application_identity::APP_NAME)
-            .set_icon(out.join("pakarcontroller.ico").to_str().unwrap());
+            .set_icon(out.join("boardcontroller.ico").to_str().unwrap());
         for action in windows_quick_actions::WINDOWS_QUICK_ACTIONS {
             let file = out.join(format!("quick-action-{}.ico", action.icon_resource_id));
             std::fs::write(
@@ -51,7 +51,7 @@ fn main() {
         }
         resources
             .compile()
-            .expect("PakarController executable resources");
+            .expect("BoardController executable resources");
     }
     println!("cargo:rerun-if-changed=src/application_identity.rs");
     println!("cargo:rerun-if-changed=src/platform/windows_shell_icons.rs");

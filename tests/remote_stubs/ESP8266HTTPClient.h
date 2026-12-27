@@ -19,7 +19,7 @@ class HTTPClient{
  int GET(){testRequests.push_back({url_,auth_});r_=testResponses.at(url_);client_->bytes=r_.bytes;client_->at=0;return r_.status;}
  int POST(const String&body){const int result=GET();testRequests.back().method="POST";testRequests.back().body=body;return result;}
  int getSize()const{return r_.length<0?static_cast<int>(r_.bytes.size()):r_.length;}
- String header(const char*key)const{if(!strcmp(key,"X-Pakar-Board"))return r_.board;if(!strcmp(key,"X-Pakar-Boot"))return r_.boot;return strcmp(key,"Content-Encoding")==0?r_.encoding:r_.transfer;}
+ String header(const char*key)const{if(!strcmp(key,"X-Board-Board"))return r_.board;if(!strcmp(key,"X-Board-Boot"))return r_.boot;return strcmp(key,"Content-Encoding")==0?r_.encoding:r_.transfer;}
  WiFiClient*getStreamPtr(){return client_;}bool connected()const{return client_&&client_->at<client_->bytes.size();}
  // Actual S3 end() retains _client when the peer has already disconnected.
  // Deliberately model that branch, not a forgiving unconditional nullptr.

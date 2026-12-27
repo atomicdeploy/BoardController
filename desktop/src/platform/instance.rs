@@ -233,8 +233,8 @@ pub fn current_session_id() -> Result<u32, String> {
 #[cfg(windows)]
 fn pipe_name() -> String {
     format!(
-        r"\\.\pipe\PakarController.Control.{:016x}.{}",
-        identity_hash("PakarController"),
+        r"\\.\pipe\BoardController.Control.{:016x}.{}",
+        identity_hash("BoardController"),
         current_session_id().unwrap_or_default()
     )
 }
@@ -248,8 +248,8 @@ pub fn acquire_gui_ownership() -> Result<GuiOwnership, String> {
         core::PCWSTR,
     };
     let name = format!(
-        "Local\\PakarController.GuiOwner.{:016x}",
-        identity_hash("PakarController")
+        "Local\\BoardController.GuiOwner.{:016x}",
+        identity_hash("BoardController")
     );
     let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
     let handle =
@@ -298,7 +298,7 @@ pub fn send(command: &Command, timeout: Duration) -> Result<serde_json::Value, S
         )
     };
     if !ok.as_bool() {
-        return Err(format!("PakarController IPC unavailable: {:?}", unsafe {
+        return Err(format!("BoardController IPC unavailable: {:?}", unsafe {
             GetLastError()
         }));
     }
@@ -311,7 +311,7 @@ pub fn send(_: &Command, _: Duration) -> Result<serde_json::Value, String> {
 pub fn start(ctx: eframe::egui::Context, enable_listener: bool) -> Control {
     let (tx, rx) = mpsc::channel();
     let snapshot = Arc::new(Mutex::new(
-        serde_json::json!({"process_id":std::process::id(),"application":"PakarController","ready":true}),
+        serde_json::json!({"process_id":std::process::id(),"application":"BoardController","ready":true}),
     ));
     let demand = Arc::new(crate::usb_demand::Watchers::default());
     #[cfg(windows)]
@@ -348,7 +348,7 @@ fn listener(
     };
     let name: Vec<u16> = pipe_name().encode_utf16().chain(Some(0)).collect();
     let expected_session = current_session_id().ok();
-    std::thread::Builder::new().name("pakar-native-ipc".into()).spawn(move || loop {
+    std::thread::Builder::new().name("board-native-ipc".into()).spawn(move || loop {
         let handle=unsafe {CreateNamedPipeW(PCWSTR(name.as_ptr()),PIPE_ACCESS_DUPLEX,PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE|PIPE_WAIT|PIPE_REJECT_REMOTE_CLIENTS,1,65536,65536,1000,None)};
         if handle.is_invalid(){break;}
         let connected=unsafe {ConnectNamedPipe(handle,None)}.is_ok() || unsafe {GetLastError()}==ERROR_PIPE_CONNECTED;
@@ -463,7 +463,7 @@ mod tests {
         assert!(parse_command(br#"{"command":"screenshot","path":"relative.png"}"#).is_err());
         let capture = Command::Screenshot {
             path: std::env::temp_dir()
-                .join("pakar-capture.png")
+                .join("board-capture.png")
                 .to_string_lossy()
                 .into(),
         };

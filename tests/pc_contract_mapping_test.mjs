@@ -26,8 +26,8 @@ for(const entry of mapping.files){
   for(const target of reviewed?.targets.filter(target=>target.path===entry.target)||[]){
     assert.equal(entry.target_sha256_utf8_lf,target.sha256,entry.target+' contract/comparison hash disagreement');
   }
-  if(process.env.PAKAR_DONOR_PATH){
-    const source=resolve(process.env.PAKAR_DONOR_PATH,entry.source);
+  if(process.env.BOARD_DONOR_PATH){
+    const source=resolve(process.env.BOARD_DONOR_PATH,entry.source);
     assert(existsSync(source));
     assert.equal(createHash('sha256').update(readFileSync(source)).digest('hex'),entry.source_sha256);
   }

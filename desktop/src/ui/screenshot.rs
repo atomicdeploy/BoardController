@@ -34,7 +34,7 @@ pub struct State {
 impl State {
     pub fn from_environment() -> Self {
         let mut state = Self::default();
-        if let Ok(path) = std::env::var("PAKAR_SCREENSHOT_PATH") {
+        if let Ok(path) = std::env::var("BOARD_SCREENSHOT_PATH") {
             if let Err(error) = state.request(path) {
                 state.result = error;
             }
@@ -182,7 +182,7 @@ mod tests {
     fn minimized_capture_does_not_emit_or_accept_even_if_integration_paints() {
         let mut state = State::default();
         let path = std::env::temp_dir()
-            .join("pakar-minimized-rejection-test.png")
+            .join("board-minimized-rejection-test.png")
             .to_string_lossy()
             .into_owned();
         state.request(path.clone()).unwrap();
@@ -222,7 +222,7 @@ mod tests {
     fn hidden_viewport_deadline_and_request_identity_do_not_need_paint() {
         let mut state = State::default();
         let path = std::env::temp_dir()
-            .join("pakar-unpainted-test.png")
+            .join("board-unpainted-test.png")
             .to_string_lossy()
             .into_owned();
         state.request(path.clone()).unwrap();
@@ -251,7 +251,7 @@ mod tests {
         assert!(
             validate_path(
                 &std::env::temp_dir()
-                    .join("pakar-proof.png")
+                    .join("board-proof.png")
                     .to_string_lossy()
             )
             .is_ok()
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn actual_framebuffer_roundtrip_and_no_overwrite() {
         let path =
-            std::env::temp_dir().join(format!("pakar-capture-test-{}.png", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("board-capture-test-{}.png", uuid::Uuid::new_v4()));
         let path = path.to_str().unwrap();
         let image = egui::ColorImage::new([2, 2], vec![egui::Color32::from_rgb(20, 30, 40); 4]);
         save_png(path, &image).unwrap();

@@ -14,19 +14,19 @@ int main(int argc,char** argv){
 #ifdef _WIN32
     _setmode(_fileno(stdin),_O_BINARY);_setmode(_fileno(stdout),_O_BINARY);
 #endif
-    char name[65];if(!PakarS3::ScpDownload::command(argv[argc-1],name,sizeof(name)))return 1;
+    char name[65];if(!BoardS3::ScpDownload::command(argv[argc-1],name,sizeof(name)))return 1;
     const uint32_t size=std::string(name)=="empty.bin"?0:513;
-    PakarS3::ScpDownload transfer;if(!transfer.start(name,size))return 1;
-    while(transfer.phase()!=PakarS3::ScpDownload::Done&&transfer.phase()!=PakarS3::ScpDownload::Failed){
+    BoardS3::ScpDownload transfer;if(!transfer.start(name,size))return 1;
+    while(transfer.phase()!=BoardS3::ScpDownload::Done&&transfer.phase()!=BoardS3::ScpDownload::Failed){
       const auto phase=transfer.phase();
-      if(phase==PakarS3::ScpDownload::ReadyAck||phase==PakarS3::ScpDownload::HeaderAck||phase==PakarS3::ScpDownload::FinalAck){
+      if(phase==BoardS3::ScpDownload::ReadyAck||phase==BoardS3::ScpDownload::HeaderAck||phase==BoardS3::ScpDownload::FinalAck){
         char byte;if(!std::cin.get(byte))return 1;transfer.input(uint8_t(byte));
       }else transfer.service([](uint32_t offset,uint8_t* bytes,size_t count){for(size_t i=0;i<count;++i)bytes[i]=uint8_t(offset+i);return true;},
         [](const uint8_t* bytes,size_t count){std::cout.write(reinterpret_cast<const char*>(bytes),count);std::cout.flush();return bool(std::cout);});
     }
-    return transfer.phase()==PakarS3::ScpDownload::Done?0:1;
+    return transfer.phase()==BoardS3::ScpDownload::Done?0:1;
   }
-  using PakarS3::ScpDownload;char name[65];
+  using BoardS3::ScpDownload;char name[65];
   assert(ScpDownload::command("scp -f /user/example.bin",name,sizeof(name))&&std::string(name)=="example.bin");
   for(const char* text:{"scp -t /user/a","scp -r -f /user/a","scp -f /settings.json","scp -f /user/../a","scp -f /user/.secret","scp -f /user/a;reset","scp -f /user/a\n","scp -f /user/a b","scp -f /user/a/b","scp -f /user/a*"})assert(!ScpDownload::command(text,name,sizeof(name)));
   ScpDownload download;assert(download.start("test.bin",300));

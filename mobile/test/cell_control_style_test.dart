@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/cell_controls.dart';
+import 'package:boardcontroller/cell_controls.dart';
 
 void main() {
   test(

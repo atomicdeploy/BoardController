@@ -26,19 +26,19 @@ constexpr bool prerequisites=true;
 constexpr bool prerequisites=false;
 #endif
 std::mutex setupMutex;
-const PakarS3::LedDmaSetupScope* setupOwner=nullptr;
+const BoardS3::LedDmaSetupScope* setupOwner=nullptr;
 TaskHandle_t setupTask=nullptr;
 bool attempted=false,successful=false,poisoned=false;
 bool irqAttempted=false,irqSuccessful=false;
 int expectedSource=-1;
-PakarS3::LedDmaIrqReceipt pendingReceipt,publishedReceipt;
+BoardS3::LedDmaIrqReceipt pendingReceipt,publishedReceipt;
 constexpr int expectedFlags=ESP_INTR_FLAG_IRAM|ESP_INTR_FLAG_INTRDISABLED|ESP_INTR_FLAG_LOWMED;
 bool taskContext(){
   return !xPortInIsrContext() && xPortCanYield() &&
       xTaskGetSchedulerState()==taskSCHEDULER_RUNNING;
 }
 }
-namespace PakarS3 {
+namespace BoardS3 {
 LedDmaSetupScope::LedDmaSetupScope(){
   if(!prerequisites || !taskContext())return;
   const auto task=xTaskGetCurrentTaskHandle();if(!task)return;
@@ -83,7 +83,7 @@ extern "C" esp_err_t __real_gdma_new_ahb_channel(
     const gdma_channel_alloc_config_t*,gdma_channel_handle_t*);
 extern "C" esp_err_t __wrap_gdma_new_ahb_channel(
     const gdma_channel_alloc_config_t* config,gdma_channel_handle_t* channel){
-  const PakarS3::LedDmaSetupScope* owner=nullptr;
+  const BoardS3::LedDmaSetupScope* owner=nullptr;
   // Nonmatching callers, including RX and unrelated tasks, keep exact SDK
   // semantics. No lock is held across the real allocator or SDK callbacks.
   if(prerequisites && config && channel && config->direction==GDMA_CHANNEL_DIRECTION_TX && taskContext()){
@@ -116,7 +116,7 @@ extern "C" esp_err_t __wrap_gdma_new_ahb_channel(
 extern "C" esp_err_t __real_esp_intr_alloc_intrstatus(int,int,uint32_t,uint32_t,intr_handler_t,void*,intr_handle_t*);
 extern "C" esp_err_t __wrap_esp_intr_alloc_intrstatus(int source,int flags,uint32_t statusReg,
     uint32_t statusMask,intr_handler_t handler,void* arg,intr_handle_t* resultHandle){
-  const PakarS3::LedDmaSetupScope* owner=nullptr;
+  const BoardS3::LedDmaSetupScope* owner=nullptr;
   if(prerequisites && taskContext()){
     std::lock_guard<std::mutex> lock(setupMutex);
     if(setupOwner && setupTask==xTaskGetCurrentTaskHandle() && successful && source==expectedSource){
@@ -130,7 +130,7 @@ extern "C" esp_err_t __wrap_esp_intr_alloc_intrstatus(int source,int flags,uint3
   const int forced=(flags&~ESP_INTR_FLAG_LEVELMASK)|ESP_INTR_FLAG_LEVEL3;
   *resultHandle=nullptr;
   const auto result=__real_esp_intr_alloc_intrstatus(source,forced,statusReg,statusMask,handler,arg,resultHandle);
-  PakarS3::LedDmaIrqReceipt receipt;
+  BoardS3::LedDmaIrqReceipt receipt;
   receipt.source=source;
   if(result==ESP_OK && *resultHandle){
     receipt.cpu=esp_intr_get_cpu(*resultHandle);receipt.vector=esp_intr_get_intno(*resultHandle);

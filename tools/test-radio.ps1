@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $binary=Join-Path $root 'build/native/radio_adapter_test.exe'
 New-Item -ItemType Directory -Force (Split-Path -Parent $binary) | Out-Null
-& g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DPAKAR_PC_RF=1 `
+& g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror -DBOARD_PC_RF=1 `
   -I "$root/tests/radio_stubs" -I "$root/libraries/BoardCore/src" -I "$root/firmware/avr" `
   "$root/tests/radio_adapter_test.cpp" -o $binary
 if($LASTEXITCODE){throw 'Radio adapter fixture compilation failed'}

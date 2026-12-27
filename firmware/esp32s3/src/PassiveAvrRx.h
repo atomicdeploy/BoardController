@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // This transport-neutral helper is the actual capture store used below, not a
 // simulated UART. No heap, clock, callbacks, decoder or device actions belong here.
 template <size_t Capacity = 128> class PassiveRxCapture {
@@ -56,12 +56,12 @@ template <size_t Capacity = 128> class PassiveRxCapture {
   Snapshot state_;
   uint8_t bytes_[Capacity] = {};
 };
-} // namespace PakarS3
+} // namespace BoardS3
 
 // Intentionally absent from the ordinary UART-enabled firmware. The root owner
 // must include this header after defining the quiet commissioning build flag.
 #if defined(ARDUINO_ARCH_ESP32) && defined(CONFIG_IDF_TARGET_ESP32S3) && \
-    defined(PAKAR_AVR_LINK_ENABLED) && !PAKAR_AVR_LINK_ENABLED
+    defined(BOARD_AVR_LINK_ENABLED) && !BOARD_AVR_LINK_ENABLED
 #include <Arduino.h>
 #include <HardwareSerial.h>
 #include <atomic>
@@ -69,7 +69,7 @@ template <size_t Capacity = 128> class PassiveRxCapture {
 #include <driver/uart.h>
 #include <esp32-hal-uart.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 class PassiveAvrRx {
  public:
   using Capture = PassiveRxCapture<128>;
@@ -169,5 +169,5 @@ class PassiveAvrRx {
   Error error_ = Error::None;
   bool ownsDriver_ = false;
 };
-} // namespace PakarS3
+} // namespace BoardS3
 #endif

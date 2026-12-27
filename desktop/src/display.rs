@@ -233,7 +233,7 @@ mod tests {
     #[test]
     fn default_is_one_shot_even_for_long_text() {
         let s = Settings::default();
-        assert_eq!(s.payload("PAKAR CONTROLLER").unwrap()[4], 0);
+        assert_eq!(s.payload("BOARD CONTROLLER").unwrap()[4], 0);
         assert_eq!(s.form("text")[3].1, "once");
     }
     #[test]

@@ -10,41 +10,41 @@
 #include <driver/rmt_encoder.h>
 #include "BoardPins.h"
 #include "LedWire.h"
-#if !defined(PAKAR_S3_LED_GPIO_ENABLED) && !defined(PAKAR_S3_LED_RMT_ENABLED) && defined(ARDUINO_ARCH_ESP32)
+#if !defined(BOARD_S3_LED_GPIO_ENABLED) && !defined(BOARD_S3_LED_RMT_ENABLED) && defined(ARDUINO_ARCH_ESP32)
 // Only LED application units depend on this canonical, ignored build profile.
 // Changing the backend must not invalidate unrelated SDK/FastLED objects.
 #if __has_include(<build/config/esp32s3/LedBackend.h>)
 #include <build/config/esp32s3/LedBackend.h>
 #endif
 #endif
-#ifndef PAKAR_S3_LED_GPIO_ENABLED
-#define PAKAR_S3_LED_GPIO_ENABLED 0
+#ifndef BOARD_S3_LED_GPIO_ENABLED
+#define BOARD_S3_LED_GPIO_ENABLED 0
 #endif
-#ifndef PAKAR_S3_LED_RMT_ENABLED
-#define PAKAR_S3_LED_RMT_ENABLED 0
+#ifndef BOARD_S3_LED_RMT_ENABLED
+#define BOARD_S3_LED_RMT_ENABLED 0
 #endif
-static_assert(PAKAR_S3_LED_GPIO_ENABLED==0 || PAKAR_S3_LED_GPIO_ENABLED==1,"LED GPIO inclusion must be boolean");
-static_assert(PAKAR_S3_LED_RMT_ENABLED==0 || PAKAR_S3_LED_RMT_ENABLED==1,"LED RMT inclusion must be boolean");
-#if PAKAR_S3_LED_RMT_ENABLED
+static_assert(BOARD_S3_LED_GPIO_ENABLED==0 || BOARD_S3_LED_GPIO_ENABLED==1,"LED GPIO inclusion must be boolean");
+static_assert(BOARD_S3_LED_RMT_ENABLED==0 || BOARD_S3_LED_RMT_ENABLED==1,"LED RMT inclusion must be boolean");
+#if BOARD_S3_LED_RMT_ENABLED
 #include "LedSignalCapture.h"
 #endif
-#if PAKAR_S3_LED_GPIO_ENABLED
+#if BOARD_S3_LED_GPIO_ENABLED
 #include <sdkconfig.h>
 #if CONFIG_PM_ENABLE
 #include <esp_pm.h>
 #endif
 #endif
 
-namespace PakarS3 {
+namespace BoardS3 {
 class LedOutput {
  public:
   static constexpr size_t pixels=outputPixels;
   enum class Backend : uint8_t {None=0,Gpio=1,RmtDma=2};
   static constexpr Backend defaultBackend(){
-#ifdef PAKAR_S3_LED_DEFAULT_BACKEND
-    return static_cast<Backend>(PAKAR_S3_LED_DEFAULT_BACKEND);
+#ifdef BOARD_S3_LED_DEFAULT_BACKEND
+    return static_cast<Backend>(BOARD_S3_LED_DEFAULT_BACKEND);
 #else
-    return PAKAR_S3_LED_GPIO_ENABLED?Backend::Gpio:(PAKAR_S3_LED_RMT_ENABLED?Backend::RmtDma:Backend::None);
+    return BOARD_S3_LED_GPIO_ENABLED?Backend::Gpio:(BOARD_S3_LED_RMT_ENABLED?Backend::RmtDma:Backend::None);
 #endif
   }
   static bool backendSupported(Backend);
@@ -66,7 +66,7 @@ class LedOutput {
   static bool acquireFlashPause();
   static void releaseFlashPause();
   bool requestSignalCapture(){
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
     std::lock_guard<std::mutex> lock(wireGate_);
     return backend()==Backend::RmtDma && !switchPending() && ready_.load() && active_.load() && capture_.request();
 #else
@@ -92,12 +92,12 @@ class LedOutput {
   // Only the single core1 worker touches handles, payload, PM lock or the pad.
   uint8_t* payload_=nullptr;
   bool pinOwned_=false;
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   rmt_channel_handle_t channel_=nullptr;
   rmt_encoder_handle_t encoder_=nullptr;
   bool channelEnabled_=false;
 #endif
-#if PAKAR_S3_LED_GPIO_ENABLED && CONFIG_PM_ENABLE
+#if BOARD_S3_LED_GPIO_ENABLED && CONFIG_PM_ENABLE
   esp_pm_lock_handle_t frequencyLock_=nullptr;
   bool frequencyLocked_=false;
 #endif
@@ -113,7 +113,7 @@ class LedOutput {
   std::atomic<uint32_t> lastFrameMicros_{0},maxFrameMicros_{0};
   std::atomic<uint32_t> lastStartIntervalMicros_{0},lastCompletedAtMicros_{0};
   std::atomic<bool> refillCacheSafe_{false};
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   LedSignalCapture capture_;
 #endif
   static std::mutex wireGate_;

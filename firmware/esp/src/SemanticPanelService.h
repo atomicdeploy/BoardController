@@ -4,7 +4,7 @@
 void observePanelAction(uint8_t kind,uint16_t value,uint8_t detail) {
   if(mode==kModeSnake)return; // Per-frame game pixels are not human notices.
   char text[33]{};
-  using namespace PakarPanel;
+  using namespace BoardPanel;
   switch(kind) {
     case Cell:
       selectedCell=value;
@@ -12,7 +12,7 @@ void observePanelAction(uint8_t kind,uint16_t value,uint8_t detail) {
         (detail&3)==kCellRed?"RED":(detail&3)==kCellOff?"OFF":"WHITE",
         (detail>>2)==kEffectPulse?"PULSE":(detail>>2)==kEffectFade?"FADE":"SET");break;
     case Pixel:snprintf(text,sizeof(text),"P%03u %s",value,detail==6?"GROUP":detail?"PIXEL":"OFF");break;
-    case PakarPanel::Effect:snprintf(text,sizeof(text),"%s",value==LedGrid::kPatternRainbow?"RAIN":
+    case BoardPanel::Effect:snprintf(text,sizeof(text),"%s",value==LedGrid::kPatternRainbow?"RAIN":
       value==LedGrid::kPatternFire?"FIRE":value==LedGrid::kPatternCellChase?"CHAS":"CELL");break;
     case Output:snprintf(text,sizeof(text),"LED %s",value?"ON":"OFF");break;
     case State:snprintf(text,sizeof(text),"ALL %s",value==kCellRed?"RED":value==kCellOff?"OFF":"WHITE");break;
@@ -20,16 +20,16 @@ void observePanelAction(uint8_t kind,uint16_t value,uint8_t detail) {
   }
   semanticPanel.post(static_cast<Kind>(kind),text,value,millis(),kind==Pixel?55:45);
 }
-String panelEventJson(const PakarPanel::Event &event) {
+String panelEventJson(const BoardPanel::Event &event) {
   JsonDocument d;
   d["type"]="panel-event";d["board_id"]=pcBoardId;d["boot_id"]=pcBootId;
-  d["event_id"]=event.id;d["uptime_ms"]=event.at;d["kind"]=PakarPanel::name(event.kind);
+  d["event_id"]=event.id;d["uptime_ms"]=event.at;d["kind"]=BoardPanel::name(event.kind);
   d["value"]=event.value;d["text"]=event.text;d["hardware_confirmed"]=false;
   char prefix[5]={' ',' ',' ',' ',0};
   for(unsigned i=0;i<4&&event.text[i];++i)prefix[i]=event.text[i];
   d["presentation"]["text"]=prefix;
   d["presentation"]["lifetime_ms"]=event.lifetime;
-  d["presentation"]["blink"]=PakarPanel::name(event.blink);
+  d["presentation"]["blink"]=BoardPanel::name(event.blink);
   d["presentation"]["marquee"]=strlen(event.text)>4?"once":"none";
   d["presentation"]["priority"]=event.priority;
   String result;serializeJson(d,result);return result;
@@ -54,14 +54,14 @@ String panelStatusJson() {
   String result;serializeJson(d,result);return result;
 }
 void serviceSemanticPanel(uint32_t now) {
-  using namespace PakarPanel;
+  using namespace BoardPanel;
   static bool initialized=false,lastAp=false,lastCl=false,lastAvr=false;
   static uint8_t lastMode=255,lastWinner=0,lastMenu=255;
   static bool lastMenuActive=false;
   static int lastScan=-2;
   static uint32_t lastUpdateAt=0;
   static int16_t lastProgress=-2;
-  static PakarUpdate::Visual lastVisual=PakarUpdate::Visual::None;
+  static BoardUpdate::Visual lastVisual=BoardUpdate::Visual::None;
   char text[5];
   if(!grid.outputEnabled())snprintf(text,sizeof(text),"OFF ");
   else if(grid.diagnosticActive())snprintf(text,sizeof(text),"P%03u",grid.diagnosticPixel());
@@ -70,12 +70,12 @@ void serviceSemanticPanel(uint32_t now) {
   } else if(grid.pattern()!=LedGrid::kPatternNone)snprintf(text,sizeof(text),"%s",
     grid.pattern()==LedGrid::kPatternRainbow?"rAIn":grid.pattern()==LedGrid::kPatternFire?"FIrE":"CHAS");
   else snprintf(text,sizeof(text),"C%03u",selectedCell);
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(!grid.diagnosticActive()&&grid.outputEnabled())miniPanel(text,now);
 #endif
   semanticPanel.resting(text);
   semanticPanel.restingSegments(false,nullptr);
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(miniSettings.segmentAnimation&&miniReady()&&miniGame.phase()==BoardCore::KeyMiniGame::Ready&&
       grid.outputEnabled()&&!grid.diagnosticActive()){
     uint8_t segments[4];BoardCore::puzzlePanelSegments(now,segments);
@@ -84,9 +84,9 @@ void serviceSemanticPanel(uint32_t now) {
 #endif
   const bool cl=networkConfig.stationConnected();
   if(initialized) {
-    if(lastAp!=apStarted)semanticPanel.post(PakarPanel::Network,apStarted?"AP ON":"AP OFF",apStarted,now,30);
-    if(lastCl!=cl)semanticPanel.post(PakarPanel::Network,cl?"CL UP":"CL DOWN",cl,now,35,cl?Steady:Slow);
-    if(lastAvr!=avrOnline)semanticPanel.post(PakarPanel::Network,avrOnline?"AVR UP":"AVR DOWN",avrOnline,now,65,avrOnline?Steady:Slow);
+    if(lastAp!=apStarted)semanticPanel.post(BoardPanel::Network,apStarted?"AP ON":"AP OFF",apStarted,now,30);
+    if(lastCl!=cl)semanticPanel.post(BoardPanel::Network,cl?"CL UP":"CL DOWN",cl,now,35,cl?Steady:Slow);
+    if(lastAvr!=avrOnline)semanticPanel.post(BoardPanel::Network,avrOnline?"AVR UP":"AVR DOWN",avrOnline,now,65,avrOnline?Steady:Slow);
     if(lastMode!=mode)semanticPanel.post(Mode,mode==kModeFirstWins?"FIRST WINS":mode==kModeSnake?"SNAKE":"CELL",mode,now,50);
     if(winner && winner!=lastWinner) {
       char notice[5];snprintf(notice,sizeof(notice),"U%03u",winner);semanticPanel.post(Complete,notice,winner,now,70,DoubleFast);
@@ -113,15 +113,15 @@ void serviceSemanticPanel(uint32_t now) {
       if(progress>=0)snprintf(text,sizeof(text),"P%03u",unsigned(progress));else snprintf(text,sizeof(text),"UPdt");
       semanticPanel.post(Progress,text,progress<0?65535:progress,now,90,progress<0?Slow:Steady);
       lastProgress=progress;lastUpdateAt=now;
-    } else if(visual==PakarUpdate::Visual::Failure)semanticPanel.post(Fault,"Err ",0,now,95,DoubleFast,6000);
-    else if(visual==PakarUpdate::Visual::Success)semanticPanel.post(Complete,"donE",100,now,80,DoubleFast);
+    } else if(visual==BoardUpdate::Visual::Failure)semanticPanel.post(Fault,"Err ",0,now,95,DoubleFast,6000);
+    else if(visual==BoardUpdate::Visual::Success)semanticPanel.post(Complete,"donE",100,now,80,DoubleFast);
     lastVisual=visual;
   }
   if(updating) {
     if(progress>=0)snprintf(text,sizeof(text),"P%03u",unsigned(progress));else snprintf(text,sizeof(text),"UPdt");
   }
   bool gameCountdown=false;
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   if(!updating&&miniReady()&&miniGame.view().timed&&miniGame.running())gameCountdown=miniPanel(text,now);
 #endif
   semanticPanel.persistent(updating||gameCountdown,text);

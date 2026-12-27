@@ -22,7 +22,7 @@ records. The receipt snapshot precedes its own publication. Any receipt-only
 checks and later main runs are separate from the accepted source CI identity.
 
 Pealayer's owner-approved immutable9dfc54d3 supplies the committed donor snapshot;
-active newer project/typography drafts and the other registered Pakar worktree
+active newer project/typography drafts and the other registered Board worktree
 remain untouched. Live donor drift is still reported by local consultation, not
 hidden by a weakened guard. See HANDOFF.md for exact hashes and remaining product
 gaps. Neither boards, installed clients, private settings nor deployment policy
@@ -90,7 +90,7 @@ and untouched; source synchronization is not a board/client deployment.
 
 ## Historical pre-merge checkpoint
 
-The fresh Pakar enumeration contains 23 complete records. Dependency PRs 21,
+The fresh Board enumeration contains 23 complete records. Dependency PRs 21,
 22 and 23 are open; required CI is not green, so they are not merged or certified
 deployable. Their fetched conversations contain no comments, reviews or review
 threads; fetching release notes is not a completed dependency/source review.
@@ -112,7 +112,7 @@ findings, and requesting Copilot is not proof that Copilot performed a review.
 Reply with specific implementation/test evidence; resolve only findings actually
 fixed. Do not bypass required protections or weaken checks to obtain a merge.
 
-Run the read-only auditor against all relevant repositories, or only Pakar for
+Run the read-only auditor against all relevant repositories, or only Board for
 routine PR work. It follows every issue/PR, comment, review and nested thread page,
 rejects incomplete responses, and keeps one stable ignored snapshot under
 `.build/github-audit/`. Identical data is not rewritten. The committed
@@ -127,19 +127,19 @@ repository, or reinterpret useful generic behavior as excluded business logic.
 
 ## Historical integration and discovered risks
 
-- Pakar PR #14 merged as `e9125c766d105b784b1d4a44adcaa5cdde5a44e7`.
+- Board PR #14 merged as `e9125c766d105b784b1d4a44adcaa5cdde5a44e7`.
   Complete diff/conversations read; zero review threads and prior exact-head CI
   passed. The new icon font dependency does not replace the shared launcher icon.
-- Pakar PR #15 merged as `78b6128`. Current main was merged normally into its
+- Board PR #15 merged as `78b6128`. Current main was merged normally into its
   branch; original donor hashes were retained, and exactly two changed workflow
-  target hashes rebound after rereading Pealayer CI/CD and CodeQL plus both Pakar
+  target hashes rebound after rereading Pealayer CI/CD and CodeQL plus both Board
   workflows. Focused governance/ledger acceptance passed. Current-head CI remained
   asynchronous: this is not an all-green claim. No admin override was used.
 - Copilot review requested on both PRs; no completed Copilot review was observed.
-  All remote Pakar branches except main are gone; the merged local branch and
+  All remote Board branches except main are gone; the merged local branch and
   obsolete remote-tracking names were removed with normal verified Git operations.
 - Pealayer PR #55 retains two unresolved findings: authentication/origin safety,
-  and correlated command errors/persistence completion. Pakar already checks
+  and correlated command errors/persistence completion. Board already checks
   origin on authenticated HTTP/WS paths and preserves settings drafts through
   accepted-write/readback mismatch. These source checks are not a full DNS-rebinding
   audit or physical durable-write proof. Do not import permissive donor CORS.
@@ -149,7 +149,7 @@ repository, or reinterpret useful generic behavior as excluded business logic.
   message controls must validate origin and sending WindowClient. Do not mark
   those donor threads resolved from this repository.
 - PCController #552 distinguishes ACK from authoritative output state. Preserve
-  this distinction in every Pakar actuator surface; live output/readback parity
+  this distinction in every Board actuator surface; live output/readback parity
   remains pending, not inferred from mock HTTP acceptance.
 - PCController #595 distinguishes segment authority from complete front-panel
   authority. Existing individual peripheral ACK gates remain; generic event
@@ -159,17 +159,17 @@ repository, or reinterpret useful generic behavior as excluded business logic.
   open acceptance for future instant/hold controls, including mobile. Current
   click controls are not proof of the complete shared gesture primitive.
 - PCController #357 requires reachable/current/rollback-aware storage retention.
-  Pakar's protected single release cache and verified debug-only pruning do not
+  Board's protected single release cache and verified debug-only pruning do not
   constitute the full artifact-store CLI/TUI/Web/automatic housekeeping contract.
 - Pealayer #27 requires contextual identity and OS-discovered ports, never runtime
   examples. Pealayer #28's shaping discussion separates font, bidi, translation
   and pixels. Rayan BidiLtr and Persian-calendar date functions now serve actual
-  Pakar Web protocol/NTP consumers; VM acceptance is not browser/Android/native
+  Board Web protocol/NTP consumers; VM acceptance is not browser/Android/native
   screenshot acceptance.
 
 ## Snapshot coverage and unfinished review
 
-The first complete enumeration fetched 792 records: Pakar 11 issues/5 PRs,
+The first complete enumeration fetched 792 records: Board 11 issues/5 PRs,
 Pealayer 31 issues/111 PRs, PCController 226 issues/408 PRs. Standalone comments:
 120/623/2534; reviews: 7/40/242; threads: 6/36/106. Unresolved thread counts:
 0/2/2. Full bodies are in the stable local snapshot; fetching is not semantic
@@ -187,13 +187,13 @@ replacement, board flash, donor-repository edits or physical acceptance occurred
 
 ## Current-source continuation
 
-The newer complete enumeration contains 794 records: Pakar17, Pealayer143,
+The newer complete enumeration contains 794 records: Board17, Pealayer143,
 PCController634. Every comment/review/thread page was collected, but most full
 records remain pending semantic review. The explicit decisions now include
 Pealayer56/142/143 and PCController53, in addition to the earlier reviewed scopes.
 Full conversation-record review is not a PR source-diff or merge-readiness review.
 
-Learned constraints applied to pending Pakar acceptance:
+Learned constraints applied to pending Board acceptance:
 
 - Pealayer56: one dialog state/renderer across hosts, shared actions and keyboard
   semantics, fallback without losing drafts/preferences. Complete generic native
@@ -207,11 +207,11 @@ Learned constraints applied to pending Pakar acceptance:
   and media-seat cue business stays excluded; generic effect/recording contracts
   are useful unfinished work, not excluded wholesale with the timeline.
 - Pealayer143: prior ACK/build/screenshot is not current physical readiness.
-  Actual Pakar a6f13a0a desktop production was replaced and captured, preserving
+  Actual Board a6f13a0a desktop production was replaced and captured, preserving
   settings/rollback; observed UI defects stay open and no board was online.
 
-Fresh Pakar PR listing is empty and its sole local/remote branch is main. No
-completed Copilot review was observed in the refreshed Pakar conversations.
+Fresh Board PR listing is empty and its sole local/remote branch is main. No
+completed Copilot review was observed in the refreshed Board conversations.
 Requested review is not acceptance, and unrelated donor threads remain unresolved.
 The glib security update is tracked separately on issue17; it is not fixed by
 merging the previous governance/import PRs. CI is checked asynchronously, never
@@ -221,7 +221,7 @@ The latest manual conversation projection now has21 full records and2 explicit
 comment scopes reviewed;771 of794 records remain pending. Pealayer70/78/87/102
 were read completely, with concrete branding/lifecycle/button constraints in
 github-conversation-decisions.json. Reread cached records is not a live donor
-refresh. Pakar was refreshed live and still has zero open PRs; no completed
+refresh. Board was refreshed live and still has zero open PRs; no completed
 Copilot response was observed. Both0c3eca9 CI workflows completed successfully.
 That release was deployed and a real framebuffer inspected, but full UI parity
 remains unproven. Its minimized queue defect now has an actual source adaptation

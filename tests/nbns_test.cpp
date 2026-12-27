@@ -1,14 +1,14 @@
 #include "../firmware/esp32s3/src/NbnsService.h"
 #include <cassert>
 #include <cstdio>
-using namespace PakarNbns;
+using namespace BoardNbns;
 static std::vector<uint8_t> query(const char* name,uint16_t type=0x20,uint8_t suffix=0){
   std::vector<uint8_t> result(kQuestionBytes);result[0]=0x12;result[1]=0x34;put16(result.data()+2,0x0110);put16(result.data()+4,1);result[12]=32;
   uint8_t raw[16]{};if(!strcmp(name,"*"))raw[0]='*';else{memset(raw,' ',15);memcpy(raw,name,strlen(name));}raw[15]=suffix;
   for(unsigned i=0;i<16;++i){result[13+i*2]=uint8_t('A'+(raw[i]>>4));result[14+i*2]=uint8_t('A'+(raw[i]&15));}
   put16(result.data()+46,type);put16(result.data()+48,1);return result;
 }
-static void reset(PakarS3::NbnsService& service){service.end();WiFi=NbnsFixtureWifi{};ETH=NbnsFixtureEthernet{};NbnsFixture::sockets.clear();NbnsFixture::sent.clear();NbnsFixture::failDevice.clear();NbnsFixture::failSend=false;pakarTestMillis=100;}
+static void reset(BoardS3::NbnsService& service){service.end();WiFi=NbnsFixtureWifi{};ETH=NbnsFixtureEthernet{};NbnsFixture::sockets.clear();NbnsFixture::sent.clear();NbnsFixture::failDevice.clear();NbnsFixture::failSend=false;boardTestMillis=100;}
 static void ethernet(){ETH.ready=true;ETH.address=IPAddress(192,168,1,20);}
 int main(){
   char name[16];assert(hostname("ledboard",name)&&!strcmp(name,"LEDBOARD"));
@@ -28,7 +28,7 @@ int main(){
   auto other=query("OTHER");assert(!answer(other.data(),other.size(),name,0xc0a80114,mac,output,sizeof(output)));
   assert(!answer(q.data(),q.size(),name,0xc0a80114,mac,output,61));
 
-  PakarS3::NbnsService service;reset(service);assert(!service.begin("ledboard")&&!service.running());
+  BoardS3::NbnsService service;reset(service);assert(!service.begin("ledboard")&&!service.running());
   ethernet();service.service();assert(service.running()&&service.boundInterfaces()==1);
   assert(NbnsFixture::queue("en1",q,0xc0a80164,50000));service.service();
   assert(NbnsFixture::sent.size()==1&&NbnsFixture::sent.back().device=="en1"&&NbnsFixture::sent.back().port==50000);
@@ -39,7 +39,7 @@ int main(){
   service.service();assert(NbnsFixture::sent.size()==4);
   const auto& eth=NbnsFixture::sent[1];const auto& sta=NbnsFixture::sent[2];const auto& ap=NbnsFixture::sent[3];
   assert(eth.bytes[80]==3&&sta.bytes[80]==1&&ap.bytes[80]==2); // Same-subnet ETH/STA exact ingress MAC.
-  pakarTestMillis+=100;assert(NbnsFixture::queue("en1",q,0xc0a80164)&&NbnsFixture::queue("st1",q,0xc0a80164));service.service();
+  boardTestMillis+=100;assert(NbnsFixture::queue("en1",q,0xc0a80164)&&NbnsFixture::queue("st1",q,0xc0a80164));service.service();
   assert(NbnsFixture::sent[NbnsFixture::sent.size()-2].bytes[61]==20&&NbnsFixture::sent.back().bytes[61]==21);
   ETH.ready=false;service.service();assert(service.boundInterfaces()==2);
   WiFi.connection=0;WiFi.mode=WIFI_OFF;service.service();assert(!service.running());
@@ -49,15 +49,15 @@ int main(){
   assert(NbnsFixture::sent.size()==1&&NbnsFixture::sockets.back().input.size()==1); // One datagram/pass.
   service.service();assert(NbnsFixture::sent.size()==2);
   assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();assert(NbnsFixture::sent.size()==2); // Bounded two-query burst.
-  pakarTestMillis+=100;assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();assert(NbnsFixture::sent.size()==3);
-  pakarTestMillis+=100;NbnsFixture::failSend=true;assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();const auto failed=service.sendFailures();
+  boardTestMillis+=100;assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();assert(NbnsFixture::sent.size()==3);
+  boardTestMillis+=100;NbnsFixture::failSend=true;assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();const auto failed=service.sendFailures();
   service.service();assert(failed&&service.sendFailures()==failed);NbnsFixture::failSend=false;
   assert(service.begin("renamed"));assert(NbnsFixture::queue("en1",q,0xc0a80164));service.service();const auto before=NbnsFixture::sent.size();
   assert(NbnsFixture::queue("en1",query("RENAMED"),0xc0a80164));service.service();assert(NbnsFixture::sent.size()==before+1);
   assert(!service.begin("sixteencharacters")&&!service.running()); // No truncated alias/listener.
 
   reset(service);ethernet();NbnsFixture::failDevice="en1";assert(!service.begin("ledboard"));const auto attempts=NbnsFixture::sockets.size();
-  service.service();assert(NbnsFixture::sockets.size()==attempts);NbnsFixture::failDevice.clear();pakarTestMillis+=1000;service.service();assert(service.running());
+  service.service();assert(NbnsFixture::sockets.size()==attempts);NbnsFixture::failDevice.clear();boardTestMillis+=1000;service.service();assert(service.running());
   const auto replies=NbnsFixture::sent.size();
   assert(NbnsFixture::queue("en1",q,0x08080808));service.service();assert(NbnsFixture::sent.size()==replies); // Never reflects to remote subnets.
   auto oversize=q;oversize.push_back(0);assert(NbnsFixture::queue("en1",oversize,0xc0a80164));service.service();assert(NbnsFixture::sent.size()==replies);

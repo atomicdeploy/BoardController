@@ -16,8 +16,8 @@ and PR47 through PR49. Main checkpoint
 `07994a2359f228b9bebbec714c8641ed3c5284bf` of reviewed candidate
 `89a63b11078e79afaded7d21ec06dfb6404b0a03`.
 
-[Build41945829235](https://github.com/atomicdeploy/PakarController/actions/runs/41945829235)
-and [CodeQL41945828068](https://github.com/atomicdeploy/PakarController/actions/runs/41945828068)
+[Build41945829235](https://github.com/atomicdeploy/BoardController/actions/runs/41945829235)
+and [CodeQL41945828068](https://github.com/atomicdeploy/BoardController/actions/runs/41945828068)
 passed on that combined candidate: 515 Rust tests, Windows package, Android
 analysis/tests/APK, primary ESP32-S3/AVR firmware, repository/Web/contracts and
 three-host script checks. Draft release publication was deliberately skipped.
@@ -29,7 +29,7 @@ AVR application/full-flash HEX outputs, high-DPI application artwork, shared
 PortableShell components, native workspace/Preferences/caption alignment and
 compatible independent dependency updates. The partial egui0.37 proposal is
 preserved in history but not shipped as a mixed dependency graph; its complete
-atomic migration remains [issue50](https://github.com/atomicdeploy/PakarController/issues/50).
+atomic migration remains [issue50](https://github.com/atomicdeploy/BoardController/issues/50).
 
 At this source checkpoint GitHub has zero open PRs. Every inventoried local,
 origin and fork branch head is contained in the consolidated candidate/main;
@@ -64,8 +64,8 @@ All three PRs are normally merged. PR39 merged as
 The latter's complete tree equals the accepted integration head
 `3827676935bfed8767caf180dcb3d5651ddb62dc`.
 
-[Build40828106391](https://github.com/atomicdeploy/PakarController/actions/runs/40828106391)
-and [CodeQL40828106286](https://github.com/atomicdeploy/PakarController/actions/runs/40828106286)
+[Build40828106391](https://github.com/atomicdeploy/BoardController/actions/runs/40828106391)
+and [CodeQL40828106286](https://github.com/atomicdeploy/BoardController/actions/runs/40828106286)
 passed, including the standalone finding check. Evidence includes505 Rust tests,
 Windows packaging, Android analysis/tests/APK, all S3/AVR feature/link profiles,
 resource budgets, repository/Web/donor contracts and three-host tooling. Draft
@@ -124,8 +124,8 @@ production hold or bypass authentication, maintenance or corruption guards.
 PR27, PR34, PR35 and PR36 are normally merged. Main code checkpoint
 `b752b4c15e5f7fdfa3cecbcf6f9e33a882743670` has the identical tree of
 `224dd2a56d96399606177f93a1b37290e19f1f1e`, which passed every required job in
-[Build40765000068](https://github.com/atomicdeploy/PakarController/actions/runs/40765000068)
-and [CodeQL40765000034](https://github.com/atomicdeploy/PakarController/actions/runs/40765000034),
+[Build40765000068](https://github.com/atomicdeploy/BoardController/actions/runs/40765000068)
+and [CodeQL40765000034](https://github.com/atomicdeploy/BoardController/actions/runs/40765000034),
 including the standalone finding check. Windows tests/package, Android analysis/
 tests/APK, all S3/AVR profiles, contracts/resources/Web/ledger and platform tooling
 pass. Draft release publication was skipped; no release/tag or deployment.
@@ -149,11 +149,11 @@ PR27 merged normally as `e47b230d1791d3bf4186f3b48d5690436b5b4f98`;
 PR34 merged normally as `da12fde72257d98d7952230b9474760356629b1e`.
 The latter has the identical source tree of complete-stack head
 `ccc061d1b79907c00547a0ea963fc1ab5c6b4a5c`, which passed every build/package/
-contract/resource job in [Build40753870815](https://github.com/atomicdeploy/PakarController/actions/runs/40753870815)
-and [CodeQL40753922292](https://github.com/atomicdeploy/PakarController/actions/runs/40753922292),
+contract/resource job in [Build40753870815](https://github.com/atomicdeploy/BoardController/actions/runs/40753870815)
+and [CodeQL40753922292](https://github.com/atomicdeploy/BoardController/actions/runs/40753922292),
 including the standalone finding check. Parent8102f04 independently passed
-[Build40753861517](https://github.com/atomicdeploy/PakarController/actions/runs/40753861517)
-and [CodeQL40753861444](https://github.com/atomicdeploy/PakarController/actions/runs/40753861444).
+[Build40753861517](https://github.com/atomicdeploy/BoardController/actions/runs/40753861517)
+and [CodeQL40753861444](https://github.com/atomicdeploy/BoardController/actions/runs/40753861444).
 Draft publishing was skipped; no release or tag was created.
 
 All paginated conversations/reviews/threads, including outdated findings, and
@@ -233,8 +233,8 @@ is part of this source handoff. Private backups/settings/caches remain local.
 Dependabot opened PR35 after both consolidation merges and it merged normally
 as `335755a79231a278589c534d5977dab5ceff9538`. Final head
 `babf858b97a67b16ac918a6dafe003e23f813e42` passed
-[Build40760281674](https://github.com/atomicdeploy/PakarController/actions/runs/40760281674)
-and [CodeQL40760281681](https://github.com/atomicdeploy/PakarController/actions/runs/40760281681),
+[Build40760281674](https://github.com/atomicdeploy/BoardController/actions/runs/40760281674)
+and [CodeQL40760281681](https://github.com/atomicdeploy/BoardController/actions/runs/40760281681),
 including Windows/Android packages, all S3/AVR profiles and the standalone check.
 All 495 native tests and the full quality suite passed locally too. The reviewed update
 changes only rustls0.23.45 to0.23.46 and its verified crates.io checksum;
@@ -290,8 +290,8 @@ to finish this Git handoff. Production approval rules in AGENTS.md still apply.
 PRs #21–#24 are merged. Normal merge
 `f4259db186464aae8d2aeb080e3368acf084ad0c` has the exact source tree of
 `c1d2dd17d479dc4ab259d8785b995ddd7db5de41`, which passed every required build,
-package, contract and security check in [Build 40508742014](https://github.com/atomicdeploy/PakarController/actions/runs/40508742014)
-and [CodeQL 40508742015](https://github.com/atomicdeploy/PakarController/actions/runs/40508742015).
+package, contract and security check in [Build 40508742014](https://github.com/atomicdeploy/BoardController/actions/runs/40508742014)
+and [CodeQL 40508742015](https://github.com/atomicdeploy/BoardController/actions/runs/40508742015).
 Draft publication was skipped; no release or tag was created. The original
 preservation checkpoint, dependency heads and temporary AVR repair are verified
 ancestors of main. Only verified-merged branches were removed; their commits
@@ -320,7 +320,7 @@ Its full current polling build does not fit: the measured `.bss` end is
 is `0x1054c4` bytes, beyond its instruction mapping. This remains an unfinished
 support/resource optimization item, not a successful build or hardware release.
 No physical memory, OTA-slot or Urboot limits were enlarged to hide a failure.
-The unfinished legacy checklist is [issue #25](https://github.com/atomicdeploy/PakarController/issues/25).
+The unfinished legacy checklist is [issue #25](https://github.com/atomicdeploy/BoardController/issues/25).
 
 ## Continue on another computer
 
@@ -341,7 +341,7 @@ not deleted or treated as remotely available. Provision secrets privately on the
 next machine. Production firmware/settings backups must remain local unless a
 separate approved private transfer is arranged.
 
-Historical one-off `outputs/PakarController/staging/keycontroller4` UART/ISP and
+Historical one-off `outputs/BoardController/staging/keycontroller4` UART/ISP and
 four-box scripts are preserved locally rather than promoted to runnable tooling:
 they reference obsolete host ports, relative staging dependencies or fixed board
 profiles. Continue with canonical `tools/capture-avr-rx.ps1`, `tools/serial-wire.ps1`,

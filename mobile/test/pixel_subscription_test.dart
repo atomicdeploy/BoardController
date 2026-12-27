@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -13,7 +13,7 @@ void main() {
     'pixel demand follows foreground and reconnect without renewing status',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+      final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
       final state = {
         ...peerFixture().json,
         'board_id': 'fixture',

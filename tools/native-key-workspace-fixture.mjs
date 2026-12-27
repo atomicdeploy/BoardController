@@ -148,7 +148,7 @@ const server = http.createServer(async (req, res) => {
     '/api/cloud': {mqtt_enabled: false, websocket_enabled: false, telemetry_seconds: 30},
     '/api/game/settings': status().key_game,
     '/api/cells/mapping': {physical:Array.from({length:80},(_,i)=>i+1),names:Array(80).fill('')},
-    '/api/telemetry': {product: 'PakarController', esp: {model: 'SIMULATED ONLY'}, avr: {model: 'SIMULATED ONLY'}, clients: []},
+    '/api/telemetry': {product: 'BoardController', esp: {model: 'SIMULATED ONLY'}, avr: {model: 'SIMULATED ONLY'}, clients: []},
     '/api/pixels/corrections': {revision:2,enabled:true,pixels:216,rules:[{kind:'shift',pixel:120,offset:-1}],sources:Array.from({length:216},(_,i)=>i)},
   };
   res.writeHead(path in values ? 200 : 404);
@@ -220,12 +220,12 @@ await writeFile(config, JSON.stringify({endpoint: origin, user: '', single_insta
   notifications: {system: 'Off', in_app: false, sound: false}}, null, 2), {flag: 'wx'});
 const screenshot = screenshotArg ? resolve(screenshotArg) : join(profile, 'startup.png');
 await assert.rejects(access(screenshot), 'Startup screenshot must not already exist');
-const child = spawn(exe, panel==='Preferences'?['--preferences-page',preferencesPage]:['--panel', panel], {env: {...process.env, PAKAR_CONFIG_FILE: config,
-  PAKAR_ENDPOINT: origin, PAKAR_USER: '', PAKAR_PASSWORD: '', PAKAR_SCREENSHOT_PATH: screenshot,
+const child = spawn(exe, panel==='Preferences'?['--preferences-page',preferencesPage]:['--panel', panel], {env: {...process.env, BOARD_CONFIG_FILE: config,
+  BOARD_ENDPOINT: origin, BOARD_USER: '', BOARD_PASSWORD: '', BOARD_SCREENSHOT_PATH: screenshot,
   // The native app also enforces config + screenshot + single_instance=false.
   // Empty defaults prevent inheriting unrelated fixture size overrides.
-  PAKAR_SCREENSHOT_WIDTH:width === undefined ? '' : String(width),
-  PAKAR_SCREENSHOT_HEIGHT:height === undefined ? '' : String(height)},
+  BOARD_SCREENSHOT_WIDTH:width === undefined ? '' : String(width),
+  BOARD_SCREENSHOT_HEIGHT:height === undefined ? '' : String(height)},
   windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
 child.stdout.resume(); child.stderr.on('data', data => process.stderr.write(data));
 const receipt = {scope: 'SIMULATED loopback native visual fixture; not board or physical acceptance',

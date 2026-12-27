@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/discovery_datagrams.dart';
+import 'package:boardcontroller/discovery_datagrams.dart';
 
 void main() {
   for (final asynchronous in [true, false]) {

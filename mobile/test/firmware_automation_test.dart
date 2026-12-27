@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/firmware.dart';
-import 'package:pakarcontroller/firmware_automation.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/firmware.dart';
+import 'package:boardcontroller/firmware_automation.dart';
 
 import 'firmware_test.dart'
     show MaintenanceClient, jsonResponse, firmwareJob, manifestHash;
@@ -23,9 +23,9 @@ Map<String, dynamic> automationStatus({
     'name': 'Table',
     'acknowledged_features': ['ota', 'isp'],
     'application': {
-      'id': 'pakar.table',
-      'name': 'Pakar',
-      'title': 'Pakar Table',
+      'id': 'board.table',
+      'name': 'Board',
+      'title': 'Board Table',
     },
   },
 };
@@ -37,7 +37,7 @@ FirmwareAutomationPolicy automationPolicy({
 }) => FirmwareAutomationPolicy(
   enabled: true,
   boardId: board,
-  applicationId: 'pakar.table',
+  applicationId: 'board.table',
   catalogUrl: 'https://updates.example/catalog',
   downloadOrigin: 'https://updates.example/',
   autoStage: stage,
@@ -51,9 +51,9 @@ Map<String, dynamic> catalogOffer(
   String target = 'all',
 }) => {
   'id': 'offer-one',
-  'session': request.headers['X-Pakar-Firmware-Session'],
-  'board_id': request.headers['X-Pakar-Board'],
-  'boot_id': request.headers['X-Pakar-Boot'],
+  'session': request.headers['X-Board-Firmware-Session'],
+  'board_id': request.headers['X-Board-Board'],
+  'boot_id': request.headers['X-Board-Boot'],
   'expires_at_ms': DateTime.now().millisecondsSinceEpoch + 30000,
   'url': 'https://updates.example/image.json',
   'sha256': hash,
@@ -82,7 +82,7 @@ void main() {
   });
 
   test('Corrupt receipt history disables persisted automatic policy instead of replaying', () async {
-    final api = PakarApi();
+    final api = BoardApi();
     final automation = FirmwareAutomation(
       api,
       authorized: (_) => true,
@@ -105,7 +105,7 @@ void main() {
       () async {
         var writes = 0, catalogs = 0;
         final snapshots = <Map<String, dynamic>>[];
-        final api = PakarApi(
+        final api = BoardApi(
           client: MaintenanceClient((request) async {
             if (request.url.path == '/api/status') {
               return jsonResponse(automationStatus());
@@ -170,7 +170,7 @@ void main() {
     'Different selected board never downloads or submits the saved policy',
     () async {
       var catalogs = 0, writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((r) async {
           if (r.url.path == '/api/status') {
             return jsonResponse(automationStatus(board: 'other'));
@@ -202,7 +202,7 @@ void main() {
 
   test('Raw ESP offer requires review even when automatic manifest Apply is enabled', () async {
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((r) async {
         if (r.url.path == '/api/status') {
           return jsonResponse(automationStatus());
@@ -235,7 +235,7 @@ void main() {
     'Cached identity cannot start automation when fresh status fails',
     () async {
       var fresh = true, catalogs = 0, writes = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((r) async {
           if (r.url.path == '/api/status') {
             if (!fresh) throw const FormatException('No current status');
@@ -269,7 +269,7 @@ void main() {
 
   test('Cannot save consumed receipt means zero automatic writes', () async {
     var writes = 0, saves = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((r) async {
         if (r.url.path == '/api/status') {
           return jsonResponse(automationStatus());
@@ -300,7 +300,7 @@ void main() {
 
   test('Lost update ACK persists consumed digest and does not repeat after process restart', () async {
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((r) async {
         if (r.url.path == '/api/status') {
           return jsonResponse(automationStatus());
@@ -342,7 +342,7 @@ void main() {
   test('Background stops delivery; foreground receives a new session without replay', () async {
     final sessions = <String>[];
     var writes = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MaintenanceClient((r) async {
         if (r.url.path == '/api/status') {
           return jsonResponse(automationStatus());
@@ -354,7 +354,7 @@ void main() {
     );
     await api.status();
     final client = MaintenanceClient((r) async {
-      sessions.add(r.headers['X-Pakar-Firmware-Session']!);
+      sessions.add(r.headers['X-Board-Firmware-Session']!);
       return jsonResponse(catalogOffer(r));
     });
     final automation = FirmwareAutomation(
@@ -396,7 +396,7 @@ void main() {
         'error': '',
         'methods': ['isp', 'urboot'],
       };
-      final api = PakarApi(
+      final api = BoardApi(
         client: MaintenanceClient((r) async {
           if (r.url.path == '/api/status') {
             return jsonResponse(automationStatus());
@@ -412,8 +412,8 @@ void main() {
             'expires_at_ms': '56000',
             'sha256': manifestHash,
           });
-          expect(r.headers['X-Pakar-Board'], 'board');
-          expect(r.headers['X-Pakar-Boot'], 'fixture-boot');
+          expect(r.headers['X-Board-Board'], 'board');
+          expect(r.headers['X-Board-Boot'], 'fixture-boot');
           return jsonResponse(receipt(queued: true));
         }),
       );

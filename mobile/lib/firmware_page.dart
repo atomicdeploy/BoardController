@@ -23,7 +23,7 @@ class FirmwarePage extends StatefulWidget {
     this.documents,
     this.automation,
   });
-  final PakarApi api;
+  final BoardApi api;
   final bool Function(String) authorized;
   final void Function(bool) busyChanged;
   final AndroidDocuments? documents;
@@ -589,16 +589,16 @@ class _FirmwarePageState extends State<FirmwarePage>
     return WorkspaceSection(
       title: title,
       icon: title.startsWith('Remote')
-          ? PakarIcons.cloud
+          ? BoardIcons.cloud
           : title.startsWith('Observed')
-          ? PakarIcons.clock
-          : PakarIcons.cpu,
+          ? BoardIcons.clock
+          : BoardIcons.cpu,
       trailing: collapsible
           ? IconButton(
               tooltip: expanded ? 'Collapse' : 'Expand',
               icon: Transform.rotate(
                 angle: expanded ? 3.14159265 : 0,
-                child: const Icon(PakarIcons.caretDown),
+                child: const Icon(BoardIcons.caretDown),
               ),
               onPressed: () => setState(() {
                 if (expanded) {
@@ -637,7 +637,7 @@ class _FirmwarePageState extends State<FirmwarePage>
       children: [
         const WorkspaceHeader(
           title: 'Firmware',
-          icon: PakarIcons.cpu,
+          icon: BoardIcons.cpu,
           subtitle: 'Updates and recovery',
         ),
         if (widget.automation != null)
@@ -745,7 +745,7 @@ class _FirmwarePageState extends State<FirmwarePage>
             const SizedBox(height: 12),
             button(
               'Download and upload',
-              PakarIcons.cloud,
+              BoardIcons.cloud,
               uploadUrl,
               enabled: free,
             ),
@@ -777,7 +777,7 @@ class _FirmwarePageState extends State<FirmwarePage>
             key: ValueKey(targets),
             initialValue: targets,
             isExpanded: true,
-            icon: const Icon(PakarIcons.caretDown),
+            icon: const Icon(BoardIcons.caretDown),
             decoration: const InputDecoration(
               labelText: 'Acknowledged update targets',
             ),
@@ -808,7 +808,7 @@ class _FirmwarePageState extends State<FirmwarePage>
           ),
           button(
             'Download and stage',
-            PakarIcons.cloud,
+            BoardIcons.cloud,
             stageRemote,
             enabled: free,
           ),
@@ -824,7 +824,7 @@ class _FirmwarePageState extends State<FirmwarePage>
               IconButton(
                 tooltip: 'Refresh and inspect current state',
                 onPressed: working ? null : () => refresh(explicit: true),
-                icon: const Icon(PakarIcons.arrowClockwise),
+                icon: const Icon(BoardIcons.arrowClockwise),
               ),
             ],
           ),
@@ -862,7 +862,7 @@ class _FirmwarePageState extends State<FirmwarePage>
               children: [
                 button(
                   'Apply exact job',
-                  PakarIcons.lightning,
+                  BoardIcons.lightning,
                   () => jobAction(true),
                   enabled:
                       observed.canApply &&
@@ -870,7 +870,7 @@ class _FirmwarePageState extends State<FirmwarePage>
                 ),
                 button(
                   'Cancel exact job',
-                  PakarIcons.warning,
+                  BoardIcons.warning,
                   () => jobAction(false),
                   enabled:
                       observed.canCancel &&
@@ -896,37 +896,37 @@ class _FirmwarePageState extends State<FirmwarePage>
               children: [
                 button(
                   'Probe ISP',
-                  PakarIcons.cpu,
+                  BoardIcons.cpu,
                   () => manual('probe'),
                   enabled: free,
                 ),
                 button(
                   'Create full backups',
-                  PakarIcons.floppyDisk,
+                  BoardIcons.floppyDisk,
                   () => manual('backup'),
                   enabled: free,
                 ),
                 button(
                   'Export flash',
-                  PakarIcons.floppyDisk,
+                  BoardIcons.floppyDisk,
                   () => export(false),
                   enabled: observed != null && !observed.busy,
                 ),
                 button(
                   'Export EEPROM',
-                  PakarIcons.floppyDisk,
+                  BoardIcons.floppyDisk,
                   () => export(true),
                   enabled: observed != null && !observed.busy,
                 ),
                 button(
                   'Import full AVR image',
-                  PakarIcons.cpu,
+                  BoardIcons.cpu,
                   () => manual('stage'),
                   enabled: free,
                 ),
                 button(
                   'ISP / Urboot maintenance',
-                  PakarIcons.warning,
+                  BoardIcons.warning,
                   avrMaintenance,
                   enabled: free,
                 ),
@@ -943,7 +943,7 @@ class _FirmwarePageState extends State<FirmwarePage>
             const SizedBox(height: 12),
             button(
               'Export running ESP firmware',
-              PakarIcons.floppyDisk,
+              BoardIcons.floppyDisk,
               () => run('Download running ESP firmware?', 'Read the running application image, not full flash or private settings. Choose a new Android document. This is not an authenticated release manifest.', () async {
                 final bytes = await controller.espBytes();
                 final saved = await documents.export(
@@ -960,7 +960,7 @@ class _FirmwarePageState extends State<FirmwarePage>
             const SizedBox(height: 12),
             button(
               'Select and update ESP',
-              PakarIcons.warning,
+              BoardIcons.warning,
               () => manual('update'),
               enabled: free,
             ),

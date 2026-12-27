@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
+import 'package:boardcontroller/api.dart';
 
 import 'peer_fixture.dart';
 
 void main() {
   test('Unknown-board hostname recovery refuses two physical IDs, but accepts two interfaces of one ID', () async {
     for (final sameBoard in [false, true]) {
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) async {
           if (request.url.host.endsWith('.local')) {
             throw const SocketException('Fixture DNS unavailable');
@@ -43,7 +43,7 @@ void main() {
     'Board hostname updates never replace a loopback-forward listener URI',
     () async {
       var hostname = 'ledboard';
-      final api = PakarApi(
+      final api = BoardApi(
         baseUrl: 'http://127.0.0.1:18082',
         client: MockClient(
           (request) async => http.Response(
@@ -73,7 +73,7 @@ void main() {
   test('Saved hostname first, verified last IP fallback; DHCP recovery retains board pin and adopts actual rename', () async {
     final reads = <String>[];
     var discovery = 0, phase = 'last-ip';
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         expect(request.method, 'GET');
         reads.add(request.url.host);
@@ -141,7 +141,7 @@ void main() {
     'Saved route cannot change scheme/port/owner or authorize another board',
     () async {
       var requests = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) async {
           requests++;
           return http.Response(

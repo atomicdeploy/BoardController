@@ -11,7 +11,7 @@ param(
   [Parameter(Mandatory)][ValidateRange(1,2147483647)][int]$ExpectedProcessId,
   [Parameter(Mandatory)][string]$LaunchTask,
   [switch]$InitializeClientManagement,
-  [string]$ClientManagementBase='https://office.digitalogic.ir/pakar',
+  [string]$ClientManagementBase='https://office.digitalogic.ir/board',
   [string]$EnrollmentTokenPath,
   [ValidateRange(5,45)][int]$DeadlineSeconds=20
 )
@@ -59,7 +59,7 @@ if([string]$task.Principal.LogonType -ne 'Interactive' -or [string]$task.Princip
    @($task.Actions).Count -ne 1 -or $task.Actions[0].Execute -ine $ExecutablePath -or
    $task.Actions[0].Arguments -or $task.Actions[0].WorkingDirectory -ine $dir){throw 'Existing interactive production task changed'}
 AssertHash $CandidatePath $ExpectedNewHash
-if((Get-Item -LiteralPath $CandidatePath).VersionInfo.ProductName -ne 'PakarController'){throw 'Candidate product identity mismatch'}
+if((Get-Item -LiteralPath $CandidatePath).VersionInfo.ProductName -ne 'BoardController'){throw 'Candidate product identity mismatch'}
 $proof=[ordered]@{old_process=$ExpectedProcessId;session=$session;old_sha256=$ExpectedOldHash;new_sha256=$ExpectedNewHash;
   settings_sha256=Hash $SettingsPath;before=OwnerStatus;quit_attempted=$false;replaced=$false;new_process=$null;error=$null}
 if(-not $PSCmdlet.ShouldProcess($ExecutablePath,'Gracefully replace this verified owner, preserving settings and rollback')){return}
@@ -72,15 +72,15 @@ try {
   if($reply.accepted -ne $true -or $reply.process_id -ne $ExpectedProcessId){throw 'Graceful quit unconfirmed; no retry or forced shutdown'}
   $until=[DateTime]::UtcNow.AddSeconds($DeadlineSeconds)
   do{Start-Sleep -Milliseconds 150;$owner=Get-CimInstance Win32_Process -Filter "ProcessId=$ExpectedProcessId"}while($owner -and [DateTime]::UtcNow -lt $until)
-  if($owner -or @(Get-CimInstance Win32_Process -Filter "Name LIKE 'Pakar%'").Count){throw 'An owner remains; no replacement attempted'}
+  if($owner -or @(Get-CimInstance Win32_Process -Filter "Name LIKE 'Board%'").Count){throw 'An owner remains; no replacement attempted'}
   AssertHash $ExecutablePath $ExpectedOldHash;AssertHash $CandidatePath $ExpectedNewHash
   [IO.File]::Replace($CandidatePath,$ExecutablePath,$RollbackPath,$false)
   $proof.replaced=$true
   AssertHash $ExecutablePath $ExpectedNewHash;AssertHash $RollbackPath $ExpectedOldHash
   if($InitializeClientManagement){
-    $taskSavedProfile=[Environment]::GetEnvironmentVariable('PAKAR_CONFIG_FILE','Process')
+    $taskSavedProfile=[Environment]::GetEnvironmentVariable('BOARD_CONFIG_FILE','Process')
     try{
-      $env:PAKAR_CONFIG_FILE=$SettingsPath
+      $env:BOARD_CONFIG_FILE=$SettingsPath
       & $ExecutablePath --client-management-config $ClientManagementBase --telemetry on --remote-commands on --remote-cleanup on
       if($LASTEXITCODE){throw 'Client management configuration failed; no enrollment was attempted'}
       & $ExecutablePath --client-update-init
@@ -91,11 +91,11 @@ try {
       $taskEnrollment=$null
       if($LASTEXITCODE){throw 'Enrollment outcome uncertain; not replayed; request a new token if needed'}
       $proof.client_management_initialized=$true
-    }finally{[Environment]::SetEnvironmentVariable('PAKAR_CONFIG_FILE',$taskSavedProfile,'Process')}
+    }finally{[Environment]::SetEnvironmentVariable('BOARD_CONFIG_FILE',$taskSavedProfile,'Process')}
   }
   Start-ScheduledTask -TaskName $LaunchTask
   $until=[DateTime]::UtcNow.AddSeconds($DeadlineSeconds)
-  do{Start-Sleep -Milliseconds 200;$owners=@(Get-CimInstance Win32_Process -Filter "Name LIKE 'Pakar%'" | Where-Object {$_.ExecutablePath -ieq $ExecutablePath -and $_.SessionId -eq $session})}while($owners.Count -ne 1 -and [DateTime]::UtcNow -lt $until)
+  do{Start-Sleep -Milliseconds 200;$owners=@(Get-CimInstance Win32_Process -Filter "Name LIKE 'Board%'" | Where-Object {$_.ExecutablePath -ieq $ExecutablePath -and $_.SessionId -eq $session})}while($owners.Count -ne 1 -and [DateTime]::UtcNow -lt $until)
   if($owners.Count -ne 1){throw 'New production owner not observed; preserve evidence, no automatic retry'}
   $proof.new_process=$owners[0].ProcessId
   $until=[DateTime]::UtcNow.AddSeconds($DeadlineSeconds)

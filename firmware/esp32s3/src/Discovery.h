@@ -7,7 +7,7 @@
 #include "../../esp/src/MndpService.h"
 #include "../../esp/src/ApplicationIdentity.h"
 
-namespace PakarS3 {
+namespace BoardS3 {
 class Discovery {
  public:
   bool begin(const String &hostname, const String &displayName, uint32_t chipId, uint16_t streamPort = 7777,uint16_t shellPort=23,uint16_t sshPort=0) {
@@ -20,7 +20,7 @@ class Discovery {
     ssdp_.setDeviceType(FW_UPNP_DEVICE_TYPE);
     ssdp_.setModelName(APP_NAME); ssdp_.setModelNumber(BoardCore::BuildInfo::kVersion);
     ssdp_.setManufacturer("AtomicDeploy"); ssdp_.setManufacturerURL("https://github.com/atomicdeploy");
-    ssdp_.setModelURL("https://github.com/atomicdeploy/PakarController");
+    ssdp_.setModelURL("https://github.com/atomicdeploy/BoardController");
     char uuid[37];
     snprintf(uuid, sizeof(uuid), "38323636-4558-4dda-9188-cda0e6%06x", chipId & 0x00ffffffU);
     ssdp_.setUUID(uuid); ssdp_.begin(); ssdp_.handleClient();
@@ -62,4 +62,4 @@ class Discovery {
   String hostname_;
   bool mdnsReady_ = false, mndpReady_ = false;
 };
-} // namespace PakarS3
+} // namespace BoardS3

@@ -26,22 +26,22 @@ import 'usb_transport.dart';
 
 enum ConnectionMethod { network, usb, bluetooth }
 
-class PakarApi {
-  PakarApi({
+class BoardApi {
+  BoardApi({
     String baseUrl = 'http://ledboard.local',
     String user = 'admin',
     String password = '',
     http.Client? client,
     LanResolver? resolver,
-    PakarBleTransport? bluetooth,
-    PakarUsbTransport? usb,
+    BoardBleTransport? bluetooth,
+    BoardUsbTransport? usb,
     this.discovery,
     this.readTimeout = const Duration(seconds: 6),
     this.enforcePeerVersions = peerVersionChecksEnabled,
     this.commandHttpFallback = true,
   }) : resolver = resolver ?? LanResolver(),
-       bluetooth = bluetooth ?? PakarBleTransport(),
-       usb = usb ?? PakarUsbTransport(),
+       bluetooth = bluetooth ?? BoardBleTransport(),
+       usb = usb ?? BoardUsbTransport(),
        _baseUrl = normalizeEndpoint(baseUrl),
        // Preserve public argument names; private setters own revisions.
        // ignore: prefer_initializing_formals
@@ -179,8 +179,8 @@ class PakarApi {
 
   late final http.Client _client;
   final LanResolver resolver;
-  final PakarBleTransport bluetooth;
-  final PakarUsbTransport usb;
+  final BoardBleTransport bluetooth;
+  final BoardUsbTransport usb;
   bool get isUsb => connectionMethod == ConnectionMethod.usb;
   int _usbDemandFlags = 1;
   int _usbPixelConsumers = 0;
@@ -1270,8 +1270,8 @@ class PakarApi {
   Map<String, String> get _writeHeaders => {
     ..._headers,
     if (_verifiedBoard != null && _verifiedBoot != null) ...{
-      'X-Pakar-Board': _verifiedBoard!,
-      'X-Pakar-Boot': _verifiedBoot!,
+      'X-Board-Board': _verifiedBoard!,
+      'X-Board-Boot': _verifiedBoot!,
     },
   };
 
@@ -1281,12 +1281,12 @@ class PakarApi {
   static String normalizeEndpoint(String value) {
     final text = value.trim();
     if (text.startsWith('usb://')) {
-      final selected = PakarUsbTransport.address(text);
-      return PakarUsbTransport.endpoint(selected.$1, selected.$2);
+      final selected = BoardUsbTransport.address(text);
+      return BoardUsbTransport.endpoint(selected.$1, selected.$2);
     }
     if (text.startsWith('ble://')) {
-      return PakarBleTransport.endpoint(
-        PakarBleTransport.addressFromEndpoint(text),
+      return BoardBleTransport.endpoint(
+        BoardBleTransport.addressFromEndpoint(text),
       );
     }
     final uri = Uri.tryParse(text.contains('://') ? text : 'http://$text');
@@ -1354,11 +1354,11 @@ class PakarApi {
         receivedServerHeaders = Map.unmodifiable({
           for (final key in [
             'server',
-            'x-pakar-product',
-            'x-pakar-version',
-            'x-pakar-build',
-            'x-pakar-board-version',
-            'x-pakar-instance',
+            'x-board-product',
+            'x-board-version',
+            'x-board-build',
+            'x-board-board-version',
+            'x-board-instance',
           ])
             if (response.headers[key] != null) key: response.headers[key]!,
         });
@@ -1676,8 +1676,8 @@ class PakarApi {
     }
     request.headers.addAll(_writeHeaders);
     if (upload != null && uploadField == 'firmware') {
-      request.headers['X-Pakar-Firmware-Size'] = '${upload.length}';
-      request.headers['X-Pakar-Firmware-MD5'] = md5.convert(upload).toString();
+      request.headers['X-Board-Firmware-Size'] = '${upload.length}';
+      request.headers['X-Board-Firmware-MD5'] = md5.convert(upload).toString();
     }
     request.followRedirects = false; // No credential forwarding or POST replay.
     final mutation = post || mayMutate;
@@ -2530,7 +2530,7 @@ class PakarApi {
     final owner = connectionRevision, endpoint = baseUrl;
     if (!isBluetooth) throw const StaleConnection();
     await bluetooth.connect(
-      PakarBleTransport.addressFromEndpoint(endpoint),
+      BoardBleTransport.addressFromEndpoint(endpoint),
       expectedBoard: expectedBluetoothBoard,
     );
     if (owner != connectionRevision ||
@@ -2973,7 +2973,7 @@ class PakarApi {
     }
     final bridge = value['bridge'];
     if (bridge is! Map ||
-        bridge['product'] != 'PakarController' ||
+        bridge['product'] != 'BoardController' ||
         bridge['hostname'] != expected ||
         bridge['instance_id'] is! String) {
       return false;

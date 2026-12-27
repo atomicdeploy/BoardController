@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <application
-        android:label="PakarController"
+        android:label="BoardController"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:name="${applicationName}"
@@ -52,7 +52,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="pakarcontroller" android:host="mini-app" android:path="/snake" />
+                <data android:scheme="boardcontroller" android:host="mini-app" android:path="/snake" />
             </intent-filter>
         </activity>
         <receiver android:name=".AppUpdateResultReceiver" android:exported="false" />

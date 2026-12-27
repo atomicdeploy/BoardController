@@ -19,12 +19,12 @@ explicit, not side effects of a firmware compile.
 
 ## Profiles and ownership
 
-Use `tools/build-firmware.ps1` or the shared `pakar.cmd` / `pakar.sh`
+Use `tools/build-firmware.ps1` or the shared `board.cmd` / `board.sh`
 dispatcher. Relevant build decisions:
 
 - `-Target avr|esp8266|esp32s3|both`; `both` is the legacy ESP8266+AVR pair.
 - `-GameMode table-selection|first-wins`: exactly one program on each paired
-  processor; source macro `PAKAR_GAME_MODE=1|2`.
+  processor; source macro `BOARD_GAME_MODE=1|2`.
 - `-LinkMode busy-wire|polling|buffered`: both peers must match.
   Buffered is required for S3; ESP8266 uses busy-wire or polling.
 - S3 physical flash/PSRAM, GPIO versus RMT-DMA, UART0/HWCDC/OTG host connector,

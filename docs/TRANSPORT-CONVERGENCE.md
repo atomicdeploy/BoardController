@@ -1,6 +1,6 @@
 # Controller transport convergence
 
-Tracking: [PakarController#41](https://github.com/atomicdeploy/PakarController/issues/41)
+Tracking: [BoardController#41](https://github.com/atomicdeploy/BoardController/issues/41)
 and [PCController#702](https://github.com/atomicdeploy/PCController/issues/702).
 This is an implementation inventory and staged decision, not a claim of complete
 transport parity or wire interoperability. Existing donor decisions remain in
@@ -15,7 +15,7 @@ for the same application protocol. UDP datagrams and serial streams have differe
 delivery properties; bootloader protocols are external recovery contracts.
 
 Do not remove the current native-service boundary: outer opcode0x11 is an audio
-cue in Pakar but PWM in PCController. Both use A5/COBS/CRC-8/ATM and48-byte payloads,
+cue in Board but PWM in PCController. Both use A5/COBS/CRC-8/ATM and48-byte payloads,
 yet HELLO/status/settings, timestamped ACK/events and
 EEPROM layouts differ. Sharing codec mathematics does not make these semantics
 interchangeable. See PC-CONTROLLER-MERGE-READINESS.md for the preserved comparison.
@@ -24,7 +24,7 @@ Opcode hardening now gives both namespaces a single allocation owner in
 PCController Project/ProtocolContract.json. The actual original generator was
 extracted into a portable core, pinned and reused for firmware/Rust/Flutter views
 and Pealayer's native sender. Published allocations and CI base comparisons forbid
-renumbering, removal or reserved-slot reuse. Native A5/1 and Pakar A5/0 are fixed
+renumbering, removal or reserved-slot reuse. Native A5/1 and Board A5/0 are fixed
 namespace admission, not generation selectors. Both sides reject foreign markers
 before dispatch; the existing explicit contract tunnel remains. Do not restore
 advisory marker acceptance or cross-dialect fallback. Payload/service parity and
@@ -34,25 +34,25 @@ deployment still have their separate acceptance gates.
 
 | Path / current owner | Useful attributes | Gaps / decision |
 | --- | --- | --- |
-| Pakar BoardCore Protocol/WireCodec, ESP UsbApiService, Rust usb_api and Flutter usb_transport | Fixed buffers and48-byte frames; explicit identity/boot fencing, demand leases; USB API chunks reuse selected services without Wi-Fi | Not a universal file/API/maintenance parity claim. Audit every advertised operation and client surface. Keep offline recovery and on-demand streams. |
-| PCController Project/ProtocolCodec + UartProtocol, Go internal/native | Allocation-free C++ primitives; separate RX/TX and synchronous borrowed frame lifetime; timestamped ACK/events; Go shares framing with host UDP | Preserve nested replies and AVR stack budget. Wire IDs collide with Pakar; do not reinterpret old commands or replace zero-copy views blindly. |
+| Controller BoardCore Protocol/WireCodec, ESP UsbApiService, Rust usb_api and Flutter usb_transport | Fixed buffers and48-byte frames; explicit identity/boot fencing, demand leases; USB API chunks reuse selected services without Wi-Fi | Not a universal file/API/maintenance parity claim. Audit every advertised operation and client surface. Keep offline recovery and on-demand streams. |
+| PCController Project/ProtocolCodec + UartProtocol, Go internal/native | Allocation-free C++ primitives; separate RX/TX and synchronous borrowed frame lifetime; timestamped ACK/events; Go shares framing with host UDP | Preserve nested replies and AVR stack budget. Wire IDs collide with Board; do not reinterpret old commands or replace zero-copy views blindly. |
 | PCController transport/udp and Pealayer server/{udp_codec,binary_udp,udp_client} | Already share DGLU typed-value RPC, UUID target/session,64-bit correlation, bounded fragmentation/reassembly, leases, replay ledger and event sequencing | Not encrypted/authenticated by CRC. Local access/authority policy remains required. Flutter/MCU parity and real LAN/loss/soak acceptance are not established by codec tests. |
 | Pealayer four_d/protocol command framing | Existing compact cinema commands use CRC-8/Maxim; its native controller envelope and host UDP use CRC-8/ATM | These are distinct device contracts, not interchangeable because they both use COBS. Keep established wire bytes and verify the selected peer/service before dispatch; do not globally replace one CRC polynomial. |
-| Pakar PKAR UDP pixel frames | Small bounded RGB chunks and staged frame commit; useful for low-latency presentation | Not a general command protocol: no authentication or peer/boot targeting in this packet. Keep trusted-LAN scope; never promote to Internet maintenance/control. Retain throughput while designing an owned streaming service. |
-| Pakar HTTP/WebSocket/MQTT, BLE and USB API | Existing typed commands, shared capability/peer policy, correlated receipts, maintenance and presentation services | Enabled adapters must advertise actual commands/limits; a selected-route bridge is not complete API parity. WS-first applies where a named command exists, not an invented opcode. |
-| PCController IPC/HTTP/WS, native stdio/TCP/C ABI | Shared production dispatch and protected host ownership rather than another firmware implementation | Reconcile its typed operation registry and push domains with Pakar; do not start a second serial owner or turn discovery into authority. |
+| Board PKAR UDP pixel frames | Small bounded RGB chunks and staged frame commit; useful for low-latency presentation | Not a general command protocol: no authentication or peer/boot targeting in this packet. Keep trusted-LAN scope; never promote to Internet maintenance/control. Retain throughput while designing an owned streaming service. |
+| Board HTTP/WebSocket/MQTT, BLE and USB API | Existing typed commands, shared capability/peer policy, correlated receipts, maintenance and presentation services | Enabled adapters must advertise actual commands/limits; a selected-route bridge is not complete API parity. WS-first applies where a named command exists, not an invented opcode. |
+| PCController IPC/HTTP/WS, native stdio/TCP/C ABI | Shared production dispatch and protected host ownership rather than another firmware implementation | Reconcile its typed operation registry and push domains with Board; do not start a second serial owner or turn discovery into authority. |
 | Urboot/urclock/ISP and ESP ROM/OTA | Standard programming/recovery, backup/integrity and target-specific electrical policies | Preserve these adapters. They are not competing business protocols and cannot be replaced by a generic packet decoder. |
 | Telnet/SSH shell, SCP/SFTP/FTP | Human/standard-client access and bounded file services | Keep shell negotiation and access policy distinct; terminal text must not interleave framed USB. Not an excuse to duplicate command dispatch. |
 
 Sources inspected include the complete current C++ framing primitives, Go COBS,
 native and UDP packet codec slices, Rust/Dart USB codec slices, USB request/route
-and demand contracts, Pealayer's actual COBS decoder, and the existing PC/Pakar
+and demand contracts, Pealayer's actual COBS decoder, and the existing PC/Board
 merge-readiness and host-UDP specifications. This is not a complete read of every
 service/dispatcher/client. Per-file pending work stays pending.
 
 ## First implementation checkpoint
 
-- Same malformed COBS input was accepted by PCController C++/Go and Pakar C++/
+- Same malformed COBS input was accepted by PCController C++/Go and Board C++/
   Rust/Dart decoders: zero inside a data block. Reject it before dispatch, even
   if a surrounding envelope has a matching CRC. Valid wire bytes do not change.
 - PCController UDP encoding now applies the same full-nonfinal-fragment rule as
@@ -97,9 +97,9 @@ wire timing and physical output have separate acceptance.
 ## Following pass: MCU HAL and history-preserving merger
 
 PCController already builds the production sketch and source aggregators for
-ATmega328P, explicit Mega2560 profiles and native conformance targets. Pakar's
+ATmega328P, explicit Mega2560 profiles and native conformance targets. Board's
 separate AVR lifecycle/dispatch is not yet the same source tree. Reconcile it
-under existing PC issues103/227/18/125/375 and Pakar issues3/6/16.
+under existing PC issues103/227/18/125/375 and Board issues3/6/16.
 
 Extract GPIO, serial/USB, monotonic clocks/timers, storage, interrupts, buses,
 watchdog/reset and LED-driver seams. Add actual STM32/ESP adapters only after chip,

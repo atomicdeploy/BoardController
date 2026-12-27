@@ -1,4 +1,4 @@
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/models.dart';
 
 /// Explicit simulated peer; never substitute for physical acceptance.
 DeviceStatus peerFixture({
@@ -19,8 +19,8 @@ DeviceStatus peerFixture({
   String kind = 'table',
   String hostname = 'ledboard',
   bool displayAck = true,
-  String title = 'Pakar Table',
-  String application = 'pakar-table',
+  String title = 'Board Table',
+  String application = 'board-table',
 }) => DeviceStatus({
   'version': '0.2.8',
   'hostname': hostname,

@@ -17,7 +17,7 @@ export function manifest(esp,avr,base,version,mode,platform='esp8266'){
   if(!vector||!avr.subarray(32768-384).some(b=>b!==0xff))throw Error('Use the complete 32768-byte AVR image including Urboot, not HEX or application-only');
   }
   const component=(data,file,model)=>({url:new URL(file,url).href,size:data.length,sha256:createHash('sha256').update(data).digest('hex'),version,model});
-  return {product:'PakarController',profile:s3?'pakar-esp32s3-atmega328p':'pakar-nodemcu-atmega328p',link_mode:mode,
+  return {product:'BoardController',profile:s3?'board-esp32s3-atmega328p':'board-nodemcu-atmega328p',link_mode:mode,
     esp:component(esp,'esp.bin',s3?'esp32s3':'nodemcuv2'),
     ...(avr===null?{}:{avr:{...component(avr,'avr.bin','atmega328p'),signature:'1E950F',bootloader_included:true}})};
 }

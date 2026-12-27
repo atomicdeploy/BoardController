@@ -8,7 +8,7 @@ const select=app.slice(app.indexOf('bool selectLedBackend(const String &name,Str
 assert.match(select,/backendSupported\(selected\)/);
 assert.match(select,/otaActive\|\|otaRebootAt\|\|remoteFirmware\.busy\(\)/);
 assert.ok(select.indexOf('ledBackendSettings.save(')<select.indexOf('grid.requestBackend('));
-assert.match(select,/changes\(\)\.failed\(PakarConfiguration::LedOutput\)/);
+assert.match(select,/changes\(\)\.failed\(BoardConfiguration::LedOutput\)/);
 assert.match(app,/ledBackendSettings\.begin\(LittleFS,filesystemMounted/);
 assert.match(app,/grid\.setInitialBackend\(ledBackendSettings\.selection\(\)\)/);
 assert.match(grid,/output_\.begin\(initialBackend_\)/);
@@ -17,7 +17,7 @@ assert.match(route,/backend_must_be_requested_separately/);
 assert.ok(route.includes('{\\"accepted\\":true,'));
 assert.ok(api.includes('{\\"accepted\\":true,'));
 assert.match(app,/selectLedBackend\(requested\.backend==1\?"gpio-static":"rmt-dma",error\)/);
-assert.match(app,/!PAKAR_S3_LED_GPIO_ENABLED && !PAKAR_S3_LED_RMT_ENABLED/);
+assert.match(app,/!BOARD_S3_LED_GPIO_ENABLED && !BOARD_S3_LED_RMT_ENABLED/);
 assert.match(app,/serviceLedBackendChanges\(\);\s*serviceConfigurationChanges\(\)/);
 const pixelCapability='if(BoardCore::Context::pixelEvents(available))body += F(",\\"pixel-events\\"");';
 assert.ok(app.includes(pixelCapability),'Both baked roles must advertise the shared LED frame service');

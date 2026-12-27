@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.Manifest
 import android.app.Activity
@@ -32,8 +32,8 @@ class BleControllerChannel(private val activity: Activity, messenger: BinaryMess
         private val CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         const val PERMISSION_CODE = 3080
     }
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/ble")
-    private val events = EventChannel(messenger, "ir.digitalogic.pakar/ble-events")
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/ble")
+    private val events = EventChannel(messenger, "ir.digitalogic.board/ble-events")
     private val handler = Handler(Looper.getMainLooper())
     private var sink: EventChannel.EventSink? = null
     private val adapter get() = (activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
@@ -132,7 +132,7 @@ class BleControllerChannel(private val activity: Activity, messenger: BinaryMess
             override fun onScanResult(type: Int, value: ScanResult) { handler.post {
                 if (scanning !== this || devices.size >= 64) return@post
                 val address = value.device.address
-                devices[address] = mapOf("address" to address, "name" to (value.scanRecord?.deviceName ?: "PakarController"), "rssi" to value.rssi)
+                devices[address] = mapOf("address" to address, "name" to (value.scanRecord?.deviceName ?: "BoardController"), "rssi" to value.rssi)
             } }
             override fun onScanFailed(errorCode: Int) { handler.post { if (scanning === this) finishScan("BLE scan failed ($errorCode)") } }
         }
@@ -173,15 +173,15 @@ class BleControllerChannel(private val activity: Activity, messenger: BinaryMess
                 val identity = service?.getCharacteristic(INFO)
                 if (status != BluetoothGatt.GATT_SUCCESS || rx == null || tx == null || identity == null ||
                     (rx!!.properties and BluetoothGattCharacteristic.PROPERTY_WRITE) == 0 ||
-                    (tx!!.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY) == 0) { disconnect("Pakar BLE service/characteristics missing"); return@post }
+                    (tx!!.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY) == 0) { disconnect("Board BLE service/characteristics missing"); return@post }
                 phase = "info"
-                if (!owner.readCharacteristic(identity)) disconnect("Cannot read Pakar identity")
+                if (!owner.readCharacteristic(identity)) disconnect("Cannot read Board identity")
             } }
             override fun onCharacteristicRead(owner: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) = identityRead(owner, characteristic, characteristic.value ?: byteArrayOf(), status, current)
             override fun onCharacteristicRead(owner: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) = identityRead(owner, characteristic, value.copyOf(), status, current)
             override fun onDescriptorWrite(owner: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) { handler.post {
                 if (gatt !== owner || current != epoch || phase != "cccd" || descriptor.uuid != CCCD) return@post
-                if (status != BluetoothGatt.GATT_SUCCESS) { disconnect("Pakar notifications were not acknowledged"); return@post }
+                if (status != BluetoothGatt.GATT_SUCCESS) { disconnect("Board notifications were not acknowledged"); return@post }
                 ready = true;phase = "ready";connectTimer?.let(handler::removeCallbacks);connectTimer = null
                 val result = pendingConnect;pendingConnect = null
                 result?.success(mapOf("session" to epoch, "mtu" to mtu, "info" to info))
@@ -205,8 +205,8 @@ class BleControllerChannel(private val activity: Activity, messenger: BinaryMess
         try {
             require(status == BluetoothGatt.GATT_SUCCESS && value.size in 2..512) { "BLE identity unavailable" }
             info = value.toString(Charsets.UTF_8);val identity = JSONObject(info)
-            require(identity.optString("product") == "PakarController" &&
-                identity.optString("board_id").matches(Regex("[!-~]{1,80}")) && identity.optString("boot_id").matches(Regex("[!-~]{1,80}"))) { "Not a compatible Pakar board" }
+            require(identity.optString("product") == "BoardController" &&
+                identity.optString("board_id").matches(Regex("[!-~]{1,80}")) && identity.optString("boot_id").matches(Regex("[!-~]{1,80}"))) { "Not a compatible controller board" }
             check(identity.optBoolean("auth_required", true) == false) { "This board requires authentication; protected BLE control is unavailable" }
             val notify = tx ?: error("TX missing")
             check(owner.setCharacteristicNotification(notify, true)) { "Cannot enable BLE notifications" }

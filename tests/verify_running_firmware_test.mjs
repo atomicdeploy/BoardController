@@ -35,15 +35,15 @@ try{
       requests++;calls.push({path,options});
       assert(['GET','HEAD'].includes(options.method),'No board write is permitted');assert.equal(options.form,undefined);
       assert.equal(options.headers['Accept-Encoding'],'identity');
-      if(requests>1){assert.equal(options.expectedAddress,address);assert.equal(options.headers['X-Pakar-Board'],board);assert.equal(options.headers['X-Pakar-Boot'],boot);}
-      const headers={'x-pakar-board':board,'x-pakar-boot':boot,'x-firmware-md5':expected.md5};
+      if(requests>1){assert.equal(options.expectedAddress,address);assert.equal(options.headers['X-Board-Board'],board);assert.equal(options.headers['X-Board-Boot'],boot);}
+      const headers={'x-board-board':board,'x-board-boot':boot,'x-firmware-md5':expected.md5};
       const response=(value,extra={})=>({status:200,remote:address,headers,body:Buffer.from(JSON.stringify(value)),...extra});
       if(path==='/api/status'){
         statusReads++;
         return response({...status,board_id:scenario==='wrong-peer'?'another-board':board,
           boot_id:scenario==='wrong-boot'&&statusReads===2?'b'.repeat(32):boot});
       }
-      if(path==='/update/info')return response({product:'PakarController',model:'esp32s3',size:expected.size,hash:scenario==='metadata'?'0'.repeat(32):expected.md5});
+      if(path==='/update/info')return response({product:'BoardController',model:'esp32s3',size:expected.size,hash:scenario==='metadata'?'0'.repeat(32):expected.md5});
       if(path==='/api/telemetry'){
         telemetryReads++;
         const offset=scenario==='final-slot'&&telemetryReads===2?131072:65536;
@@ -69,11 +69,11 @@ try{
       if(scenario==='hash'||scenario==='section-hash')chunk[0]^=1;
       if(scenario==='receipt-race'&&end===image.length-1)await writeFile(receipt,'another owner',{flag:'wx'});
       return response(null,{status:scenario==='http-reject'?503:206,remote:scenario==='wrong-address'?'192.0.2.9':address,
-        headers:{...headers,'x-pakar-boot':scenario==='wrong-header'?'b'.repeat(32):boot,
+        headers:{...headers,'x-board-boot':scenario==='wrong-header'?'b'.repeat(32):boot,
           'content-range':`bytes ${scenario==='range'?start+1:start}-${end}/${image.length}`,
           'content-length':String(chunk.length+(scenario==='length'?1:0)),
           ...(scenario==='hash'?{}:{'content-md5':digest}),...(scenario==='encoding'?{'content-encoding':'gzip'}:{})},
-        ...(scenario==='duplicate'?{distinctHeaders:{'x-pakar-board':[board,board]}}:{}),body:chunk});
+        ...(scenario==='duplicate'?{distinctHeaders:{'x-board-board':[board,board]}}:{}),body:chunk});
     };
     const websocket=async(_origin,peer,options)=>{
       sockets++;assert.equal(peer.board,board);assert.equal(peer.boot,boot);assert.equal(peer.address,address);

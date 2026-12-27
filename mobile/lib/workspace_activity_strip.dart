@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Adapted from PCController mobile/lib/unified/workspace_chrome.dart
 /// ActivityStrip: stable targets, selected activity reveal, bounded touch
-/// controls and a horizontally scrolling overflow bar. Preserve Pakar's original
+/// controls and a horizontally scrolling overflow bar. Preserve Board's original
 /// Material footer for a reduced set that fits. Board-discovered IDs replace the
 /// donor's fixed media/controller activity array; neither layout hides activities.
 class WorkspaceActivityStrip extends StatefulWidget {

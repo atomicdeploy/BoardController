@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <thread>
 #include <initializer_list>
-using PakarS3::LedDmaSetupScope;
+using BoardS3::LedDmaSetupScope;
 using namespace DmaFixture;
 const gdma_signal_conn_t gdma_periph_signals={{{0,{{71,70},{73,72},{75,74},{77,76},{79,78}}}}};
 const unsigned char Xthal_intlevel[32]={0,1,1,1,1,3};
@@ -40,10 +40,10 @@ int main(){
  gdma_channel_handle_t channel=nullptr;
  rmt_tx_channel_config_t rmt{};rmt.flags.with_dma=1;
  assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK&&!safe&&reserve&&sibling);
-#if defined(PAKAR_DMA_GUARD_UNSUPPORTED_TEST)
+#if defined(BOARD_DMA_GUARD_UNSUPPORTED_TEST)
  LedDmaSetupScope unsupported;assert(!unsupported.available()&&!unsupported.admitted());
  assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK&&!safe);
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NOT_SUPPORTED&&!channel&&!RmtFixture::calls);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NOT_SUPPORTED&&!channel&&!RmtFixture::calls);
  puts("Missing SDK internal-memory prerequisite: scope unavailable, unrelated GDMA unchanged.");
 #else
  {
@@ -89,8 +89,8 @@ int main(){
  scheduler=taskSCHEDULER_RUNNING;task=nullptr;{LedDmaSetupScope invalid;assert(!invalid.available());}
  task=reinterpret_cast<void*>(1);
  {LedDmaSetupScope valid;assert(valid.available());assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK);assert(installIrq()==ESP_OK&&valid.admitted());}
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_OK&&channel&&safe);
- auto receipt=PakarS3::ledDmaIrqReceipt();assert(receipt.witnessed&&receipt.cpu==1&&receipt.vector==5&&receipt.level==3&&receipt.source==70);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_OK&&channel&&safe);
+ auto receipt=BoardS3::ledDmaIrqReceipt();assert(receipt.witnessed&&receipt.cpu==1&&receipt.vector==5&&receipt.level==3&&receipt.source==70);
  for(int mismatch: {0,1,2,3,4,5}){
   LedDmaSetupScope scope;assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK);const auto before=IntrFixture::calls;
   if(mismatch==0){assert(installIrq(72)==ESP_OK);assert(IntrFixture::flags==originalFlags);}
@@ -117,19 +117,19 @@ int main(){
  for(int bad: {-1,5}){IntrFixture::pair=bad;LedDmaSetupScope scope;assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK);assert(!scope.admitted());IntrFixture::pair=0;}
  IntrFixture::group=1;{LedDmaSetupScope scope;assert(gdma_new_ahb_channel(&config,&channel)==ESP_OK&&!scope.admitted());}IntrFixture::group=0;
  RmtFixture::skipIrq=true;const auto beforeMissing=RmtFixture::removed;
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_STATE&&!channel&&RmtFixture::removed==beforeMissing+1);
- assert(!PakarS3::ledDmaIrqReceipt().witnessed);RmtFixture::skipIrq=false;
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_STATE&&!channel&&RmtFixture::removed==beforeMissing+1);
+ assert(!BoardS3::ledDmaIrqReceipt().witnessed);RmtFixture::skipIrq=false;
  RmtFixture::bypass=true;const auto removed=RmtFixture::removed;
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_STATE&&!channel&&RmtFixture::removed==removed+1);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_STATE&&!channel&&RmtFixture::removed==removed+1);
  RmtFixture::bypass=false;RmtFixture::result=ESP_ERR_NO_MEM;
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NO_MEM&&!channel);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NO_MEM&&!channel);
  RmtFixture::result=ESP_OK;const auto rmtCalls=RmtFixture::calls;
- {LedDmaSetupScope outer;assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NOT_SUPPORTED&&!channel);}
+ {LedDmaSetupScope outer;assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_NOT_SUPPORTED&&!channel);}
  assert(RmtFixture::calls==rmtCalls);
  rmt.flags.with_dma=0;
- assert(PakarS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_ARG);
- assert(PakarS3::newCacheSafeLedChannel(nullptr,&channel)==ESP_ERR_INVALID_ARG);
- assert(PakarS3::newCacheSafeLedChannel(&rmt,nullptr)==ESP_ERR_INVALID_ARG);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,&channel)==ESP_ERR_INVALID_ARG);
+ assert(BoardS3::newCacheSafeLedChannel(nullptr,&channel)==ESP_ERR_INVALID_ARG);
+ assert(BoardS3::newCacheSafeLedChannel(&rmt,nullptr)==ESP_ERR_INVALID_ARG);
  puts("Scoped GDMA cache-safe + exact refill IRQ3/core1 measured receipt: owner TX only, original flags/args immutable, unrelated IRQs/tasks preserved, missing/mismatched/duplicate/failed allocations rejected.");
 #endif
  puts("Host allocator doubles only, not physical waveform/cache-off/Wi-Fi acceptance.");

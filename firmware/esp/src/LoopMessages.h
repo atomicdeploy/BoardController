@@ -10,13 +10,13 @@
 #include <mutex>
 #endif
 
-#ifndef PAKAR_WS_LOOP_CAPACITY
+#ifndef BOARD_WS_LOOP_CAPACITY
 #if defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
 // One complete message retains bounded backpressure while leaving room for
 // the full public peer reports, network stack and update lifecycle on LX106.
-#define PAKAR_WS_LOOP_CAPACITY 1
+#define BOARD_WS_LOOP_CAPACITY 1
 #else
-#define PAKAR_WS_LOOP_CAPACITY 8
+#define BOARD_WS_LOOP_CAPACITY 8
 #endif
 #endif
 
@@ -25,8 +25,8 @@
 // never retain a callback-owned payload pointer or run device code under lock.
 class LoopMessages {
  public:
-  static constexpr uint8_t kCapacity=PAKAR_WS_LOOP_CAPACITY;
-  static_assert(PAKAR_WS_LOOP_CAPACITY>=1 && PAKAR_WS_LOOP_CAPACITY<=8,
+  static constexpr uint8_t kCapacity=BOARD_WS_LOOP_CAPACITY;
+  static_assert(BOARD_WS_LOOP_CAPACITY>=1 && BOARD_WS_LOOP_CAPACITY<=8,
                 "WebSocket loop capacity outside 1..8");
   static constexpr size_t kMaximumMessage=4096;
   struct Message { uint32_t client; uint32_t epoch; uint16_t length; uint8_t opcode; uint8_t data[kMaximumMessage]; };

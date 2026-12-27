@@ -17,7 +17,7 @@ pub fn top_menu_button<R>(
     title: String,
     add_contents: impl FnOnce(&mut egui::Ui) -> R,
 ) -> egui::InnerResponse<Option<R>> {
-    let state_id = egui::Id::new("pakar_top_menu_hover_state");
+    let state_id = egui::Id::new("board_top_menu_hover_state");
     let active_popup = ui.ctx().data(|data| data.get_temp::<egui::Id>(state_id));
     let another_heading_is_open =
         active_popup.is_some_and(|popup_id| egui::Popup::is_id_open(ui.ctx(), popup_id));
@@ -219,13 +219,13 @@ mod tests {
         egui::Popup::close_all(&ctx);
         headings(&ctx, vec![egui::Event::PointerGone]);
         assert!(
-            ctx.data(|data| data.get_temp::<egui::Id>(egui::Id::new("pakar_top_menu_hover_state")))
+            ctx.data(|data| data.get_temp::<egui::Id>(egui::Id::new("board_top_menu_hover_state")))
                 .is_none()
         );
         let isolated = egui::Context::default();
         assert!(
             isolated
-                .data(|data| data.get_temp::<egui::Id>(egui::Id::new("pakar_top_menu_hover_state")))
+                .data(|data| data.get_temp::<egui::Id>(egui::Id::new("board_top_menu_hover_state")))
                 .is_none()
         );
     }
@@ -234,7 +234,7 @@ mod tests {
     fn production_menu_rows_use_shortcut_atoms_and_imported_root_menu_helper() {
         let shell = include_str!("shell.rs");
         let menu = shell
-            .split("egui::Panel::top(\"pakar-menu\")")
+            .split("egui::Panel::top(\"board-menu\")")
             .nth(1)
             .unwrap()
             .split("ui.with_layout(egui::Layout::right_to_left")

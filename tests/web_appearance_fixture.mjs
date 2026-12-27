@@ -27,7 +27,7 @@ const values={
 };
 const contextProfile=process.argv.includes('--controller')?'controller':process.argv.includes('--unacknowledged')?'unknown':'table';
 const icon=(await readFile(new URL('../assets/branding/app-icon.png.base64',import.meta.url),'utf8')).trim();
-const application={id:'simulated.'+contextProfile,name:contextProfile==='table'?'Pakar Table':'Pakar Keys',title:contextProfile==='table'?'Table controller':'Keypad controller',icon_png_base64:icon};
+const application={id:'simulated.'+contextProfile,name:contextProfile==='table'?'Board Table':'Board Keys',title:contextProfile==='table'?'Table controller':'Keypad controller',icon_png_base64:icon};
 values['/api/device/name']={hostname:'simulated-web-fixture',display_name:'SIMULATED '+contextProfile.toUpperCase()+' — NOT A BOARD',application,persisted:true,schema:1};
 if(contextProfile!=='unknown')status.capabilities={name:'SIMULATED '+contextProfile.toUpperCase()+' — NOT A BOARD',board_kind:contextProfile,
   hostname:'simulated-web-fixture',application,
@@ -52,8 +52,8 @@ if(appFixture){
     Object.assign(status,{avr_online:true,tm1637_ack:true,tm1637_brightness:5,audio_cues:['welcome','winner','attention']});
   }
   values['/api/pixels/corrections']={revision:0,enabled:true,pixels:status.pixels,max_rules:32,index_base:0,rules:[],sources:Array.from({length:status.pixels},(_,index)=>index)};
-  values['/api/peer/info']={product:'PakarController',board_id:status.board_id,boot_id:status.boot_id,version:status.version,hostname:status.hostname,application,capabilities:status.capabilities,simulated:true};
-  values['/api/telemetry']={type:'telemetry',product:'PakarController',board_id:status.board_id,boot_id:status.boot_id,hostname:status.hostname,version:status.version,simulated:true,
+  values['/api/peer/info']={product:'BoardController',board_id:status.board_id,boot_id:status.boot_id,version:status.version,hostname:status.hostname,application,capabilities:status.capabilities,simulated:true};
+  values['/api/telemetry']={type:'telemetry',product:'BoardController',board_id:status.board_id,boot_id:status.boot_id,hostname:status.hostname,version:status.version,simulated:true,
     esp:{model:'SIMULATED ESP32-S3',cpu_mhz:240,flash_bytes:16777216,free_heap_bytes:178240,uptime_ms:60000,uart_errors:0,usb_errors:0},avr:{online:status.avr_online}};
 }
 // Extend the existing no-write visual harness, rather than a second package or
@@ -120,7 +120,7 @@ function fixtureCommand(packet){
 }
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
-  res.setHeader('X-Pakar-Simulated','true');
+  res.setHeader('X-Board-Simulated','true');
   const url=new URL(req.url,'http://localhost');
   const json=(code,value)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};
   status.command_clock_ms=Date.now()-started+100;
@@ -132,7 +132,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&req.url==='/assets/fonts/Vazirmatn-Regular.ttf'){res.writeHead(200,{'Content-Type':'font/ttf'});res.end(await readFile(new URL('../assets/fonts/Vazirmatn-Regular.ttf',import.meta.url)));return;}
   if(req.method!=='GET'){
     if(!interactiveFixture||req.method!=='POST'||url.pathname!=='/api/command'){json(405,{error:'Read-only SIMULATED fixture; no device mutation'});return;}
-    if(req.headers['x-pakar-board']!==status.board_id||req.headers['x-pakar-boot']!==status.boot_id){json(409,{error:'peer_changed'});return;}
+    if(req.headers['x-board-board']!==status.board_id||req.headers['x-board-boot']!==status.boot_id){json(409,{error:'peer_changed'});return;}
     let body='';try{for await(const bytes of req){body+=bytes;if(body.length>8192)throw Error('fixture_body_too_large');}const packet=JSON.parse(new URLSearchParams(body).get('packet'));json(200,fixtureCommand(packet));}catch(error){json(400,{error:error.message,simulated:true});}return;
   }
   if(req.url==='/'){let html=await readFile(webSourceUrl,'utf8');if(toastFixture)html=html.replace('</body>','<button type="button" id="fixtureToast" style="position:fixed;top:4px;left:4px;z-index:101" onclick="webToasts??=createToastController({root:notice,translate:uiTr});webToasts.showToast(\'info\',\'SIMULATED notification\',\'Read-only fixture — not a device event\',60000);webToasts.showToast(\'success\',\'SIMULATED success\',\'No board command was sent\',60000);webToasts.showToast(\'error\',\'SIMULATED error\',\'Keyboard Escape dismisses the focused notification\',60000)">SIMULATED · Test notifications</button></body>');res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});res.end(html);return;}
@@ -153,5 +153,5 @@ server.on('upgrade',(req,socket)=>{
   const timer=setInterval(()=>{if(!socket.destroyed)push();},1000);
   socket.once('close',()=>clearInterval(timer));push();
 });
-server.listen(Number(process.env.PAKAR_FIXTURE_PORT)||0,'127.0.0.1',()=>console.log(JSON.stringify({scope:interactiveFixture?'SIMULATED interactive memory-only UI; no hardware connection':'SIMULATED read-only actual Web UI, not hardware acceptance',url:'http://localhost:'+server.address().port+'/',pid:process.pid})));
+server.listen(Number(process.env.BOARD_FIXTURE_PORT)||0,'127.0.0.1',()=>console.log(JSON.stringify({scope:interactiveFixture?'SIMULATED interactive memory-only UI; no hardware connection':'SIMULATED read-only actual Web UI, not hardware acceptance',url:'http://localhost:'+server.address().port+'/',pid:process.pid})));
 process.on('SIGINT',()=>server.close(()=>process.exit(0)));

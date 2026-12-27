@@ -6,7 +6,7 @@
 #include <esp_attr.h>
 #include <driver/gpio.h>
 #include <utility>
-#if PAKAR_S3_LED_GPIO_ENABLED
+#if BOARD_S3_LED_GPIO_ENABLED
 #include <sdkconfig.h>
 #include <esp_cpu.h>
 #include <soc/gpio_reg.h>
@@ -16,17 +16,17 @@
 #endif
 #endif
 
-namespace PakarS3 {
-#if PAKAR_S3_LED_GPIO_ENABLED
+namespace BoardS3 {
+#if BOARD_S3_LED_GPIO_ENABLED
 namespace {
 portMUX_TYPE pixelMux=portMUX_INITIALIZER_UNLOCKED;
 // Cycle-count technique follows FastLED's actual ESP32 core/clock_cycles.h.
 // The complete payload is internal RAM. This function has no flash/library
 // calls while core1 interrupts are masked; core0 Wi-Fi remains schedulable.
 void IRAM_ATTR __attribute__((noinline)) writeStaticWire(const uint8_t *bytes,size_t size) {
-  constexpr uint32_t mask=1U<<(PAKAR_S3_LED_DATA%32);
-  constexpr uint32_t highRegister=PAKAR_S3_LED_DATA<32?GPIO_OUT_W1TS_REG:GPIO_OUT1_W1TS_REG;
-  constexpr uint32_t lowRegister=PAKAR_S3_LED_DATA<32?GPIO_OUT_W1TC_REG:GPIO_OUT1_W1TC_REG;
+  constexpr uint32_t mask=1U<<(BOARD_S3_LED_DATA%32);
+  constexpr uint32_t highRegister=BOARD_S3_LED_DATA<32?GPIO_OUT_W1TS_REG:GPIO_OUT1_W1TS_REG;
+  constexpr uint32_t lowRegister=BOARD_S3_LED_DATA<32?GPIO_OUT_W1TC_REG:GPIO_OUT1_W1TC_REG;
   // Explicitly checked240MHz below:250/600ns high,1250ns period.
   portENTER_CRITICAL(&pixelMux);
   uint32_t previous=esp_cpu_get_cycle_count()-staticBitCycles;
@@ -65,9 +65,9 @@ bool LedOutput::acquireFlashPause(){
 void LedOutput::releaseFlashPause(){flashHolds_.fetch_sub(1);}
 bool LedOutput::backendSupported(Backend selected){
   switch(selected){
-    case Backend::Gpio:return PAKAR_S3_LED_GPIO_ENABLED;
-    case Backend::RmtDma:return PAKAR_S3_LED_RMT_ENABLED;
-    case Backend::None:return !PAKAR_S3_LED_GPIO_ENABLED && !PAKAR_S3_LED_RMT_ENABLED;
+    case Backend::Gpio:return BOARD_S3_LED_GPIO_ENABLED;
+    case Backend::RmtDma:return BOARD_S3_LED_RMT_ENABLED;
+    case Backend::None:return !BOARD_S3_LED_GPIO_ENABLED && !BOARD_S3_LED_RMT_ENABLED;
   }
   return false;
 }
@@ -81,14 +81,14 @@ bool LedOutput::parseBackend(const String& value,Backend& selected){
 }
 String LedOutput::availableBackendsJson(){
   String out="[";
-#if PAKAR_S3_LED_GPIO_ENABLED
+#if BOARD_S3_LED_GPIO_ENABLED
   out+=F("\"gpio-static\"");
 #endif
-#if PAKAR_S3_LED_RMT_ENABLED
-  if(PAKAR_S3_LED_GPIO_ENABLED)out+=',';
+#if BOARD_S3_LED_RMT_ENABLED
+  if(BOARD_S3_LED_GPIO_ENABLED)out+=',';
   out+=F("\"rmt-dma\"");
 #endif
-#if !PAKAR_S3_LED_GPIO_ENABLED && !PAKAR_S3_LED_RMT_ENABLED
+#if !BOARD_S3_LED_GPIO_ENABLED && !BOARD_S3_LED_RMT_ENABLED
   out+=F("\"none\"");
 #endif
   out+=']';return out;
@@ -103,7 +103,7 @@ bool LedOutput::requestBackend(Backend selected){
 bool LedOutput::begin(Backend initial){
   if(queue_)return requestBackend(initial);
   requestedBackend_.store(initial);requestedRevision_.store(1);
-#if !PAKAR_S3_LED_GPIO_ENABLED && !PAKAR_S3_LED_RMT_ENABLED
+#if !BOARD_S3_LED_GPIO_ENABLED && !BOARD_S3_LED_RMT_ENABLED
   // Deliberately absent means absent: no pin access, allocation, queue or task.
   if(initial!=Backend::None){error_.store(ESP_ERR_NOT_SUPPORTED);switchError_.store(ESP_ERR_NOT_SUPPORTED);}
   appliedRevision_.store(1);backendRevision_.fetch_add(1);return true;
@@ -113,7 +113,7 @@ bool LedOutput::begin(Backend initial){
   // Wi-Fi runs on core0. Output is isolated on core1: the default static GPIO
   // backend masks local IRQs for one bounded changed frame; optional RMT-DMA
   // initializes its refill interrupt here. No network callbacks execute here.
-  if(xTaskCreatePinnedToCore(run,"pakar-led",4096,this,2,nullptr,1)!=pdPASS){
+  if(xTaskCreatePinnedToCore(run,"board-led",4096,this,2,nullptr,1)!=pdPASS){
     error_.store(ESP_ERR_NO_MEM);switchError_.store(ESP_ERR_NO_MEM);queue_=nullptr;
     appliedRevision_.store(1);backendRevision_.fetch_add(1);return false;
   }
@@ -135,18 +135,18 @@ int LedOutput::initializeDriver(Backend selected){
   // requirement before allocation/channel setup on both of our backends.
   // Preload LOW before enabling output so startup cannot expose a stale HIGH
   // GPIO latch. This is not an all-off LED frame or level-shifter guarantee.
-  int pinError=gpio_reset_pin(static_cast<gpio_num_t>(PAKAR_S3_LED_DATA));
-  if(!pinError)pinError=gpio_set_level(static_cast<gpio_num_t>(PAKAR_S3_LED_DATA),0);
-  if(!pinError)pinError=gpio_set_direction(static_cast<gpio_num_t>(PAKAR_S3_LED_DATA),GPIO_MODE_OUTPUT);
+  int pinError=gpio_reset_pin(static_cast<gpio_num_t>(BOARD_S3_LED_DATA));
+  if(!pinError)pinError=gpio_set_level(static_cast<gpio_num_t>(BOARD_S3_LED_DATA),0);
+  if(!pinError)pinError=gpio_set_direction(static_cast<gpio_num_t>(BOARD_S3_LED_DATA),GPIO_MODE_OUTPUT);
   if(pinError)return pinError;
   pinOwned_=true;
   constexpr size_t bytes=pixels*3;
   payload_=static_cast<uint8_t*>(heap_caps_malloc(bytes,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT));
   int error=payload_?ESP_OK:ESP_ERR_NO_MEM;
-#if PAKAR_S3_LED_GPIO_ENABLED
+#if BOARD_S3_LED_GPIO_ENABLED
   if(selected==Backend::Gpio){
 #if CONFIG_PM_ENABLE
-    if(!error)error=esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX,0,"pakar-led",&frequencyLock_);
+    if(!error)error=esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX,0,"board-led",&frequencyLock_);
     if(!error){error=esp_pm_lock_acquire(frequencyLock_);frequencyLocked_=!error;}
 #endif
     // Pin the bit-banger clock, never adapt the data waveform to CPU scaling.
@@ -154,11 +154,11 @@ int LedOutput::initializeDriver(Backend selected){
     return error;
   }
 #endif
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   // IDF5.5.5's IRAM bytes encoder refills its own bounded internal DMA ring.
   // Keep only the immutable1440-byte source internal, not46084 expanded
   // symbols. PSRAM/flash payloads are deliberately not an ISR fallback.
-  rmt_tx_channel_config_t config{};config.gpio_num=static_cast<gpio_num_t>(PAKAR_S3_LED_DATA);
+  rmt_tx_channel_config_t config{};config.gpio_num=static_cast<gpio_num_t>(BOARD_S3_LED_DATA);
   config.clk_src=RMT_CLK_SRC_DEFAULT;config.resolution_hz=rmtResolutionHz;
   config.mem_block_symbols=dmaRingSymbols;config.trans_queue_depth=1;
   // All RMT channels share the group's normal interrupt priority. The onboard
@@ -191,18 +191,18 @@ int LedOutput::initializeDriver(Backend selected){
 int LedOutput::releaseDriver(){
   // Called only by the worker between complete frames (including latch), or
   // after a fault. Failed quiescence keeps every possibly DMA-owned resource.
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   if(!capture_.quiesce())return ESP_ERR_INVALID_STATE;
   if(channelEnabled_){const int error=rmt_disable(channel_);if(error)return error;channelEnabled_=false;}
   if(encoder_){const int error=rmt_del_encoder(encoder_);if(error)return error;encoder_=nullptr;}
   if(channel_){const int error=rmt_del_channel(channel_);if(error)return error;channel_=nullptr;}
 #endif
-#if PAKAR_S3_LED_GPIO_ENABLED && CONFIG_PM_ENABLE
+#if BOARD_S3_LED_GPIO_ENABLED && CONFIG_PM_ENABLE
   if(frequencyLocked_){const int error=esp_pm_lock_release(frequencyLock_);if(error)return error;frequencyLocked_=false;}
   if(frequencyLock_){const int error=esp_pm_lock_delete(frequencyLock_);if(error)return error;frequencyLock_=nullptr;}
 #endif
   if(payload_){heap_caps_free(payload_);payload_=nullptr;}
-  if(pinOwned_){const int error=gpio_reset_pin(static_cast<gpio_num_t>(PAKAR_S3_LED_DATA));if(error)return error;pinOwned_=false;}
+  if(pinOwned_){const int error=gpio_reset_pin(static_cast<gpio_num_t>(BOARD_S3_LED_DATA));if(error)return error;pinOwned_=false;}
   refillCacheSafe_.store(false);doneSymbols_.store(0);backend_.store(Backend::None);return ESP_OK;
 }
 void LedOutput::work(){
@@ -226,7 +226,7 @@ void LedOutput::work(){
       if(!error){
         if(!backendSupported(selected)){
           requestError=ESP_ERR_NOT_SUPPORTED;
-          selected=PAKAR_S3_LED_GPIO_ENABLED?Backend::Gpio:(PAKAR_S3_LED_RMT_ENABLED?Backend::RmtDma:Backend::None);
+          selected=BOARD_S3_LED_GPIO_ENABLED?Backend::Gpio:(BOARD_S3_LED_RMT_ENABLED?Backend::RmtDma:Backend::None);
         }
         error=initializeDriver(selected);
         if(error){
@@ -236,7 +236,7 @@ void LedOutput::work(){
           else {
             // Default safe fallback is GPIO. An explicitly failed GPIO setup
             // may restore the prior RMT driver, but never drives two backends.
-            const Backend fallback=PAKAR_S3_LED_GPIO_ENABLED && selected!=Backend::Gpio?Backend::Gpio:previous;
+            const Backend fallback=BOARD_S3_LED_GPIO_ENABLED && selected!=Backend::Gpio?Backend::Gpio:previous;
             if(fallback!=Backend::None && fallback!=selected && backendSupported(fallback)){
               selected=fallback;error=initializeDriver(selected);
               if(error){const int fallbackCleanup=releaseDriver();safe=!fallbackCleanup;if(fallbackCleanup)error=fallbackCleanup;}
@@ -284,10 +284,10 @@ void LedOutput::work(){
     if(previousStartKnown)lastStartIntervalMicros_.store(startedAt-previousStartedAt);
     previousStartedAt=startedAt;previousStartKnown=true;
     int error=ESP_OK;
-#if PAKAR_S3_LED_GPIO_ENABLED
+#if BOARD_S3_LED_GPIO_ENABLED
     if(backend()==Backend::Gpio)writeStaticWire(payload_,bytes);
 #endif
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
     if(backend()==Backend::RmtDma){
     rmt_transmit_config_t tx{};tx.loop_count=0;tx.flags.eot_level=0;tx.flags.queue_nonblocking=1;
     doneSymbols_.store(0,std::memory_order_relaxed);
@@ -342,7 +342,7 @@ String LedOutput::capabilitiesJson()const{
   value+=F(",\"dma\":");value+=rmt?F("true"):F("false");
   value+=F(",\"signal_capture_supported\":");value+=rmt?F("true"):F("false");
   value+=F(",\"available_backends\":");value+=availableBackendsJson();
-  value+=F(",\"runtime_switch\":");value+=(PAKAR_S3_LED_GPIO_ENABLED && PAKAR_S3_LED_RMT_ENABLED)?F("true"):F("false");
+  value+=F(",\"runtime_switch\":");value+=(BOARD_S3_LED_GPIO_ENABLED && BOARD_S3_LED_RMT_ENABLED)?F("true"):F("false");
   value+='}';return value;
 }
 String LedOutput::json(bool compact)const{
@@ -351,7 +351,7 @@ String LedOutput::json(bool compact)const{
   value+=F(",\"switch_pending\":");value+=switchPending()?F("true"):F("false");
   value+=F(",\"switch_error\":");value+=switchError_.load();
   value+=F(",\"backend_revision\":");value+=backendRevision();
-  value+=F(",\"data_gpio\":");value+=PAKAR_S3_LED_DATA;
+  value+=F(",\"data_gpio\":");value+=BOARD_S3_LED_DATA;
   value+=F(",\"ready\":");value+=ready_.load()?F("true"):F("false");
   value+=F(",\"active\":");value+=active_.load()?F("true"):F("false");
   value+=F(",\"on_change_only\":true");
@@ -362,7 +362,7 @@ String LedOutput::json(bool compact)const{
   value+=F(",\"pixels\":");value+=uint32_t(pixels);
   value+=F(",\"minimum_frame_us\":");value+=minimumFrameMicros;
   value+=F(",\"maximum_wire_fps_milli\":");value+=maximumWireFpsMilli;
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   value+=F(",\"dma_ring_symbols\":");value+=uint32_t(dmaRingSymbols);
 #endif
   value+=F(",\"frame_timing\":{\"scope\":\"driver-completion-not-optical\",\"last_us\":");value+=lastFrameMicros_.load();
@@ -371,7 +371,7 @@ String LedOutput::json(bool compact)const{
   value+=F(",\"completion_age_us\":");
   if(transmitted_.load())value+=uint32_t(micros()-lastCompletedAtMicros_.load());else value+=F("null");
   value+='}';
-#if PAKAR_S3_LED_RMT_ENABLED
+#if BOARD_S3_LED_RMT_ENABLED
   value+=F(",\"signal_capture\":");value+=capture_.json();
 #endif
   value+=F(",\"refill_cache_safe\":");value+=refillCacheSafe_?F("true"):F("false");

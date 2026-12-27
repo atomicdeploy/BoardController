@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
-namespace PakarShell {
+namespace BoardShell {
 // Additive COBS channel. Raw terminal bytes never share the binary decoder.
 // Open is boot-fenced by its caller; every later packet carries a fresh token.
 class SerialChannel {
@@ -58,4 +58,4 @@ inline bool unsignedNumber(const char *text,uint32_t maximum,uint32_t &value) {
   }
   value=result;return true;
 }
-} // namespace PakarShell
+} // namespace BoardShell

@@ -1,6 +1,6 @@
-# PakarController 0.2.5 source checkpoint
+# BoardController 0.2.5 source checkpoint
 
-Refs https://github.com/atomicdeploy/PakarController/issues/2.
+Refs https://github.com/atomicdeploy/BoardController/issues/2.
 This is **not** the completed production acceptance or a hardware deployment.
 
 ## Implemented and locally verified
@@ -74,9 +74,9 @@ native viewport and was captured by its actual observed window title.
 Live IPC reports the saved client endpoint `http://ledboard.local`, PID 73508
 and version 0.2.5. That client preference is not a deployed board rename.
 
-![Actual Pakar workspace with unavailable board state](screenshots/native-workspace.png)
+![Actual Board workspace with unavailable board state](screenshots/native-workspace.png)
 
-![Actual Pealayer-derived Pakar native Preferences](screenshots/native-preferences.png)
+![Actual Pealayer-derived Board native Preferences](screenshots/native-preferences.png)
 
 ![Actual configurable native stream rate and truthful offline controls](screenshots/native-streaming.png)
 

@@ -47,7 +47,7 @@ String cellActionLabel(String value, Color color, {required bool colors}) {
 
 /// Adapted from PCController's unified/relay_style.dart: semantic action tones,
 /// contrast-selected ink, state-resolved fills and no outline on filled actions.
-/// Pakar's palette is board-defined, so it is not tied to an on/off relay or the
+/// Board's palette is board-defined, so it is not tied to an on/off relay or the
 /// app's accent. The subtle surface blend softens bright RGB values without
 /// changing the color or state sent to the board.
 ButtonStyle cellColorActionStyle(
@@ -179,7 +179,7 @@ class CellColorAction extends StatelessWidget {
               ? Icons.check_rounded
               : value == 'off'
               ? Icons.power_settings_new
-              : PakarIcons.circle,
+              : BoardIcons.circle,
           size: 16,
         ),
         label: Text(label ?? 'Set $value'),

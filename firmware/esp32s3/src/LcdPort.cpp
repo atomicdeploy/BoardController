@@ -1,9 +1,9 @@
 #include "LcdPort.h"
-namespace PakarS3 {
+namespace BoardS3 {
 void LcdPort::begin(uint32_t now) {
-#if PAKAR_S3_LCD_ENABLED
+#if BOARD_S3_LCD_ENABLED
   if(started_)return;
-  started_=wire_.begin(PAKAR_S3_LCD_SDA,PAKAR_S3_LCD_SCL,100000U);
+  started_=wire_.begin(BOARD_S3_LCD_SDA,BOARD_S3_LCD_SCL,100000U);
   if(started_){wire_.setTimeOut(5);display_.begin(now*1000U);}
 #else
   (void)now;
@@ -25,14 +25,14 @@ void LcdPort::home(const char *one,const char *two,uint32_t now) {
   if(!hostActive_)display_.setText(home_[0],home_[1]);
 }
 bool LcdPort::probe(uint8_t address) {
-#if PAKAR_S3_LCD_ENABLED
+#if BOARD_S3_LCD_ENABLED
   wire_.beginTransmission(address);return wire_.endTransmission()==0;
 #else
   (void)address;return false;
 #endif
 }
 bool LcdPort::write(uint8_t address,uint8_t value) {
-#if PAKAR_S3_LCD_ENABLED
+#if BOARD_S3_LCD_ENABLED
   wire_.beginTransmission(address);
   if(wire_.write(value)!=1){wire_.endTransmission();return false;}
   return wire_.endTransmission()==0;

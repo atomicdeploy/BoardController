@@ -125,7 +125,7 @@ test('Real HTTP + two WebSocket clients exchange commands and board events concu
     while(!client.sent.some(p=>p.value.command==='cells'))await new Promise(resolve=>setTimeout(resolve,2));
     const event={type:'panel-event',board_id:board,boot_id:boot,text:'during-command'};incoming(client,'event',event);
     const pong=once(sockets[0],'message');sockets[0].send(JSON.stringify({type:'ping'}));await pong;
-    const recovery=fetch(base+'/api/command',{method:'POST',headers:{authorization,'X-Pakar-Version':release.version,'Content-Type':'application/json'},body:JSON.stringify(request)});
+    const recovery=fetch(base+'/api/command',{method:'POST',headers:{authorization,'X-Board-Version':release.version,'Content-Type':'application/json'},body:JSON.stringify(request)});
     responder(client);incoming(client,'event',ack(request));
     const reply=await completed;assert.equal(reply.accepted,true);assert.equal(reply.status.cells[0],'red');
     const http=await recovery;assert.equal(http.status,200);assert.equal((await http.json()).request_id,request.request_id);
@@ -137,11 +137,11 @@ test('Real HTTP + two WebSocket clients exchange commands and board events concu
 });
 
 test('Real isolated MQTT broker: HTTP/WS command-result and concurrent board events',
-  {skip:!process.env.PAKAR_TEST_MQTT_URL,timeout:20000},async()=>{
-  const endpoint=new URL(process.env.PAKAR_TEST_MQTT_URL);
+  {skip:!process.env.BOARD_TEST_MQTT_URL,timeout:20000},async()=>{
+  const endpoint=new URL(process.env.BOARD_TEST_MQTT_URL);
   // Explicit loopback-only fixture: never use this test to actuate a real board.
   assert.equal(endpoint.protocol,'mqtt:');assert.equal(endpoint.hostname,'127.0.0.1');
-  const topic='pakar-fixture/'+Date.now(),options={clean:true,queueQoSZero:false,reconnectPeriod:0,connectTimeout:5000};
+  const topic='board-fixture/'+Date.now(),options={clean:true,queueQoSZero:false,reconnectPeriod:0,connectTimeout:5000};
   const boardClient=mqtt.connect(endpoint.href,options),relayClient=mqtt.connect(endpoint.href,options);
   const password='fixture',origin='http://127.0.0.1';
   const panel=createPanel({client:relayClient,html:'fixture',basic:'fixture',font:Buffer.alloc(0),release,timeout:5000,
@@ -162,13 +162,13 @@ test('Real isolated MQTT broker: HTTP/WS command-result and concurrent board eve
     const fresh=once(panel.gateway,'status');panel.gateway.requestRead();await fresh;
     await new Promise(resolve=>panel.server.listen(0,'127.0.0.1',resolve));
     const base='http://127.0.0.1:'+panel.server.address().port,authorization='Basic '+Buffer.from('fixture:'+password).toString('base64');
-    ws=new WebSocket(base.replace('http:','ws:')+'/ws',{headers:{Authorization:authorization,'X-Pakar-Version':release.version}});
+    ws=new WebSocket(base.replace('http:','ws:')+'/ws',{headers:{Authorization:authorization,'X-Board-Version':release.version}});
     const messages=[];ws.on('message',bytes=>messages.push(JSON.parse(bytes)));await once(ws,'open');
     const result=new Promise(resolve=>ws.on('message',bytes=>{const p=JSON.parse(bytes);if(p.type==='command-result')resolve(p)}));
     const p=command({expires_at_ms:6000});ws.send(JSON.stringify(p));
     const receipt=await result;assert.equal(receipt.status.cells[0],'red');assert.equal(receipt.request_id,p.request_id);
     assert(messages.some(m=>m.type==='panel-event'&&m.text==='mqtt-wire-event'));
-    const response=await fetch(base+'/api/command',{method:'POST',headers:{authorization,'X-Pakar-Version':release.version,'Content-Type':'application/json'},body:JSON.stringify(p)});
+    const response=await fetch(base+'/api/command',{method:'POST',headers:{authorization,'X-Board-Version':release.version,'Content-Type':'application/json'},body:JSON.stringify(p)});
     assert.equal(response.status,200);assert.equal((await response.json()).status.cells[0],'red');assert.equal(mutations,1);
   }finally{ws?.terminate();await panel.close();await boardClient.endAsync(true)}
 });

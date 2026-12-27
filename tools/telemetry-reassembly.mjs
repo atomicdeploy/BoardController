@@ -23,7 +23,7 @@ export class TelemetryReceiver{
     const full=Buffer.concat(Array.from({length:job.count},(_,i)=>job.parts.get(i)));
     if(full.length!==job.total||createHash('sha256').update(full).digest('hex')!==job.sha)throw Error('Snapshot checksum mismatch');
     const value=JSON.parse(full.toString('utf8'));
-    if(value.type!=='telemetry'||value.product!=='PakarController'||typeof value.boot_id!=='string'||!value.boot_id||value.boot_id.length>80)throw Error('Invalid telemetry identity');
+    if(value.type!=='telemetry'||value.product!=='BoardController'||typeof value.boot_id!=='string'||!value.boot_id||value.boot_id.length>80)throw Error('Invalid telemetry identity');
     return value;
   }
 }

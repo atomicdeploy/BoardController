@@ -5,7 +5,7 @@
 #include <initializer_list>
 int main() {
   using namespace RemotePolicy;
-  assert(url("https://firmware.digitalogic.ir/PakarController/manifest.json"));
+  assert(url("https://firmware.digitalogic.ir/BoardController/manifest.json"));
   assert(url("https://ledboard.local:8443/fw.bin?key=value"));
   assert(url("http://localhost:8118/file",true));
   for(const char *s:{"http://host/file","https://a@host/file","https://host:0/file",

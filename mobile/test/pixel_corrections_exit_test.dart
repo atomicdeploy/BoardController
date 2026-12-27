@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_correction_address.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
-import 'package:pakarcontroller/pixel_groups.dart';
-import 'package:pakarcontroller/pixel_tools_navigation.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_correction_address.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/pixel_groups.dart';
+import 'package:boardcontroller/pixel_tools_navigation.dart';
 
 import 'peer_fixture.dart';
 import 'pixel_corrections_editor_test.dart'

@@ -87,7 +87,7 @@ context.name='lost';context.paintSelection=()=>{};vm.runInContext('(()=>{'+selec
 assert.deepEqual([...context.selectedCells],[1],'Selection follows lost semantic identity even when its configured color is green');
 context.name='won';vm.runInContext('(()=>{'+selectBody+'})()',context);assert.deepEqual([...context.selectedCells],[2]);
 const utilities=read('assets/web/application-utilities.js');vm.runInContext(utilities,context);
-context.root=context;context.translate=value=>value;context.stateCaption=context.PakarApplicationUtilities.stateCaption;context.preferences={labels:'colors'};
+context.root=context;context.translate=value=>value;context.stateCaption=context.BoardApplicationUtilities.stateCaption;context.preferences={labels:'colors'};
 vm.runInContext(utilities.slice(utilities.indexOf('    function setControlCaption('),utilities.indexOf('    function refreshLabels(')),context);
 context.control=modern;vm.runInContext("setControlCaption(control,'lost');setControlCaption(control,'lost')",context);
 assert.equal(modern.children.length,2,'Semantic caption updates reuse the stable label slot, never duplicate it');assert.equal(modern.children[1].textContent,'Red');assert.equal(modern.getAttribute('aria-label'),'Red');assert.equal(modern.dataset.cellTone,'lost');

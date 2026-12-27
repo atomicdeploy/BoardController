@@ -11,13 +11,13 @@ user's running native menu, not a newly captured post-fix screenshot.
 
 ## Why bindings and heights differed
 
-Pakar's shell placed shortcuts inside the primary label using runs of spaces.
+Board's shell placed shortcuts inside the primary label using runs of spaces.
 That gives proportional-font text neither a common right edge nor a muted
 shortcut color. Pealayer uses `Button::shortcut_text`: egui adds a grow spacer,
-right-side atoms, and weak text formatting. Pakar now uses that actual idiom
+right-side atoms, and weak text formatting. Board now uses that actual idiom
 for all six existing shortcuts; the matching keyboard dispatch is unchanged.
 
-Pakar's `config::apply` separately imposed minimum control height 28 points,
+Board's `config::apply` separately imposed minimum control height 28 points,
 vertical item spacing 6 points and a 13-point font cap. Pealayer's
 `configure_main_window_style` caps fonts at 12 and retains egui's defaults:
 18-point minimum control height and 3-point vertical spacing. Popup
@@ -31,12 +31,12 @@ was an incomplete import, not evidence that the user wanted different heights.
 
 ## Exact donor menu mapping and remaining decisions
 
-| Actual donor code | Pakar target / concrete disposition |
+| Actual donor code | Board target / concrete disposition |
 |---|---|
 | `top_menu_button` | Actual function body in `desktop/src/ui/menu.rs`; only state ID and public visibility changed. All four root headings in `shell.rs` use it. Idle hover does not open a menu; active sibling hover switches it. |
 | `draw` Preferences / Edit configuration / media shortcuts, Undo/Redo `shortcut_text` calls | Actual shortcut idiom now used by Device settings, Connect, Cell mapping, Preferences, Fullscreen and Refresh. Binding values match current dispatch. Persisted rebinding and Edit configuration remain pending, not certified by this styling fix. |
 | `draw` Panels Phosphor submenu | Existing actual `icons::submenu` calls retained. No second submenu engine introduced. |
-| `draw` ordered workspace profile selection and reset persistence | Still pending: Pakar exposes its manager but lacks the donor's inline active-profile identity and ordered selection contract. Reset has no immediate saved-layout acknowledgment. Requires profile state/persistence tests, not just copying labels. |
+| `draw` ordered workspace profile selection and reset persistence | Still pending: Board exposes its manager but lacks the donor's inline active-profile identity and ordered selection contract. Reset has no immediate saved-layout acknowledgment. Requires profile state/persistence tests, not just copying labels. |
 | `draw` Language, Direction and Keyboard Shortcuts menus | Still pending: language preference exists, but System language, Auto/LTR/RTL direction and validated configurable binding contracts are incomplete. Do not display nonfunctional entries or silently count Preferences as equivalent. |
 | `estop_button`, `draw_estop_release_dialog`, `draw` E-STOP availability/hide cluster | Still pending hardware adaptation: vector octagon, authoritative shared latch, guarded release/cancel/skip preference and synchronized remote release are useful generic safety features. Media pause must be removed, not used to exclude the hardware contract. |
 | `draw` connection controls/status | Connection dialog/typed actions exist; donor requested/connecting/connected distinction, manual/discovery controls and advertised readiness must still be compared with actual transport ownership. No fabricated connected state. |
@@ -52,7 +52,7 @@ The remaining primary-ink failure is now traced through actual locked egui
 uses widget_style(Inactive) on the first pointer-free frame and supplies that
 foreground as the AtomLayout fallback. Stock dark uses gray 180 for buttons
 versus 140 for labels; stock light uses 60 versus 80. menu_style changes padding
-and background strokes/fill, not foreground. Pealayer/Pakar palette::apply maps
+and background strokes/fill, not foreground. Pealayer/Board palette::apply maps
 inactive and noninteractive foreground to the same named text role, so this was
 an incorrect stock-theme test oracle, not a production shortcut-color regression.
 

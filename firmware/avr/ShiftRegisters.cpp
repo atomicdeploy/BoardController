@@ -119,7 +119,7 @@ bool ShiftRegisters::inputActive(uint8_t bit) const {
 
 uint8_t ShiftRegisters::activeInputs() const {
   const uint8_t physicalActive = static_cast<uint8_t>(~inputRegister_);
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   // Puzzles' arcade inputs are direct bit identifiers. PCController's
   // four-button front-panel reversal is not wiring shared by this role.
   const uint8_t logicalPhysical = physicalActive;

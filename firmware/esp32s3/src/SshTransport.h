@@ -1,4 +1,5 @@
 #pragma once
+#include <StorageIdentity.h>
 #include <Arduino.h>
 #include <Preferences.h>
 #include <atomic>
@@ -13,18 +14,18 @@
 #include <errno.h>
 #include <AccessPolicy.h>
 #include "SshPolicy.h"
-#ifndef PAKAR_SCP_ENABLED
-#define PAKAR_SCP_ENABLED 0
+#ifndef BOARD_SCP_ENABLED
+#define BOARD_SCP_ENABLED 0
 #endif
-#if PAKAR_SCP_ENABLED
+#if BOARD_SCP_ENABLED
 #include "ScpDownload.h"
 #include "ScpUpload.h"
 #endif
-#ifndef PAKAR_SFTP_ENABLED
-#define PAKAR_SFTP_ENABLED 0
+#ifndef BOARD_SFTP_ENABLED
+#define BOARD_SFTP_ENABLED 0
 #endif
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Transport only. The loop-owned DeviceShellSession remains the sole command,
 // TUI and board mutation owner. Adapt libssh's public-domain samplesshd example;
 // deliberately do not import demo credentials, logging, WiFi setup or echo loop.
@@ -34,7 +35,7 @@ class SshTransport {
   struct Packet {uint32_t token=0,revision=0;uint16_t width=80,height=24;uint8_t kind=Input,size=0;bool pty=false;uint8_t bytes[SshPolicy::packetBytes]{};};
   enum Error:uint8_t {None,Settings,Memory,HostKey,Bind,Transport};
   bool begin(){
-    Preferences p;if(!p.begin("pakar-ssh",false)){error_=Settings;return false;}
+    Preferences p;if(!p.begin(BOARD_NVS("ssh"),false)){error_=Settings;return false;}
     Record value{};
     if(p.isKey("settings")){
       if(p.getBytesLength("settings")!=sizeof(value)||p.getBytes("settings",&value,sizeof(value))!=sizeof(value)||!valid(value)){p.end();error_=Settings;return false;}
@@ -46,7 +47,7 @@ class SshTransport {
     if(!settingsReady_||!SshPolicy::portAllowed(port,telnetPort))return false;
     Record next=settings_;next.enabled=enabled;next.port=port;next.check=checksum(next);
     if(!memcmp(&next,&settings_,sizeof(next)))return true;
-    Preferences p;if(!p.begin("pakar-ssh",false))return false;
+    Preferences p;if(!p.begin(BOARD_NVS("ssh"),false))return false;
     Record verify{};const bool ok=p.putBytes("settings",&next,sizeof(next))==sizeof(next)&&
       p.getBytes("settings",&verify,sizeof(verify))==sizeof(verify)&&!memcmp(&verify,&next,sizeof(next));
     p.end();if(!ok)return false;settings_=next;invalidate();return true;
@@ -85,7 +86,7 @@ class SshTransport {
     config_={};config_.epoch=epoch_.load();config_.revision=revision;config_.port=port();
     snprintf(config_.user,sizeof(config_.user),"%s",user);snprintf(config_.password,sizeof(config_.password),"%s",password);
     desired_=true;running_=true;error_=None;
-    if(xTaskCreatePinnedToCore(entry,"pakar-ssh",24576,this,1,nullptr,0)!=pdPASS){running_=false;desired_=false;erase(config_.password,sizeof(config_.password));error_=Memory;}
+    if(xTaskCreatePinnedToCore(entry,"board-ssh",24576,this,1,nullptr,0)!=pdPASS){running_=false;desired_=false;erase(config_.password,sizeof(config_.password));error_=Memory;}
   }
  private:
   struct Record {uint32_t magic=0x504b5353;uint8_t layout=1,enabled=0;uint16_t port=22;uint32_t check=0;} __attribute__((packed));
@@ -97,7 +98,7 @@ class SshTransport {
   bool enqueue(Packet&p){return current(config_)&&xQueueSend(inbound_,&p,0)==pdTRUE;}
   static void entry(void* value){auto*self=static_cast<SshTransport*>(value);self->run();erase(self->config_.password,sizeof(self->config_.password));self->active_=0;self->listening_=false;self->running_=false;vTaskDelete(nullptr);}
   ssh_key hostKey(){
-    Preferences p;if(!p.begin("pakar-ssh",false))return nullptr;
+    Preferences p;if(!p.begin(BOARD_NVS("ssh"),false))return nullptr;
     ssh_key key=nullptr;char pem[4096]{};
     if(p.isKey("hostkey")){
       const size_t count=p.getString("hostkey",pem,sizeof(pem));
@@ -147,14 +148,14 @@ class SshTransport {
       else if(authenticated&&channel&&type==SSH_REQUEST_CHANNEL&&ssh_message_channel_request_channel(message)==channel){
         if(subtype==SSH_CHANNEL_REQUEST_PTY){width=SshPolicy::columns(ssh_message_channel_request_pty_width(message));height=SshPolicy::rows(ssh_message_channel_request_pty_height(message));ssh_message_channel_request_reply_success(message);accepted=true;pty=true;}
         else if(subtype==SSH_CHANNEL_REQUEST_SHELL){ssh_message_channel_request_reply_success(message);accepted=shell=true;}
-#if PAKAR_SCP_ENABLED
+#if BOARD_SCP_ENABLED
         else if(subtype==SSH_CHANNEL_REQUEST_EXEC&&ScpDownload::command(ssh_message_channel_request_command(message),fileName,sizeof(fileName))){
           ssh_message_channel_request_reply_success(message);accepted=shell=true;fileKind=FileRead;
         }else if(subtype==SSH_CHANNEL_REQUEST_EXEC&&ScpUpload::command(ssh_message_channel_request_command(message),fileName,sizeof(fileName))){
           ssh_message_channel_request_reply_success(message);accepted=shell=true;fileKind=FileWrite;
         }
 #endif
-#if PAKAR_SFTP_ENABLED
+#if BOARD_SFTP_ENABLED
         else if(subtype==SSH_CHANNEL_REQUEST_SUBSYSTEM&&ssh_message_channel_request_subsystem(message)&&!strcmp(ssh_message_channel_request_subsystem(message),"sftp")){
           ssh_message_channel_request_reply_success(message);accepted=shell=true;fileKind=Sftp;
         }

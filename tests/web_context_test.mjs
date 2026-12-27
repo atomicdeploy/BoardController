@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
-const persian=JSON.parse(source.match(/const PAKAR_FA=(\{[^\n]+\});/)[1]);
+const persian=JSON.parse(source.match(/const BOARD_FA=(\{[^\n]+\});/)[1]);
 const contextCode=source.split('// BEGIN PEER CONTEXT')[1].split('// END PEER CONTEXT')[0];
 const nodes=new Map();
 function element(){const node={hidden:false,dataset:{},children:[],classList:{toggle(){}},replaceChildren(){this.children=[]},
@@ -17,7 +17,7 @@ const boardModes=element(),snakeControls=element(),contextMessage=element();
 const ledCard=cards.find(n=>n.dataset.capability==='leds'),tableCard=cards.find(n=>n.dataset.capability==='table');
 tableCard.appendChild(boardModes);const patternRow=element(),pattern=element();pattern.id='pattern';patternRow.appendChild(pattern);ledCard.appendChild(patternRow);
 let now=1000,stops=0,closed=0,cancelledOrders=0;
-const document={title:'PakarController',documentElement:{dataset:{}},createElement:element,getElementById:id=>nodes.get(id),querySelector:s=>metrics[s.slice(1)]??null,querySelectorAll:s=>s==='[data-capability]'?cards:[]};
+const document={title:'BoardController',documentElement:{dataset:{}},createElement:element,getElementById:id=>nodes.get(id),querySelector:s=>metrics[s.slice(1)]??null,querySelectorAll:s=>s==='[data-capability]'?cards:[]};
 let writable=true;
 const context=vm.createContext({Date:{now:()=>now},state:{cells:[]},document,boardModes,snakeControls,contextMessage,
   cellManager:{open:false,close(){closed++;this.open=false}},cellBatchCancelled:false,

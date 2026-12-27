@@ -2,7 +2,7 @@
 #include <cassert>
 #include <iostream>
 int main(){
-  using namespace PakarNetworkObservation;
+  using namespace BoardNetworkObservation;
   uint32_t epoch=0;
   assert(httpDate("Wed, 28 Oct 2026 12:34:56 GMT",epoch)&&epoch==1793190896UL);
   assert(httpDate("Thu, 29 Feb 2024 00:00:00 GMT",epoch));

@@ -6,7 +6,7 @@
 namespace BoardCore { namespace PeerCatalogPolicy {
 constexpr unsigned capacity=8;
 constexpr uint32_t staleAfterMs=120000, offerLifetimeMs=60000;
-inline bool product(const char *value) {return value&&!strcmp(value,"PakarController");}
+inline bool product(const char *value) {return value&&!strcmp(value,"BoardController");}
 inline bool kind(const char *value) {
   return value&&(!strcmp(value,"board")||!strcmp(value,"android-app")||!strcmp(value,"desktop-app")||!strcmp(value,"bridge"));
 }

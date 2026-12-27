@@ -14,17 +14,17 @@ const tableCard=element();tableCard.className='card';nodes['workspace .layout'].
 for(const node of Object.values(nodes))node.insertAdjacentElement=(_position,child)=>{nodes[child.id]=child;};
 nodes.workspace.hidden=true;
 let authEnabled=true,failStatus=false;
-let signedIn=false,user='admin',password='pakarcontroller',socketCount=0,statusRequests=0,hostname='test-fixture',displayName='Fixture table';
+let signedIn=false,user='admin',password='boardcontroller',socketCount=0,statusRequests=0,hostname='test-fixture',displayName='Fixture table';
 const calls=[];
 const context=vm.createContext({...nodes,Headers,AbortController,URL,URLSearchParams,FormData,Uint8Array,TextEncoder,DataView,atob,console,
   addEventListener(){},removeEventListener(){},
   performance,crypto:webcrypto,navigator:{platform:'fixture',hardwareConcurrency:4},screen:{width:1280,height:720},
   document:{getElementById:id=>nodes[id]||null,addEventListener(){},documentElement:{dataset:{},style:{setProperty(){}}},querySelector:s=>nodes[s.slice(1)],querySelectorAll:()=>[],createElement:element,createTextNode:text=>({textContent:text}),createElementNS:()=>({...element(),namespaceURI:'svg'})},
-  location:{protocol:'http:',host:'pakarcontroller'},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},
+  location:{protocol:'http:',host:'boardcontroller'},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},
   WebSocket:class {constructor(){socketCount++;this.readyState=1;this.bufferedAmount=0}close(){this.readyState=3}send(){}},
   fetch:async(path,options={})=>{
     calls.push({path,options});let code=200,body={};
-    if(path==='/api/auth/info')body={ready:true,enabled:authEnabled,username:user,default_credentials:authEnabled&&password==='pakarcontroller'};
+    if(path==='/api/auth/info')body={ready:true,enabled:authEnabled,username:user,default_credentials:authEnabled&&password==='boardcontroller'};
     else if(path==='/login'){
       signedIn=options.body.get('username')===user&&options.body.get('password')===password;
       if(!signedIn){code=401;body='Incorrect username or password'}
@@ -44,16 +44,16 @@ const context=vm.createContext({...nodes,Headers,AbortController,URL,URLSearchPa
     }else if(path==='/api/cells/mapping')body={physical:[],names:[]};
     return {ok:code<400,status:code,statusText:String(code),text:async()=>typeof body==='string'?body:JSON.stringify(body)};
   }});
-vm.runInContext(source.match(/<script data-pakar-presentation>([\s\S]*?)<\/script>/)[1],context);
+vm.runInContext(source.match(/<script data-board-presentation>([\s\S]*?)<\/script>/)[1],context);
 vm.runInContext(script,context);
 const settle=async()=>{for(let i=0;i<100;i++)await Promise.resolve()};
 await settle();
 assert.equal(nodes.workspace.hidden,true);assert.equal(socketCount,0);
-assert.match(nodes.loginHint.textContent,/admin \/ pakarcontroller/);
+assert.match(nodes.loginHint.textContent,/admin \/ boardcontroller/);
 nodes.loginUser.value='admin';nodes.loginPassword.value='wrong';
 await nodes.loginForm.listeners.submit({preventDefault(){}});await settle();
 assert.match(nodes.loginError.textContent,/Incorrect/);assert.equal(socketCount,0);
-nodes.loginPassword.value='pakarcontroller';
+nodes.loginPassword.value='boardcontroller';
 await nodes.loginForm.listeners.submit({preventDefault(){}});await settle();
 assert.equal(nodes.workspace.hidden,false,nodes.loginError.textContent);assert.equal(socketCount,1);assert.equal(nodes.loginPassword.value,'');
 assert.equal(statusRequests,2,'Initial read and browser-telemetry write preflight');assert.match(nodes.accessWarning.textContent,/Default password/);
@@ -63,7 +63,7 @@ assert.equal(calls.filter(c=>c.path==='/api/auth').length,0);
 nodes.accessConfirm.value='new-password';await nodes.accessForm.listeners.submit({preventDefault(){}});await settle();
 assert.equal(nodes.workspace.hidden,true);assert.equal(nodes.accessCurrent.value,'');assert.equal(nodes.accessPassword.value,'');
 assert.equal(nodes.accessConfirm.value,'');assert.equal(nodes.loginUser.value,'David');
-assert.doesNotMatch(nodes.loginHint.textContent,/pakarcontroller/);
+assert.doesNotMatch(nodes.loginHint.textContent,/boardcontroller/);
 assert.ok(calls.every(c=>!c.path.includes('password=')),'Secrets must not be put into URLs');
 nodes.loginUser.value='David';nodes.loginPassword.value='new-password';
 await nodes.loginForm.listeners.submit({preventDefault(){}});await settle();

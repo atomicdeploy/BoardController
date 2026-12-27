@@ -94,14 +94,14 @@ start a second GUI or focus it. IPC acceptance only queues an operation; use
 `--app-status` and actual board readback to check its result.
 
 ```powershell
-PakarController.exe --wifi --endpoint http://ledboard.local
-PakarController.exe --usb --port COM22
-PakarController.exe --disconnect
-PakarController.exe --app-status
-PakarController.exe --led-effect rainbow
-PakarController.exe --led-mode cell
-PakarController.exe --led-cell 1 red fade
-PakarController.exe --update-esp C:\firmware\esp32s3.ino.bin --confirm
+BoardController.exe --wifi --endpoint http://ledboard.local
+BoardController.exe --usb --port COM22
+BoardController.exe --disconnect
+BoardController.exe --app-status
+BoardController.exe --led-effect rainbow
+BoardController.exe --led-mode cell
+BoardController.exe --led-cell 1 red fade
+BoardController.exe --update-esp C:\firmware\esp32s3.ino.bin --confirm
 ```
 
 The update command requires a fresh acknowledged Wi-Fi peer, OTA capability,

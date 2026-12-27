@@ -20,7 +20,7 @@ inline void reboot(){running=boot;}
 // This fixture owns no LED worker or hardware. Retain balanced scoped-helper
 // accounting while the actual GNU-linked guard/unsafe-context tests live in
 // test-s3-flash-guard.ps1; these doubles do NOT establish flash/DMA exclusion.
-namespace PakarS3 {
+namespace BoardS3 {
 inline unsigned otaFixtureFlashHolds=0;
 inline bool acquireTaskLedFlashPause(){++otaFixtureFlashHolds;return true;}
 inline void releaseLedFlashPause(){assert(otaFixtureFlashHolds>0);--otaFixtureFlashHolds;}

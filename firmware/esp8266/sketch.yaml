@@ -1,6 +1,6 @@
 profiles:
   nodemcu:
-    notes: PakarController integrated ESP application
+    notes: BoardController integrated ESP application
     fqbn: esp8266:esp8266:nodemcuv2:eesz=4M2M
     platforms:
       - platform: esp8266:esp8266 (3.1.2)

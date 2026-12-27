@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
 
 import 'pixel_diagnostic_advanced_fixture.dart';
 
@@ -23,7 +23,7 @@ void main() {
       'Advanced diagnostic $scenario verifies semantic publication and sends one intent',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.port}');
+        final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.port}');
         final sockets = <WebSocket>[];
         var commits = 0, reads = 0, revision = 0, pending = false;
         var closing = false;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/status_rgb.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/status_rgb.dart';
 
 void main() {
   test('compact RGB event changes only fresh matching RGB and rejects old or foreign revision', () {

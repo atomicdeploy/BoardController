@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Pure IPv4 policy shared by SSDP/MNDP. Addresses/masks use network byte order
 // numerically (a<<24|b<<16|c<<8|d), independent of IPAddress's host conversion.
 struct DiscoveryInterface {
@@ -33,4 +33,4 @@ struct DiscoveryInterfaces {
     return best ? best : count ? &entries[0] : nullptr;
   }
 };
-} // namespace PakarS3
+} // namespace BoardS3

@@ -10,7 +10,7 @@ import 'pixel_corrections_editor.dart';
 Future<PixelCorrectionRuleIntent?> showPixelCorrectionMenu(
   BuildContext context,
   int pixel, {
-  required PakarApi api,
+  required BoardApi api,
   required bool Function() authorize,
 }) => showDialog<PixelCorrectionRuleIntent>(
   context: context,
@@ -25,7 +25,7 @@ class _CorrectionMenu extends StatefulWidget {
     required this.authorize,
   });
   final int raw;
-  final PakarApi api;
+  final BoardApi api;
   final bool Function() authorize;
   @override
   State<_CorrectionMenu> createState() => _CorrectionMenuState();

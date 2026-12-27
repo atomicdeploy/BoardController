@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // A bounded single-file SCP source, not a shell command interpreter. File reads
 // are supplied by the existing loop-owned public UserFileStore, never raw FS.
 class ScpDownload {

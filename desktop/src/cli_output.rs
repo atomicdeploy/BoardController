@@ -2,15 +2,15 @@
 //! branches adapted to this controller. These terminate before preferences,
 //! networking, GUI ownership or windows are initialized. Media/update/remote
 //! command parsing is not silently certified by this local-output import.
-pub const DEVICE_COMMANDS: &str = "status | info | telemetry | firmware status | firmware fetch HTTPS_URL SHA256 [all|esp|avr] | firmware apply JOB BOOT SHA256 | firmware cancel JOB BOOT SHA256 | device name | device rename NAME[.local] | auth info | auth change USERNAME (PAKAR_NEW_PASSWORD) | avr contracts | avr settings | avr set PARAMETER VALUE | avr panel | avr command OPCODE [HEX] | mode <...> | cell <id> <state> [effect] | brightness <n> | led-output on|off|static|effects | effect <name> | display <n> | display stop | display segments [--speed-ms n] [--duration-ms n] [--repeat once|loop|interval] [--interval-ms n] [--scroll] -- TEXT | audio <cue> | snake <direction> | reset | quit";
+pub const DEVICE_COMMANDS: &str = "status | info | telemetry | firmware status | firmware fetch HTTPS_URL SHA256 [all|esp|avr] | firmware apply JOB BOOT SHA256 | firmware cancel JOB BOOT SHA256 | device name | device rename NAME[.local] | auth info | auth change USERNAME (BOARD_NEW_PASSWORD) | avr contracts | avr settings | avr set PARAMETER VALUE | avr panel | avr command OPCODE [HEX] | mode <...> | cell <id> <state> [effect] | brightness <n> | led-output on|off|static|effects | effect <name> | display <n> | display stop | display segments [--speed-ms n] [--duration-ms n] [--repeat once|loop|interval] [--interval-ms n] [--scroll] -- TEXT | audio <cue> | snake <direction> | reset | quit";
 
 pub fn format_help_message() -> String {
     let mut output = format!(
-        "PakarController {} - Board control workspace\n\n\
-USAGE:\n  PakarController [APPLICATION_OPTION]\n  PakarController --status\n  PakarController --command COMMAND [ARGUMENTS...]\n  PakarController --tui\n\n\
+        "BoardController {} - Board control workspace\n\n\
+USAGE:\n  BoardController [APPLICATION_OPTION]\n  BoardController --status\n  BoardController --command COMMAND [ARGUMENTS...]\n  BoardController --tui\n\n\
 APPLICATION OPTIONS:\n  -h, --help         Print help and exit without starting an app\n  -V, --version      Print software identity and exit\n  --app-status       Read the existing app IPC state; no new app\n  --quit             Gracefully close the existing app\n  --minimize         Minimize the existing app (launch without flags to restore)\n  --preferences      Open application Preferences\n  --device-settings  Open acknowledged device settings\n  --connect-dialog   Open connection controls\n  --screenshot PATH  Request an existing app framebuffer capture\n\n\
 DEVICE COMMANDS (only advertised capabilities are available):\n  {}\n\n\
-ENDPOINT/AUTH:\n  PAKAR_ENDPOINT, PAKAR_USER, PAKAR_PASSWORD configure device access.\n  Keep credentials out of command arguments and logs.\n  REST uses /api/... without numbered namespaces; WebSocket uses /ws.\n",
+ENDPOINT/AUTH:\n  BOARD_ENDPOINT, BOARD_USER, BOARD_PASSWORD configure device access.\n  Keep credentials out of command arguments and logs.\n  REST uses /api/... without numbered namespaces; WebSocket uses /ws.\n",
         format!(
             "{} (build {})",
             env!("CARGO_PKG_VERSION"),
@@ -28,7 +28,7 @@ ENDPOINT/AUTH:\n  PAKAR_ENDPOINT, PAKAR_USER, PAKAR_PASSWORD configure device ac
 pub fn parse_cli_output(arguments: &[String]) -> Option<String> {
     match arguments.get(1).map(String::as_str) {
         Some("-h" | "--help") => Some(format_help_message()),
-        Some("-V" | "--version") => Some(format!("PakarController {}", env!("CARGO_PKG_VERSION"))),
+        Some("-V" | "--version") => Some(format!("BoardController {}", env!("CARGO_PKG_VERSION"))),
         _ => None,
     }
 }
@@ -39,13 +39,13 @@ mod tests {
     #[test]
     fn actual_donor_short_and_long_help_version_flags() {
         for option in ["-h", "--help"] {
-            let output = parse_cli_output(&["PakarController.exe".into(), option.into()]).unwrap();
-            assert!(output.contains("PakarController") && output.contains(DEVICE_COMMANDS));
+            let output = parse_cli_output(&["BoardController.exe".into(), option.into()]).unwrap();
+            assert!(output.contains("BoardController") && output.contains(DEVICE_COMMANDS));
         }
         for option in ["-V", "--version"] {
             assert_eq!(
-                parse_cli_output(&["PakarController.exe".into(), option.into()]).unwrap(),
-                format!("PakarController {}", env!("CARGO_PKG_VERSION"))
+                parse_cli_output(&["BoardController.exe".into(), option.into()]).unwrap(),
+                format!("BoardController {}", env!("CARGO_PKG_VERSION"))
             );
         }
     }
@@ -53,14 +53,14 @@ mod tests {
     fn device_payload_is_not_interpreted_as_a_local_option() {
         assert!(
             parse_cli_output(&[
-                "PakarController.exe".into(),
+                "BoardController.exe".into(),
                 "--command".into(),
                 "display".into(),
                 "--help".into()
             ])
             .is_none()
         );
-        assert!(parse_cli_output(&["PakarController.exe".into()]).is_none());
+        assert!(parse_cli_output(&["BoardController.exe".into()]).is_none());
         assert!(parse_cli_output(&[]).is_none());
     }
 }

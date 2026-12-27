@@ -14,7 +14,7 @@ void NtfyService::configurationChanged() {
   ++generation_;if(queue_)xQueueReset(queue_);
 #endif
 }
-void NtfyService::observe(const PakarUpdate::Lifecycle &l,uint32_t now) {
+void NtfyService::observe(const BoardUpdate::Lifecycle &l,uint32_t now) {
   if(supported() && cloudConfig.ntfyEnabled())notices_.observe(l,now);
 }
 int NtfyService::status() const {
@@ -46,18 +46,18 @@ void NtfyService::service(bool networkReady,bool timeReady,bool maintenance,cons
     // the LED loop or async flash callback. Do not compete with OTA for memory.
     if(ESP.getFreeHeap()<100000U)return;
     queue_=xQueueCreate(1,sizeof(Job));if(!queue_)return;
-    if(xTaskCreate(worker,"pakar-ntfy",10240,this,1,nullptr)!=pdPASS) {
+    if(xTaskCreate(worker,"board-ntfy",10240,this,1,nullptr)!=pdPASS) {
       vQueueDelete(queue_);queue_=nullptr;return;
     }
   }
-  PakarUpdate::NtfyNotice::Notice n;if(!notices_.take(n,now))return;
+  BoardUpdate::NtfyNotice::Notice n;if(!notices_.take(n,now))return;
   Job job{};job.generation=generation_.load();
   strlcpy(job.host,cloudConfig.ntfyHost(),sizeof(job.host));
   strlcpy(job.topic,cloudConfig.ntfyTopic(),sizeof(job.topic));
   strlcpy(job.token,cloudConfig.ntfyToken(),sizeof(job.token));
   const bool reboot=!strcmp(n.phase,"awaiting_reboot") || !strcmp(n.phase,"ready-to-reboot");
-  snprintf(job.message,sizeof(job.message),"%s · PakarController %s\n%s #%lu: %s%s",
-    hostname,BoardCore::BuildInfo::kVersion,PakarUpdate::sourceName(n.source),static_cast<unsigned long>(n.operation),
+  snprintf(job.message,sizeof(job.message),"%s · BoardController %s\n%s #%lu: %s%s",
+    hostname,BoardCore::BuildInfo::kVersion,BoardUpdate::sourceName(n.source),static_cast<unsigned long>(n.operation),
     reboot?"Image verified; awaiting reboot":n.phase,n.verified?" (running image/target verified)":"");
   if(n.percent>=0 && !reboot) {
     const size_t used=strlen(job.message);
@@ -79,14 +79,14 @@ void NtfyService::worker(void *owner) {
     {
       // Adapt RemoteFirmware's verified CA/clock, direct origin, bounded HTTPS,
       // versioned user-agent and numeric-only error reporting. No redirects.
-      WiFiClientSecure client;client.setCACert(pakarTrustAnchorPem());
+      WiFiClientSecure client;client.setCACert(boardTrustAnchorPem());
       client.setConnectionTimeout(1500);client.setHandshakeTimeout(4);client.setTimeout(3000);
       HTTPClient http;http.setConnectTimeout(1500);http.setTimeout(3000);
       http.setReuse(false);http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
       if(http.begin(client,String("https://")+job.host+"/"+job.topic)) {
-        http.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion);
+        http.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion);
         http.addHeader("Content-Type","text/plain; charset=utf-8");
-        http.addHeader("Title","PakarController firmware update");
+        http.addHeader("Title","BoardController firmware update");
         http.addHeader("Tags","computer");
         if(job.token[0])http.addHeader("Authorization",String("Bearer ")+job.token);
         if(job.generation==self.generation_.load())code=http.POST(String(job.message));

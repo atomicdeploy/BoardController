@@ -16,7 +16,7 @@ abstract class ToneOutput {
 
 /// Frequency-driven PCM, not Android's fixed ToneGenerator cue catalog.
 class AndroidToneOutput implements ToneOutput {
-  static const channel = MethodChannel('ir.digitalogic.pakar/tone-mirror');
+  static const channel = MethodChannel('ir.digitalogic.board/tone-mirror');
   @override
   Future<void> open(String session, double volume) =>
       channel.invokeMethod('open', {'session': session, 'volume': volume});

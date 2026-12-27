@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/panel_inventory.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/panel_inventory.dart';
 
 import 'connection_lifecycle_test.dart' show LifecycleApi;
 import 'peer_fixture.dart';
@@ -50,8 +50,8 @@ void main() {
     final fixture = peerFixture(
       kind: 'keys',
       hostname: 'keycontroller',
-      title: 'Pakar Keys',
-      application: 'pakar-keys',
+      title: 'Board Keys',
+      application: 'board-keys',
       features: const ['leds', 'inputs', 'outputs', 'key-settings'],
     );
     final keys = DeviceStatus({
@@ -71,7 +71,7 @@ void main() {
     final api = LifecycleApi()
       ..healthyWs = true
       ..observed = keys;
-    await tester.pumpWidget(PakarControllerApp(api: api));
+    await tester.pumpWidget(BoardControllerApp(api: api));
     await tester.pumpAndSettle();
     expect(find.text('Game controls'), findsOneWidget);
     await tester.tap(find.text('Game controls'));
@@ -124,7 +124,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = initial;
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -203,7 +203,7 @@ void main() {
           ...initial.json,
           'led_output': {'enabled': true, 'mode': 'static'},
         });
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -244,7 +244,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = observation();
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Front panel').last);
       await tester.pumpAndSettle();

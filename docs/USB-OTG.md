@@ -1,6 +1,6 @@
 # USB demand and native OTG
 
-USB uses the same unversioned COBS/CRC8 Pakar frames, peer admission and boot-bound
+USB uses the same unversioned COBS/CRC8 Board frames, peer admission and boot-bound
 commands as the existing serial transport. USB does not require Wi-Fi. A phone or
 tablet is the USB host; the ESP32-S3 is a CDC ACM device, not a USB peripheral host.
 
@@ -23,10 +23,10 @@ Keep the board's established flash, PSRAM, LED, Ethernet and ISP build options.
 Native USB uses GPIO19 D− and GPIO20 D+ through the DevKit's native USB connector,
 not its UART bridge connector. AVR hardware UART1 remains separate. The OTG image
 owns CDC initialization, disables automatic line-state/1200-baud reboot before
-enumeration, and identifies its product as `PakarController`; SDK VID/PID stay
+enumeration, and identifies its product as `BoardController`; SDK VID/PID stay
 unchanged. Manual BOOT/RESET and UART0 ROM recovery remain separate from this API.
 
-Android lists only the explicitly identified PakarController Espressif CDC pair,
+Android lists only the explicitly identified BoardController Espressif CDC pair,
 requires OS USB permission, and still validates HELLO/board identity before control.
 It does not claim CP210x/CH340 driver support or silently fall back to networking.
 The initial Android USB surface supports the table-selection board and its

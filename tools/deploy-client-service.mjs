@@ -11,13 +11,13 @@ for(const concern of ['client-management','pu-tooling']){const gate=spawnSync('p
 if(args.some(a=>!['--run','--plan'].includes(a)))throw Error('Usage: node tools/deploy-client-service.mjs --plan|--run');
 const host='root@office.digitalogic.ir';
 const ssh=['-o','BatchMode=yes','-o','ConnectTimeout=8','-o','StrictHostKeyChecking=yes',host];
-const files=['services/client-management/service.mjs','services/client-management/operator.mjs','services/client-management/dashboard.html','services/client-management/package.json','services/client-management/package-lock.json','services/client-management/pakarcontroller-management.service','services/client-management/install-office.sh','assets/branding/app-icon.png.base64','tools/peer-identity.mjs','interfaces/client-release.json','interfaces/peer-policy.json'];
-log.info('Temporary HTTPS client management · https://office.digitalogic.ir/pakar');
+const files=['services/client-management/service.mjs','services/client-management/operator.mjs','services/client-management/dashboard.html','services/client-management/package.json','services/client-management/package-lock.json','services/client-management/boardcontroller-management.service','services/client-management/install-office.sh','assets/branding/app-icon.png.base64','tools/peer-identity.mjs','interfaces/client-release.json','interfaces/peer-policy.json'];
+log.info('Temporary HTTPS client management · https://office.digitalogic.ir/board');
 log.detail('Loopback service only; scoped Apache include; no PBX/MQTT changes. Admin token stays root-only on office.');
 if(!run){log.result('Plan only: upload '+files.length+' files, validate Apache, enable dedicated service. Use --run to deploy.');process.exit(0);}
 function command(file,args,input){const r=spawnSync(file,args,{cwd:root,input,encoding:'utf8',timeout:120000,windowsHide:true});
   if(r.stdout)log.detail(r.stdout);if(r.stderr)log.detail(r.stderr);if(r.error||r.status!==0)throw Error('Scoped service deployment stopped: '+file+' '+(r.error?.code??r.status));}
-command('ssh',[...ssh,'install -d -m 0700 /root/.cache/pakarcontroller-management-deploy']);
-command('scp',['-o','BatchMode=yes','-o','ConnectTimeout=8','-o','StrictHostKeyChecking=yes',...files.map(p=>resolve(root,p)),host+':/root/.cache/pakarcontroller-management-deploy/']);
-command('ssh',[...ssh,'bash /root/.cache/pakarcontroller-management-deploy/install-office.sh']);
+command('ssh',[...ssh,'install -d -m 0700 /root/.cache/boardcontroller-management-deploy']);
+command('scp',['-o','BatchMode=yes','-o','ConnectTimeout=8','-o','StrictHostKeyChecking=yes',...files.map(p=>resolve(root,p)),host+':/root/.cache/boardcontroller-management-deploy/']);
+command('ssh',[...ssh,'bash /root/.cache/boardcontroller-management-deploy/install-office.sh']);
 log.result('Office service deployed. Client installation/enrollment is separately verified.');

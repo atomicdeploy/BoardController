@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/key_box_designer.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/minigame_panel.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/table_workspace.dart';
+import 'package:boardcontroller/key_box_designer.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/minigame_panel.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/table_workspace.dart';
 
 import 'minigame_test.dart' show miniStatus;
 
@@ -159,7 +159,7 @@ void main() {
   testWidgets(
     'Capture the actual game workspace with published dual-group RGB',
     (tester) async {
-      final path = Platform.environment['PAKAR_MOBILE_CAPTURE_PATH'];
+      final path = Platform.environment['BOARD_MOBILE_CAPTURE_PATH'];
       if (path == null) return;
       for (final font in ['Vazirmatn', 'MaterialIcons']) {
         await (FontLoader(font)..addFont(

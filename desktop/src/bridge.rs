@@ -46,7 +46,7 @@ impl Default for Settings {
             port: 8789,
             hostname: std::env::var("COMPUTERNAME")
                 .or_else(|_| std::env::var("HOSTNAME"))
-                .unwrap_or_else(|_| "pakarcontroller".into())
+                .unwrap_or_else(|_| "boardcontroller".into())
                 .to_ascii_lowercase(),
             instance_id: uuid::Uuid::new_v4().to_string(),
             mdns: true,
@@ -324,7 +324,7 @@ fn status_value(shared: &Shared, o: &Observation) -> Value {
         .cloned()
         .unwrap_or_default();
     path.push(json!(shared.settings.instance_id));
-    v["bridge"] = json!({"instance_id":shared.settings.instance_id,"hostname":shared.settings.hostname,"product":"PakarController","version":crate::peer_identity::VERSION,"session_id":crate::peer_identity::session_id(),"compatibility":crate::peer_identity::advertised_policy(),"path":path,
+    v["bridge"] = json!({"instance_id":shared.settings.instance_id,"hostname":shared.settings.hostname,"product":"BoardController","version":crate::peer_identity::VERSION,"session_id":crate::peer_identity::session_id(),"compatibility":crate::peer_identity::advertised_policy(),"path":path,
         "transport":if matches!(o.route,Route::Usb{..}){"usb"}else{"network"},"max_hops":4,"events":"/api/events","websocket":"/ws","http_command":"/api/command"});
     v["command_clock_ms"] = clock(o).map_or(Value::Null, |v| json!(v));
     v
@@ -339,7 +339,7 @@ pub fn matches_hostname(status: &DeviceStatus, expected: &str) -> bool {
     let Some(path) = b["path"].as_array() else {
         return false;
     };
-    b["product"] == "PakarController"
+    b["product"] == "BoardController"
         && b["hostname"] == expected
         && !path.is_empty()
         && path.len() <= 4
@@ -379,8 +379,8 @@ fn trace(value: Option<&str>, id: &str) -> Result<String, String> {
         .join(","))
 }
 fn require_pin(o: &Observation, headers: &BTreeMap<String, String>) -> Result<(), String> {
-    if headers.get("x-pakar-board").map(String::as_str) != Some(o.status.board_id.as_str())
-        || headers.get("x-pakar-boot").map(String::as_str) != Some(o.status.boot_id.as_str())
+    if headers.get("x-board-board").map(String::as_str) != Some(o.status.board_id.as_str())
+        || headers.get("x-board-boot").map(String::as_str) != Some(o.status.boot_id.as_str())
     {
         return Err("Board/boot identity required or changed".into());
     }
@@ -572,7 +572,7 @@ fn mutate(
         return pixels::diagnostic(shared,o,&request,headers,lifetime);
     }
     let forwarding = trace(
-        headers.get("x-pakar-route").map(String::as_str),
+        headers.get("x-board-route").map(String::as_str),
         &shared.settings.instance_id,
     )?;
     match &o.route {
@@ -651,7 +651,7 @@ fn mutate(
                 .post(format!("{}{}", endpoint.base.trim_end_matches('/'), path))
                 .timeout(lifetime.min(Duration::from_secs(4)))
                 .basic_auth(&endpoint.user, Some(&endpoint.password))
-                .header("X-Pakar-Route", forwarding);
+                .header("X-Board-Route", forwarding);
             request = if path == "/api/command" {
                 request
                     .header("Content-Type", "application/json")
@@ -854,9 +854,9 @@ fn command(shared: &Shared, request: Value, headers: &BTreeMap<String, String>) 
                 .timeout(Duration::from_millis(deadline - now).min(Duration::from_secs(4)))
                 .basic_auth(&endpoint.user, Some(&endpoint.password))
                 .header(
-                    "X-Pakar-Route",
+                    "X-Board-Route",
                     trace(
-                        headers.get("x-pakar-route").map(String::as_str),
+                        headers.get("x-board-route").map(String::as_str),
                         &shared.settings.instance_id,
                     )?,
                 )
@@ -938,8 +938,8 @@ fn command(shared: &Shared, request: Value, headers: &BTreeMap<String, String>) 
             return Ok(result);
         }
         let mut pin = headers.clone();
-        pin.insert("x-pakar-board".into(), o.status.board_id.clone());
-        pin.insert("x-pakar-boot".into(), o.status.boot_id.clone());
+        pin.insert("x-board-board".into(), o.status.board_id.clone());
+        pin.insert("x-board-boot".into(), o.status.boot_id.clone());
         if path=="/api/led/diagnostic" && crate::pixel_groups::advertised(&o.status) {
             return pixels::diagnostic(shared,&o,&request,&pin,Duration::from_millis(deadline-now));
         }
@@ -1222,14 +1222,14 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
              mut response: tungstenite::handshake::server::Response| {
                 let compatible = crate::peer_identity::validate_client(
                     r.headers()
-                        .get("x-pakar-version")
+                        .get("x-board-version")
                         .and_then(|v| v.to_str().ok()),
                 );
                 let allowed = r.uri().path() == "/ws"
                     && !r.headers().contains_key("origin")
                     && trace(
                         r.headers()
-                            .get("x-pakar-route")
+                            .get("x-board-route")
                             .and_then(|v| v.to_str().ok()),
                         &shared.settings.instance_id,
                     )
@@ -1238,39 +1238,39 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
                 if allowed {
                     if let Some(value) = r
                         .headers()
-                        .get("x-pakar-route")
+                        .get("x-board-route")
                         .and_then(|v| v.to_str().ok())
                     {
-                        ws_forwarding.insert("x-pakar-route".to_owned(), value.to_owned());
+                        ws_forwarding.insert("x-board-route".to_owned(), value.to_owned());
                     }
                     ws_peer = Some((
                         r.headers()
-                            .get("x-pakar-client-id")
+                            .get("x-board-client-id")
                             .and_then(|v| v.to_str().ok())
                             .unwrap_or_default()
                             .to_owned(),
                         r.headers()
-                            .get("x-pakar-version")
+                            .get("x-board-version")
                             .and_then(|v| v.to_str().ok())
                             .unwrap_or_default()
                             .to_owned(),
                     ));
                     response.headers_mut().insert(
                         "server",
-                        format!("PakarController/{}", crate::peer_identity::VERSION)
+                        format!("BoardController/{}", crate::peer_identity::VERSION)
                             .parse()
                             .unwrap(),
                     );
                     response.headers_mut().insert(
-                        "x-pakar-version",
+                        "x-board-version",
                         crate::peer_identity::VERSION.parse().unwrap(),
                     );
                     response.headers_mut().insert(
-                        "x-pakar-build",
+                        "x-board-build",
                         crate::peer_identity::build_identity().parse().unwrap(),
                     );
                     response.headers_mut().insert(
-                        "x-pakar-client-id",
+                        "x-board-client-id",
                         crate::peer_identity::session_id().parse().unwrap(),
                     );
                     Ok(response)
@@ -1279,10 +1279,10 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
                         .status(if compatible.is_err() { 426 } else { 403 })
                         .header(
                             "Server",
-                            format!("PakarController/{}", crate::peer_identity::VERSION),
+                            format!("BoardController/{}", crate::peer_identity::VERSION),
                         )
-                        .header("X-Pakar-Version", crate::peer_identity::VERSION)
-                        .header("X-Pakar-Build", crate::peer_identity::build_identity())
+                        .header("X-Board-Version", crate::peer_identity::VERSION)
+                        .header("X-Board-Build", crate::peer_identity::build_identity())
                         .body(Some(compatible.err().unwrap_or_else(|| {
                             "Bridge request rejected: check origin and route".into()
                         })))
@@ -1457,16 +1457,16 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
     if !shared.settings.enabled&&!peer_package&&!(request.method=="GET"&&matches!(path,"/api/peer/info"|"/description.xml"|"/upnp/device.xml"|"/api/discovery"|"/upnp/public.json"|"/healthz"|"/api/auth/info")) {
         return write_response(&mut socket,403,"application/json",b"{\"error\":\"bridge_disabled\"}");
     }
-    if !peer_package&&(!bootstrap || (path!="/api/peer/info"&&request.headers.contains_key("x-pakar-version")))
+    if !peer_package&&(!bootstrap || (path!="/api/peer/info"&&request.headers.contains_key("x-board-version")))
         && let Err(error) = crate::peer_identity::validate_client(
-            request.headers.get("x-pakar-version").map(String::as_str),
+            request.headers.get("x-board-version").map(String::as_str),
         )
     {
         return write_response(&mut socket,426,"application/json",json!({"accepted":false,"error":error,"compatibility":crate::peer_identity::advertised_policy()}).to_string().as_bytes());
     }
     if let Some(id) = request
         .headers
-        .get("x-pakar-client-id")
+        .get("x-board-client-id")
         .filter(|v| uuid::Uuid::parse_str(v).is_ok())
     {
         let mut peers = shared.peers.lock().unwrap();
@@ -1478,7 +1478,7 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
                 .unwrap_or_else(|| json!({"id":id}));
             value["version"] = request
                 .headers
-                .get("x-pakar-version")
+                .get("x-board-version")
                 .cloned()
                 .unwrap_or_default()
                 .into();
@@ -1496,7 +1496,7 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
         }
     }
     if trace(
-        request.headers.get("x-pakar-route").map(String::as_str),
+        request.headers.get("x-board-route").map(String::as_str),
         &shared.settings.instance_id,
     )
     .is_err()
@@ -1570,11 +1570,11 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
             &report,
             request
                 .headers
-                .get("x-pakar-client-id")
+                .get("x-board-client-id")
                 .map_or("", String::as_str),
             request
                 .headers
-                .get("x-pakar-version")
+                .get("x-board-version")
                 .map_or("", String::as_str),
             &ip,
         );
@@ -1600,7 +1600,7 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
     }
     if request.method == "GET" && matches!(path, "/description.xml" | "/upnp/device.xml") {
         let xml = format!(
-            "<root><device><deviceType>urn:schemas-upnp-org:device:Basic:1</deviceType><friendlyName>{}</friendlyName><manufacturer>AtomicDeploy</manufacturer><modelName>PakarController</modelName><modelNumber>{}</modelNumber><modelDescription>Controller bridge</modelDescription><modelURL>https://github.com/atomicdeploy/PakarController</modelURL><UDN>uuid:{}</UDN></device></root>",
+            "<root><device><deviceType>urn:schemas-upnp-org:device:Basic:1</deviceType><friendlyName>{}</friendlyName><manufacturer>AtomicDeploy</manufacturer><modelName>BoardController</modelName><modelNumber>{}</modelNumber><modelDescription>Controller bridge</modelDescription><modelURL>https://github.com/atomicdeploy/BoardController</modelURL><UDN>uuid:{}</UDN></device></root>",
             shared.settings.hostname,
             crate::peer_identity::VERSION,
             shared.settings.instance_id
@@ -1610,7 +1610,7 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
     if request.method == "GET"
         && matches!(path, "/api/discovery" | "/upnp/public.json" | "/healthz")
     {
-        let public = json!({"product":"PakarController","version":crate::peer_identity::VERSION,"compatibility":crate::peer_identity::advertised_policy(),"status":"ok","kind":"bridge","instance_id":shared.settings.instance_id,"hostname":shared.settings.hostname,"api":"/api","ws":"/ws","auth_required":false,"connected":route(shared).is_ok()});
+        let public = json!({"product":"BoardController","version":crate::peer_identity::VERSION,"compatibility":crate::peer_identity::advertised_policy(),"status":"ok","kind":"bridge","instance_id":shared.settings.instance_id,"hostname":shared.settings.hostname,"api":"/api","ws":"/ws","auth_required":false,"connected":route(shared).is_ok()});
         return write_response(
             &mut socket,
             200,
@@ -1682,9 +1682,9 @@ fn serve(mut socket: TcpStream, shared: &Arc<Shared>) -> Result<(), String> {
                         ))
                         .basic_auth(&endpoint.user, Some(&endpoint.password))
                         .header(
-                            "X-Pakar-Route",
+                            "X-Board-Route",
                             trace(
-                                request.headers.get("x-pakar-route").map(String::as_str),
+                                request.headers.get("x-board-route").map(String::as_str),
                                 &shared.settings.instance_id,
                             )?,
                         )
@@ -1863,7 +1863,7 @@ mod tests {
         assert_eq!(
             client
                 .post(format!("{base}/api/cells/assignments"))
-                .header("X-Pakar-Boot", "b".repeat(32))
+                .header("X-Board-Boot", "b".repeat(32))
                 .json(&body)
                 .send()
                 .unwrap()
@@ -2590,12 +2590,12 @@ mod tests {
         assert_eq!(rejected.status().as_u16(), 426);
         assert!(rx.try_recv().is_err());
         assert_eq!(
-            rejected.headers()["x-pakar-version"],
+            rejected.headers()["x-board-version"],
             crate::peer_identity::VERSION
         );
         assert_eq!(
             rejected.headers()["server"],
-            format!("PakarController/{}", crate::peer_identity::VERSION)
+            format!("BoardController/{}", crate::peer_identity::VERSION)
         );
         let client = crate::peer_identity::client_builder()
             .no_proxy()
@@ -2630,7 +2630,7 @@ mod tests {
     }
 }
 
-impl crate::PakarControllerApp {
+impl crate::BoardControllerApp {
     pub(crate) fn bridge_tick(&mut self) {
         self.bridge
             .reconcile(&self.config.bridge, self.screenshot_harness);

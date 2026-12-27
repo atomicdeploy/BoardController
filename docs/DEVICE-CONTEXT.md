@@ -1,6 +1,6 @@
 # Acknowledged device context
 
-Tracking: [issue #10](https://github.com/atomicdeploy/PakarController/issues/10).
+Tracking: [issue #10](https://github.com/atomicdeploy/BoardController/issues/10).
 This is a source/firmware-build/Web-fixture checkpoint, not live desktop or physical acceptance.
 
 Current overview: [system architecture and gaps](ARCHITECTURE.md). Source release
@@ -22,13 +22,13 @@ object through authenticated status JSON and its WebSocket status feed:
 
 This example is not a claim about the current physical board. The firmware
 computes the complete actual response. The Table profile is explicit firmware
-configuration (`PAKAR_TABLE_ENABLED`, default 1), not an inference from 480
+configuration (`BOARD_TABLE_ENABLED`, default 1), not an inference from 480
 pixels, hostname, cached preferences or a version. Setting it to 0 excludes
 Table and its modes; the host policy test compiles and exercises both settings.
-`GameRole.h` derives `PAKAR_TABLE_SELECTION` and `PAKAR_FIRST_WINS_ENABLED`
-from the one `PAKAR_GAME_MODE=1|2` build choice; they are not independent runtime
+`GameRole.h` derives `BOARD_TABLE_SELECTION` and `BOARD_FIRST_WINS_ENABLED`
+from the one `BOARD_GAME_MODE=1|2` build choice; they are not independent runtime
 games. Table selection has80 six-pixel groups; first-wins has18 twelve-pixel
-groups for nine boxes. `PAKAR_SNAKE_ENABLED=0` currently excludes Snake.
+groups for nine boxes. `BOARD_SNAKE_ENABLED=0` currently excludes Snake.
 Logical10×8 indexing is separate from the interleaved20×4 visual table and the
 editable physical chain map. See ARCHITECTURE rather than inferring geometry
 from the `columns`/`rows` indexing fields alone.

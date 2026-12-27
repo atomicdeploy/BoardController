@@ -1,6 +1,6 @@
 //! Consumer leases, adapted from PCController's shared status subscription hub:
 //! no subscribers means no full snapshots; the one physical owner coalesces all readers.
-use crate::protocol_opcodes::pakar as wire;
+use crate::protocol_opcodes::board as wire;
 use std::{
     sync::Mutex,
     time::{Duration, Instant},

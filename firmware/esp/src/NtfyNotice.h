@@ -1,7 +1,7 @@
 #pragma once
 #include "UpgradeLifecycle.h"
 
-namespace PakarUpdate {
+namespace BoardUpdate {
 // One volatile latest notice, never an on-flash spool or a command channel.
 // Adapt the shared finite stage/result lifecycle, not async OTA callbacks.
 class NtfyNotice {

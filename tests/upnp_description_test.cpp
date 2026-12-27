@@ -10,11 +10,11 @@ struct Print {
   void print(unsigned number){value+=std::to_string(number);}
   void write(uint8_t byte){value+=char(byte);}
 };
-namespace PakarS3 {
+namespace BoardS3 {
 struct SsdpDevice {
   const char *m_deviceType="urn:schemas-upnp-org:device:Basic:1",*m_friendlyName="Table & Keys <One> \"name\" 'ok'",
-    *m_manufacturer="AtomicDeploy",*m_manufacturerURL="https://github.com/atomicdeploy",*m_modelName="Pakar Test",
-    *m_modelNumber="0.2.8",*m_modelURL="https://github.com/atomicdeploy/PakarController",*m_serialNumber="ABCDEF",
+    *m_manufacturer="AtomicDeploy",*m_manufacturerURL="https://github.com/atomicdeploy",*m_modelName="Board Test",
+    *m_modelNumber="0.2.8",*m_modelURL="https://github.com/atomicdeploy/BoardController",*m_serialNumber="ABCDEF",
     *m_uuid="38323636-4558-4dda-9188-cda0e6abcdef",*m_presentationURL="/";
   uint32_t m_configId=0;
   void refreshConfigId();void schema(Print&)const;
@@ -22,8 +22,8 @@ struct SsdpDevice {
 /*__PRODUCTION_SCHEMA__*/
 }
 int main(){
-  using namespace PakarDiscovery;
-  PakarS3::SsdpDevice device;device.refreshConfigId();const auto identity=device.m_configId;
+  using namespace BoardDiscovery;
+  BoardS3::SsdpDevice device;device.refreshConfigId();const auto identity=device.m_configId;
   device.refreshConfigId();if(device.m_configId!=identity||identity>0xffffff||!identity)return 1;
   device.m_friendlyName="Changed";device.refreshConfigId();if(device.m_configId==identity)return 2;
   device.m_friendlyName="Table & Keys <One> \"name\" 'ok'";device.refreshConfigId();

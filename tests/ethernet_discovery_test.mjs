@@ -9,7 +9,7 @@ const ssdp=read('firmware/esp32s3/src/SsdpDevice.cpp');
 const mndp=read('firmware/esp/src/MndpService.h');
 const build=read('tools/build-firmware.ps1');
 function checkInterfaces(source){
-  assert.match(source,/#if defined\(PAKAR_S3_ETHERNET_ENABLED\) && PAKAR_S3_ETHERNET_ENABLED\s+#include <ETH.h>/);
+  assert.match(source,/#if defined\(BOARD_S3_ETHERNET_ENABLED\) && BOARD_S3_ETHERNET_ENABLED\s+#include <ETH.h>/);
   assert.match(source,/ETH.started\(\) && ETH.connected\(\) && ETH.linkUp\(\) && ETH.hasIP\(\)/);
   assert.match(source,/discoveryAddress\(ETH.subnetMask\(\)\)/);
   assert.match(source,/ETH.macAddress\(entry.mac\)/);
@@ -37,5 +37,5 @@ assert.match(mndp,/discoveryAddress\(interface.address\)/);
 assert.match(mndp,/retryAt_=retry\?now\+1000UL:0/);
 assert.match(build,/\[switch\] \$S3Ethernet/);
 assert.match(build,/if \(\$S3Ethernet -and \$Target -ne 'esp32s3'\) \{ throw/);
-assert.match(build,/if \(\$S3Ethernet\) \{ \$flags \+= ' -DPAKAR_S3_ETHERNET_ENABLED=1' \}/);
+assert.match(build,/if \(\$S3Ethernet\) \{ \$flags \+= ' -DBOARD_S3_ETHERNET_ENABLED=1' \}/);
 console.log('Ethernet discovery/build source integration checks passed; physical multicast and ingress routing remain unverified.');

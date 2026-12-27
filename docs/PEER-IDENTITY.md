@@ -13,13 +13,13 @@ malformed/oversized values, and never requires equal app/board patch versions.
 ## HTTP, WebSocket and discovery
 
 - Native, mobile and tools send their actual package `User-Agent`,
-  `X-Pakar-Client`, `X-Pakar-Version`, client ID and build. Browser User-Agent
+  `X-Board-Client`, `X-Board-Version`, client ID and build. Browser User-Agent
   stays the genuine browser value; custom product headers identify the Web app.
-- Firmware responds with `Server: PakarController/<firmware release>`,
-  `X-Pakar-Application`, `X-Pakar-Version`, `X-Pakar-Board-Version`, board/boot
+- Firmware responds with `Server: BoardController/<firmware release>`,
+  `X-Board-Application`, `X-Board-Version`, `X-Board-Board-Version`, board/boot
   identity and support-policy headers, including errors and downloads.
 - A bridge's Server/version describes the bridge app, never its upstream board.
-  The upstream firmware release is separately named `X-Pakar-Board-Version`.
+  The upstream firmware release is separately named `X-Board-Board-Version`.
 - `/api/peer/info` is a read-only bootstrap. Status, identity, telemetry and
   `/info` include release/policy metadata. `GET /api/clients` lists bounded peer
   reports; `POST /api/clients/report` introduces or refreshes a peer.
@@ -32,8 +32,8 @@ malformed/oversized values, and never requires equal app/board patch versions.
   `peer-introduction` event; no protocol-generation negotiation occurs.
 - The pinned embedded WebSocket library owns its genuine
   `arduino-WebSocket-Client` User-Agent. Firmware adds its actual product/version
-  in `X-Pakar-*`, not a second conflicting User-Agent or a dependency rewrite.
-  Firmware HTTP downloads do use `PakarController/<release>` User-Agent.
+  in `X-Board-*`, not a second conflicting User-Agent or a dependency rewrite.
+  Firmware HTTP downloads do use `BoardController/<release>` User-Agent.
 - SSDP Server/modelNumber, DNS-SD TXT and MNDP advertise release identity.
   Discovery is a candidate hint, never authentication or command ownership.
 
@@ -77,16 +77,16 @@ Self-reported IDs/versions are diagnostics/admission, not authentication.
 ## Build controls
 
 - Firmware: `tools/build-firmware.ps1 -DisablePeerVersionChecks`, or
-  `PAKAR_ENFORCE_PEER_VERSIONS=0`. Optional `PAKAR_MIN_APP_VERSION`,
-  `PAKAR_MIN_BOARD_VERSION`, `PAKAR_MAX_APP_VERSION`, `PAKAR_MAX_BOARD_VERSION`
+  `BOARD_ENFORCE_PEER_VERSIONS=0`. Optional `BOARD_MIN_APP_VERSION`,
+  `BOARD_MIN_BOARD_VERSION`, `BOARD_MAX_APP_VERSION`, `BOARD_MAX_BOARD_VERSION`
   override firmware support ranges.
 - Native: `tools/build-desktop.ps1 -DisablePeerVersionChecks`; the wrapper
-  scopes `PAKAR_ENFORCE_PEER_VERSIONS=0` to that build, restoring the environment.
+  scopes `BOARD_ENFORCE_PEER_VERSIONS=0` to that build, restoring the environment.
 - Flutter APK: `tools/build-mobile.ps1 -Mode ApkPreview -BuildOnly
   -DisablePeerVersionChecks`, forwarding the equivalent Dart compile define.
 - Web default is generated from the policy file; regenerate its existing assets
   after changing the built default. Node/PowerShell tools can explicitly disable
-  their own check with `PAKAR_ENFORCE_PEER_VERSIONS=0` or `false`.
+  their own check with `BOARD_ENFORCE_PEER_VERSIONS=0` or `false`.
 
 Each party enforces its own policy independently. Turning off a client check
 does not override firmware policy, and turning off firmware policy does not
@@ -97,7 +97,7 @@ deployment, physical board, multicast or human acceptance.
 For example, an identified read of the peer registry is:
 
 ```powershell
-curl.exe -H 'User-Agent: PakarController/0.2.8 (manual)' -H 'X-Pakar-Version: 0.2.8' http://ledboard.local/api/clients
+curl.exe -H 'User-Agent: BoardController/0.2.8 (manual)' -H 'X-Board-Version: 0.2.8' http://ledboard.local/api/clients
 ```
 
 `GET /api/peer/info` is readable without those headers to diagnose a release

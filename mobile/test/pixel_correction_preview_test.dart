@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/pixel_correction_preview.dart';
+import 'package:boardcontroller/pixel_correction_preview.dart';
 
 import 'pixel_corrections_editor_test.dart' show EditorApi, rule;
 

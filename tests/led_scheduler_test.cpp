@@ -5,7 +5,7 @@
 #include <atomic>
 #include <cstdio>
 int main(){
-  using namespace PakarS3;
+  using namespace BoardS3;
   assert(zeroHigh+zeroLow==50 && oneHigh+oneLow==50 && resetHalf*2==12000);
   assert(zeroHigh==12 && zeroLow==38 && oneHigh==25 && oneLow==25); // WS2811 V1.4:300/950 and625/625ns, away from the previous timing boundaries.
   assert(outputPixels==480 && outputBytes==1440 && dataSymbols==11520);
@@ -31,10 +31,10 @@ int main(){
 #if defined(ARDUINO_ARCH_ESP32)
   static_assert(sizeof(LoopMessages)<512,"S3 queue must not retain internal bulk storage");
   assert(!queue.ready()&&!queue.pop(message));
-  PakarPsramFixture::fail=true;
+  BoardPsramFixture::fail=true;
   assert(!queue.begin()&&!queue.ready());
-  assert(PakarPsramFixture::size==sizeof(message)*LoopMessages::kCapacity);
-  PakarPsramFixture::fail=false;
+  assert(BoardPsramFixture::size==sizeof(message)*LoopMessages::kCapacity);
+  BoardPsramFixture::fail=false;
 #endif
   assert(queue.begin()&&queue.begin()&&queue.ready());
   assert(!queue.push(1,2,nullptr,3));assert(!queue.push(1,2,bytes,LoopMessages::kMaximumMessage+1));

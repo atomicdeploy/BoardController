@@ -4,16 +4,16 @@
 #include <cstdio>
 #include <initializer_list>
 
-using PakarUpdate::Lifecycle;
-using PakarUpdate::Source;
-using PakarUpdate::Visual;
+using BoardUpdate::Lifecycle;
+using BoardUpdate::Source;
+using BoardUpdate::Visual;
 
 static uint32_t after(uint32_t start, uint32_t elapsed) { return start + elapsed; }
 
 int main() {
   { Lifecycle fast;fast.boot(100,false);assert(fast.visual(100)==Visual::None);assert(fast.visual(101)==Visual::None); }
   {
-    Lifecycle l;PakarUpdate::NtfyNotice notices;PakarUpdate::NtfyNotice::Notice n;
+    Lifecycle l;BoardUpdate::NtfyNotice notices;BoardUpdate::NtfyNotice::Notice n;
     assert(!notices.observe(l,1) && !notices.take(n,1));
     assert(l.observe(Source::Local,1,"receiving",0,100,true,false,10));
     assert(notices.observe(l,10) && !notices.observe(l,11));

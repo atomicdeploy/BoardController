@@ -38,7 +38,7 @@ for(const scenario of ['local','remote','auth','unknown-auth','bad-product','bus
   const newImage=scenario.startsWith('ack-new-image');
   let clock=0,rebooted=false,writes=0,fetches=0,applies=0,ws=0;const calls=[],events=[];
   const request=async(_url,path,options={})=>{
-    calls.push({path,options});if(rebooted&&options.headers?.['X-Pakar-Boot']===base.boot_id)throw Error('old boot fenced');
+    calls.push({path,options});if(rebooted&&options.headers?.['X-Board-Boot']===base.boot_id)throw Error('old boot fenced');
     if(rebooted&&scenario==='dhcp'&&options.expectedAddress===address)throw Error('cached address unreachable');
     const remoteAddress=rebooted&&scenario==='dhcp'?'192.168.50.21':address;
     const value=v=>({status:200,remote:remoteAddress,headers:{},body:Buffer.from(JSON.stringify(v))});
@@ -48,7 +48,7 @@ for(const scenario of ['local','remote','auth','unknown-auth','bad-product','bus
       programming_latch:scenario==='ack-latch'||(scenario==='ack-latch-late'&&statusReads>1)});}
     if(path==='/api/auth')return value(scenario==='unknown-auth'?{}:{enabled:scenario==='auth'});
     if(path==='/')return {status:200,remote:address,headers:{},body:Buffer.from('<!doctype html><html>fixture</html>')};
-    if(path==='/update/info')return value({product:scenario==='bad-product'?'other':'PakarController',framework:'ESPAsyncWebServer',model:'esp32s3 + ATmega328P',...(scenario==='existing-capacity'?{free:0x330000}:{ota_capacity_bytes:0x330000}),
+    if(path==='/update/info')return value({product:scenario==='bad-product'?'other':'BoardController',framework:'ESPAsyncWebServer',model:'esp32s3 + ATmega328P',...(scenario==='existing-capacity'?{free:0x330000}:{ota_capacity_bytes:0x330000}),
       upload:'/update',remote_fetch:'/api/firmware/fetch',remote_apply:'/api/firmware/apply'});
     if(path==='/api/telemetry')return value({board_id:base.board_id,boot_id:'b'.repeat(32),esp:{sketch_bytes:image.length,sketch_md5:identity.md5,boot_integrity_verified:true,ota:{running_offset:65536,boot_offset:65536,running_state_code:2}}});
     if(path==='/firmware/download')return {status:scenario==='bad-range'?200:206,remote:address,headers:{'content-range':`bytes 0-${image.length-1}/${image.length}`},body:scenario==='bad-sha'?Buffer.alloc(image.length):image};
@@ -99,7 +99,7 @@ for(const scenario of ['local','remote','auth','unknown-auth','bad-product','bus
       assert.deepEqual(events.find(e=>e.stage==='ack-failed-job')?.acknowledged_failed_job,receipt);
       assert.equal(fetches,remote?1:0);assert.equal(applies,remote?1:0,'Explicit local recovery never applies or cancels the old remote job');
     }
-    const firstPostBootStatus=calls.find(c=>rebooted&&c.path==='/api/status'&&!c.options.headers['X-Pakar-Boot']&&c.options.expectedAddress);
+    const firstPostBootStatus=calls.find(c=>rebooted&&c.path==='/api/status'&&!c.options.headers['X-Board-Boot']&&c.options.expectedAddress);
     assert.ok(firstPostBootStatus,'Reboot observation must pin TCP but not send stale boot headers');
   }else await assert.rejects(updateFirmware(options));
   if(['auth','unknown-auth','bad-product','busy','latch','bad-ws'].includes(scenario))assert.equal(writes,0);
@@ -122,13 +122,13 @@ for(const scenario of ['complete','late-reset','late-reset-twice','late-range-mi
     if(path==='/api/status')return json({...base,boot_id:rebooted?afterBoot:base.boot_id});
     if(path==='/api/auth')return json({enabled:false});
     if(path==='/')return {status:200,remote:address,headers:{},body:Buffer.from('<!doctype html><html>fixture</html>')};
-    if(path==='/update/info')return json({product:'PakarController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:0x330000,upload:'/update'});
+    if(path==='/update/info')return json({product:'BoardController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:0x330000,upload:'/update'});
     if(path==='/api/firmware/remote')return json({busy:false,phase:'idle'});
     if(path==='/api/telemetry')return json({board_id:base.board_id,boot_id:afterBoot,esp:{sketch_bytes:large.length,sketch_md5:expected.md5,
       boot_integrity_verified:true,ota:{running_offset:65536,boot_offset:65536,running_state_code:2}}});
     assert.equal(path,'/firmware/download');assert(rebooted);
     assert.equal(options.expectedAddress,address);
-    assert.equal(options.headers['X-Pakar-Board'],base.board_id);assert.equal(options.headers['X-Pakar-Boot'],afterBoot);
+    assert.equal(options.headers['X-Board-Board'],base.board_id);assert.equal(options.headers['X-Board-Boot'],afterBoot);
     const match=/^bytes=(\d+)-(\d+)$/.exec(options.headers.Range);assert(match);
     const [start,end]=match.slice(1).map(Number);ranges.push([start,end]);
     assert(end-start+1<=16384,'Post-reboot requests must stay at the proven 16 KiB bound');
@@ -157,7 +157,7 @@ for(const scenario of ['complete','late-reset','late-reset-twice','late-range-mi
 for(const method of ['GET','HEAD','POST']) {
   let calls=0;const observed=[];
   const request=async(_origin,_path,options)=>{calls++;observed.push(options);if(calls===1)throw Object.assign(Error('reset'),{code:'ECONNRESET'});return {status:200};};
-  const options={method,expectedAddress:address,headers:{'X-Pakar-Board':base.board_id,'X-Pakar-Boot':base.boot_id},...(method==='POST'?{form:{job_id:'18'}}:{})};
+  const options={method,expectedAddress:address,headers:{'X-Board-Board':base.board_id,'X-Board-Boot':base.boot_id},...(method==='POST'?{form:{job_id:'18'}}:{})};
   const operation=boundedReadRequest(request,new URL('http://ledboard.local'),'/api/firmware/remote',options);
   if(method==='POST'){await assert.rejects(operation);assert.equal(calls,1);}
   else {assert.equal((await operation).status,200);assert.equal(calls,2);assert.equal(observed[0],observed[1]);assert.deepEqual(observed[1].headers,options.headers);}
@@ -235,7 +235,7 @@ try{
   const origin=new URL('http://localhost:'+server.address().port),peer={board:base.board_id,boot:base.boot_id,address:'127.0.0.1'};
   for(const timeoutSeconds of [0,9,601,NaN])assert.throws(()=>uploadImage(origin,peer,image,identity,{timeoutSeconds}));
   await uploadImage(origin,peer,image,identity);assert.equal(received.headers.authorization,undefined);
-  assert.equal(received.headers['x-pakar-firmware-size'],String(image.length));assert.equal(received.headers['x-pakar-firmware-md5'],identity.md5);
+  assert.equal(received.headers['x-board-firmware-size'],String(image.length));assert.equal(received.headers['x-board-firmware-md5'],identity.md5);
   assert.equal(Number(received.headers['content-length']),received.body.length);assert.ok(received.body.includes(image));
   assert.ok(received.body.indexOf(Buffer.from('name="MD5"'))<received.body.indexOf(Buffer.from('name="firmware"')));
   for(wsMode of ['valid','compact','panel-valid','avr-valid','all-compact']){
@@ -262,7 +262,7 @@ try{
 const sketch=readFileSync(new URL('../firmware/esp/application.ino',import.meta.url),'utf8');
 const info=sketch.slice(sketch.indexOf('void registerAsyncOta() {'),sketch.indexOf('void registerApi() {'));
 assert.doesNotMatch(info,/FirmwarePlatform::sketch(?:Size|Md5)\(/,'Progress info cannot hash the whole image on each poll');
-for(const token of ['X-Pakar-Firmware-Size','X-Pakar-Firmware-MD5','otaUploadedBytes!=otaExpectedBytes','Update.end(true)','otaProgress.advance'])assert.ok(info.includes(token));
+for(const token of ['X-Board-Firmware-Size','X-Board-Firmware-MD5','otaUploadedBytes!=otaExpectedBytes','Update.end(true)','otaProgress.advance'])assert.ok(info.includes(token));
 const panelService=readFileSync(new URL('../firmware/esp/src/SemanticPanelService.h',import.meta.url),'utf8');
 const panel=readFileSync(new URL('../firmware/esp/src/SemanticPanel.h',import.meta.url),'utf8');
 const loop=sketch.slice(sketch.indexOf('void loop()'));

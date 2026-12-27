@@ -221,7 +221,7 @@ int main() {
   server.native().handlers.at("/head")(head.get());server.service();drain(head,"");
   assert(head->connection.sentWire.find("Content-Length: 15\r\n")!=String::npos);
   {
-    using namespace PakarStatic;
+    using namespace BoardStatic;
     assert(accepts(nullptr,"gzip")&&!accepts("","gzip"));
     assert(accepts("br, GZip; q=0.125","gzip"));
     assert(!accepts("gzip;q=0, *;q=1","gzip"));

@@ -17,7 +17,7 @@ export function createLogger({quiet=false,json=false,env=process.env,out=process
     const stream=kind==='error'||kind==='warn'?err:out,text=sanitizeText(message);
     // PU850 C# ConsoleUi keeps stdout/stderr terminal policy independent.
     const color=!!stream.isTTY&&!json&&env.NO_COLOR===undefined&&env.TERM!=='dumb';
-    if(json){stream.write(JSON.stringify({tool:'PakarController',kind,message:text,...details})+'\n');return;}
+    if(json){stream.write(JSON.stringify({tool:'BoardController',kind,message:text,...details})+'\n');return;}
     const colors={info:96,step:96,detail:90,success:92,warn:93,error:91,result:92};
     const label=kind==='detail'?'  ':`[${kind.toUpperCase()}] `;
     stream.write((color&&stream.isTTY?`\x1b[${colors[kind]}m${label}\x1b[0m`:label)+text+'\n');
@@ -38,7 +38,7 @@ export async function runChild(file,args,{cwd,env=process.env,logger=createLogge
       stream.setEncoding('utf8');stream.on('data',chunk=>logger.detail(chunk,{stream:name}));
     }
     const cleanup=()=>{if(timer)clearTimeout(timer);process.removeListener('SIGINT',sigint);process.removeListener('SIGTERM',sigterm);};
-    child.once('error',error=>{cleanup();reject(new ToolError(error.code==='ENOENT'?`Required command '${file}' absent. Run pakar doctor; reuse the existing SDK/toolchain.`:sanitizeText(error.message),3));});
+    child.once('error',error=>{cleanup();reject(new ToolError(error.code==='ENOENT'?`Required command '${file}' absent. Run board doctor; reuse the existing SDK/toolchain.`:sanitizeText(error.message),3));});
     child.once('close',(code,signal)=>{cleanup();resolve({exit_code:interrupted?130:code??1,signal,elapsed_ms:Math.round(performance.now()-started)});});
   });
 }

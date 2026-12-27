@@ -1,4 +1,4 @@
-# PakarController PCController contracts
+# BoardController PCController contracts
 
 Current source release is **0.2.8**. The original delivery below used 0.2.6 and
 donor commit `20c6115bb462fe5111b66cd7c21f7328a1f78892`; those are historical
@@ -21,7 +21,7 @@ AVR owns eight shift-register inputs/outputs, ADC6 ninth button, Timer1 buzzer a
 
 ## Wire and safety
 
-Actual donor generated opcode header and JSON registry imported. Pakar legacy 0x11 means audio cue, whereas donor 0x11 means PWM_SET. Separate dialects are mandatory:
+Actual donor generated opcode header and JSON registry imported. Board legacy 0x11 means audio cue, whereas donor 0x11 means PWM_SET. Separate dialects are mandatory:
 
 * Outer 0x56 request: donor opcode then payload.
 * Outer 0xB0 response: donor response opcode then payload. ACK/ERROR include actual request opcode/error.
@@ -49,18 +49,19 @@ Actual donor generated opcode header and JSON registry imported. Pakar legacy 0x
 | 3E MENU_LIST, 40 MENU_LAYOUT_GET, 41 MENU_LAYOUT_SET | Stable six IDs, pagination, validated visible mask/permutation, persistence. CELL, OUT, KEYS, SND, DISP, HOST. |
 | 45 PROGRAM_STATE | Application idle/running independent from durable flashing latch. |
 | 46 AUTOMATION_LIST, 47 AUTOMATION_PUT, 48 AUTOMATION_REMOVE, 49 AUTOMATION_CLEAR | Imported donor 11-record dual-bank store/executor, exact 12-byte records, pagination/generation/CRC, budget/recursion guard. Boot/Host/all nine Key events; SafeStop/Buzzer/HostMacroRequest. Other hardware event/actions reject. |
-| 06 TEMPERATURE_LIST | No sensor module: PAKAR_PC_SENSORS off. |
-| 11 PWM_SET, 12 PWM_ALL_OFF, 15 PWM_GET | No matched PWM hardware; Timer1 reserved for buzzer: PAKAR_PC_PWM off. |
-| 14 STATUS_RGB, 17 STATUS_EFFECT, 18 STATUS_PROFILE_GET, 19 STATUS_PROFILE_SET | No dedicated donor RGB hardware; ESP table is not substituted: PAKAR_PC_STATUS_RGB off. |
-| 20..25 RF transmit/learn/start/cancel/clear/list/remove, 3F RF replace | No RF module; pin ownership conflicts: PAKAR_PC_RF off. |
-| 31 RELAY_SET, 32 RELAY_SIDE, 33 RELAY_ALL_OFF, 34 RELAY_TEST | No donor relay sides/limits/motion hardware: PAKAR_PC_RELAYS off. Shift LEDs keep actual mask command, not relay safety semantics. |
-| 36 I2C_TRANSFER | No I2C devices; A4/A5 occupied by TM1637: PAKAR_PC_I2C off. |
+| 06 TEMPERATURE_LIST | No sensor module: BOARD_PC_SENSORS off. |
+| 11 PWM_SET, 12 PWM_ALL_OFF, 15 PWM_GET | No matched PWM hardware; Timer1 reserved for buzzer: BOARD_PC_PWM off. |
+| 14 STATUS_RGB, 17 STATUS_EFFECT, 18 STATUS_PROFILE_GET, 19 STATUS_PROFILE_SET | No dedicated donor RGB hardware; ESP table is not substituted: BOARD_PC_STATUS_RGB off. |
+| 20..25 RF transmit/learn/start/cancel/clear/list/remove, 3F RF replace | No RF module; pin ownership conflicts: BOARD_PC_RF off. |
+| 31 RELAY_SET, 32 RELAY_SIDE, 33 RELAY_ALL_OFF, 34 RELAY_TEST | No donor relay sides/limits/motion hardware: BOARD_PC_RELAYS off. Shift LEDs keep actual mask command, not relay safety semantics. |
+| 36 I2C_TRANSFER | No I2C devices; A4/A5 occupied by TM1637: BOARD_PC_I2C off. |
 | 42 HOST_MENU_DIRECTORY, 43 HOST_MENU_CONTENT, 44 HOST_MENU_STATE_GET | Registry-only: donor ProtocolRuntime has no handlers. Unsupported, never fake ACK. Future host-directory/menu adapter remains work, not a dropped working donor handler. |
-| Reserved 13, 26, 4A; unknown | Unsupported; never aliases a Pakar opcode. |
+| 4B VIRTUAL_KEY_HOLD | PCController virtual board only. Physical AVR dispatch returns Unsupported. |
+| Reserved 13, 26, 4A and unknown | Unsupported. Never aliases a BoardController opcode. |
 
 SEGMENT_CHANGED, BUZZER_CHANGED, keys and macro/automation events derive from
 actual state. Typed key payloads remain [type,id,gesture,source,sourceId].
-Current Pakar BUZZER_CHANGED contains 13 inner bytes: frequency_LE16,
+Current Board BUZZER_CHANGED contains 13 inner bytes: frequency_LE16,
 duration_LE16, muted, tone-start_micros_LE32 and observation_micros_LE32.
 This replaces the earlier five-byte-only report. Current native PCController
 instead appends its four-byte send timestamp to five tone-state bytes; the
@@ -93,18 +94,18 @@ AVR board name is not ESP DNS identity. Existing device rename command controls 
 
 ## CLI/TUI/API
 
-Hostname default http://ledboard.local. PAKAR_ENDPOINT, PAKAR_USER, PAKAR_PASSWORD configure client without hardcoded credentials.
+Hostname default http://ledboard.local. BOARD_ENDPOINT, BOARD_USER, BOARD_PASSWORD configure client without hardcoded credentials.
 
-    PakarController.exe --command avr contracts
-    PakarController.exe --command avr settings
-    PakarController.exe --command avr set display-brightness 7
-    PakarController.exe --command avr set welcome on
-    PakarController.exe --command avr set button9-threshold 512
-    PakarController.exe --command avr set board-name AVR
-    PakarController.exe --command avr status
-    PakarController.exe --command avr panel
-    PakarController.exe --command avr command MENU_LIST 00
-    PakarController.exe --command avr command BUZZER b801fa00
+    BoardController.exe --command avr contracts
+    BoardController.exe --command avr settings
+    BoardController.exe --command avr set display-brightness 7
+    BoardController.exe --command avr set welcome on
+    BoardController.exe --command avr set button9-threshold 512
+    BoardController.exe --command avr set board-name AVR
+    BoardController.exe --command avr status
+    BoardController.exe --command avr panel
+    BoardController.exe --command avr command MENU_LIST 00
+    BoardController.exe --command avr command BUZZER b801fa00
 
 TUI: press `:` and enter the same commands without --command; individual peer capabilities must allow them. Typed set: GET current, validate, SET once, require ACK, GET persisted matching readback. Generic commands accept actual donor names or registered numeric/0x values; not reserved IDs. The client consumes each validated success/error receipt so repeated settings edits do not exhaust the eight slots. Cleanup failure does not undo a real ACK or retry the write; the receipt instead expires normally. Unknown outcomes and mismatched reboot identities are left available for inspection.
 
@@ -123,9 +124,9 @@ Results/events publish without falsely completing an AVR request. USB uses exist
 
 ## Feature flags
 
-Defaults: PAKAR_USE_BUSY_WIRE=1, PAKAR_PC_MENU=1, PAKAR_PC_MACROS=1, PAKAR_PC_AUTOMATIONS=1, PAKAR_PC_ESP_LED=1. Disable individually through compiler.cpp.extra_flags. PAKAR_KEY_DEBOUNCE_MS defaults donor 20ms, accepts 1..1000.
+Defaults: BOARD_USE_BUSY_WIRE=1, BOARD_PC_MENU=1, BOARD_PC_MACROS=1, BOARD_PC_AUTOMATIONS=1, BOARD_PC_ESP_LED=1. Disable individually through compiler.cpp.extra_flags. BOARD_KEY_DEBOUNCE_MS defaults donor 20ms, accepts 1..1000.
 
-Future guards default zero: PAKAR_PC_I2C, PAKAR_PC_SENSORS, PAKAR_PC_PWM, PAKAR_PC_RF, PAKAR_PC_RELAYS, PAKAR_PC_STATUS_RGB, PAKAR_PC_AVR_LED. **Fail-closed integration guards, not working drivers:** setting one to 1 rejects compilation until an adapter, conflict-free pin profile, memory budget and hardware acceptance are supplied. A macro cannot enable absent hardware.
+Future guards default zero: BOARD_PC_I2C, BOARD_PC_SENSORS, BOARD_PC_PWM, BOARD_PC_RF, BOARD_PC_RELAYS, BOARD_PC_STATUS_RGB, BOARD_PC_AVR_LED. **Fail-closed integration guards, not working drivers:** setting one to 1 rejects compilation until an adapter, conflict-free pin profile, memory budget and hardware acceptance are supplied. A macro cannot enable absent hardware.
 
 AVR LED engine intentionally off: duplicates effects and consumes RAM/UART; ESP owns current strip contract. Future enablement must preserve ISP/UART/buzzer Timer1/TM1637 and advertise only installed capabilities. The donor host-directory IDs above also require an implementation, not merely an enabled menu.
 

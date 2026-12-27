@@ -1,6 +1,6 @@
 param(
     [ValidateSet('polling', 'busy-wire', 'buffered')]
-    [string] $LinkMode = $(if ($env:PAKAR_LINK_MODE) { $env:PAKAR_LINK_MODE } else { 'busy-wire' }),
+    [string] $LinkMode = $(if ($env:BOARD_LINK_MODE) { $env:BOARD_LINK_MODE } else { 'busy-wire' }),
     [ValidatePattern('^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$')]
     [string] $DeviceName,
     [ValidateRange(1, 32)] [int] $Jobs = [Math]::Min(32, [Environment]::ProcessorCount),
@@ -50,7 +50,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --pakar --check | ForEach-Object { Write-Host $_ }
+& node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --board --check | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw 'Canonical opcode bindings are stale.' }
 if($PSBoundParameters.ContainsKey('KeyMiniGames') -and ($Target -ne 'esp32s3' -or $GameMode -ne 'first-wins')){throw 'Key mini-game inclusion flags require the ESP32-S3 keycontroller role.'}
 if($GameMode -eq 'first-wins' -and -not $KeyMiniGames.Count){throw 'Include at least one key minigame.'}
@@ -78,7 +78,7 @@ if ($AvrLedDiagnostic -and ($Target -ne 'avr' -or $AvrRadio)) { throw 'D6 diagno
 if(($PSBoundParameters.ContainsKey('ShellSessions') -or $DisableSerialShell -or $DisableTelnet -or $EnableUdpDiagnostics) -and $Target -ne 'esp32s3'){throw 'Shell build switches currently use the S3 application-only profile; other targets retain macro defaults.'}
 if($EnableUdpDiagnostics -and $DisableNetworking){throw 'UDP diagnostics require networking.'}
 . (Join-Path $PSScriptRoot 'script-runtime.ps1')
-if ($Target -eq 'esp32s3' -and -not $PSBoundParameters.ContainsKey('LinkMode') -and -not $env:PAKAR_LINK_MODE) { $LinkMode = 'buffered' }
+if ($Target -eq 'esp32s3' -and -not $PSBoundParameters.ContainsKey('LinkMode') -and -not $env:BOARD_LINK_MODE) { $LinkMode = 'buffered' }
 if ($Target -eq 'esp32s3' -and $LinkMode -ne 'buffered') { throw 'ESP32-S3 UART integration requires the explicit paired buffered profile.' }
 if ($PauseAvrLink -and $Target -ne 'esp32s3') { throw 'Quiet AVR-link commissioning currently targets ESP32-S3 only.' }
 if ($PauseLedOutput -and $Target -ne 'esp32s3') { throw 'Quiet LED commissioning currently targets ESP32-S3 only.' }
@@ -154,16 +154,23 @@ $bufferedFlag = if ($LinkMode -eq 'buffered') { 1 } else { 0 }
 $suffix = if ($busyFlag) { '-busy-wire' } elseif ($bufferedFlag) { '-buffered' } else { '' }
 $avrOutput = Join-Path $build ("avr$suffix")
 $espOutput = Join-Path $build ("esp8266$suffix")
-$extraFlags = "-DPAKAR_USE_BUSY_WIRE=$busyFlag -DPAKAR_UART_BUFFERED=$bufferedFlag"
-if($DisablePeerVersionChecks){$extraFlags += ' -DPAKAR_ENFORCE_PEER_VERSIONS=0'}
+$extraFlags = "-DBOARD_USE_BUSY_WIRE=$busyFlag -DBOARD_UART_BUFFERED=$bufferedFlag"
+if($DisablePeerVersionChecks){$extraFlags += ' -DBOARD_ENFORCE_PEER_VERSIONS=0'}
 $espFlags = $extraFlags
+if ($env:BOARD_STORAGE_PREFIX) {
+    if ($env:BOARD_STORAGE_PREFIX -cnotmatch '^[a-z]{3,9}$' -or
+        $env:BOARD_STORAGE_PRODUCT -cne "$($env:BOARD_STORAGE_PREFIX)controller") {
+        throw 'Invalid storage identity for the existing board.'
+    }
+    $espFlags += " -DBOARD_STORAGE_PREFIX=$env:BOARD_STORAGE_PREFIX -DBOARD_STORAGE_PRODUCT=$env:BOARD_STORAGE_PRODUCT"
+}
 $gameModeCode = if($GameMode -eq 'first-wins'){2}else{1}
-if($Target -ne 'esp32s3'){$extraFlags += " -DPAKAR_GAME_MODE=$gameModeCode";$espFlags += " -DPAKAR_GAME_MODE=$gameModeCode"}
+if($Target -ne 'esp32s3'){$extraFlags += " -DBOARD_GAME_MODE=$gameModeCode";$espFlags += " -DBOARD_GAME_MODE=$gameModeCode"}
 if ($DeviceName) {
     if ($DeviceName -in @('local', 'localhost')) { throw 'Reserved device hostname' }
     # S3 keeps board/profile-only identity in its generated application header
     # so changing a hostname does not invalidate every SDK/library object.
-    if ($Target -ne 'esp32s3') { $espFlags += " -DPAKAR_INITIAL_NAME=$DeviceName" }
+    if ($Target -ne 'esp32s3') { $espFlags += " -DBOARD_INITIAL_NAME=$DeviceName" }
 }
 
 foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
@@ -182,9 +189,9 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         # silently loses LTO and can exceed Urboot's application boundary.
         $flags += ' -flto'
         $avrAutomationFlag=if($AvrAutomations -eq 'enabled' -or ($AvrAutomations -eq 'auto' -and $GameMode -ne 'first-wins')){1}else{0}
-        $flags += " -DPAKAR_PC_AUTOMATIONS=$avrAutomationFlag"
-        if ($AvrRadio) { $flags += ' -DPAKAR_PC_RF=1' }
-        if ($AvrLedDiagnostic) { $flags += ' -DPAKAR_AVR_LED_DIAGNOSTIC=1' }
+        $flags += " -DBOARD_PC_AUTOMATIONS=$avrAutomationFlag"
+        if ($AvrRadio) { $flags += ' -DBOARD_PC_RF=1' }
+        if ($AvrLedDiagnostic) { $flags += ' -DBOARD_AVR_LED_DIAGNOSTIC=1' }
     }
     $fqbn = if ($board -eq 'avr') {
         'MiniCore:avr:328:bootloader=uart0,eeprom=keep,baudrate=115200,variant=modelP,BOD=2v7,LTO=Os_flto,clock=16MHz_external'
@@ -199,14 +206,14 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         $usbMode=if($S3HostTransport -eq 'otg'){'default'}else{'hwcdc'}
         $cdcBoot=if($S3HostTransport -eq 'otg'){'default'}else{'cdc'}
         # Manual OTG startup disables DTR/1200-baud reboot before USB.begin.
-        $flags += " -I$($projectRoot.Replace('\','/')) -DPAKAR_S3_HOST_TRANSPORT=$hostCode"
-        if ($S3StatusRgbPin -ne -1) { $flags += " -DPAKAR_S3_STATUS_RGB_PIN=$S3StatusRgbPin" }
+        $flags += " -I$($projectRoot.Replace('\','/')) -DBOARD_S3_HOST_TRANSPORT=$hostCode"
+        if ($S3StatusRgbPin -ne -1) { $flags += " -DBOARD_S3_STATUS_RGB_PIN=$S3StatusRgbPin" }
         # S3 commissioning switches live in the application profile below;
         # changing them must not invalidate every SDK/library object.
-        if ($PauseAvrLink) { $flags += ' -DPAKAR_AVR_LINK_ENABLED=0' }
-        if ($PauseLedOutput) { $flags += ' -DPAKAR_LED_START_ENABLED=0' }
-        if ($CellChaseOnBoot) { $flags += ' -DPAKAR_LED_START_CELL_CHASE=1' }
-        if ($S3Ethernet) { $flags += ' -DPAKAR_S3_ETHERNET_ENABLED=1' }
+        if ($PauseAvrLink) { $flags += ' -DBOARD_AVR_LINK_ENABLED=0' }
+        if ($PauseLedOutput) { $flags += ' -DBOARD_LED_START_ENABLED=0' }
+        if ($CellChaseOnBoot) { $flags += ' -DBOARD_LED_START_CELL_CHASE=1' }
+        if ($S3Ethernet) { $flags += ' -DBOARD_S3_ETHERNET_ENABLED=1' }
         "esp32:esp32:esp32s3:CDCOnBoot=$cdcBoot,USBMode=$usbMode,FlashSize=${S3FlashMB}M,PartitionScheme=$partitions,PSRAM=$S3Psram"
     } else {
         if ($projectRoot -match '\s') { throw 'Shared-source include root requires a whitespace-free checkout path.' }
@@ -251,30 +258,30 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
     if ($board -eq 'esp32s3') {
         $ledProfile = [pscustomobject]@{
             Path = Join-Path $build 'config/esp32s3/LedBackend.h'
-            Content = "#pragma once`n#ifndef PAKAR_GAME_MODE`n#define PAKAR_GAME_MODE $gameModeCode`n#endif`n#ifndef PAKAR_INITIAL_KEY_MASK`n#define PAKAR_INITIAL_KEY_MASK $InitialKeyMask`n#endif`n#define PAKAR_S3_LED_GPIO_ENABLED $(if ($S3LedGpio) { 1 } else { 0 })`n#define PAKAR_S3_LED_RMT_ENABLED $(if ($S3LedRmtDma) { 1 } else { 0 })`n#define PAKAR_S3_LED_DEFAULT_BACKEND $s3LedDefaultCode`n#ifndef PAKAR_S3_BLE_ENABLED`n#define PAKAR_S3_BLE_ENABLED $(if ($S3Bluetooth -eq 'disabled') { 0 } else { 1 })`n#endif`n#define PAKAR_TELNET_SESSIONS $ShellSessions`n#define PAKAR_SERIAL_SHELL_ENABLED $(if ($DisableSerialShell) { 0 } else { 1 })`n#define PAKAR_TELNET_ENABLED $(if ($DisableTelnet) { 0 } else { 1 })`n"
+            Content = "#pragma once`n#ifndef BOARD_GAME_MODE`n#define BOARD_GAME_MODE $gameModeCode`n#endif`n#ifndef BOARD_INITIAL_KEY_MASK`n#define BOARD_INITIAL_KEY_MASK $InitialKeyMask`n#endif`n#define BOARD_S3_LED_GPIO_ENABLED $(if ($S3LedGpio) { 1 } else { 0 })`n#define BOARD_S3_LED_RMT_ENABLED $(if ($S3LedRmtDma) { 1 } else { 0 })`n#define BOARD_S3_LED_DEFAULT_BACKEND $s3LedDefaultCode`n#ifndef BOARD_S3_BLE_ENABLED`n#define BOARD_S3_BLE_ENABLED $(if ($S3Bluetooth -eq 'disabled') { 0 } else { 1 })`n#endif`n#define BOARD_TELNET_SESSIONS $ShellSessions`n#define BOARD_SERIAL_SHELL_ENABLED $(if ($DisableSerialShell) { 0 } else { 1 })`n#define BOARD_TELNET_ENABLED $(if ($DisableTelnet) { 0 } else { 1 })`n"
         }
-        $ledProfile.Content += "#define PAKAR_NETWORK_ENABLED $(if($DisableNetworking){0}else{1})`n"
-        $ledProfile.Content += "#define PAKAR_REMOTE_QUERY_UDP_ENABLED $(if($EnableUdpDiagnostics){1}else{0})`n"
-        $ledProfile.Content += "#define PAKAR_BOARD_SNAKE $(if($BoardSnake){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_NETWORK_ENABLED $(if($DisableNetworking){0}else{1})`n"
+        $ledProfile.Content += "#define BOARD_REMOTE_QUERY_UDP_ENABLED $(if($EnableUdpDiagnostics){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_BOARD_SNAKE $(if($BoardSnake){1}else{0})`n"
         foreach($miniMode in @('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle')){
             $miniFlag=$miniMode.Replace('-','_').ToUpperInvariant()
-            $ledProfile.Content += "#define PAKAR_GAME_$miniFlag $(if($GameMode -eq 'first-wins' -and $miniMode -in $KeyMiniGames){1}else{0})`n"
+            $ledProfile.Content += "#define BOARD_GAME_$miniFlag $(if($GameMode -eq 'first-wins' -and $miniMode -in $KeyMiniGames){1}else{0})`n"
         }
-        $ledProfile.Content += "#define PAKAR_MICROSD_ENABLED $(if($S3MicroSd){1}else{0})`n"
-        if($S3MicroSd){$ledProfile.Content += "#define PAKAR_SD_CLK $S3SdClk`n#define PAKAR_SD_CMD $S3SdCmd`n#define PAKAR_SD_D0 $S3SdD0`n"}
-        $ledProfile.Content += "#define PAKAR_AVR_RECOVERY_IMAGE_AVAILABLE $(if($recoveryBytes){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_MICROSD_ENABLED $(if($S3MicroSd){1}else{0})`n"
+        if($S3MicroSd){$ledProfile.Content += "#define BOARD_SD_CLK $S3SdClk`n#define BOARD_SD_CMD $S3SdCmd`n#define BOARD_SD_D0 $S3SdD0`n"}
+        $ledProfile.Content += "#define BOARD_AVR_RECOVERY_IMAGE_AVAILABLE $(if($recoveryBytes){1}else{0})`n"
         if($recoveryBytes){
             $recoveryHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($recoveryBytes)).ToLowerInvariant()
-            $ledProfile.Content += "namespace PakarAvrRecovery { static const unsigned char image[32768]={"+($recoveryBytes -join ',')+"}; static const char sha256[]=`"$recoveryHash`"; }`n"
+            $ledProfile.Content += "namespace BoardAvrRecovery { static const unsigned char image[32768]={"+($recoveryBytes -join ',')+"}; static const char sha256[]=`"$recoveryHash`"; }`n"
         }
-        $ledProfile.Content += "#define PAKAR_PIXEL_CORRECTIONS $(if($PixelCorrections -eq 'enabled'){1}else{0})`n"
-        $ledProfile.Content += "#define PAKAR_SSH_ENABLED $(if($S3Ssh){1}else{0})`n"
-        $ledProfile.Content += "#define PAKAR_SCP_ENABLED $(if($S3Scp){1}else{0})`n"
-        $ledProfile.Content += "#define PAKAR_SFTP_ENABLED $(if($S3Sftp){1}else{0})`n"
-        $ledProfile.Content += "#define PAKAR_FTP_ENABLED $(if($S3Ftp){1}else{0})`n"
-        if ($DeviceName) { $ledProfile.Content += "#ifndef PAKAR_INITIAL_NAME`n#define PAKAR_INITIAL_NAME $DeviceName`n#endif`n" }
-        $ledProfile.Content += "#ifndef PAKAR_S3_LED_DATA`n#define PAKAR_S3_LED_DATA $S3LedDataPin`n#endif`n"
-        $ledProfile.Content += "#ifndef PAKAR_S3_ISP_ELECTRICAL_VERIFIED`n#define PAKAR_S3_ISP_ELECTRICAL_VERIFIED $(if($S3IspElectricalVerified){1}else{0})`n#endif`n#ifndef PAKAR_INITIALIZE_FILESYSTEM`n#define PAKAR_INITIALIZE_FILESYSTEM $(if($InitializeFilesystem){1}else{0})`n#endif`n"
+        $ledProfile.Content += "#define BOARD_PIXEL_CORRECTIONS $(if($PixelCorrections -eq 'enabled'){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_SSH_ENABLED $(if($S3Ssh){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_SCP_ENABLED $(if($S3Scp){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_SFTP_ENABLED $(if($S3Sftp){1}else{0})`n"
+        $ledProfile.Content += "#define BOARD_FTP_ENABLED $(if($S3Ftp){1}else{0})`n"
+        if ($DeviceName) { $ledProfile.Content += "#ifndef BOARD_INITIAL_NAME`n#define BOARD_INITIAL_NAME $DeviceName`n#endif`n" }
+        $ledProfile.Content += "#ifndef BOARD_S3_LED_DATA`n#define BOARD_S3_LED_DATA $S3LedDataPin`n#endif`n"
+        $ledProfile.Content += "#ifndef BOARD_S3_ISP_ELECTRICAL_VERIFIED`n#define BOARD_S3_ISP_ELECTRICAL_VERIFIED $(if($S3IspElectricalVerified){1}else{0})`n#endif`n#ifndef BOARD_INITIALIZE_FILESYSTEM`n#define BOARD_INITIALIZE_FILESYSTEM $(if($InitializeFilesystem){1}else{0})`n#endif`n"
         # A conservative transferable-image family: same MCU/FQBN, pin map and
         # compiled features. Release/source revisions are deliberately NOT part
         # of this key. A different family stays visible but cannot self-update.
@@ -289,8 +296,8 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         # are NOT hardware compatibility. Commissioning images are not donors.
         $peerProfileBytes=[Text.Encoding]::UTF8.GetBytes(($peerProfile|ConvertTo-Json -Compress -Depth 3))
         $peerProfileHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($peerProfileBytes)).ToLowerInvariant()
-        $peerFamily=if($InitializeFilesystem){''}else{"pakar-esp32s3-$gameModeCode-$peerProfileHash"}
-        $ledProfile.Content += "#define PAKAR_PEER_IMAGE_FAMILY `"$peerFamily`"`n"
+        $peerFamily=if($InitializeFilesystem){''}else{"board-esp32s3-$gameModeCode-$peerProfileHash"}
+        $ledProfile.Content += "#define BOARD_PEER_IMAGE_FAMILY `"$peerFamily`"`n"
     }
     if ($VerboseBuild) { $arguments += '--verbose' }
     if ($Plan) {
@@ -310,16 +317,16 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
                 [IO.File]::WriteAllText($ledProfile.Path, $ledProfile.Content, [Text.UTF8Encoding]::new($false))
             }
         }
-        Write-PakarStep "Firmware $board · $LinkMode · reusable cache (CLI may invalidate source/options); no automatic flash"
-        Invoke-PakarNative -WorkingDirectory $projectRoot -FilePath $cli -Arguments $arguments
+        Write-BoardStep "Firmware $board · $LinkMode · reusable cache (CLI may invalidate source/options); no automatic flash"
+        Invoke-BoardNative -WorkingDirectory $projectRoot -FilePath $cli -Arguments $arguments
         # Preserve only public numeric feature flags, never arbitrary compiler
         # defines (which may contain names, paths or credentials).
         $resourceFlags = [ordered]@{}
-        foreach ($match in [regex]::Matches($flags, '-D(PAKAR_[A-Z0-9_]+)=(-?\d+)(?=\s|$)')) {
+        foreach ($match in [regex]::Matches($flags, '-D(BOARD_[A-Z0-9_]+)=(-?\d+)(?=\s|$)')) {
             $resourceFlags[$match.Groups[1].Value] = [int]$match.Groups[2].Value
         }
         if ($ledProfile) {
-            foreach ($match in [regex]::Matches($ledProfile.Content, '(?m)^#define (PAKAR_[A-Z0-9_]+) (-?\d+)\s*$')) {
+            foreach ($match in [regex]::Matches($ledProfile.Content, '(?m)^#define (BOARD_[A-Z0-9_]+) (-?\d+)\s*$')) {
                 $resourceFlags[$match.Groups[1].Value] = [int]$match.Groups[2].Value
             }
         }

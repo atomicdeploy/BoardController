@@ -66,7 +66,7 @@ export class Gateway extends EventEmitter {
     if(!this.fresh())throw failure(503,'board_unavailable');
     const s=structuredClone(this.status);
     s.capabilities={...s.capabilities,acknowledged_features:(s.capabilities?.acknowledged_features??[]).filter(f=>supportedFeatures.has(f))};
-    s.relay={application:'pakarcontroller-remote-panel',version:toolRelease.version,web_version:this.release.version,transport:'mqtt',direct:false,age_ms:this.now()-this.at};
+    s.relay={application:'boardcontroller-remote-panel',version:toolRelease.version,web_version:this.release.version,transport:'mqtt',direct:false,age_ms:this.now()-this.at};
     return s;
   }
   compatible(){

@@ -836,7 +836,7 @@ mod tests {
     }
 
     #[test]
-    fn pakar_workspace_editor_uses_the_actual_shared_searchable_picker() {
+    fn board_workspace_editor_uses_the_actual_shared_searchable_picker() {
         let shell = include_str!("shell.rs");
         assert!(shell.contains("icons::searchable_workspace_icon_picker"));
         assert!(!shell.contains("text_edit_singleline(&mut self.workspace_icon)"));

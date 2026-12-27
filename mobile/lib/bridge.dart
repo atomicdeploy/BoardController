@@ -57,7 +57,7 @@ class BridgeAdmission {
 class BridgeOptions {
   BridgeOptions({
     this.broker = '',
-    this.topic = 'pakar/bridge',
+    this.topic = 'board/bridge',
     this.user = '',
     this.password = '',
     this.remoteWebSocket = '',
@@ -152,7 +152,7 @@ class AndroidBridge extends ChangeNotifier {
   }) : owner = api.connectionRevision;
   final bool enforceVersions;
   final peerRegistry = PeerRegistry();
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus? Function() observed;
   final int owner;
   BridgeOptions? options;
@@ -235,7 +235,7 @@ class AndroidBridge extends ChangeNotifier {
             ws = Uri.parse(selected.broker).scheme == 'wss';
         final active = MqttServerClient.withPort(
           ws ? selected.broker : u.host,
-          'pakar-${admission!.session.substring(0, 16)}',
+          'board-${admission!.session.substring(0, 16)}',
           u.hasPort
               ? u.port
               : ws
@@ -254,7 +254,7 @@ class AndroidBridge extends ChangeNotifier {
         active.connectTimeoutPeriod = 8000;
         active.connectionMessage = MqttConnectMessage()
             .withClientIdentifier(
-              'pakar-${admission!.session.substring(0, 16)}',
+              'board-${admission!.session.substring(0, 16)}',
             )
             .withWillTopic('${selected.topic}/availability')
             .withWillMessage(
@@ -826,7 +826,7 @@ class AndroidBridge extends ChangeNotifier {
         r.response.headers.contentType = ContentType.json;
         r.response.write(
           jsonEncode({
-            'product': 'PakarController',
+            'product': 'BoardController',
             'kind': 'android-app',
             'version': PeerIdentity.current.version,
             'build': PeerIdentity.current.build,
@@ -838,7 +838,7 @@ class AndroidBridge extends ChangeNotifier {
         return;
       }
       validatePeerApp(
-        r.headers.value('x-pakar-version'),
+        r.headers.value('x-board-version'),
         enabled: enforceVersions,
       );
       if (r.method == 'GET' && r.uri.path == '/api/clients') {
@@ -869,7 +869,7 @@ class AndroidBridge extends ChangeNotifier {
                 _incoming(
                   m,
                   generation: generation,
-                  clientVersion: r.headers.value('x-pakar-version'),
+                  clientVersion: r.headers.value('x-board-version'),
                 ),
               );
             }
@@ -953,7 +953,7 @@ class AndroidBridge extends ChangeNotifier {
         value = await _incoming(
           utf8.decode(chunks),
           generation: generation,
-          clientVersion: r.headers.value('x-pakar-version'),
+          clientVersion: r.headers.value('x-board-version'),
         );
       } else {
         r.response.statusCode = 404;

@@ -5,24 +5,24 @@
 // The deployed firmware owns its application identity. Board display/DNS names
 // are user settings; renaming a board must not pretend another program is running.
 #ifndef APP_NAME
-#if PAKAR_FIRST_WINS_ENABLED
-#define APP_NAME "Pakar Keys"
-#elif PAKAR_TABLE_ENABLED
-#define APP_NAME "Pakar Table"
+#if BOARD_FIRST_WINS_ENABLED
+#define APP_NAME "Board Keys"
+#elif BOARD_TABLE_ENABLED
+#define APP_NAME "Board Table"
 #else
-#define APP_NAME "Pakar Controller"
+#define APP_NAME "BoardController"
 #endif
 #endif
 #ifndef APP_TITLE
 #define APP_TITLE APP_NAME
 #endif
 #ifndef APP_ID
-#define APP_ID "atomicdeploy.pakarcontroller"
+#define APP_ID "atomicdeploy.boardcontroller"
 #endif
 #ifndef APP_ICON_PNG_BASE64
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
 #define APP_ICON_PNG_BASE64 kBoardIcon_keys
-#elif PAKAR_TABLE_ENABLED
+#elif BOARD_TABLE_ENABLED
 #define APP_ICON_PNG_BASE64 kBoardIcon_table
 #else
 #define APP_ICON_PNG_BASE64 kApplicationIconPngBase64

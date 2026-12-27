@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/pixel_correction_menu.dart';
-import 'package:pakarcontroller/pixel_correction_address.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/pixel_correction_menu.dart';
+import 'package:boardcontroller/pixel_correction_address.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
 
 import 'pixel_tools_navigation_test.dart' show PixelMenuApi, pixelPeer;
 
@@ -66,7 +66,7 @@ void main() {
       final api = PixelMenuApi()
         ..healthyWs = true
         ..observed = pixelPeer(corrections: true);
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Device context menu'));
       await tester.pumpAndSettle();

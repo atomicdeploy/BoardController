@@ -1,6 +1,6 @@
 # Orbit firmware cross-review
 
-Owning issues: [Pakar #3](https://github.com/atomicdeploy/PakarController/issues/3)
+Owning issues: [Board #3](https://github.com/atomicdeploy/BoardController/issues/3)
 and [Orbit #24](https://github.com/DigitalogicIR/orbit/issues/24).
 
 **Partial checkpoint.** Exhaustive inventory is not exhaustive reading,
@@ -35,9 +35,9 @@ file creation and each new chunk. Missing capacity fails closed. Never admit
 writes using cached telemetry or delete unrelated files to make space. Both
 LittleFS and optional SD supply their actual capacity probes.
 
-Orbit now adapts Pakar's strict weekday/date validation, encoding negotiation,
+Orbit now adapts Board's strict weekday/date validation, encoding negotiation,
 ETag-list parsing and flushed-byte readback before advancing upload progress.
-The paired review also fixes Pakar's early-return ETag bug: a matching first tag
+The paired review also fixes Board's early-return ETag bug: a matching first tag
 must not conceal a malformed suffix. Existing compiled asset and API ownership
 remain intact; no second Web app, protocol version or board behavior is added.
 
@@ -47,10 +47,10 @@ remain intact; no second Web app, protocol version or board behavior is added.
    discovery, time, configuration/security, telemetry and Web/PWA utilities.
 2. Relate generated headers/gzip to canonical sources and packagers. Validate
    decoded bytes; do not call binary hashing a completed source comparison.
-3. Compare all read-only policies against actual Pakar counterparts. Complete
+3. Compare all read-only policies against actual Board counterparts. Complete
    reads awaiting comparison are explicitly separate from accepted mappings.
 4. Add each justified modem/AT/GNSS/OBD/product-only exclusion, retaining generic
-   sections where present. Pakar pixel/game/AVR code is outside Orbit adaptation.
+   sections where present. Board pixel/game/AVR code is outside Orbit adaptation.
 5. Full paired ESP SDK builds, resource deltas, full CI and separately authorized
    live/hardware verification. No parity or production-complete claim yet.
 
@@ -58,12 +58,12 @@ remain intact; no second Web app, protocol version or board behavior is added.
 
 | Exact Orbit file | Code and reason not adapted |
 | --- | --- |
-| `firmware/common/board_pins.h` | Orbit carrier UART/DTR/NET/CAN/K-Line GPIO map; copying it would conflict with Pakar's reviewed board wiring |
+| `firmware/common/board_pins.h` | Orbit carrier UART/DTR/NET/CAN/K-Line GPIO map; copying it would conflict with Board's reviewed board wiring |
 | `firmware/i2c_scanner/i2c_scanner.ino` | Peripheral I2C scan sketch tied to that map; not an ESP service/OTA utility |
 | `firmware/modem_console/modem_console.ino` | Raw AT UART passthrough for A7670E; no generic API/OTA/Web service to transplant |
 | `firmware/modem_bridge/DiagnosticProfiles.h` | Generated modem AT query groups and modem response-field invalidation |
-| `firmware/modem_bridge/HttpActionResult.h` | SIMCom `+HTTPACTION`/`+HTTPPOSTFILE` AT result grammar; Pakar has no SIMCom carrier |
-| `firmware/modem_bridge/HttpBinaryFrames.h` | SIMCom counted `+HTTPREAD` framing, not an interchangeable Pakar USB/COBS carrier |
+| `firmware/modem_bridge/HttpActionResult.h` | SIMCom `+HTTPACTION`/`+HTTPPOSTFILE` AT result grammar; Board has no SIMCom carrier |
+| `firmware/modem_bridge/HttpBinaryFrames.h` | SIMCom counted `+HTTPREAD` framing, not an interchangeable Board USB/COBS carrier |
 
 Only these exact files are excluded by this checkpoint. Mixed files remain
 pending, even where they reference the same peripherals. Each exclusion also
@@ -71,7 +71,7 @@ has its own raw hash, complete read range and rationale in the main ledger.
 
 ## Current gates
 
-Pakar's local managed-file test wrapper stopped **before compilation** on existing
+Board's local managed-file test wrapper stopped **before compilation** on existing
 Pealayer inventory drift. Do not bypass the guard, modify active donor drafts or
 present tests as run. Orbit's four focused host suites passed (29 HTTP checks,
 39 Web-space checks, 21 event-space checks and verified-write fault assertions),

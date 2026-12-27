@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-using Capture = PakarS3::PassiveRxCapture<128>;
+using Capture = BoardS3::PassiveRxCapture<128>;
 static void boundsAndRetention() {
   Capture capture;
   assert(!capture.snapshot().active && capture.snapshot().stored == 0);
@@ -50,7 +50,7 @@ static void deadlineAndRollover() {
   assert(capture.snapshot().stopReason == Capture::StopReason::Deadline && capture.snapshot().elapsedMs == 8000);
 }
 static void exactSmallCapacity() {
-  PakarS3::PassiveRxCapture<4> capture;
+  BoardS3::PassiveRxCapture<4> capture;
   assert(capture.begin(38400, 1));
   for (unsigned i = 0; i < 6; ++i) capture.record(static_cast<uint8_t>(i + 1));
   assert(capture.snapshot().stored == 4 && capture.snapshot().dropped == 2);

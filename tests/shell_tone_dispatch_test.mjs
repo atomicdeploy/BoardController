@@ -19,7 +19,7 @@ const fixture=`
 using String=std::string;
 using Value=std::variant<uint32_t,String>;
 using Document=std::map<String,Value>;
-namespace PakarCommand {long integerValue(const Document& d,const char* key,long fallback){auto at=d.find(key);return at==d.end()?fallback:std::get<uint32_t>(at->second);}}
+namespace BoardCommand {long integerValue(const Document& d,const char* key,long fallback){auto at=d.find(key);return at==d.end()?fallback:std::get<uint32_t>(at->second);}}
 unsigned attempts=0,rejections=0;bool ack=true;std::vector<uint8_t> bytes;
 constexpr uint8_t kBuzzer=19;
 bool submitAvrCommand(uint8_t opcode,const uint8_t* p,size_t n,String& result){assert(opcode==kBuzzer);++attempts;bytes.assign(p,p+n);result=ack?"accepted":"AVR busy";return ack;}

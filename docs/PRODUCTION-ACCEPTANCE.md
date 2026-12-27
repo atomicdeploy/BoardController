@@ -1,4 +1,4 @@
-# PakarController production acceptance
+# BoardController production acceptance
 
 This checklist is the full user-requested release scope. A checked source/test
 checkpoint is **not** a checked physical acceptance item. Keep the GitHub master
@@ -6,7 +6,7 @@ issue open until every applicable acceptance item has linked evidence. Any
 exclusion needs a concrete donor path, reason and hardware/business scope;
 "equivalent soul" and content-hash screening are not integration proof.
 
-Master tracking issue: https://github.com/atomicdeploy/PakarController/issues/2
+Master tracking issue: https://github.com/atomicdeploy/BoardController/issues/2
 
 Current source identity is `0.2.8`, shared client build23. Read
 [architecture and the current gap register](ARCHITECTURE.md) for the source
@@ -186,7 +186,7 @@ as provenance, not current coverage. No checkbox here closes a physical gate.
 - [ ] Complete native Pealayer-derived UX parity: modals, preferences, themes,
   palettes, icon vocabulary, actions/events, workspace/tray/single instance,
   shortcuts, seven-segment mirror and hardware monitor; exclude media/timeline/cue.
-- [ ] Inspect real Pakar and Pealayer screenshots in light/dark themes and narrow
+- [ ] Inspect real Board and Pealayer screenshots in light/dark themes and narrow
   layouts; fix alignment, overflow, focus, empty/error/stale/pending states.
 - [ ] Build a proper interactive table TUI with per-cell effects, search/mapping,
   business modes and device configuration, not only a command prompt.

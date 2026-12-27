@@ -10,7 +10,7 @@
 #include <mutex>
 #endif
 
-namespace PakarAccessDetail {
+namespace BoardAccessDetail {
 #if defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
 // ESP8266 callbacks and loop cooperate. Never yield while touching admission.
 struct Mutex { void lock() {} void unlock() {} };
@@ -56,7 +56,7 @@ class WebAccess {
       return; // no browser Basic-auth dialog; API clients may still send Basic
     }
     if (!versionAllowed(request)) {
-      request->send(426,"application/json",PakarPeer::admissionError());return;
+      request->send(426,"application/json",BoardPeer::admissionError());return;
     }
     if (!peerAllowed(request)) {
       request->send(409, "application/json", F("{\"error\":\"peer_changed\",\"accepted\":false}")); return;
@@ -64,13 +64,13 @@ class WebAccess {
     next();
   }) {}
   void refreshCredentials() {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     refreshCredentialsLocked();
   }
   AsyncMiddleware *middleware() { return &middleware_; }
   void setPeerInfoDecorator(std::function<String(const String&)> decorator){peerInfoDecorator_=std::move(decorator);}
   static String clientVersion(AsyncWebServerRequest *request) {
-    const auto *header=request->getHeader("X-Pakar-Version");
+    const auto *header=request->getHeader("X-Board-Version");
     const String query=request->url()==F("/ws")?request->arg("version"):String();
     if(header && query.length() && header->value()!=query)return String();
     return header?header->value():query;
@@ -82,30 +82,30 @@ class WebAccess {
     // a supplied incompatible version never admits an API/control session.
     // Generic HTTP/WS clients may omit product-version metadata. An explicit
     // incompatible/empty/conflicting declaration still fails admission.
-    if(!request->hasHeader("X-Pakar-Version") &&
+    if(!request->hasHeader("X-Board-Version") &&
         !(request->url()==F("/ws") && request->hasArg("version")))return true;
     return BoardCore::PeerCompatibility::appAllowed(version.c_str());
   }
   void configurePeerFence(const String &board, const String &boot,const String &hostname=String()) {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     boardId_ = board; bootId_ = boot; hostname_=hostname;
   }
   bool peerFenceReady() const {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     return BoardCore::PeerFence::ready(boardId_.c_str(), bootId_.c_str());
   }
   bool peerAllowed(AsyncWebServerRequest *request) const {
     // Method is not an ownership exemption: ISP probe is a hardware-affecting
     // GET, and pinned readback must not silently read a different boot either.
     // Absent headers retain explicitly unfenced compatibility in PeerFence.
-    const auto *board = request->getHeader("X-Pakar-Board");
-    const auto *boot = request->getHeader("X-Pakar-Boot");
-    PakarAccessDetail::Guard lock(mutex_);
+    const auto *board = request->getHeader("X-Board-Board");
+    const auto *boot = request->getHeader("X-Board-Boot");
+    BoardAccessDetail::Guard lock(mutex_);
     return BoardCore::PeerFence::accepts(boardId_.c_str(), bootId_.c_str(),
         board ? board->value().c_str() : nullptr, boot ? boot->value().c_str() : nullptr);
   }
   bool allowed(AsyncWebServerRequest *request) {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     if (!accessConfig.ready()) return false;
     if (!accessConfig.enabled()) return true;
     if (basic_.allowed(request)) return true;
@@ -117,18 +117,18 @@ class WebAccess {
     return request->getHeader("Origin")->value() == String(F("http://")) + request->host();
   }
   void revokeAll() {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     sessions_.clear();
     for (auto &slot : sockets_) slot = Socket{};
     refreshCredentialsLocked();
   }
   uint8_t sessionCount() const {
-    PakarAccessDetail::Guard lock(mutex_); return sessions_.count(millis());
+    BoardAccessDetail::Guard lock(mutex_); return sessions_.count(millis());
   }
   bool bindSocket(uint32_t id, AsyncWebServerRequest *request, const String &address = String()) {
     if (!id || !request || !sameOrigin(request) || !versionAllowed(request)) return false;
     const String token = cookieToken(request);
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     if (!accessConfig.ready()) return false;
     const bool open = !accessConfig.enabled();
     const bool basic = basic_.allowed(request);
@@ -147,29 +147,29 @@ class WebAccess {
     return false;
   }
   String socketAddress(uint32_t id) const {
-    PakarAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.address;return String();
+    BoardAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.address;return String();
   }
   String socketAgent(uint32_t id) const {
-    PakarAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.agent;return String();
+    BoardAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.agent;return String();
   }
   String socketVersion(uint32_t id) const {
-    PakarAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.version;return String();
+    BoardAccessDetail::Guard lock(mutex_);for(const auto &slot:sockets_)if(slot.id==id)return slot.version;return String();
   }
   bool socketAllowed(uint32_t id) {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     for (auto &slot : sockets_) if (slot.id == id)
       return accessConfig.ready() && (slot.open ? !accessConfig.enabled() :
           (slot.basic || sessions_.validate(slot.token, millis())));
     return false;
   }
   void forgetSocket(uint32_t id) {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     for (auto &slot : sockets_) if (slot.id == id) slot = Socket{};
   }
   void expireSockets(AsyncWebSocket &ws) {
     uint32_t expired[8]{}; size_t count = 0;
     {
-      PakarAccessDetail::Guard lock(mutex_);
+      BoardAccessDetail::Guard lock(mutex_);
       for (auto &slot : sockets_) if (slot.id && (!accessConfig.ready() ||
           (slot.open ? accessConfig.enabled() : (!slot.basic && !sessions_.validate(slot.token, millis(), false))))) {
         expired[count++] = slot.id; slot = Socket{};
@@ -183,20 +183,20 @@ class WebAccess {
       std::function<bool()> busy) {
     // SDK defaults apply even to middleware rejections, errors, upgrades and
     // downloads, not just selected JSON routes. Configure once before begin().
-    DefaultHeaders::Instance().addHeader("Server",PakarPeer::product());
-    DefaultHeaders::Instance().addHeader("X-Pakar-Version",BoardCore::BuildInfo::kVersion);
-    DefaultHeaders::Instance().addHeader("X-Pakar-Board-Version",BoardCore::BuildInfo::kVersion);
-    DefaultHeaders::Instance().addHeader("X-Pakar-Board",boardId_);
-    DefaultHeaders::Instance().addHeader("X-Pakar-Boot",bootId_);
-    DefaultHeaders::Instance().addHeader("X-Pakar-Client","pakarcontroller-firmware");
-    DefaultHeaders::Instance().addHeader("X-Pakar-Application","PakarController");
-    DefaultHeaders::Instance().addHeader("X-Pakar-Min-App-Version",BoardCore::PeerCompatibility::minimumApp);
-    DefaultHeaders::Instance().addHeader("X-Pakar-Version-Check",BoardCore::PeerCompatibility::enforced?"true":"false");
+    DefaultHeaders::Instance().addHeader("Server",BoardPeer::product());
+    DefaultHeaders::Instance().addHeader("X-Board-Version",BoardCore::BuildInfo::kVersion);
+    DefaultHeaders::Instance().addHeader("X-Board-Board-Version",BoardCore::BuildInfo::kVersion);
+    DefaultHeaders::Instance().addHeader("X-Board-Board",boardId_);
+    DefaultHeaders::Instance().addHeader("X-Board-Boot",bootId_);
+    DefaultHeaders::Instance().addHeader("X-Board-Client","boardcontroller-firmware");
+    DefaultHeaders::Instance().addHeader("X-Board-Application","BoardController");
+    DefaultHeaders::Instance().addHeader("X-Board-Min-App-Version",BoardCore::PeerCompatibility::minimumApp);
+    DefaultHeaders::Instance().addHeader("X-Board-Version-Check",BoardCore::PeerCompatibility::enforced?"true":"false");
     refreshCredentials(); server.addMiddleware(&middleware_);
     server.on("/api/peer/info",HTTP_GET,[this](AsyncWebServerRequest *request){
       String board,boot,hostname;
-      {PakarAccessDetail::Guard lock(mutex_);board=boardId_;boot=bootId_;hostname=hostname_;}
-      String body=PakarPeer::info(board,boot,hostname);
+      {BoardAccessDetail::Guard lock(mutex_);board=boardId_;boot=bootId_;hostname=hostname_;}
+      String body=BoardPeer::info(board,boot,hostname);
       if(peerInfoDecorator_)body=peerInfoDecorator_(body);
       auto *response=request->beginResponse(200,"application/json",body);
       response->addHeader("Cache-Control","no-store");request->send(response);
@@ -204,7 +204,7 @@ class WebAccess {
     server.on("/api/auth/info", HTTP_GET, [this](AsyncWebServerRequest *request) {
       String body;
       {
-        PakarAccessDetail::Guard lock(mutex_);
+        BoardAccessDetail::Guard lock(mutex_);
         body = F("{\"ready\":"); body += accessConfig.ready() ? F("true") : F("false");
         body += F(",\"enabled\":"); body += accessConfig.enabled() ? F("true") : F("false");
         body += F(",\"username\":\""); body += accessConfig.username();
@@ -217,7 +217,7 @@ class WebAccess {
     server.on("/login", HTTP_POST, [this](AsyncWebServerRequest *request) {
       if (!sameOrigin(request)) { request->send(403, "text/plain", F("Cross-origin login rejected")); return; }
       {
-        PakarAccessDetail::Guard lock(mutex_);
+        BoardAccessDetail::Guard lock(mutex_);
         if (accessConfig.ready() && !accessConfig.enabled()) {
           request->send(200, "application/json", F("{\"authenticated\":true,\"enabled\":false}")); return;
         }
@@ -226,24 +226,24 @@ class WebAccess {
       const int status = createSession(request, token, error);
       if (status != 200) { request->send(status, "text/plain", error); return; }
       auto response = request->beginResponse(200, "application/json", "{\"authenticated\":true}");
-      response->addHeader("Set-Cookie", String(F("PakarSession=")) + token + F("; Path=/; HttpOnly; SameSite=Strict; Max-Age=1800"));
+      response->addHeader("Set-Cookie", String(F("BoardSession=")) + token + F("; Path=/; HttpOnly; SameSite=Strict; Max-Age=1800"));
       response->addHeader("Cache-Control", "no-store"); request->send(response);
     });
     server.on("/logout", HTTP_POST, [this, credentialsChanged](AsyncWebServerRequest *request) {
       {
-        PakarAccessDetail::Guard lock(mutex_);
+        BoardAccessDetail::Guard lock(mutex_);
         sessions_.revoke(cookieToken(request).c_str());
         // All transports are closed below; revoke their queued admission first.
         for (auto &slot : sockets_) slot = Socket{};
       }
       credentialsChanged(); // close established transports; other sessions may reconnect
       auto response = request->beginResponse(200, "application/json", "{\"signed_out\":true}");
-      response->addHeader("Set-Cookie", "PakarSession=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
+      response->addHeader("Set-Cookie", "BoardSession=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
       response->addHeader("Cache-Control", "no-store"); request->send(response);
     });
     server.on("/api/auth", HTTP_GET, [this](AsyncWebServerRequest *request) {
       String body;
-      { PakarAccessDetail::Guard lock(mutex_);
+      { BoardAccessDetail::Guard lock(mutex_);
         body = String(F("{\"username\":\"")) + accessConfig.username() + F("\",\"password_set\":true,\"enabled\":") +
             (accessConfig.enabled() ? F("true}") : F("false}")); }
       request->send(200, "application/json", body);
@@ -253,7 +253,7 @@ class WebAccess {
       String error;
       bool enabled = false;
       {
-        PakarAccessDetail::Guard lock(mutex_);
+        BoardAccessDetail::Guard lock(mutex_);
         const String flag = request->arg("enabled");
         if (request->hasArg("enabled") && flag != "true" && flag != "false") error = F("enabled must be true or false");
         else if (!accessConfig.configure(request->arg("current_password"),
@@ -274,17 +274,17 @@ class WebAccess {
   }
  private:
   bool ready(String &error) const {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     if (!accessConfig.ready()) { error = accessConfig.error(); return false; }
     return true;
   }
   void refreshCredentialsLocked() {
     basic_.setAuthType(AsyncAuthType::AUTH_BASIC);
     basic_.setUsername(accessConfig.username()); basic_.setPassword(accessConfig.password());
-    basic_.setRealm("PakarController");
+    basic_.setRealm("BoardController");
   }
   int createSession(AsyncWebServerRequest *request, char (&token)[33], String &error) {
-    PakarAccessDetail::Guard lock(mutex_);
+    BoardAccessDetail::Guard lock(mutex_);
     if (!accessConfig.ready()) { error = accessConfig.error(); return 503; }
     const uint32_t now = millis();
     if (failures_ >= 5 && static_cast<uint32_t>(now - failedAt_) < 15000UL) {
@@ -309,7 +309,7 @@ class WebAccess {
     while (cookies.length()) {
       const int separator = cookies.indexOf(';');
       String item = separator < 0 ? cookies : cookies.substring(0, separator); item.trim();
-      if (item.startsWith(F("PakarSession="))) return item.substring(13);
+      if (item.startsWith(F("BoardSession="))) return item.substring(13);
       if (separator < 0) break;
       cookies.remove(0, separator + 1);
     }
@@ -317,7 +317,7 @@ class WebAccess {
   }
   AsyncAuthenticationMiddleware basic_;
   std::function<String(const String&)> peerInfoDecorator_;
-  mutable PakarAccessDetail::Mutex mutex_;
+  mutable BoardAccessDetail::Mutex mutex_;
   String boardId_, bootId_,hostname_;
   AsyncMiddlewareFunction middleware_;
   BoardCore::Access::Sessions sessions_;

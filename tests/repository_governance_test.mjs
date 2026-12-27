@@ -59,7 +59,7 @@ assert(firmwareJob.indexOf(normalSdkCommand)<firmwareJob.indexOf('actions/upload
 assert.doesNotMatch(firmwareJob,/--clean|\s-Clean\b/,'Variant coverage must reuse the warm cache');
 assert.doesNotMatch(firmwareJob,/esp32s3-(quiet|passive)/,'Do not create a separate diagnostic cache/package');
 const nativeTestStep=build.split('      - name: Test and build the mpv-free Windows client')[1].split('      - uses:')[0];
-assert.match(nativeTestStep,/PAKAR_CONFIG_FILE: \$\{\{ runner.temp \}\}\/pakar-tests.json/,
+assert.match(nativeTestStep,/BOARD_CONFIG_FILE: \$\{\{ runner.temp \}\}\/board-tests.json/,
   'Native tests must not access a user configuration');
 assert.match(nativeTestStep,/RUST_BACKTRACE: '1'/,
   'Keep actual donor failure backtraces enabled in native CI');
@@ -73,14 +73,14 @@ assert.throws(()=>runChecks([['terminated']],()=>({status:null})),error=>error.e
 let passed=0;runChecks([['first'],['second']],()=>{passed++;return {status:0};});assert.equal(passed,2);
 assert.match(read('.gitattributes'),/text=auto eol=lf/);
 const settings=JSON.parse(read('.github/repository-settings.json'));
-assert.equal(settings.repository,'atomicdeploy/PakarController');
+assert.equal(settings.repository,'atomicdeploy/BoardController');
 assert.equal(settings.workflow_permissions.default_workflow_permissions,'read');
 assert.equal(settings.workflow_permissions.can_approve_pull_request_reviews,false);
 const labels=JSON.parse(read('.github/labels.json'));
 assert.equal(new Set(labels.map(x=>x.name)).size,labels.length);
 for(const label of labels){assert.match(label.color,/^[A-F0-9]{6}$/);assert(label.description);}
 for(const name of ['domain: repository','domain: firmware','domain: desktop','domain: webui','domain: mobile','acceptance needed'])assert(labels.some(x=>x.name===name));
-const identity=releaseIdentity('atomicdeploy/PakarController','v0.2.7-preview','a'.repeat(40),'0.2.7');
+const identity=releaseIdentity('atomicdeploy/BoardController','v0.2.7-preview','a'.repeat(40),'0.2.7');
 assert(identity.draft&&identity.prerelease);
 for(const [tag,commit] of [['v0.2.8','a'.repeat(40)],['branch-main','a'.repeat(40)],['v0.2.7','main']])assert.throws(()=>releaseIdentity(identity.repository,tag,commit,'0.2.7'));
 const esp=Buffer.alloc(64);esp[0]=0xe9;esp[1]=1;
@@ -93,7 +93,7 @@ for(const mode of ['polling','busy-wire']){
 }
 const s3=Buffer.from(esp);s3.writeUInt16LE(9,12);s3[23]=1;
 const s3Value=firmwareManifest(s3,avr,identity,'buffered');
-assert.equal(s3Value.profile,'pakar-esp32s3-atmega328p');
+assert.equal(s3Value.profile,'board-esp32s3-atmega328p');
 assert.equal(s3Value.esp.model,'esp32s3');assert.equal(s3Value.link_mode,'buffered');
 assert.equal(s3Value.esp.sha256,sha256(s3));
 assert.throws(()=>firmwareManifest(esp,avr,identity,'buffered'),/ESP32-S3/);

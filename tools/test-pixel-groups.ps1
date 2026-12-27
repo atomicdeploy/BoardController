@@ -13,7 +13,7 @@ if($LASTEXITCODE){throw 'Pixel group persistence compilation failed'}
 & $taskOutput
 if($LASTEXITCODE){throw 'Pixel group persistence assertions failed'}
 foreach($taskRole in @(1,2)){
-  & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror "-DPAKAR_GAME_MODE=$taskRole" -I "$taskRoot/tests/pixel_stubs" -I "$taskRoot/libraries/BoardCore/src" -I "$taskRoot/firmware/esp/src" "$taskRoot/tests/pixel_group_renderer_test.cpp" "$taskRoot/firmware/esp/src/LedGrid.cpp" -o $taskOutput
+  & g++ -std=c++17 -O2 -g0 -Wall -Wextra -Werror "-DBOARD_GAME_MODE=$taskRole" -I "$taskRoot/tests/pixel_stubs" -I "$taskRoot/libraries/BoardCore/src" -I "$taskRoot/firmware/esp/src" "$taskRoot/tests/pixel_group_renderer_test.cpp" "$taskRoot/firmware/esp/src/LedGrid.cpp" -o $taskOutput
   if($LASTEXITCODE){throw "Pixel group role $taskRole renderer compilation failed"}
   & $taskOutput
   if($LASTEXITCODE){throw "Pixel group role $taskRole renderer assertions failed"}

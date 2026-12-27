@@ -18,7 +18,7 @@ assert.throws(()=>compareBudgets(rows,null,{ram:{max_used_percent:null}}));
 baseline.boards[0].profile='different';assert.equal(compareBudgets(rows,baseline,policy).comparisons.length,0);
 assert.match(compareBudgets([{...rows[0],metrics:{ram:metric(2050,2048)}}],null,policy).violations[0],/physical/);
 assert.match(buildMarkdown({source_sha:'abc',boards:rows,...compareBudgets(rows,null,policy),scope:'static only'}),/static only/);
-const telemetry={type:'telemetry',product:'PakarController',board_id:'board',boot_id:'boot',esp:{internal_heap_free_bytes:74000,psram_bytes:8388608,free_psram_bytes:8300000,filesystem:{known:true,total_bytes:100,used_bytes:10,age_ms:90000}},avr:{online:true,telemetry_recent:false,free_sram_bytes:293}};
+const telemetry={type:'telemetry',product:'BoardController',board_id:'board',boot_id:'boot',esp:{internal_heap_free_bytes:74000,psram_bytes:8388608,free_psram_bytes:8300000,filesystem:{known:true,total_bytes:100,used_bytes:10,age_ms:90000}},avr:{online:true,telemetry_recent:false,free_sram_bytes:293}};
 const live=liveResources(telemetry,{observedAt:'2026-10-27T00:00:00Z'});
 assert.equal(live.esp.internal_heap_free_bytes,74000);assert.equal(live.avr.free_sram_bytes,null);assert.equal(live.avr.status,'stale');assert.equal(live.esp.filesystem.age_ms,90000);
 assert.equal(observationStatus(live,Date.parse(live.observed_at)+15001),'stale');assert.equal(observationStatus(live,Date.parse(live.observed_at)+1),'observed');
@@ -32,7 +32,7 @@ for(const target of ['avr','avr-busy-wire','avr-buffered','esp32s3-buffered']){
   const avr=target.startsWith('avr'),name=avr?'avr.ino.with_bootloader.bin':'esp32s3.ino.bin',bytes=Buffer.alloc(avr?32768:2048);
   const sha=createHash('sha256').update(bytes).digest('hex');writeFileSync(resolve(folder,name),bytes);
   artifacts.push({path:target+'/'+name,format:'raw',sha256:sha});
-  writeFileSync(resolve(folder,'resource-build.json'),JSON.stringify({artifact_sha256:sha,fqbn:'fixture',version:'0.2.8',numeric_feature_flags:{PAKAR_NETWORK_ENABLED:1}}));
+  writeFileSync(resolve(folder,'resource-build.json'),JSON.stringify({artifact_sha256:sha,fqbn:'fixture',version:'0.2.8',numeric_feature_flags:{BOARD_NETWORK_ENABLED:1}}));
   if(avr){writeFileSync(resolve(folder,'avr-image.json'),JSON.stringify({binary_sha256:sha,structural_validation:true,application_bytes:1000,boot_start:32384,profile:'fixture'}));writeFileSync(resolve(folder,'avr.ino.elf'),elf);}
   else writeFileSync(resolve(folder,'esp32s3.ino.partitions.bin'),pt);
 }

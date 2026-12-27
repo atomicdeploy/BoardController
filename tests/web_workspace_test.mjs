@@ -25,7 +25,7 @@ function fixture(storage=new Map()){
   for(const[id,values]of Object.entries({cellShape:['rounded','circle','hexagon'],displayRepeat:['once','loop','interval'],effect:['fade','immediate','pulse'],bulkState:['red','white','off'],bulkEffect:['fade','immediate','pulse'],mqttSecretMode:['keep','replace','clear'],websocketSecretMode:['keep','replace','clear']})){
     nodes[id].tagName='SELECT';nodes[id].options=values.map(value=>({value}));nodes[id].value=values[0];
   }
-  nodes.displayText.value='PAKAR CONTROLLER';nodes.displayValue.value='1';nodes.cellId.value='1';nodes.mapLogical.value='1';
+  nodes.displayText.value='BOARD CONTROLLER';nodes.displayValue.value='1';nodes.cellId.value='1';nodes.mapLogical.value='1';
   nodes.animateCells.checked=true;nodes.mqttSecretMode.value=nodes.websocketSecretMode.value='keep';
   const document={scrollingElement:{scrollTop:0},querySelector:s=>nodes[s.slice(1)]??null,querySelectorAll:()=>[],
     createElement:element,addEventListener:(name,fn)=>(events[name]??=[]).push(fn)};
@@ -48,9 +48,9 @@ function fixture(storage=new Map()){
     scroll:(id,top)=>{const target=id==='document'?document:nodes[id];(id==='document'?document.scrollingElement:target).scrollTop=top;for(const fn of events.scroll??[])fn({target})},
     flush:()=>run('workspaceStorage.flush()')};
 }
-const first={board_id:'esp32s3-aabbccddeeff',boot_id:'a'.repeat(32),http_peer_fencing:true,hostname:'ledboard',capabilities:{board_kind:'table',application:{id:'pakarcontroller.table',name:'Pakar Table',title:'Table controller'},acknowledged_features:['table','network']}};
+const first={board_id:'esp32s3-aabbccddeeff',boot_id:'a'.repeat(32),http_peer_fencing:true,hostname:'ledboard',capabilities:{board_kind:'table',application:{id:'boardcontroller.table',name:'Board Table',title:'Table controller'},acknowledged_features:['table','network']}};
 const network={station_enabled:true,ap_enabled:true,station_ssid:'Office'};
-const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.example.test',mqtt_port:8883,mqtt_user:'controller',mqtt_base_topic:'pakar',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'',websocket_port:443,websocket_path:'/',websocket_token_set:false,telemetry_seconds:30};
+const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.example.test',mqtt_port:8883,mqtt_user:'controller',mqtt_base_topic:'board',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'',websocket_port:443,websocket_path:'/',websocket_token_set:false,telemetry_seconds:30};
 const f=fixture();f.context.first=first;f.context.network=network;f.context.cloud=cloud;
 f.run('observeWorkspace(first)');const key=f.run('activeWorkspaceKey');
 assert.equal(f.writes,0,'Loading/default rendering never rewrites browser preferences');
@@ -96,9 +96,9 @@ assert.equal(f.run('webSettings.cloud.conflict'),true,'Repeated reconnect cannot
 f.context.second={...first,board_id:'esp32s3-112233445566'};
 f.run('suspendWorkspace();settingsInvalidate();observeWorkspace(second)');
 assert.notEqual(f.run('activeWorkspaceKey'),key);assert.deepEqual(Array.from(f.run('[...selectedCells]')),[]);
-assert.equal(f.nodes.cellSearch.value,'');assert.equal(f.nodes.displayText.value,'PAKAR CONTROLLER','A new peer gets template defaults, not another peer draft');
+assert.equal(f.nodes.cellSearch.value,'');assert.equal(f.nodes.displayText.value,'BOARD CONTROLLER','A new peer gets template defaults, not another peer draft');
 assert.equal(f.nodes.displayScroll.checked,false);assert.equal(f.run('webSettings.page'),'overview');
-f.context.otherApp={...first,capabilities:{...first.capabilities,application:{...first.capabilities.application,id:'pakarcontroller.keys'}}};
+f.context.otherApp={...first,capabilities:{...first.capabilities,application:{...first.capabilities.application,id:'boardcontroller.keys'}}};
 assert.notEqual(f.run('workspaceIdentity(otherApp)'),key);assert.equal(f.run('workspaceIdentity({hostname:"ledboard"})'),'');
 for(const bad of [{...first,board_id:'UPPER'},{...first,capabilities:{}},{...first,capabilities:{application:{id:'bad\nidentity'}}}]){f.context.bad=bad;assert.equal(f.run('workspaceIdentity(bad)'),'')}
 assert.equal(f.apiCalls,0,'No cached mode, selection, draft or layout can trigger a device POST');
@@ -117,13 +117,13 @@ assert.equal(f.apiCalls,0);
 // Feature drafts share this same writer/key and are sanitized at the boundary.
 // Saving a retiring board must not pick up the next feature owner's draft.
 const diagnosticOwner=fixture();diagnosticOwner.context.first=first;diagnosticOwner.run('observeWorkspace(first)');
-diagnosticOwner.run("globalThis.pakarWebFeatures={workspaceSnapshot:key=>key===activeWorkspaceKey?{index:8,rgb:0x123456,position:'9',effect:'blink',pending:true,observation:{revision:500},password:'PRIVATE'}:undefined};scheduleWorkspaceSave()");diagnosticOwner.flush();
+diagnosticOwner.run("globalThis.boardWebFeatures={workspaceSnapshot:key=>key===activeWorkspaceKey?{index:8,rgb:0x123456,position:'9',effect:'blink',pending:true,observation:{revision:500},password:'PRIVATE'}:undefined};scheduleWorkspaceSave()");diagnosticOwner.flush();
 const savedDiagnostic=JSON.parse(diagnosticOwner.storage.get(key)).diagnostic;
 assert.equal(savedDiagnostic.index,8);assert.equal(savedDiagnostic.rgb,0x123456);assert.equal(savedDiagnostic.effect,'blink');assert(!diagnosticOwner.storage.get(key).includes('PRIVATE'));assert(!Object.hasOwn(savedDiagnostic,'observation'));assert(!Object.hasOwn(savedDiagnostic,'pending'));
-diagnosticOwner.run('globalThis.pakarWebFeatures={workspaceSnapshot:()=>undefined};scheduleWorkspaceSave()');diagnosticOwner.flush();
+diagnosticOwner.run('globalThis.boardWebFeatures={workspaceSnapshot:()=>undefined};scheduleWorkspaceSave()');diagnosticOwner.flush();
 assert.equal(JSON.parse(diagnosticOwner.storage.get(key)).diagnostic.index,8,'A not-yet-attached feature owner preserves the existing scoped draft');
 assert.equal(diagnosticOwner.apiCalls,0);
-diagnosticOwner.run("globalThis.pakarWebFeatures={presentationSnapshot:()=>({mapView:'draft',mapOpen:true,mapFilter:'12',advancedOpen:true,expandedRules:['black:0:0:1:0'],rules:[{kind:'remove',pixel:5}],password:'PRIVATE-TOOLS'})};scheduleWorkspaceSave()");diagnosticOwner.flush();
+diagnosticOwner.run("globalThis.boardWebFeatures={presentationSnapshot:()=>({mapView:'draft',mapOpen:true,mapFilter:'12',advancedOpen:true,expandedRules:['black:0:0:1:0'],rules:[{kind:'remove',pixel:5}],password:'PRIVATE-TOOLS'})};scheduleWorkspaceSave()");diagnosticOwner.flush();
 const storedTools=JSON.parse(diagnosticOwner.storage.get(key)).pixelTools;assert.equal(storedTools.mapView,'draft');assert.equal(storedTools.mapFilter,'12');assert.equal(storedTools.mapOpen,true);assert(!Object.hasOwn(storedTools,'rules'));assert(!diagnosticOwner.storage.get(key).includes('PRIVATE-TOOLS'));
-diagnosticOwner.run('globalThis.pakarWebFeatures={presentationSnapshot:()=>undefined};scheduleWorkspaceSave()');diagnosticOwner.flush();assert.equal(JSON.parse(diagnosticOwner.storage.get(key)).pixelTools.mapFilter,'12','Owner transition retains sanitized presentation through the existing writer');assert.equal(diagnosticOwner.apiCalls,0);
+diagnosticOwner.run('globalThis.boardWebFeatures={presentationSnapshot:()=>undefined};scheduleWorkspaceSave()');diagnosticOwner.flush();assert.equal(JSON.parse(diagnosticOwner.storage.get(key)).pixelTools.mapFilter,'12','Owner transition retains sanitized presentation through the existing writer');assert.equal(diagnosticOwner.apiCalls,0);
 console.log('Web workspace: immutable board/application scope, reboot restoration, public draft conflict guards, private-field exclusion, scroll/selection/find retention, debounced equal-write skips and zero device mutations passed (DOM/storage doubles).');

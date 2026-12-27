@@ -1,5 +1,5 @@
 {
-  "name": "pakarcontroller-client-management",
+  "name": "boardcontroller-client-management",
   "private": true,
   "type": "module",
   "engines": {"node": ">=24.0.0"},

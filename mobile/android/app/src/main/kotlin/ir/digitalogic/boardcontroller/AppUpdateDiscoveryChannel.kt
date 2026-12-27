@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.content.Context
 import android.net.nsd.NsdManager
@@ -17,8 +17,8 @@ class AppUpdateDiscoveryChannel(context: Context, messenger: BinaryMessenger) {
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private val main = Handler(Looper.getMainLooper())
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/app-update-discovery")
-    private val serviceType = "_pakar-update._tcp."
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/app-update-discovery")
+    private val serviceType = "_board-update._tcp."
     private var closed = false
     private var generation = 0
     private var scanResult: MethodChannel.Result? = null
@@ -61,7 +61,7 @@ class AppUpdateDiscoveryChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun acquireLock() {
         if (lock?.isHeld == true) return
-        lock = wifi.createMulticastLock("pakar-package-discovery").apply {
+        lock = wifi.createMulticastLock("board-package-discovery").apply {
             setReferenceCounted(false); acquire()
         }
     }
@@ -114,7 +114,7 @@ class AppUpdateDiscoveryChannel(context: Context, messenger: BinaryMessenger) {
                     val product = service.attributes["product"]?.toString(Charsets.UTF_8)
                     val kind = service.attributes["kind"]?.toString(Charsets.UTF_8)
                     val instance = service.attributes["instance"]?.toString(Charsets.UTF_8) ?: ""
-                    if (product == "pakarcontroller-mobile" && kind == "android-app" &&
+                    if (product == "boardcontroller-mobile" && kind == "android-app" &&
                         address != null && !address.contains('%') && service.port in 1..65535 &&
                         safeText(instance, 128)) {
                         val host = if (address.contains(':')) "[$address]" else address
@@ -144,7 +144,7 @@ class AppUpdateDiscoveryChannel(context: Context, messenger: BinaryMessenger) {
         catch (_: Exception) { result.error("multicast_lock", "Multicast unavailable", null); return }
         val service = NsdServiceInfo().apply {
             serviceName = name.take(48); serviceType = this@AppUpdateDiscoveryChannel.serviceType
-            setPort(port); setAttribute("product", "pakarcontroller-mobile")
+            setPort(port); setAttribute("product", "boardcontroller-mobile")
             setAttribute("kind", "android-app"); setAttribute("instance", instance)
             if (safeText(version, 96)) setAttribute("version", version)
             if (safeText(build, 64)) setAttribute("build", build)

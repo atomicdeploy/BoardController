@@ -4,7 +4,7 @@
 #include <cstring>
 #include <vector>
 
-using Engine = PakarS3::StatusRgb;
+using Engine = BoardS3::StatusRgb;
 struct Frame { int pin; uint8_t red, green, blue; };
 int main() {
   Engine::Observations observed;

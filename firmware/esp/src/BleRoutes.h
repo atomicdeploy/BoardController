@@ -92,7 +92,7 @@ String read(const String &path,JsonObjectConst form,int &status) {
   if(path=="/api/table/snapshot")return buildUsbTableSnapshot(form["pixels"]=="1");
   if(path=="/api/cells/mapping")return mapping();
   if(path=="/api/cells/assignments") {
-    if(!PAKAR_TABLE_SELECTION){status=409;return "{\"error\":\"unsupported_board_role\"}";}
+    if(!BOARD_TABLE_SELECTION){status=409;return "{\"error\":\"unsupported_board_role\"}";}
     return cellAssignmentsJson();
   }
   if(path=="/api/telemetry")return buildTelemetryJson();
@@ -107,11 +107,11 @@ String read(const String &path,JsonObjectConst form,int &status) {
   if(path=="/api/ble")return bleStatusJson();
   if(path=="/api/ble/clock") {JsonDocument d;d["board_id"]=pcBoardId;d["boot_id"]=pcBootId;d["command_clock_ms"]=commandClock();return encodedJson(d);}
   if(path=="/api/avr/contracts") {
-    JsonDocument d;d["dialect"]="pakar-pccontroller";d["profile"]=80;
+    JsonDocument d;d["dialect"]="board-pccontroller";d["profile"]=80;
     d["tunnel_opcode"]=86;d["chunk_opcode"]=87;d["maximum_payload"]=48;
     d["supported"]=avrOnline&&avrPcSupported;
     if(avrOnline&&avrPcSupported)d["enabled_features"]=avrPcFeatures;else d["enabled_features"]=nullptr;
-    d["esp_addressable_led"]=static_cast<bool>(PAKAR_PC_ESP_LED);d["boot_id"]=pcBootId;return encodedJson(d);
+    d["esp_addressable_led"]=static_cast<bool>(BOARD_PC_ESP_LED);d["boot_id"]=pcBootId;return encodedJson(d);
   }
   if(path=="/api/avr/contracts/result") {
     uint32_t id=0;if(!strictU32(form["id"].as<String>(),id)||!id){status=400;return "{\"error\":\"invalid_receipt_id\"}";}
@@ -128,7 +128,7 @@ bool write(const String &path,JsonObjectConst form,String &body,int &status) {
   }
   status=202;JsonDocument d;auto command=d.to<JsonObject>();String result;
   if(path=="/api/cells/assignments"||path=="/api/cells/lock") {
-    if(!PAKAR_TABLE_SELECTION){body="unsupported_board_role";status=409;return false;}
+    if(!BOARD_TABLE_SELECTION){body="unsupported_board_role";status=409;return false;}
     if(path=="/api/cells/lock") {
       if(!boolean(form,"enabled",command,false)){body="invalid_cell_lock";status=400;return false;}
       grid.setRedLock(command["enabled"].as<bool>());
@@ -190,13 +190,13 @@ bool write(const String &path,JsonObjectConst form,String &body,int &status) {
 } // namespace BleRoutes
 
 String bleStatusJson() {
-  JsonDocument d;d["configured"]=static_cast<bool>(PAKAR_S3_BLE_ENABLED);d["enabled"]=bleService.enabled();
+  JsonDocument d;d["configured"]=static_cast<bool>(BOARD_S3_BLE_ENABLED);d["enabled"]=bleService.enabled();
   d["requested_enabled"]=bleService.requestedEnabled();
   d["started"]=bleService.started();d["connected"]=bleService.connected();d["apply_pending"]=bleService.applyPending();
   d["reboot_required"]=bleService.rebootRequired();d["build_required"]=bleService.buildRequired();
   d["startup_attempted"]=bleService.startupAttempted();
-  d["service_uuid"]=PakarS3::BleService::serviceUuid;d["rx_uuid"]=PakarS3::BleService::rxUuid;
-  d["tx_uuid"]=PakarS3::BleService::txUuid;d["info_uuid"]=PakarS3::BleService::infoUuid;
+  d["service_uuid"]=BoardS3::BleService::serviceUuid;d["rx_uuid"]=BoardS3::BleService::rxUuid;
+  d["tx_uuid"]=BoardS3::BleService::txUuid;d["info_uuid"]=BoardS3::BleService::infoUuid;
   d["auth_required"]=!accessConfig.ready()||accessConfig.enabled();d["credentials_over_ble"]=false;
   d["request_limit"]=8192;d["response_limit"]=65535;d["max_packet"]=512;
   d["mtu"]=bleService.mtu();d["partial_timeout_ms"]=5000;d["assembly_limit_ms"]=60000;d["intent_lifetime_ms"]=8000;
@@ -218,20 +218,20 @@ void publishBleEvent(const String &body) {
 }
 String bleRequest(const String &message,uint32_t epoch) {
   JsonDocument d;if(message.length()>8192||deserializeJson(d,message)||!d.is<JsonObject>())return BleRoutes::error("",400,"invalid_ble_request");
-  const auto request=d.as<JsonObjectConst>();const String id=PakarCommand::stringValue(request,"request_id");
+  const auto request=d.as<JsonObjectConst>();const String id=BoardCommand::stringValue(request,"request_id");
   bool validId=id.length()==32;for(size_t i=0;i<id.length();++i)validId &= (id[i]>='0'&&id[i]<='9')||(id[i]>='a'&&id[i]<='f');
-  const String method=PakarCommand::stringValue(request,"method"),path=PakarCommand::stringValue(request,"path");
+  const String method=BoardCommand::stringValue(request,"method"),path=BoardCommand::stringValue(request,"path");
   if(!validId||request["type"]!="ble-request"||(method!="GET"&&method!="POST")||!request["form"].is<JsonObject>()||
      !BleRoutes::strings(request["form"].as<JsonObjectConst>()))return BleRoutes::error(id,400,"invalid_ble_request");
   if(!BleRoutes::supported(method,path))return BleRoutes::error(id,404,"unsupported_ble_route");
   if(!accessConfig.ready()||accessConfig.enabled())return BleRoutes::error(id,401,"ble_authentication_not_supported");
   if(!bleService.owns(epoch))return BleRoutes::error(id,409,"ble_session_changed");
-  const String version=PakarCommand::stringValue(request,"client_version");
+  const String version=BoardCommand::stringValue(request,"client_version");
   const bool bootstrap=method=="GET" && (path=="/api/status"||path=="/api/auth/info"||path=="/api/peer/info");
   if(!BoardCore::PeerCompatibility::appAllowed(version.c_str()) && !(bootstrap&&version.isEmpty()))
-    return BleRoutes::response(id,426,PakarPeer::admissionError());
+    return BleRoutes::response(id,426,BoardPeer::admissionError());
   const auto form=request["form"].as<JsonObjectConst>();
-  if(method=="GET" && path=="/api/peer/info")return BleRoutes::response(id,200,PakarPeer::info(pcBoardId,pcBootId,hostname));
+  if(method=="GET" && path=="/api/peer/info")return BleRoutes::response(id,200,BoardPeer::info(pcBoardId,pcBootId,hostname));
   if(method=="GET" && path=="/api/clients")return BleRoutes::response(id,200,clientTelemetry.json(millis()));
   if(method=="POST" && path=="/api/clients/report") {
     const bool accepted=recordClientReport(form["report"].as<String>(),"ble",String(),version);
@@ -241,7 +241,7 @@ String bleRequest(const String &message,uint32_t epoch) {
     return body.length()?BleRoutes::response(id,status,body):BleRoutes::error(id,503,"snapshot_memory_unavailable");}
   if(BleRoutes::readOnly)return BleRoutes::error(id,409,"maintenance_read_only");
   const uint64_t now=commandClock();
-  if(PakarCommand::stringValue(request,"board_id")!=pcBoardId||PakarCommand::stringValue(request,"boot_id")!=pcBootId||!webAccess.peerFenceReady())return BleRoutes::error(id,409,"peer_changed");
+  if(BoardCommand::stringValue(request,"board_id")!=pcBoardId||BoardCommand::stringValue(request,"boot_id")!=pcBootId||!webAccess.peerFenceReady())return BleRoutes::error(id,409,"peer_changed");
   if(!request["expires_at_ms"].is<uint64_t>()||request["expires_at_ms"].as<uint64_t>()<=now||request["expires_at_ms"].as<uint64_t>()-now>8000)return BleRoutes::error(id,408,"command_expired");
   // /api/command already owns a hash-bound receipt on its original inner ID.
   // Avoid reserving the same user intent twice with transport-specific bytes.
@@ -276,7 +276,7 @@ void serviceBle() {
   const bool allowed=accessConfig.ready()&&!accessConfig.enabled();bleService.authorization(allowed);
   static uint32_t infoAt=0;
   if(!infoAt||static_cast<uint32_t>(millis()-infoAt)>=100U) {
-    infoAt=millis();JsonDocument info;info["product"]="PakarController";info["board_id"]=pcBoardId;info["boot_id"]=pcBootId;
+    infoAt=millis();JsonDocument info;info["product"]="BoardController";info["board_id"]=pcBoardId;info["boot_id"]=pcBootId;
     info["hostname"]=hostname;info["name"]=deviceIdentity.displayName();info["auth_required"]=!allowed;
     info["ble"]["enabled"]=bleService.enabled();info["ble"]["commands"]=allowed;
     info["ble"]["firmware_binary"]=false;info["ble"]["max_packet"]=512;

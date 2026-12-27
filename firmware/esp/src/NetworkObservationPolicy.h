@@ -5,7 +5,7 @@
 
 // Wire values are UTC, never locale strings. HTTP dates are observations, not
 // authenticated time unless the connection itself was authenticated.
-namespace PakarNetworkObservation {
+namespace BoardNetworkObservation {
 inline bool hostname(const char *s) {
   if(!s||!*s||strlen(s)>253)return false;
   size_t label=0;
@@ -53,4 +53,4 @@ inline bool httpDate(const char *s,uint32_t &epoch) {
   if(memcmp(s,week+((elapsed+4)%7)*3,3))return false;
   epoch=elapsed*86400UL+hour*3600+minute*60+second;return true;
 }
-} // namespace PakarNetworkObservation
+} // namespace BoardNetworkObservation

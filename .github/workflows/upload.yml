@@ -24,20 +24,20 @@ concurrency:
 jobs:
   deploy:
     if: >-
-      github.repository == 'atomicdeploy/PakarController' &&
-      vars.PAKAR_ENABLE_DEVICE_DEPLOY == 'true' &&
+      github.repository == 'atomicdeploy/BoardController' &&
+      vars.BOARD_ENABLE_DEVICE_DEPLOY == 'true' &&
       (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     # Must be an explicitly authorized runner on the device LAN/VPN. Hosted
     # runners cannot be assumed to resolve or reach a private .local device.
-    runs-on: [self-hosted, pakar-deploy]
+    runs-on: [self-hosted, board-deploy]
     environment: ledboard
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      PAKAR_BUILD_RUN: ${{ inputs.run_id || github.event.workflow_run.id }}
-      PAKAR_EXPECTED_SHA: ${{ inputs.source_sha || github.event.workflow_run.head_sha }}
-      PAKAR_DEVICE_ORIGIN: ${{ vars.PAKAR_DEVICE_ORIGIN || 'http://ledboard.local' }}
-      PAKAR_INCOMING: incoming-firmware
+      BOARD_BUILD_RUN: ${{ inputs.run_id || github.event.workflow_run.id }}
+      BOARD_EXPECTED_SHA: ${{ inputs.source_sha || github.event.workflow_run.head_sha }}
+      BOARD_DEVICE_ORIGIN: ${{ vars.BOARD_DEVICE_ORIGIN || 'http://ledboard.local' }}
+      BOARD_INCOMING: incoming-firmware
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -50,9 +50,9 @@ jobs:
         run: node tools/deploy-artifact.mjs --preflight
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: PakarController-firmware
+          name: BoardController-firmware
           path: incoming-firmware
-          run-id: ${{ env.PAKAR_BUILD_RUN }}
+          run-id: ${{ env.BOARD_BUILD_RUN }}
           github-token: ${{ github.token }}
       - name: Verify image and perform one auth-off update plus readback
         run: node tools/deploy-artifact.mjs --run

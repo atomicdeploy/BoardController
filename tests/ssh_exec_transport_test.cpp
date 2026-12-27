@@ -17,7 +17,7 @@
 #define private public
 #include "../firmware/esp32s3/src/SshTransport.h"
 #undef private
-using T=PakarS3::SshTransport;
+using T=BoardS3::SshTransport;
 struct Queue {std::deque<T::Packet> packets;unsigned capacity=32;};
 struct ssh_message_struct {int type,subtype;std::string text;};
 static Queue incoming,outgoing;

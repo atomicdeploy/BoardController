@@ -97,7 +97,7 @@ impl TrayController {
     pub fn new() -> Result<Self, String> {
         let menu = Menu::new();
         let show = icon_item(
-            "Show PakarController",
+            "Show BoardController",
             include_bytes!(concat!(env!("OUT_DIR"), "/quick-action-106.rgba")),
         )?;
         let preferences = icon_item(
@@ -135,7 +135,7 @@ impl TrayController {
         let icon = Icon::from_rgba(controller_icon(), 32, 32).map_err(|error| error.to_string())?;
         let tray = TrayIconBuilder::new()
             .with_guid(TRAY_GUID)
-            .with_tooltip("PakarController")
+            .with_tooltip("BoardController")
             .with_menu(Box::new(menu))
             .with_menu_on_left_click(false)
             .with_icon(icon)
@@ -266,7 +266,7 @@ fn icon_item(label: &str, rgba: &[u8]) -> Result<IconMenuItem, String> {
 }
 
 fn controller_icon() -> Vec<u8> {
-    include_bytes!(concat!(env!("OUT_DIR"), "/pakar-icon-32.rgba")).to_vec()
+    include_bytes!(concat!(env!("OUT_DIR"), "/board-icon-32.rgba")).to_vec()
 }
 
 #[cfg(test)]

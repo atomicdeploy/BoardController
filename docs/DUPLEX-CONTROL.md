@@ -100,7 +100,7 @@ bot token, webhook, automation or bot implementation is included in this change.
 Focused tests cover real loopback HTTP/WS sockets, concurrent events during slow
 ACKs, duplicate HTTP recovery, peer changes, malformed receipts, bounded history,
 secret filtering and foreground session retirement. A separate opt-in real-broker
-fixture uses `PAKAR_TEST_MQTT_URL=mqtt://127.0.0.1:<port>` and **only a simulated
+fixture uses `BOARD_TEST_MQTT_URL=mqtt://127.0.0.1:<port>` and **only a simulated
 board** on isolated topics. It passed through an SSH tunnel to a temporary,
 loopback-only Mosquitto2.0.22 on the office host; production services/topics were
 unchanged and that owned broker expired automatically.

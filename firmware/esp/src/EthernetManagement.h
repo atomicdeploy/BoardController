@@ -2,7 +2,7 @@
 // Included after CloudManagement inside the loop owner's namespace.
 String ethernetStatusJson(bool compact=false) {
   JsonDocument d;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   const auto &port=NetworkPath::ethernet();
   d["configured"]=true;d["initialized"]=port.initialized();
   d["enabled"]=ethernetConfig.enabled();
@@ -20,7 +20,7 @@ String ethernetStatusJson(bool compact=false) {
   if(port.linkUp()){d["speed_mbps"]=port.linkSpeedMbps();d["full_duplex"]=port.fullDuplex();}
   else {d["speed_mbps"]=nullptr;d["full_duplex"]=nullptr;}
   if(!compact) {
-  PakarS3::LldpStatus lldp;port.lldpStatus(lldp);
+  BoardS3::LldpStatus lldp;port.lldpStatus(lldp);
   auto info=d["lldp"].to<JsonObject>();
   info["enabled"]=ethernetConfig.lldpEnabled();info["receive_requested"]=ethernetConfig.lldpReceive();
   info["transmit_supported"]=lldp.transmitSupported;info["receive_supported"]=lldp.receiveSupported;
@@ -30,7 +30,7 @@ String ethernetStatusJson(bool compact=false) {
   info["invalid"]=lldp.invalid;info["dropped"]=lldp.dropped;info["queue_rejected"]=lldp.queueRejected;
   info["last_error"]=lldp.lastError;
   auto neighbors=info["neighbors"].to<JsonArray>();
-  for(unsigned i=0;i<lldp.neighborCount&&i<PakarS3::Lldp::maxNeighbors;++i) {
+  for(unsigned i=0;i<lldp.neighborCount&&i<BoardS3::Lldp::maxNeighbors;++i) {
     const auto &source=lldp.neighbors[i];auto row=neighbors.add<JsonObject>();
     char address[18];snprintf(address,sizeof(address),"%02x:%02x:%02x:%02x:%02x:%02x",
         source.mac[0],source.mac[1],source.mac[2],source.mac[3],source.mac[4],source.mac[5]);
@@ -50,7 +50,7 @@ String ethernetStatusJson(bool compact=false) {
 }
 String ethernetConfigurationJson() {
   JsonDocument d;
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   d["configured"]=true; d["dhcp"]=ethernetConfig.dhcpEnabled();
   d["enabled"]=ethernetConfig.enabled();d["lldp_enabled"]=ethernetConfig.lldpEnabled();
   d["lldp_receive"]=ethernetConfig.lldpReceive();
@@ -68,7 +68,7 @@ String ethernetConfigurationJson() {
   return ConfigurationManagement::json(d);
 }
 bool updateEthernetConfiguration(JsonObjectConst patch,String &result) {
-#if defined(ARDUINO_ARCH_ESP32) && PAKAR_S3_ETHERNET_ENABLED
+#if defined(ARDUINO_ARCH_ESP32) && BOARD_S3_ETHERNET_ENABLED
   if(!ConfigurationManagement::start(patch,result))return false;
   EthernetConfigStore candidate=ethernetConfig;
   bool dhcp=candidate.dhcpEnabled();

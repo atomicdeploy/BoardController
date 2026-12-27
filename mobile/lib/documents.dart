@@ -17,7 +17,7 @@ class FirmwareDocument {
 /// Pealayer picker selection/cancellation contract delegated to Android SAF.
 /// Only a user-created document token can be written, never an arbitrary URI.
 class AndroidDocuments {
-  static const channel = MethodChannel('ir.digitalogic.pakar/documents');
+  static const channel = MethodChannel('ir.digitalogic.board/documents');
   Future<FirmwareDocument?> pick({
     int maximum = FirmwareImagePolicy.maximumBytes,
   }) => pickDocument(maximum: maximum);

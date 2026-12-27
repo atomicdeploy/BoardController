@@ -3,7 +3,7 @@
 #include <cassert>
 #include <cstdio>
 int main() {
-  using namespace PakarFilesystem;
+  using namespace BoardFilesystem;
   Observation cache;uint64_t now=100;unsigned probes=0;
   const auto clock=[&]{return now;};
   const auto probe=[&](uint32_t &total,uint32_t &used){++probes;now+=2200;total=8192;used=2048;return true;};

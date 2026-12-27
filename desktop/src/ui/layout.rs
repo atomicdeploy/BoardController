@@ -1,5 +1,5 @@
-//! Pealayer DockArea / TabViewer shell, adapted to PakarController domains.
-use crate::PakarControllerApp;
+//! Pealayer DockArea / TabViewer shell, adapted to BoardController domains.
+use crate::BoardControllerApp;
 use eframe::egui;
 use egui_dock::{DockState, NodeIndex, TabViewer};
 use serde::{Deserialize, Serialize};
@@ -243,7 +243,7 @@ pub fn restore_canonical(dock: &mut DockState<Panel>, panel: Panel) {
     }
     sanitize_dock_rects(dock);
 }
-pub fn draw_workspace_tab_menu(app: &mut PakarControllerApp, ui: &mut egui::Ui) {
+pub fn draw_workspace_tab_menu(app: &mut BoardControllerApp, ui: &mut egui::Ui) {
     super::cell_table::compact_menu(ui);
     for panel in Panel::ALL {
         if !panel.available(app.presentation_context()) {
@@ -307,10 +307,10 @@ pub fn paint_dock_disclosure_icons(ui: &mut egui::Ui, dock: &DockState<Panel>, h
         );
     }
 }
-pub struct PakarTabViewer<'a> {
-    pub app: &'a mut PakarControllerApp,
+pub struct BoardTabViewer<'a> {
+    pub app: &'a mut BoardControllerApp,
 }
-impl TabViewer for PakarTabViewer<'_> {
+impl TabViewer for BoardTabViewer<'_> {
     type Tab = Panel;
     fn id(&mut self, tab: &mut Panel) -> egui::Id {
         egui::Id::new(*tab)
@@ -329,7 +329,7 @@ impl TabViewer for PakarTabViewer<'_> {
     // Actual Pealayer on_tab_button implementation: register rendered tab hit rects.
     fn on_tab_button(&mut self, _: &mut Panel, response: &egui::Response) {
         response.ctx.data_mut(|data| {
-            let id = egui::Id::new("pakar-workspace-tab-button-rects");
+            let id = egui::Id::new("board-workspace-tab-button-rects");
             let mut rects = data.get_temp::<Vec<egui::Rect>>(id).unwrap_or_default();
             rects.push(response.rect);
             data.insert_temp(id, rects);

@@ -45,7 +45,7 @@ impl Reporter {
     }
     pub fn value_for_transport(&self, transport: &str) -> serde_json::Value {
         let mut d = serde_json::json!({"id":self.id,"os":std::env::consts::OS,
-            "architecture":std::env::consts::ARCH,"application":"PakarController","version":env!("CARGO_PKG_VERSION"),
+            "architecture":std::env::consts::ARCH,"application":"BoardController","version":env!("CARGO_PKG_VERSION"),
             "session_id":crate::peer_identity::session_id(),"transport":transport,"process_id":std::process::id(),"uptime_seconds":self.started.elapsed().as_secs().min(u32::MAX as u64),
             "capabilities":["cell-batch","pixel-diagnostics","firmware-transfer","board-mirroring","peer-bridge","websocket","usb"],
             "settings":{"transport":transport,"telemetry_enabled":true,"version_check":crate::peer_identity::enforced()},

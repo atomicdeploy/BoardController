@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/pixel_correction_preview.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/pixel_correction_preview.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
 
 import 'peer_fixture.dart';
 
@@ -154,7 +154,7 @@ void main() {
           dropWs: mode == 'same-id-fallback',
         );
         await server.start();
-        final api = PakarApi(baseUrl: 'http://127.0.0.1:${server.server.port}');
+        final api = BoardApi(baseUrl: 'http://127.0.0.1:${server.server.port}');
         await api.status();
         final ready = Completer<void>();
         final live = api.liveStatus().listen((_) {

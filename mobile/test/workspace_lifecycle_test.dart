@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/table_workspace.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/connection_preferences.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/table_workspace.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/connection_preferences.dart';
 
 import 'connection_lifecycle_test.dart' show LifecycleApi;
 import 'peer_fixture.dart';
@@ -141,7 +141,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -180,7 +180,7 @@ void main() {
       final next = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A', boot: 'reboot');
-      await tester.pumpWidget(PakarControllerApp(api: next));
+      await tester.pumpWidget(BoardControllerApp(api: next));
       await tester.pumpAndSettle();
       expect(next.connectionWanted, false);
       expect(next.reads, 0);
@@ -225,7 +225,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -247,7 +247,7 @@ void main() {
         80,
       ]);
       final next = LifecycleApi();
-      await tester.pumpWidget(PakarControllerApp(api: next));
+      await tester.pumpWidget(BoardControllerApp(api: next));
       await tester.pumpAndSettle();
       expect(next.connectionMethod, ConnectionMethod.usb);
       expect(next.connectionWanted, false);
@@ -268,7 +268,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -321,7 +321,7 @@ void main() {
       final next = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A', boot: 'after-process-death');
-      await tester.pumpWidget(PakarControllerApp(api: next));
+      await tester.pumpWidget(BoardControllerApp(api: next));
       await tester.pumpAndSettle();
       final restored = tester
           .widget<TablePage>(find.byType(TablePage))
@@ -346,7 +346,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -396,7 +396,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final api = LifecycleApi()..healthyWs = true;
-    await tester.pumpWidget(PakarControllerApp(api: api));
+    await tester.pumpWidget(BoardControllerApp(api: api));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Table').last);
     await tester.pumpAndSettle();
@@ -428,7 +428,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -491,7 +491,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -530,7 +530,7 @@ void main() {
       final api = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A');
-      await tester.pumpWidget(PakarControllerApp(api: api));
+      await tester.pumpWidget(BoardControllerApp(api: api));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table').last);
       await tester.pumpAndSettle();
@@ -564,7 +564,7 @@ void main() {
       final next = LifecycleApi()
         ..healthyWs = true
         ..observed = peer('board-A', boot: 'third');
-      await tester.pumpWidget(PakarControllerApp(api: next));
+      await tester.pumpWidget(BoardControllerApp(api: next));
       await tester.pumpAndSettle();
       expect(selected(tester, 80), true);
       expect(selected(tester, 20), true);

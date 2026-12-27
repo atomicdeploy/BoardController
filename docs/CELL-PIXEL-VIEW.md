@@ -53,7 +53,7 @@ values could skip rendering the changed cell.
 
 - Pealayer `src/ui/hardware_control.rs` bounded indicator allocation/painting and
   `src/ui/controls.rs` fixed neutral control slices were consulted. Six-sector
-  geometry/physical RGB decoding is new Pakar hardware-domain code, not a falsely
+  geometry/physical RGB decoding is new Board hardware-domain code, not a falsely
   claimed donor implementation. Full generic hardware manager/controls imports
   remain pending in #3. Existing actual `src/ui/dialog.rs` fixed-slot/inside-stroke
   manager adaptation and its complete-read comparison/omissions are retained.

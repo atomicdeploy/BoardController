@@ -6,7 +6,7 @@
 #include <vector>
 
 int main() {
-  using namespace PakarShell;
+  using namespace BoardShell;
   std::vector<uint8_t> output, input;
   auto write = [&](const uint8_t* bytes, size_t length) { output.insert(output.end(), bytes, bytes + length); };
   auto receive = [&](uint8_t byte) { input.push_back(byte); };

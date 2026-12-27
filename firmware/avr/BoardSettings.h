@@ -4,7 +4,7 @@
 #include <WireCodec.h>
 #include <pccontroller/EepromLayout.h>
 
-// Schema 0x50 is an explicit Pakar profile, not fake PCController voltage/PWM/
+// Schema 0x50 is an explicit Board profile, not fake PCController voltage/PWM/
 // motion fields. SETTINGS requests/ACKs/opcodes retain the donor contract.
 struct __attribute__((packed)) BoardSettings {
   static constexpr uint8_t Schema = 0x50;
@@ -19,7 +19,7 @@ struct __attribute__((packed)) BoardSettings {
   uint8_t nameLength = 0;
   uint8_t name[8] = {};
 };
-static_assert(sizeof(BoardSettings) == 21, "Pakar settings wire layout changed");
+static_assert(sizeof(BoardSettings) == 21, "Board settings wire layout changed");
 
 inline uint8_t firstVisiblePage(uint8_t mask, const uint8_t *order) {
   if (!mask || (mask & ~0x3FU)) return 0xFF;

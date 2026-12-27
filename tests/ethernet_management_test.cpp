@@ -34,7 +34,7 @@ bool ready(){return false;}
 const char* interfaceName(){return "none";}
 struct Ethernet {
   bool up=false;
-  bool configured()const{return PAKAR_S3_ETHERNET_ENABLED!=0;}
+  bool configured()const{return BOARD_S3_ETHERNET_ENABLED!=0;}
   bool initialized()const{return true;}
   bool started()const{return true;}
   bool linkUp()const{return up;}
@@ -46,7 +46,7 @@ struct Ethernet {
   String macAddress()const{return "02:00:00:00:00:01";}
   uint16_t linkSpeedMbps()const{return 100;}
   bool fullDuplex()const{return true;}
-  void lldpStatus(PakarS3::LldpStatus &out)const{out=PakarS3::LldpStatus{};out.transmitSupported=true;out.receiveSupported=true;}
+  void lldpStatus(BoardS3::LldpStatus &out)const{out=BoardS3::LldpStatus{};out.transmitSupported=true;out.receiveSupported=true;}
   const char* lastError()const{return "fixture apply \"not connected\"";}
 } port;
 Ethernet& ethernet(){return port;}
@@ -70,10 +70,10 @@ int main() {
   assert(ethernetConfig.begin(filesystem));
   assert(networkConfig.setStation("fixture-wifi","fixture-password",true));assert(networkConfig.save());
   const auto wifi=filesystem.files.at("/network.bin")->bytes;
-  pakarTestMillis=222;
+  boardTestMillis=222;
   String result;
   auto initial=snapshot(ethernetConfigurationJson());
-#if PAKAR_S3_ETHERNET_ENABLED
+#if BOARD_S3_ETHERNET_ENABLED
   auto offline=snapshot(ethernetStatusJson());
   assert(offline["configured"]==true && offline["started"]==true && offline["ipv4_ready"]==false);
   assert(offline["ip"].isNull() && offline["dns1"].isNull());
@@ -153,6 +153,6 @@ int main() {
   assert(filesystem.files.at("/network.bin")->bytes==wifi);
   assert(networkConfig.stationEnabled()&&String(networkConfig.stationSsid())=="fixture-wifi");
   assert(WiFi.modeValue==0&&WiFi.ssidValue.empty()); // Handler did not restart WiFi.
-  std::cout<<"Actual Ethernet management feature="<<PAKAR_S3_ETHERNET_ENABLED
+  std::cout<<"Actual Ethernet management feature="<<BOARD_S3_ETHERNET_ENABLED
       <<": typed config/ACK, delayed independent apply, committed profile, DHCP preservation, no WiFi mutation passed\n";
 }

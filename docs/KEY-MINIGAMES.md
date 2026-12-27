@@ -1,6 +1,6 @@
 # Board-owned keycontroller games
 
-Tracked in [issue #32](https://github.com/atomicdeploy/PakarController/issues/32).
+Tracked in [issue #32](https://github.com/atomicdeploy/BoardController/issues/32).
 The `first-wins` board role now contains a runtime catalog; table boards remain
 separate. ESP owns the game, AVR supplies debounced input, finite tones, display
 and outputs. Opening any client panel does not start or reset gameplay.
@@ -145,7 +145,7 @@ cyan/yellow masks, RGB values and pulse period beside the existing live frame,
 phase, timer and output rules. `latched_mask` represents yellow boxes; output
 rules for latched keys, round success or failure can use the same state.
 
-Build inclusion is controlled by `PAKAR_GAME_MINE_FIELD` (default On) and the
+Build inclusion is controlled by `BOARD_GAME_MINE_FIELD` (default On) and the
 canonical `-KeyMiniGames` list. Old numeric mode IDs are preserved; Mine Field
 is appended internally and displayed before Toggle, which remains last.
 Table-role builds omit it with the other key games. No existing instance is
@@ -336,7 +336,7 @@ Actual 6/6 button/LED acceptance remains pending a fresh human test after update
 
 `tools/build-firmware.ps1 -Target esp32s3 -GameMode first-wins` includes all modes.
 Use `-KeyMiniGames press-to-win,toggle` for a subset; at least one is required.
-Application-only `PAKAR_GAME_*` flags do not change network/LED backends. Both AVR
+Application-only `BOARD_GAME_*` flags do not change network/LED backends. Both AVR
 and ESP must acknowledge ownership before clients enable the new controls.
 
 After approved paired deployment, test each mode separately: Ready, start,

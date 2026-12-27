@@ -13,7 +13,7 @@ int main() {
   fs::FS filesystem;
   assert(accessConfig.begin(filesystem));
   assert(!accessConfig.enabled());
-  assert(accessConfig.configure("", true, "admin", "pakarcontroller"));
+  assert(accessConfig.configure("", true, "admin", "boardcontroller"));
   WebAccess access;
   const char *board = "esp8266-aabbccddeeff";
   const char *boot = "123456789abcdef0123456789abcdef0";
@@ -36,15 +36,15 @@ int main() {
   }
   for(const char *version:{"0.2.6","0.2.7-alpha","","invalid"}) {
     AsyncWebServerRequest request;request.path="/api/cell";request.requestMethod=HTTP_POST;
-    request.headers["X-Pakar-Version"].text=version;const unsigned before=admitted;
+    request.headers["X-Board-Version"].text=version;const unsigned before=admitted;
     dispatch(request);assert(request.status==426&&admitted==before);
   }
   AsyncWebServerRequest missing;missing.path="/api/cell";missing.requestMethod=HTTP_POST;
-  missing.headers.erase("X-Pakar-Version");missing.headers.erase("User-Agent");
+  missing.headers.erase("X-Board-Version");missing.headers.erase("User-Agent");
   const unsigned beforeGeneric=admitted;dispatch(missing);assert(admitted==beforeGeneric+1);
-  AsyncWebServerRequest releaseBootstrap;releaseBootstrap.path="/api/status";releaseBootstrap.headers.erase("X-Pakar-Version");
+  AsyncWebServerRequest releaseBootstrap;releaseBootstrap.path="/api/status";releaseBootstrap.headers.erase("X-Board-Version");
   unsigned count=admitted;dispatch(releaseBootstrap);assert(admitted==count+1);
-  AsyncWebServerRequest query;query.path="/ws";query.headers.erase("X-Pakar-Version");query.arguments["version"]="0.2.8";
+  AsyncWebServerRequest query;query.path="/ws";query.headers.erase("X-Board-Version");query.arguments["version"]="0.2.8";
   count=admitted;dispatch(query);assert(admitted==count+1);
   // Actual SDK _newClient releases the request transport BEFORE CONNECT.
   // The live WebSocket supplies the address; request retains only metadata.
@@ -57,14 +57,14 @@ int main() {
   for (int method : {HTTP_GET, HTTP_HEAD, HTTP_POST, HTTP_PUT, HTTP_DELETE}) {
     for (const char *path : {"/api/avr/probe", "/api/status", "/api/avr/backup/flash", "/api/avr/image"}) {
       AsyncWebServerRequest request; request.requestMethod = method; request.path = path;
-      request.headers["X-Pakar-Board"].text = board;
-      request.headers["X-Pakar-Boot"].text = otherBoot;
+      request.headers["X-Board-Board"].text = board;
+      request.headers["X-Board-Boot"].text = otherBoot;
       const unsigned before = admitted;
       dispatch(request);
       assert(request.status == 409 && admitted == before);
       assert(request.body == "{\"error\":\"peer_changed\",\"accepted\":false}");
       AsyncWebServerRequest valid; valid.requestMethod=method;valid.path=path;
-      valid.headers["X-Pakar-Board"].text=board;valid.headers["X-Pakar-Boot"].text=boot;
+      valid.headers["X-Board-Board"].text=board;valid.headers["X-Board-Boot"].text=boot;
       dispatch(valid);
       assert(admitted == before + 1 && valid.status == 0);
     }
@@ -72,21 +72,21 @@ int main() {
   for (int method : {HTTP_GET, HTTP_HEAD, HTTP_POST}) {
     for (const char *invalid : {"", "00000000000000000000000000000000", "123456789ABCDEF0123456789abcdef0"}) {
       AsyncWebServerRequest request; request.requestMethod = method;
-      request.headers["X-Pakar-Board"].text = board;
-      request.headers["X-Pakar-Boot"].text = invalid;
+      request.headers["X-Board-Board"].text = board;
+      request.headers["X-Board-Boot"].text = invalid;
       unsigned before = admitted; dispatch(request);
       assert(request.status == 409 && admitted == before);
     }
     AsyncWebServerRequest request; request.requestMethod = method;
-    request.headers["X-Pakar-Board"].text = board;
+    request.headers["X-Board-Board"].text = board;
     unsigned before = admitted; dispatch(request);
     assert(request.status == 409 && admitted == before); // Partial pair.
     AsyncWebServerRequest partial;partial.requestMethod=method;
-    partial.headers["X-Pakar-Boot"].text=boot;
+    partial.headers["X-Board-Boot"].text=boot;
     dispatch(partial);assert(partial.status==409 && admitted==before);
     AsyncWebServerRequest wrongBoard;wrongBoard.requestMethod=method;
-    wrongBoard.headers["X-Pakar-Board"].text="esp8266-aabbccddee00";
-    wrongBoard.headers["X-Pakar-Boot"].text=boot;
+    wrongBoard.headers["X-Board-Board"].text="esp8266-aabbccddee00";
+    wrongBoard.headers["X-Board-Boot"].text=boot;
     dispatch(wrongBoard);assert(wrongBoard.status==409 && admitted==before);
     AsyncWebServerRequest legacy;legacy.requestMethod=method;
     dispatch(legacy);assert(legacy.status==0 && admitted==before+1); // Explicitly unfenced legacy.
@@ -94,13 +94,13 @@ int main() {
   // Origin/auth still precede ownership failure; do not leak identity to an
   // unauthenticated caller or let matching epochs grant authorization.
   AsyncWebServerRequest denied;
-  denied.headers["X-Pakar-Board"].text = board; denied.headers["X-Pakar-Boot"].text = otherBoot;
+  denied.headers["X-Board-Board"].text = board; denied.headers["X-Board-Boot"].text = otherBoot;
   denied.basicAllowed = false; unsigned before = admitted; dispatch(denied);
   assert(denied.status == 401 && admitted == before);
   // Independent HTTP transactions need fresh SDK request/response ownership;
   // a request that has already sent401 cannot later send403 or404.
   AsyncWebServerRequest wrongOrigin;
-  wrongOrigin.headers["X-Pakar-Board"].text=board;wrongOrigin.headers["X-Pakar-Boot"].text=otherBoot;
+  wrongOrigin.headers["X-Board-Board"].text=board;wrongOrigin.headers["X-Board-Boot"].text=otherBoot;
   wrongOrigin.headers["Origin"].text = "http://other.local";
   dispatch(wrongOrigin); assert(wrongOrigin.status == 403 && admitted == before);
   AsyncWebServerRequest numbered;
@@ -128,14 +128,14 @@ int main() {
     ++hardwareCalls; server.send(200, "application/json", "{\"signature\":\"fixture\"}");
   });
   auto queued = std::make_shared<AsyncWebServerRequest>();
-  queued->headers["X-Pakar-Board"].text = board; queued->headers["X-Pakar-Boot"].text = boot;
+  queued->headers["X-Board-Board"].text = board; queued->headers["X-Board-Boot"].text = boot;
   access.middleware()->run(queued.get(), [&]() { server.native().handlers["/api/avr/probe"](queued.get()); });
   assert(queued->paused && hardwareCalls == 0);
   access.configurePeerFence(board, otherBoot); server.service(); server.service();
   queued->connection.poll();
   assert(queued->status == 409 && hardwareCalls == 0);
   auto current = std::make_shared<AsyncWebServerRequest>();
-  current->headers["X-Pakar-Board"].text = board; current->headers["X-Pakar-Boot"].text = otherBoot;
+  current->headers["X-Board-Board"].text = board; current->headers["X-Board-Boot"].text = otherBoot;
   access.middleware()->run(current.get(), [&]() { server.native().handlers["/api/avr/probe"](current.get()); });
   server.service(); server.service();
   current->connection.poll();
@@ -221,15 +221,15 @@ int main() {
   // Actual cookie-session route with deterministic SDK entropy/clock doubles.
   // Expiry invalidates admission BEFORE SDK close; its callback may reenter
   // access state without inverting the SDK client-list/access-state locks.
-  pakarTestEntropyResult = 0; pakarTestMillis.store(100);
+  boardTestEntropyResult = 0; boardTestMillis.store(100);
   auto login = [&]() {
     AsyncWebServerRequest request;
     request.arguments["username"] = "admin";
-    request.arguments["password"] = "pakarcontroller";
+    request.arguments["password"] = "boardcontroller";
     routes.handlers["/login"](&request);
     assert(request.status == 200);
     const String cookie = request.responseHeaders.at("Set-Cookie");
-    assert(cookie.startsWith("PakarSession="));
+    assert(cookie.startsWith("BoardSession="));
     AsyncWebServerRequest holder;
     holder.basicAllowed = false;
     holder.headers["Cookie"].text = cookie.substring(0, 45);
@@ -241,7 +241,7 @@ int main() {
   websocket.onClose = [&](uint32_t id) {
     assert(!access.socketAllowed(id)); access.forgetSocket(id);
   };
-  pakarTestMillis.store(100 + BoardCore::Access::Sessions::kIdleMs);
+  boardTestMillis.store(100 + BoardCore::Access::Sessions::kIdleMs);
   access.expireSockets(websocket);
   assert(websocket.closed.size() == 1 && websocket.closed[0] == 21);
   assert(!access.allowed(&expired) && !access.socketAllowed(21) && access.sessionCount() == 0);
@@ -255,11 +255,11 @@ int main() {
   auto revoked = login(); assert(access.bindSocket(23, &revoked));
   access.revokeAll();
   assert(!access.allowed(&revoked) && !access.socketAllowed(23));
-  pakarTestEntropyResult = -1; pakarTestMillis.store(0);
+  boardTestEntropyResult = -1; boardTestMillis.store(0);
   // Auth-off does not mean loss of origin/identity fencing, WS ownership or
   // storage recovery checks. No cookie or Basic credentials are needed.
   AsyncWebServerRequest disable;
-  disable.arguments["enabled"]="false";disable.arguments["current_password"]="pakarcontroller";
+  disable.arguments["enabled"]="false";disable.arguments["current_password"]="boardcontroller";
   routes.handlers["/api/auth"](&disable);assert(disable.status==200 && !accessConfig.enabled());
   assert(disable.body=="{\"updated\":true,\"enabled\":false,\"reauthenticate\":false}");
   AsyncWebServerRequest open;open.basicAllowed=false;
@@ -271,7 +271,7 @@ int main() {
   assert(noLogin.status==200 && noLogin.responseHeaders.count("Set-Cookie")==0);
   AsyncWebServerRequest cross;cross.basicAllowed=false;cross.headers["Origin"].text="http://other.local";
   before=admitted;dispatch(cross);assert(cross.status==403 && admitted==before);
-  AsyncWebServerRequest stale;stale.basicAllowed=false;stale.headers["X-Pakar-Board"].text=board;stale.headers["X-Pakar-Boot"].text=boot;
+  AsyncWebServerRequest stale;stale.basicAllowed=false;stale.headers["X-Board-Board"].text=board;stale.headers["X-Board-Boot"].text=boot;
   dispatch(stale);assert(stale.status==409 && admitted==before);
   AsyncWebServerRequest invalid;invalid.arguments["enabled"]="maybe";
   routes.handlers["/api/auth"](&invalid);assert(invalid.status==400 && !accessConfig.enabled());

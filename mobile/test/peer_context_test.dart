@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_context.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_context.dart';
 
 import 'peer_fixture.dart';
 

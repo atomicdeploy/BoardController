@@ -148,7 +148,7 @@ fn from_style(style: &Style, source: ColorPalette) -> elegance::Theme {
 }
 
 // Imported with the Pealayer adapter rather than replacing its behavior with
-// Pakar-specific snapshots. These keep theme/accent changes, accessible filled
+// Board-specific snapshots. These keep theme/accent changes, accessible filled
 // actions, and compact section cards bound to the actual shared widget layer.
 #[cfg(test)]
 mod tests {

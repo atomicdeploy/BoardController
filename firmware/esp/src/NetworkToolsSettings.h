@@ -38,7 +38,7 @@ class NetworkToolsSettings {
       const JsonString raw=v.as<JsonString>();
       if(!raw.size()||raw.size()>192||memchr(raw.c_str(),0,raw.size())){error="invalid_setting_text";return false;}
       *text=v.as<String>();
-      if(key=="ntp_server"?!PakarNetworkObservation::hostname(text->c_str()):!url(*text)){
+      if(key=="ntp_server"?!BoardNetworkObservation::hostname(text->c_str()):!url(*text)){
         error="invalid_hostname_or_https_url";return false;
       }
     }
@@ -60,7 +60,7 @@ class NetworkToolsSettings {
     if(!s.startsWith("https://")||s.length()>192)return false;
     for(unsigned i=0;i<s.length();++i)if(uint8_t(s[i])<=32||s[i]==127||s[i]=='@'||s[i]=='#'||s[i]=='\\')return false;
     const int slash=s.indexOf('/',8);const String host=slash<0?s.substring(8):s.substring(8,slash);
-    return PakarNetworkObservation::hostname(host.c_str());
+    return BoardNetworkObservation::hostname(host.c_str());
   }
  private:fs::FS *fs_=nullptr;
 };

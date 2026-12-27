@@ -1,8 +1,8 @@
 {
-  "repository":"atomicdeploy/PakarController",
+  "repository":"atomicdeploy/BoardController",
   "settings":{
     "description":"Contextual ESP + AVR controller · Windows egui, embedded Web, CLI/TUI and Android preview · ISP, OTA, LED cells and board contracts",
-    "homepage":"https://github.com/atomicdeploy/PakarController#overview",
+    "homepage":"https://github.com/atomicdeploy/BoardController#overview",
     "has_issues":true,
     "has_projects":true,
     "has_wiki":true,

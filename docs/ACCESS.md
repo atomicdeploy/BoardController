@@ -1,4 +1,4 @@
-# PakarController device access
+# BoardController device access
 
 ## Sign in and change credentials
 
@@ -26,13 +26,13 @@ characters. Credential POST bodies are used, never password query strings.
 ## CLI, TUI and API
 
 CLI/TUI commands: `auth info`, `auth change USERNAME` (enable/change), and `auth disable`.
-For CLI: `pakarcontroller.exe --command auth info` or
-`pakarcontroller.exe --command auth change David`.
-Current password: `PAKAR_PASSWORD`; new password: `PAKAR_NEW_PASSWORD`, not
-command-line arguments. Set `PAKAR_USER` for the current username and
-`PAKAR_ENDPOINT` to override the hostname. Clear sensitive environment
+For CLI: `boardcontroller.exe --command auth info` or
+`boardcontroller.exe --command auth change David`.
+Current password: `BOARD_PASSWORD`; new password: `BOARD_NEW_PASSWORD`, not
+command-line arguments. Set `BOARD_USER` for the current username and
+`BOARD_ENDPOINT` to override the hostname. Clear sensitive environment
 variables after use. Successful TUI changes update in-memory credentials;
-new CLI processes need the new `PAKAR_USER` and `PAKAR_PASSWORD`.
+new CLI processes need the new `BOARD_USER` and `BOARD_PASSWORD`.
 
 Public `GET /api/auth/info` returns readiness, `enabled`, username, enabled-only
 default-password status and route names, never the stored password.
@@ -73,7 +73,7 @@ avoid overwriting or disclosing secrets.
 If the filesystem cannot mount, this script cannot repair it. Automatic
 formatting is disabled: preserve/recover storage and authorize a separate
 physical install before formatting. A blank fresh ESP needs explicit
-filesystem provisioning; existing Pakar devices already have it.
+filesystem provisioning; existing Board devices already have it.
 
 ## Security and verification boundary
 

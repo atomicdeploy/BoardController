@@ -61,7 +61,7 @@ class LedBackendControl extends StatelessWidget {
           InputDecorator(
             decoration: InputDecoration(
               labelText: text('LED transmitter', 'فرستنده LED'),
-              prefixIcon: const Icon(PakarIcons.circuitry, size: 20),
+              prefixIcon: const Icon(BoardIcons.circuitry, size: 20),
               isDense: true,
               enabled:
                   enabled &&

@@ -14,7 +14,7 @@ $script:taskFrameSequence=10;$taskInputSequence=0;$taskAck=65535;$taskToken=[byt
 $taskConsoleModeChanged=$false;$taskPriorControlC=$false
 function Request([byte[]]$Payload,[byte]$Response=0xb9){
   $script:taskFrameSequence=($script:taskFrameSequence+1) -band 255
-  return ,(Send-PakarNetworkRequest $taskSerial 0x60 $script:taskFrameSequence $Payload $Response $DeadlineMs)
+  return ,(Send-BoardNetworkRequest $taskSerial 0x60 $script:taskFrameSequence $Payload $Response $DeadlineMs)
 }
 function InputBytes([byte[]]$Bytes){
   for($taskAt=0;$taskAt -lt $Bytes.Length;$taskAt+=41){
@@ -43,8 +43,8 @@ function Poll {
 try {
   if(-not $Execute){$taskPriorControlC=[Console]::TreatControlCAsInput;[Console]::TreatControlCAsInput=$true;$taskConsoleModeChanged=$true}
   $taskSerial.Open()
-  [byte[]]$taskHello=Send-PakarNetworkRequest $taskSerial 0x01 1 @() 0x81 $DeadlineMs
-  Assert-PakarNetworkEspHello $taskHello
+  [byte[]]$taskHello=Send-BoardNetworkRequest $taskSerial 0x01 1 @() 0x81 $DeadlineMs
+  Assert-BoardNetworkEspHello $taskHello
   if($taskHello[4] -lt 25){throw 'Peer has not advertised a boot-bound shell handshake; update through the approved firmware path first'}
   $taskNonce=[byte[]]::new(4);$taskRng=[Security.Cryptography.RandomNumberGenerator]::Create();try{$taskRng.GetBytes($taskNonce)}finally{$taskRng.Dispose()}
   $taskOpen=[byte[]]::new(21);[Array]::Copy($taskHello,14,$taskOpen,1,16);[Array]::Copy($taskNonce,0,$taskOpen,17,4)

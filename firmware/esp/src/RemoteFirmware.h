@@ -16,14 +16,14 @@
 #include "RemotePolicy.h"
 #include "UpdateProgress.h"
 
-#ifndef PAKAR_USE_BUSY_WIRE
-#define PAKAR_USE_BUSY_WIRE 1
+#ifndef BOARD_USE_BUSY_WIRE
+#define BOARD_USE_BUSY_WIRE 1
 #endif
-#ifndef PAKAR_ALLOW_HTTP_FIRMWARE
-#define PAKAR_ALLOW_HTTP_FIRMWARE 0
+#ifndef BOARD_ALLOW_HTTP_FIRMWARE
+#define BOARD_ALLOW_HTTP_FIRMWARE 0
 #endif
-static_assert(PAKAR_ALLOW_HTTP_FIRMWARE==0 || PAKAR_ALLOW_HTTP_FIRMWARE==1,
-              "PAKAR_ALLOW_HTTP_FIRMWARE must be 0 or 1");
+static_assert(BOARD_ALLOW_HTTP_FIRMWARE==0 || BOARD_ALLOW_HTTP_FIRMWARE==1,
+              "BOARD_ALLOW_HTTP_FIRMWARE must be 0 or 1");
 class RemoteFirmware {
  public:
   struct Component { String url,sha,version; uint32_t size=0; };
@@ -69,11 +69,11 @@ class RemoteFirmware {
     return ownsEspStage() && espStage_.read(offset,out,bytes);
   }
 #endif
-  PakarUpdate::Observation progress() const {
+  BoardUpdate::Observation progress() const {
     const bool transfer=phase_==DownloadEsp || phase_==DownloadAvr;
-    if(transfer)return {PakarUpdate::Phase::Receiving,transfer_.received,transfer_.expected};
+    if(transfer)return {BoardUpdate::Phase::Receiving,transfer_.received,transfer_.expected};
     if(phase_==PrepareApply || phase_==ProgramAvr || phase_==ProgramEsp || phase_==VerifyPair)
-      return {PakarUpdate::Phase::Receiving,progressDone_,progressTotal_};
+      return {BoardUpdate::Phase::Receiving,progressDone_,progressTotal_};
     return {};
   }
   String json() const;

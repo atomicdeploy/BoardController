@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/discovery.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/discovery.dart';
 
 import 'peer_fixture.dart';
 
@@ -16,7 +16,7 @@ Map<String, dynamic> bridged() => {
   'board_id': 'physical-board',
   'boot_id': 'a' * 32,
   'bridge': {
-    'product': 'PakarController',
+    'product': 'BoardController',
     'hostname': 'controller-host',
     'instance_id': instance,
     'path': [instance],
@@ -37,14 +37,14 @@ Uint8List mndp({int port = 8789, bool portField = true}) {
   tlv(5, utf8.encode('controller-host'));
   tlv(11, utf8.encode(instance));
   tlv(12, utf8.encode('Application endpoint'));
-  tlv(0xff01, utf8.encode('pakarcontroller'));
+  tlv(0xff01, utf8.encode('boardcontroller'));
   if (portField) tlv(0xff02, [(port >> 8) & 255, port & 255]);
   return out.toBytes();
 }
 
 void main() {
   test('Bridge hostname resolves to downstream board identity without relabeling it', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'http://controller-host.local:8789',
       client: MockClient(
         (_) async => http.Response(jsonEncode(bridged()), 200),
@@ -72,7 +72,7 @@ void main() {
       ]) {
         final value = bridged();
         value['bridge'] = {...value['bridge'] as Map, ...mutation};
-        final api = PakarApi(
+        final api = BoardApi(
           baseUrl: 'http://controller-host.local:8789',
           client: MockClient(
             (_) async => http.Response(jsonEncode(value), 200),
@@ -101,7 +101,7 @@ void main() {
     'DNS-SD preserves actual bridge hostname, not the friendly service label',
     () {
       final peer = parseMdns({
-        'name': 'PakarController on controller-host',
+        'name': 'BoardController on controller-host',
         'endpoint': 'http://192.0.2.1:8789',
         'address': '192.0.2.1',
         'hostname': 'controller-host',
@@ -127,17 +127,17 @@ void main() {
   test('Bridge public XML is distinct from the physical firmware UDN contract', () {
     const xml =
         '<root><device><friendlyName>controller-host</friendlyName><manufacturer>AtomicDeploy</manufacturer>'
-        '<modelName>PakarController</modelName><modelNumber>bridge</modelNumber>'
-        '<modelURL>https://github.com/atomicdeploy/PakarController</modelURL><UDN>uuid:$instance</UDN></device></root>';
-    expect(pakarXmlIdentity(xml), ('controller-host', 'uuid:$instance'));
+        '<modelName>BoardController</modelName><modelNumber>bridge</modelNumber>'
+        '<modelURL>https://github.com/atomicdeploy/BoardController</modelURL><UDN>uuid:$instance</UDN></device></root>';
+    expect(boardXmlIdentity(xml), ('controller-host', 'uuid:$instance'));
     expect(
-      pakarXmlIdentity(
+      boardXmlIdentity(
         xml.replaceFirst('<modelNumber>bridge</modelNumber>', ''),
       ),
       isNull,
     );
     expect(
-      pakarXmlIdentity(xml.replaceFirst('AtomicDeploy', 'Foreign')),
+      boardXmlIdentity(xml.replaceFirst('AtomicDeploy', 'Foreign')),
       isNull,
     );
   });

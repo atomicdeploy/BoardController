@@ -82,7 +82,7 @@ impl Settings {
     pub fn parse(payload: &str) -> Result<Self, String> {
         let bytes = decode_hex(payload)?;
         if bytes.len() != 22 || bytes[0] != PROFILE || bytes[21] > 1 {
-            return Err("AVR did not return Pakar settings profile 0x50".into());
+            return Err("AVR did not return Board settings profile 0x50".into());
         }
         let mut value = Self {
             bytes: bytes[..21].try_into().unwrap(),

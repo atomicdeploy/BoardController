@@ -15,7 +15,7 @@ for(const role of ['keys','table','app-icon']){
  const lines=[];for(let i=0;i<png.length;i+=24)lines.push('  '+[...png.subarray(i,i+24)].map(v=>'0x'+v.toString(16).padStart(2,'0')).join(','));
  variants.push(`static const uint8_t kBoardIconPng[] PROGMEM = {\n${lines.join(',\n')}\n};\nstatic constexpr unsigned kBoardIconWidth=${width},kBoardIconHeight=${height},kBoardIconDepth=${depth};\nstatic const char kBoardIconEtag[] = ${JSON.stringify(etag)};`);
 }
-const text='// Generated from canonical board/application PNG masters; do not edit.\n#pragma once\n#include <Arduino.h>\n#include <DeviceContext.h>\n#if PAKAR_FIRST_WINS_ENABLED\n'+variants[0]+'\n#elif PAKAR_TABLE_ENABLED\n'+variants[1]+'\n#else\n'+variants[2]+'\n#endif\n';
+const text='// Generated from canonical board/application PNG masters; do not edit.\n#pragma once\n#include <Arduino.h>\n#include <DeviceContext.h>\n#if BOARD_FIRST_WINS_ENABLED\n'+variants[0]+'\n#elif BOARD_TABLE_ENABLED\n'+variants[1]+'\n#else\n'+variants[2]+'\n#endif\n';
 const path=new URL('firmware/esp/src/BoardIconAsset.h',root);let old;try{old=await readFile(path,'utf8')}catch(e){if(e.code!=='ENOENT')throw e;}
 if(old!==text){assert(!check,'Board HTTP icon asset is stale; regenerate branding');await writeFile(path,text);}
 console.log('Role-specific HTTP PNG/size/depth/ETag assets current.');

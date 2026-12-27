@@ -24,7 +24,7 @@ bool AccessConfig::begin(fs::FS &filesystem, bool mounted) {
   filesystem_ = &filesystem;
   record_ = Record{}; record_.magic = 0x504b4155UL;
   record_.schema = 2;
-  strcpy(record_.username, "admin"); strcpy(record_.password, "pakarcontroller");
+  strcpy(record_.username, "admin"); strcpy(record_.password, "boardcontroller");
   record_.checksum = checksum(record_);
   ready_ = false;
   if (!filesystem.exists(kPath)) { ready_ = true; return true; }
@@ -45,7 +45,7 @@ bool AccessConfig::begin(fs::FS &filesystem, bool mounted) {
     // Old factory credentials were mandatory, not an explicit opt-in. Migrate
     // those to disabled; preserve protection for an explicitly configured user.
     stored.enabled = !(BoardCore::Access::equal(legacy.username, "admin") &&
-        BoardCore::Access::equal(legacy.password, "pakarcontroller"));
+        BoardCore::Access::equal(legacy.password, BOARD_STORAGE_TEXT(BOARD_STORAGE_PRODUCT)));
     stored.checksum = checksum(stored);
     return save(stored);
   }
@@ -110,5 +110,5 @@ bool AccessConfig::save(const Record &next) {
     error_ = F("Cannot commit access settings; previous credentials remain active"); return false;
   }
   record_ = next; ready_ = true; ++securityRevision_; error_ = String();
-  PakarConfiguration::changes().saved(PakarConfiguration::Auth);return true;
+  BoardConfiguration::changes().saved(BoardConfiguration::Auth);return true;
 }

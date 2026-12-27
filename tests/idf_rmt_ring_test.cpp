@@ -89,8 +89,8 @@ struct Ring {
     channel.ping_pong_symbols=half;channel.dma_nodes_nc=descriptors.data();
     channel.cur_trans=&transaction;
     bytes.base.encode=rmt_encode_bytes;bytes.base.reset=rmt_bytes_encoder_reset;bytes.flags.msb_first=1;
-    bytes.bit0={PakarS3::zeroHigh,1,PakarS3::zeroLow,0};
-    bytes.bit1={PakarS3::oneHigh,1,PakarS3::oneLow,0};
+    bytes.bit0={BoardS3::zeroHigh,1,BoardS3::zeroLow,0};
+    bytes.bit1={BoardS3::oneHigh,1,BoardS3::oneLow,0};
     copy.base.encode=rmt_encode_copy;copy.base.reset=rmt_copy_encoder_reset;
   }
   void start(const std::vector<uint8_t>& payload,const std::vector<rmt_symbol_word_t>& symbols,bool useCopy){
@@ -160,9 +160,9 @@ void scenarios(unsigned pattern){
     rgb[i]=pattern==0?Rgb{0,0,0}:pattern==1?Rgb{255,255,255}:
       Rgb{uint8_t(i*73U+11U),uint8_t(i*19U+7U),uint8_t(i*127U+3U)};
   std::vector<uint8_t> payload(kPixels*3);
-  PakarS3::encodeWireBytes(rgb.data(),rgb.size(),255,true,payload.data());
+  BoardS3::encodeWireBytes(rgb.data(),rgb.size(),255,true,payload.data());
   std::vector<rmt_symbol_word_t> expected(kDataSymbols+1);
-  PakarS3::encodeWire(rgb.data(),rgb.size(),255,true,expected.data());expected.resize(kDataSymbols);
+  BoardS3::encodeWire(rgb.data(),rgb.size(),255,true,expected.data());expected.resize(kDataSymbols);
   for(bool useCopy:{false,true}){
     complete(payload,expected,useCopy,Fault::None);
     complete(payload,expected,useCopy,Fault::DelayWithinWindow);
@@ -194,8 +194,8 @@ void boundaries(){
   for(size_t count:{size_t(126),size_t(127),size_t(254),size_t(255)}){
     std::vector<uint8_t> payload(count,0xa6);std::vector<rmt_symbol_word_t> expected(count*8);
     for(size_t i=0;i<expected.size();++i)expected[i]=(payload[i/8]&(0x80>>(i%8)))?
-      rmt_symbol_word_t{PakarS3::oneHigh,1,PakarS3::oneLow,0}:
-      rmt_symbol_word_t{PakarS3::zeroHigh,1,PakarS3::zeroLow,0};
+      rmt_symbol_word_t{BoardS3::oneHigh,1,BoardS3::oneLow,0}:
+      rmt_symbol_word_t{BoardS3::zeroHigh,1,BoardS3::zeroLow,0};
     for(bool useCopy:{false,true}){
       Ring ring(1016);ring.start(payload,expected,useCopy);ring.run();
       auto wire=expected;wire.push_back({0,0,0,0});
@@ -209,27 +209,27 @@ void boundaries(){
 }
 void signalCaptureChecks(){
   std::array<Rgb,kPixels> rgb{};for(size_t i=0;i<rgb.size();++i)rgb[i]={uint8_t(i),uint8_t(i*7),uint8_t(i*31)};
-  std::vector<uint8_t> expected(kPixels*3);PakarS3::encodeWireBytes(rgb.data(),rgb.size(),255,true,expected.data());
-  std::vector<rmt_symbol_word_t> wire(kDataSymbols+1);PakarS3::encodeWire(rgb.data(),rgb.size(),255,true,wire.data());
-  assert(PakarS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
-  auto shortFrame=PakarS3::inspectLedSignal(wire.data(),23*6*24,expected.data(),expected.size());
+  std::vector<uint8_t> expected(kPixels*3);BoardS3::encodeWireBytes(rgb.data(),rgb.size(),255,true,expected.data());
+  std::vector<rmt_symbol_word_t> wire(kDataSymbols+1);BoardS3::encodeWire(rgb.data(),rgb.size(),255,true,wire.data());
+  assert(BoardS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
+  auto shortFrame=BoardS3::inspectLedSignal(wire.data(),23*6*24,expected.data(),expected.size());
   assert(!shortFrame.match && shortFrame.bits==23*6*24 && shortFrame.firstMismatch==23*6*24);
   const auto bit=23*6*24;auto saved=wire[bit];
-  wire[bit].duration0=saved.duration0==PakarS3::zeroHigh?PakarS3::oneHigh:PakarS3::zeroHigh;
+  wire[bit].duration0=saved.duration0==BoardS3::zeroHigh?BoardS3::oneHigh:BoardS3::zeroHigh;
   wire[bit].duration1=50-wire[bit].duration0;
-  auto corrupt=PakarS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size());
+  auto corrupt=BoardS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size());
   assert(!corrupt.match && corrupt.bits==11520 && corrupt.firstMismatch==bit);
   wire[bit]=saved;wire[bit].duration1=150;
-  auto gap=PakarS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size());
+  auto gap=BoardS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size());
   assert(!gap.match && gap.timingErrors==1 && gap.maxDataLowNs==3750);
   wire[bit]=saved;wire.back()={};wire[kDataSymbols-1].duration1=4000; // Last low includes reset, not corrupt data.
-  assert(PakarS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
+  assert(BoardS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
   wire.insert(wire.begin(),{4000,0,0,0}); // Idle before first high is harmless.
-  assert(PakarS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
+  assert(BoardS3::inspectLedSignal(wire.data(),wire.size(),expected.data(),expected.size()).match);
   // RX callbacks recycle a two-half ring. Comparison state must survive every
   // chunk, including a symbol with LOW first and HIGH second at the boundary.
   for(size_t window:{size_t(1),size_t(1016)}){
-    PakarS3::LedSignalInspector incremental;incremental.reset(expected.data(),expected.size());
+    BoardS3::LedSignalInspector incremental;incremental.reset(expected.data(),expected.size());
     for(size_t at=0;at<wire.size();at+=window)
       incremental.feed(wire.data()+at,std::min(window,wire.size()-at));
     assert(incremental.report().match && incremental.report().bits==11520);
@@ -238,7 +238,7 @@ void signalCaptureChecks(){
   for(size_t i=0;i<shifted.size();++i){
     shifted[i]={i?wire[i].duration1:4000U,0,wire[i+1].duration0,1};
   }
-  PakarS3::LedSignalInspector shiftedInspector;shiftedInspector.reset(expected.data(),expected.size());
+  BoardS3::LedSignalInspector shiftedInspector;shiftedInspector.reset(expected.data(),expected.size());
   for(size_t at=0;at<shifted.size();at+=1016)
     shiftedInspector.feed(shifted.data()+at,std::min(size_t(1016),shifted.size()-at));
   assert(shiftedInspector.report().match);

@@ -27,7 +27,7 @@ PCController's complete `mobile/lib/unified/workspace_chrome.dart` was reread
 and its hash verified as
 `f00ed672c1f72f1a66fb65cff1cfe0a89dea5f7b6222f154db00a7c52c2e1a82`.
 Its reserved borders, semantic icon/accent surfaces and bounded text layout
-continue through Pakar's shared components. Pealayer `layout.rs` drag-handle,
+continue through Board's shared components. Pealayer `layout.rs` drag-handle,
 drop-target and effect-card header functions were inspected for grab-offset
 preservation and reserved action gutters. This is a scoped adaptation, not a
 claim that the entire Pealayer layout file has completed donor review.

@@ -133,9 +133,9 @@ mod tests {
     #[test]
     fn inherited_output_and_partial_tui_lines_are_preserved() {
         let mut bytes = Vec::new();
-        write_output(&mut bytes, format_args!("{}", "PakarController"), false).unwrap();
+        write_output(&mut bytes, format_args!("{}", "BoardController"), false).unwrap();
         write_output(&mut bytes, format_args!(" {}", 42), true).unwrap();
-        assert_eq!(bytes, b"PakarController 42\n");
+        assert_eq!(bytes, b"BoardController 42\n");
     }
     #[test]
     fn disconnected_pipe_returns_an_error_without_panicking() {
@@ -157,10 +157,10 @@ mod tests {
     }
     #[test]
     fn native_identity_has_no_vendor_prefix() {
-        assert_eq!(crate::application_identity::APP_NAME, "PakarController");
+        assert_eq!(crate::application_identity::APP_NAME, "BoardController");
         assert_eq!(
             crate::application_identity::WINDOWS_APP_ID,
-            "PakarController"
+            "BoardController"
         );
     }
 }

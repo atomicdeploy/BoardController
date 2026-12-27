@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
-namespace PakarNbns {
+namespace BoardNbns {
 // Adapted from the bundled Arduino3.3.12 NetBIOS and ESP8266NetBIOS A..P
 // first-level encoding/answer layout. RFC1002 sections4.2.12-18 supply strict
 // questions and complete NBSTAT statistics. No file-server/session names.
@@ -61,4 +61,4 @@ inline size_t answer(const uint8_t* question,size_t length,const char* name,
   }
   return size;
 }
-} // namespace PakarNbns
+} // namespace BoardNbns

@@ -4,7 +4,7 @@ const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 const avr=read('firmware/avr/avr.ino');
 assert.match(avr,/constexpr uint32_t kBaud = 38400/);
 assert.match(avr,/SerialLink link\(Serial\)/);
-assert.match(avr,/#if PAKAR_PC_MENU\s+\| kCapEspPanel/);
+assert.match(avr,/#if BOARD_PC_MENU\s+\| kCapEspPanel/);
 assert.match(avr,/case kEspPanel:\s+case kEspPanelResponse:/);
 assert.match(avr,/pcController\.observeEspPanel\(frame, millis\(\)\)/);
 assert.match(avr,/frontPanel\.setEspMenu\(active, page, notice, value, hostname, now\)/);

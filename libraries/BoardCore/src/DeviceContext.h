@@ -4,8 +4,8 @@
 
 // One acknowledged, current-peer contract for JSON, USB and UI. Never derive a
 // board profile from its hostname, pixel count, saved client settings or version.
-#ifndef PAKAR_TABLE_ENABLED
-#define PAKAR_TABLE_ENABLED 1
+#ifndef BOARD_TABLE_ENABLED
+#define BOARD_TABLE_ENABLED 1
 #endif
 namespace BoardCore {
 namespace Context {
@@ -25,8 +25,8 @@ inline const char *name(uint8_t bit) {
 inline uint16_t features(bool helloFresh, uint16_t avrCaps, bool displayAck,
                          bool statusFresh, bool pcSupported) {
   uint16_t result = Network | Telemetry | Leds | Streaming | Isp | Ota | Identity;
-  if (PAKAR_TABLE_ENABLED) result |= Table;
-  if (PAKAR_TABLE_ENABLED && PAKAR_TABLE_SELECTION) result |= CellBatch;
+  if (BOARD_TABLE_ENABLED) result |= Table;
+  if (BOARD_TABLE_ENABLED && BOARD_TABLE_SELECTION) result |= CellBatch;
   if (!helloFresh) return result;
   if (avrCaps & Protocol::kCapBuzzer) result |= Buzzer;
   if (avrCaps & Protocol::kCapShiftInputs) result |= Inputs;

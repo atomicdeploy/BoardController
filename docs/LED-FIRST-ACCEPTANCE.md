@@ -47,12 +47,12 @@ image disabled until replacement. Driver failed0/error0 did NOT establish a corr
 actor-only bc624443... image was explicitly cancelled as job9, not applied.
 Read/read_raw/full image-verification guards and guarded metadata helpers are
 now required alongside write/erase guards. Quiet diagnostic builds use
-`-PauseLedOutput` (`PAKAR_LED_START_ENABLED=0`) to send black once and remain Off;
+`-PauseLedOutput` (`BOARD_LED_START_ENABLED=0`) to send black once and remain Off;
 ordinary builds retain default On with static white. Do not mark the regression
 fixed without controlled physical confirmation after fallback deployment.
 
 The user explicitly deferred AVR integration until the ESP32-S3 WS2811 matrix
-and Pakar LED API are operational. Do not let AVR diagnosis, ISP, buzzer,
+and Board LED API are operational. Do not let AVR diagnosis, ISP, buzzer,
 TM1637, donor-wide audits, unrelated UI redesign or optional hardware block
 this milestone. Retain existing code; defer rather than delete those features.
 Do not resume AVR commands, resets, flashing or audible/PBX tests in this phase.
@@ -90,7 +90,7 @@ with `-Target esp32s3 -LinkMode buffered -S3FlashMB 16 -S3Psram opi
 the non-DMA fallback. Verify actual `led_output.driver.backend`/`dma` at runtime;
 `led_output.mode=effects` selects per-pixel rendering, independently of backend.
 
-The default S3 build uses `PAKAR_S3_LED_USE_DMA=0`: `gpio-static`, an internal-RAM
+The default S3 build uses `BOARD_S3_LED_USE_DMA=0`: `gpio-static`, an internal-RAM
 payload and IRAM cycle-timed GPIO transmitter on core1. It clears black once on
 startup, then sends only submitted changes. One 480-pixel transfer masks core1
 interrupts for approximately14.4ms, followed by a300us low latch with interrupts
@@ -118,7 +118,7 @@ DMA descriptor. Wi-Fi/LED interrupt contention is a documented SDK concern:
 Earlier compiled/deployed scheduler (not accepted optical fix):1773600bytes,
 SHA256 `c48201f02e2e52046d3dc3e0f7c5a5935acb2263291b3ffb24fb067aec917c43`.
 This identity is not deployment proof. API/effect RGB remains logical RGB; build
-flag `PAKAR_S3_LED_SWAP_RED_BLUE=0` selects unswapped RGB when needed. Status
+flag `BOARD_S3_LED_SWAP_RED_BLUE=0` selects unswapped RGB when needed. Status
 `led_output.driver.channel_order` reports the built wire order. The pixel preview
 now keeps its last published command snapshot during pending renders/stream
 assembly/Off and exposes `pending`; it is not an optical feedback sensor.
@@ -161,7 +161,7 @@ execution; it sent no requests. The successful test used a locally parsed small
 script transferred to ASUS, with process-scoped credentials and no mutation
 replay. This follows the existing PowerShell SSH-size recovery guidance rather
 than retrying an uncertain LED command. Private verification scripts are retained
-under outputs/PakarController/verification, not presented as shipping API code.
+under outputs/BoardController/verification, not presented as shipping API code.
 
 A later streaming check failed at its first hostname lookup, before a socket
 opened or any pixel/HTTP mutation was sent. Rainbow was therefore not replaced
@@ -173,7 +173,7 @@ verified or that no USB cable will be needed again.
 ## LED API quick reference
 
 Use `http://ledboard.local`. Authenticate, obtain a fresh `/api/status`, and pin
-`X-Pakar-Board` plus `X-Pakar-Boot` for writes and their readbacks. Stop if the
+`X-Board-Board` plus `X-Board-Boot` for writes and their readbacks. Stop if the
 identity changes or a request outcome is uncertain; do not automatically replay.
 
 | Method/path | Form fields | Result |
@@ -232,7 +232,7 @@ hostname `ledboard`, normal AVR UART paused and the existing ISP build gate
 unchanged. Application image:1,843,552bytes,
 SHA256 `599509ab551e4b372ad1f15b8ac98d3f22dfdea093d0d107e0ddda4e7ba9fac9`.
 The identical image is staged on ASUS as
-`C:\Users\David\Documents\PakarController\staging\firmware\esp32s3-white.ino.bin`.
+`C:\Users\David\Documents\BoardController\staging\firmware\esp32s3-white.ino.bin`.
 This is staged only: no upload/reset/erase/EEPROM/fuse operation took place.
 
 The Flutter0.2.7 preview was updated on the ASUS-connected authorized Samsung

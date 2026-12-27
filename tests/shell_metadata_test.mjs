@@ -39,7 +39,7 @@ let prior;try{prior=readFileSync(generated,'utf8')}catch(error){if(error.code!==
 if(prior!==fixture)writeFileSync(generated,fixture);
 for(const [platform,firstWins] of [['ESP8266',0],['ESP32',0],['ESP32',1]]){
   const args=['-std=c++17','-Wall','-Wextra','-Werror','-DARDUINO_ARCH_'+platform,
-    '-DPAKAR_FIRST_WINS_ENABLED='+firstWins,
+    '-DBOARD_FIRST_WINS_ENABLED='+firstWins,
     '-I',resolve('firmware/esp/src'),'-I',resolve('tests/shell_properties_stubs'),generated,'-o',output];
   const compile=spawnSync(process.env.CXX||'g++',args,{stdio:'inherit',timeout:60000});
   if(compile.error||compile.status!==0)throw Error('Actual metadata getter fixture compilation failed');

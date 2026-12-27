@@ -20,7 +20,7 @@ class NetworkTools {
     if(busy()||completed_){error="network_tools_busy";return false;}
     if(kind!="dns"&&kind!="ping"&&kind!="http-date"&&kind!="public-ip"){error="unsupported_network_probe";return false;}
     if(target.length()!=strlen(target.c_str())||((kind=="dns"||kind=="ping")?
-        !PakarNetworkObservation::hostname(target.c_str()):!NetworkToolsSettings::url(target))){
+        !BoardNetworkObservation::hostname(target.c_str()):!NetworkToolsSettings::url(target))){
       error="invalid_probe_target";return false;
     }
     const bool tls=kind=="http-date"||kind=="public-ip";
@@ -29,7 +29,7 @@ class NetworkTools {
         heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)<(tls?18000:stack?10000:4096)){
       error="network_tools_low_memory";return false;
     }
-    if(!worker_&&xTaskCreate(worker,"pakar-net-tools",8192,this,1,&worker_)!=pdPASS){error="worker_unavailable";return false;}
+    if(!worker_&&xTaskCreate(worker,"board-net-tools",8192,this,1,&worker_)!=pdPASS){error="worker_unavailable";return false;}
     kind_=kind;target_=target;failure_="";value_="";httpStatus_=0;dateEpoch_=0;received_=sent_=rtt_=0;
     started_=millis();++revision_;busy_=true;queued_=true;return true;
   }
@@ -111,11 +111,11 @@ class NetworkTools {
         else {while(!result.done.load())vTaskDelay(1);sent=result.sent;received=result.received;rtt=result.rtt;value=ip.toString();if(!received)failure="icmp_no_reply";}
         esp_ping_delete_session(handle);
       }
-    } else if(!PakarNetworkObservation::publicIpv4(ip.toString().c_str()))failure="lookup_service_requires_public_ipv4";
+    } else if(!BoardNetworkObservation::publicIpv4(ip.toString().c_str()))failure="lookup_service_requires_public_ipv4";
     else if(time(nullptr)<1700000000)failure="clock_required_for_verified_https_use_ntp";
     else {
       PinnedTls client(ip);HTTPClient request;request.setConnectTimeout(2500);request.setTimeout(2500);
-      request.setReuse(false);request.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);request.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion);
+      request.setReuse(false);request.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);request.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion);
       const char *headers[]={"Date","Age"};request.collectHeaders(headers,2);
       if(!request.begin(client,target_))failure="https_begin_failed";
       else {
@@ -123,7 +123,7 @@ class NetworkTools {
         if(status<200||status>=300)failure="https_lookup_failed";
         else if(kind_=="http-date"){
           const String raw=request.header("Date"),age=request.header("Age");
-          if(raw.length()!=29||!PakarNetworkObservation::httpDate(raw.c_str(),date))failure="invalid_http_date";
+          if(raw.length()!=29||!BoardNetworkObservation::httpDate(raw.c_str(),date))failure="invalid_http_date";
           else if(age.length()&&age!="0"){date=0;failure="cached_http_date_rejected";}
           else {value=raw;const int64_t skew=int64_t(date)-int64_t(time(nullptr));
             if(skew>300||skew<-300){date=0;failure="http_date_disagrees_with_clock";}}
@@ -133,7 +133,7 @@ class NetworkTools {
           if(length<1||length>64)failure="public_ip_response_size_invalid";
           else {char bytes[65]{};const size_t got=request.getStreamPtr()->readBytes(bytes,length);
             if(got!=size_t(length)||memchr(bytes,0,length))failure="public_ip_response_incomplete";
-            else {value=String(bytes);value.trim();if(!PakarNetworkObservation::publicIpv4(value.c_str())){value="";failure="invalid_public_ipv4";}}}
+            else {value=String(bytes);value.trim();if(!BoardNetworkObservation::publicIpv4(value.c_str())){value="";failure="invalid_public_ipv4";}}}
         }
         request.end();
       }

@@ -72,13 +72,13 @@ Search owns one amber fill/border regardless of selection or keyboard focus. The
 Help -> Save workspace screenshot captures the actual egui framebuffer, independently of Windows.Graphics.Capture. Typed single-instance CLI/IPC:
 
 ```text
-PakarController.exe --screenshot C:\path\workspace.png
-PakarController.exe --app-status
+BoardController.exe --screenshot C:\path\workspace.png
+BoardController.exe --app-status
 ```
 
 An absolute PNG path, existing parent directory and absent output file are required. Status.screenshot reports pending/result/backend; IPC acceptance does not mean a saved image. Root-viewport callback IDs, dimension validation, create-new output and a 10-second timeout prevent wrong callbacks, overwrites and indefinite pending state. Capture does not change focus/panels/visibility.
 
-For startup capture, set PAKAR_CONFIG_FILE to an isolated profile with single_instance=false and PAKAR_SCREENSHOT_PATH to a new absolute PNG path before launch. The harness skips production IPC/tray/Jump List hooks and window activation; no environment is changed underneath native threads. An explicit simulated read-only peer is available:
+For startup capture, set BOARD_CONFIG_FILE to an isolated profile with single_instance=false and BOARD_SCREENSHOT_PATH to a new absolute PNG path before launch. The harness skips production IPC/tray/Jump List hooks and window activation; no environment is changed underneath native threads. An explicit simulated read-only peer is available:
 
 ```text
 node tests/remote_ui_fixture.mjs PATH_TO_EXE ISOLATED_PROFILE highlight OUTPUT_PNG
@@ -95,7 +95,7 @@ The fixture also supports table, cells and firmware surfaces. It refuses hardwar
 
 Auto checks executable identity, expected PID and advertised internal capability before requesting a framebuffer; it never executes unsupported capture flags on arbitrary programs. Win32 uses imported PrintWindow(PW_RENDERFULLCONTENT), blank/near-uniform rejection and GetWindowDC/BitBlt. Screen copying is last resort only when foreground/sample-point ownership is safe. Per-monitor-v2 coordinates, size/owner validation, resource disposal and no-overwrite writes are retained. It does not activate, resize, move or inject input.
 
-This restores Pakar's capture capability, not the external Computer Use WGC service. AGENTS.md records the working fallback for future passes.
+This restores Board's capture capability, not the external Computer Use WGC service. AGENTS.md records the working fallback for future passes.
 
 ## Actual donor mapping and omissions
 

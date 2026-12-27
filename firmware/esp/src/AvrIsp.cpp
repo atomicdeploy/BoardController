@@ -26,22 +26,22 @@ uint8_t AvrIsp::transfer4(uint8_t a, uint8_t b, uint8_t c, uint8_t d,
 bool AvrIsp::enter() {
   error_ = String();
 #if defined(ARDUINO_ARCH_ESP32)
-  if (!PAKAR_S3_ISP_ELECTRICAL_VERIFIED) {
+  if (!BOARD_S3_ISP_ELECTRICAL_VERIFIED) {
     error_ = F("ISP disabled: confirm voltage-safe circuit and reset polarity before enabling build flag");
     return false;
   }
-  digitalWrite(resetPin_, !PAKAR_S3_ISP_RESET_ASSERT_LEVEL);
+  digitalWrite(resetPin_, !BOARD_S3_ISP_RESET_ASSERT_LEVEL);
   pinMode(resetPin_, OUTPUT);
-  if (!spi_.begin(PAKAR_S3_ISP_SCK, PAKAR_S3_ISP_MISO, PAKAR_S3_ISP_MOSI, -1)) {
+  if (!spi_.begin(BOARD_S3_ISP_SCK, BOARD_S3_ISP_MISO, BOARD_S3_ISP_MOSI, -1)) {
     pinMode(resetPin_, INPUT);
     error_ = F("Cannot start dedicated AVR ISP SPI bus");
     return false;
   }
   busStarted_ = true;
   spi_.beginTransaction(SPISettings(kSpiClock, MSBFIRST, SPI_MODE0));
-  digitalWrite(PAKAR_S3_ISP_SCK, LOW);
+  digitalWrite(BOARD_S3_ISP_SCK, LOW);
   delay(5);
-  digitalWrite(resetPin_, PAKAR_S3_ISP_RESET_ASSERT_LEVEL);
+  digitalWrite(resetPin_, BOARD_S3_ISP_RESET_ASSERT_LEVEL);
 #else
   pinMode(resetPin_, OUTPUT_OPEN_DRAIN);
   digitalWrite(resetPin_, HIGH);
@@ -70,9 +70,9 @@ void AvrIsp::leave() {
   if (active_) spi_.endTransaction();
   spi_.end();
 #if defined(ARDUINO_ARCH_ESP32)
-  pinMode(PAKAR_S3_ISP_MOSI, INPUT);
-  pinMode(PAKAR_S3_ISP_SCK, INPUT);
-  digitalWrite(resetPin_, !PAKAR_S3_ISP_RESET_ASSERT_LEVEL);
+  pinMode(BOARD_S3_ISP_MOSI, INPUT);
+  pinMode(BOARD_S3_ISP_SCK, INPUT);
+  digitalWrite(resetPin_, !BOARD_S3_ISP_RESET_ASSERT_LEVEL);
 #else
   pinMode(MOSI, INPUT);
   pinMode(SCK, INPUT);

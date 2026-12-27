@@ -5,12 +5,12 @@
 // Front-key debounce, multi-click, and accelerated-hold timing in milliseconds.
 // Keep debounce short: the primary action runs on the debounced Down edge and
 // must remain perceptibly immediate even though Click classification is later.
-#ifndef PAKAR_KEY_DEBOUNCE_MS
-#define PAKAR_KEY_DEBOUNCE_MS 20
+#ifndef BOARD_KEY_DEBOUNCE_MS
+#define BOARD_KEY_DEBOUNCE_MS 20
 #endif
-static_assert(PAKAR_KEY_DEBOUNCE_MS >= 1 && PAKAR_KEY_DEBOUNCE_MS <= 1000,
-              "PAKAR_KEY_DEBOUNCE_MS must be 1..1000");
-constexpr uint16_t KEY_DEBOUNCE_MS = PAKAR_KEY_DEBOUNCE_MS;
+static_assert(BOARD_KEY_DEBOUNCE_MS >= 1 && BOARD_KEY_DEBOUNCE_MS <= 1000,
+              "BOARD_KEY_DEBOUNCE_MS must be 1..1000");
+constexpr uint16_t KEY_DEBOUNCE_MS = BOARD_KEY_DEBOUNCE_MS;
 constexpr uint16_t KEY_DOUBLE_CLICK_MS = 300;
 constexpr uint16_t KEY_HOLD_START_MS = 600;
 constexpr uint16_t KEY_HOLD_REPEAT_MS = 150;

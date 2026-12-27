@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_client_management.dart';
-import 'package:pakarcontroller/connection_preferences.dart' show SecretStore;
+import 'package:boardcontroller/app_client_management.dart';
+import 'package:boardcontroller/connection_preferences.dart' show SecretStore;
 
 class Vault implements SecretStore {
   String? value;
@@ -20,7 +20,7 @@ class Vault implements SecretStore {
 }
 
 void main() {
-  const base = 'https://office.digitalogic.ir/pakar';
+  const base = 'https://office.digitalogic.ir/board';
   String commandId(String label) => label.codeUnits
       .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
       .join()
@@ -131,7 +131,7 @@ void main() {
     expect(report['uptime_seconds'], isA<int>());
     expect(jsonEncode(report), isNot(contains('must-not-report')));
     expect(report.containsKey('endpoint'), false);
-    settings['management_base'] = 'https://other.example/pakar';
+    settings['management_base'] = 'https://other.example/board';
     final count = requests.length;
     await service.reportAndReceive('idle');
     expect(requests.length, count); // Never forward old bearer to another base.
@@ -279,7 +279,7 @@ void main() {
     expect(service.enrolled, false);
     expect(
       () => AppClientManagement.endpoint(
-        'http://office.digitalogic.ir/pakar',
+        'http://office.digitalogic.ir/board',
         '/api/clients/report',
       ),
       throwsFormatException,

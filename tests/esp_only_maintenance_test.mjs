@@ -7,7 +7,7 @@ const remote = readFileSync(new URL('../firmware/esp/src/RemoteFirmware.cpp', im
 const prepare = source.slice(source.indexOf('bool prepareRemotePair('), source.indexOf('bool programRemoteAvr('));
 const finish = source.slice(source.indexOf('int8_t finishRemotePair('), source.indexOf('bool strictU32('));
 for (const body of [prepare, finish]) {
-  assert.doesNotMatch(body, /#if|#else|#endif|PAKAR_AVR_LINK_ENABLED/,
+  assert.doesNotMatch(body, /#if|#else|#endif|BOARD_AVR_LINK_ENABLED/,
     'Explicit ESP-only lifecycle must not depend on AVR-link compile flags');
   assert.match(body, /if\(plan.targets==RemotePolicy::Esp && !programmingLatched\)/,
     'ESP-only bypass is forbidden for a known recovery latch or AVR/all targets');

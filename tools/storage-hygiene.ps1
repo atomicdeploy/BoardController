@@ -32,7 +32,7 @@ if ($PruneObsoleteDebug) {
     # Adapt Pealayer's exact-path/ignored/unknown-child/process prune gates.
     # Never prune the target root: release and rollback are not debug artifacts.
     $taskCanonical = [IO.Path]::GetFullPath((Join-Path $taskRoot 'desktop/target'))
-    if ((Get-PakarCargoTargetDirectory $taskRoot) -ne $taskCanonical) {
+    if ((Get-BoardCargoTargetDirectory $taskRoot) -ne $taskCanonical) {
         throw 'Cleanup only supports the owned canonical desktop/target; inspect any override.'
     }
     $taskDebug = Join-Path $taskCanonical 'debug'
@@ -53,7 +53,7 @@ if ($PruneObsoleteDebug) {
     if ($LASTEXITCODE -ne 0) { throw 'Debug artifacts must be ignored.' }
     if (@(& git -C $taskRoot ls-files -- desktop/target/debug).Count) { throw 'Tracked debug files must be preserved.' }
     $taskAllowed = @('.fingerprint','build','deps','examples','incremental',
-        '.cargo-artifact-lock','.cargo-build-lock','.cargo-lock','pakarcontroller.exe','pakarcontroller.d','pakarcontroller.pdb')
+        '.cargo-artifact-lock','.cargo-build-lock','.cargo-lock','boardcontroller.exe','boardcontroller.d','boardcontroller.pdb')
     $taskUnexpected = @(Get-ChildItem -LiteralPath $taskDebug -Force | Where-Object Name -notin $taskAllowed)
     if ($taskUnexpected.Count) { throw "Preserve unknown debug-root evidence: $($taskUnexpected.Name -join ', ')" }
     $taskActive = @(Get-CimInstance Win32_Process | Where-Object {
@@ -68,8 +68,8 @@ if ($PruneObsoleteDebug) {
     [pscustomobject]@{Target=$taskDebug;Files=$taskBefore.Files;LogicalGiB=$taskBefore.GiB;Deleted=$true}
     return
 }
-$taskCache = Get-DirectorySummary (Get-PakarCargoTargetDirectory $taskRoot)
-$taskOutputRoot = [IO.Path]::GetFullPath((Join-Path $taskRoot '../../outputs/PakarController'))
+$taskCache = Get-DirectorySummary (Get-BoardCargoTargetDirectory $taskRoot)
+$taskOutputRoot = [IO.Path]::GetFullPath((Join-Path $taskRoot '../../outputs/BoardController'))
 @(
     $taskCache
     Get-DirectorySummary (Join-Path $taskRoot 'build/cache')
@@ -77,6 +77,6 @@ $taskOutputRoot = [IO.Path]::GetFullPath((Join-Path $taskRoot '../../outputs/Pak
     Get-DirectorySummary (Join-Path $taskOutputRoot 'staging')
 ) | Format-List Path,Files,GiB,Exists
 if ($taskCache.GiB -gt $CacheWarningGiB) {
-    Write-Warning "Pakar Cargo output is $($taskCache.GiB) logical GiB; inspect profiles/owners before any explicitly authorized cleanup."
+    Write-Warning "Board Cargo output is $($taskCache.GiB) logical GiB; inspect profiles/owners before any explicitly authorized cleanup."
 }
 # Default invocation is read-only; blocked cleanup must never be rerouted here.

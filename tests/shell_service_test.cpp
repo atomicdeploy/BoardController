@@ -17,9 +17,9 @@
 #include "ShellWire.h"
 using std::min;
 #define F(value) value
-#define APP_NAME "PakarController"
-#define PAKAR_TELNET_SESSIONS 2
-#define PAKAR_TELNET_ENABLED 1
+#define APP_NAME "BoardController"
+#define BOARD_TELNET_SESSIONS 2
+#define BOARD_TELNET_ENABLED 1
 static uint32_t clockNow=0,acceptAdvance=1,sendAdvance=0,inputAdvance=0;
 static bool concatAllowed=true;
 static unsigned inputBytes=0;
@@ -74,7 +74,7 @@ struct Access {
 struct Settings {bool enabled()const{return true;}bool color()const{return true;}uint16_t port()const{return 23;}} shellSettings;
 struct Identity {const char* hostname()const{return "ledboard";}} deviceIdentity;
 struct Progress {unsigned phase=0;bool known()const{return false;}unsigned percent()const{return 0;}};
-namespace PakarUpdate {const char* name(unsigned){return "idle";}}
+namespace BoardUpdate {const char* name(unsigned){return "idle";}}
 struct Remote {bool busy()const{return false;}const char* phase()const{return "idle";}Progress progress()const{return {};}} remoteFirmware;
 struct Ota {Progress snapshot()const{return {};}} otaProgress;
 struct Network {bool stationConnected()const{return false;}} networkConfig;
@@ -82,9 +82,9 @@ struct Grid {int state(uint8_t)const{return 0;}bool outputEnabled()const{return 
 constexpr int kCellRed=1,kCellOff=2;
 bool apStarted=false,avrOnline=false;
 /*__PRODUCTION_SESSION__*/
-std::unique_ptr<DeviceShellSession> telnetSessions[PAKAR_TELNET_SESSIONS],serialShell;
-WiFiClient shellPeers[PAKAR_TELNET_SESSIONS];
-PakarShell::SerialChannel shellChannel;
+std::unique_ptr<DeviceShellSession> telnetSessions[BOARD_TELNET_SESSIONS],serialShell;
+WiFiClient shellPeers[BOARD_TELNET_SESSIONS];
+BoardShell::SerialChannel shellChannel;
 uint32_t shellRebindAt=0,lastShellObserve=0;
 uint16_t shellListeningPort=0;
 bool shellListening=true;
@@ -95,7 +95,7 @@ std::atomic<bool> shellCloseRequested{false};
 bool shellCloseRequested=false;
 #endif
 void startDiscovery(){}
-void retireDeviceShells(){for(unsigned i=0;i<PAKAR_TELNET_SESSIONS;++i){shellPeers[i].stop();telnetSessions[i].reset();}serialShell.reset();shellChannel.close();}
+void retireDeviceShells(){for(unsigned i=0;i<BOARD_TELNET_SESSIONS;++i){shellPeers[i].stop();telnetSessions[i].reset();}serialShell.reset();shellChannel.close();}
 void shellPrompt(DeviceShellSession& s){s.editor.setPrompt(deviceIdentity.hostname(),s.color);s.editor.prompt([&](const uint8_t* p,size_t n){s.write(p,n);});}
 void shellTuiDraw(DeviceShellSession&){}
 void shellTuiInput(DeviceShellSession&,uint8_t,bool){}

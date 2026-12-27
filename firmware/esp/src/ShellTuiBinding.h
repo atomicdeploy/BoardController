@@ -1,12 +1,12 @@
 #pragma once
 // One descriptor/validator owner for TUI, get/set and JSON management.
 struct ShellTuiSnapshot {
-  String values[16];PakarShell::ShellTui::Row rows[16];uint8_t cells[80]{};
+  String values[16];BoardShell::ShellTui::Row rows[16];uint8_t cells[80]{};
   uint32_t cellColors[80]{};
   uint8_t groupCounts[LedGrid::kCells]{};uint16_t groupStarts[LedGrid::kCells]{};
-  PakarShell::ShellTui::Snapshot view;
+  BoardShell::ShellTui::Snapshot view;
   explicit ShellTuiSnapshot(DeviceShellSession &session){
-    using T=PakarShell::ShellTui;
+    using T=BoardShell::ShellTui;
     view.title=deviceIdentity.hostname();view.rows=rows;view.cellStates=cells;
     view.cellColors=cellColors;view.cellStaggered=true;
     static const char *const cellNames[]={"Idle","Lost","Off","Won"};view.cellStateNames=cellNames;
@@ -17,7 +17,7 @@ struct ShellTuiSnapshot {
 #if defined(ARDUINO_ARCH_ESP32)
     view.notificationSettings=true;
 #endif
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
     view.canGame=true;view.gameReady=avrOnline&&avrRemotePress&&keyMaskApplied&&!shellBusy();
     view.enabledKeys=keySettings.enabledMask;view.winner=winner;
 #endif
@@ -30,7 +30,7 @@ struct ShellTuiSnapshot {
       for(uint8_t i=0;i<view.groupCount;++i){groupCounts[i]=layout.count(i+1);groupStarts[i]=layout.start(i+1);}
     }
     const char *device[]={"hostname","label","version","boot_id","uptime","heap","avr.online","display.ack","firmware.phase","firmware.hash","build.date","shell.enabled","shell.port","shell.color"
-#if PAKAR_SSH_ENABLED
+#if BOARD_SSH_ENABLED
       ,"ssh.enabled","ssh.port"
 #endif
     };
@@ -72,7 +72,7 @@ struct ShellTuiSnapshot {
     }
     view.rowCount=count;
     for(size_t i=0;i<count;++i){ShellProperty property;const bool known=shellProperty(list[i],property);
-      values[i]=known?shellGet(property):String("unknown");rows[i]={PakarShell::propertyLabel(list[i]),list[i],values[i].c_str(),known&&property.writable&&!shellBusy(),known&&property.secret};
+      values[i]=known?shellGet(property):String("unknown");rows[i]={BoardShell::propertyLabel(list[i]),list[i],values[i].c_str(),known&&property.writable&&!shellBusy(),known&&property.secret};
       if(known){rows[i].category=!strcmp(property.domain,"device")?"Controller":!strcmp(property.domain,"led")?"Lighting":!strcmp(property.domain,"driver")?"Driver":!strcmp(property.domain,"network")?"Network":!strcmp(property.domain,"network-tools")?"Network tools":!strcmp(property.domain,"cloud")?"Cloud":!strcmp(property.domain,"game")?"Game":!strcmp(property.domain,"clock")?"Clock":"Shell";rows[i].kind=property.type=='b'?T::Toggle:property.type=='n'?T::Level:T::Text;rows[i].maximum=UINT32_MAX;}
       if(!strcmp(list[i],"led.brightness")){rows[i].minimum=1;rows[i].maximum=255;rows[i].meter=true;}
       if(strstr(list[i],".port")){rows[i].minimum=1;rows[i].maximum=65535;}
@@ -103,7 +103,7 @@ void shellTuiDraw(DeviceShellSession &s,bool force){
   ShellTuiSnapshot state(s);s.tui.setAnsi(s.color&&s.parser.ansi());s.tui.render(state.view,[&](const uint8_t *p,size_t n){s.write(p,n);},force);
 }
 void shellTuiInput(DeviceShellSession &s,uint8_t ch,bool flushEscape){
-  using T=PakarShell::ShellTui;ShellTuiSnapshot state(s);T::Action action;
+  using T=BoardShell::ShellTui;ShellTuiSnapshot state(s);T::Action action;
   const bool emitted=flushEscape?s.tui.flushEscape(action):s.tui.feed(ch,state.view,action);
   if(emitted){
     if(action.type==T::Action::Exit){s.tui.end([&](const uint8_t *p,size_t n){s.write(p,n);});if(s.alternateScreen)s.print(F("\x1b[0m\x1b[?1049l"));s.alternateScreen=false;if(s.commandOnly)s.closing=true;shellPrompt(s);return;}
@@ -123,7 +123,7 @@ void shellTuiInput(DeviceShellSession &s,uint8_t ch,bool flushEscape){
         }else if(key=="terminal.unicode"||key=="terminal.color"||key=="terminal.truecolor"){
           accepted=value=="true"||value=="false";
           if(accepted){if(key=="terminal.unicode")s.unicode=value=="true";else if(key=="terminal.truecolor")s.tui.setTrueColor(value=="true");else s.color=value=="true";}
-        }else{uint32_t number=0;accepted=PakarShell::unsignedNumber(value.c_str(),240,number)&&
+        }else{uint32_t number=0;accepted=BoardShell::unsignedNumber(value.c_str(),240,number)&&
           s.parser.size(key=="terminal.columns"?number:s.parser.columns(),key=="terminal.rows"?number:s.parser.rows());}
         result=accepted?F("Session terminal settings applied"):F("Invalid terminal setting");
       }else accepted=shellSet(action.key,action.value,result);

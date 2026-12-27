@@ -21,7 +21,7 @@ class PeerArtifactInfo {
     JsonDocument info;if(!deserializeJson(info,snapshot)) {
       d["role"]=BoardCore::GameRole::name;
       d["exchange"]=info["exchange"];d["artifacts"]=info["artifacts"];
-      d["exchange"]["automatic_check"]=checking;d["exchange"]["firmware_sharing"]=sharing&&PakarPeerArtifact::transferable();
+      d["exchange"]["automatic_check"]=checking;d["exchange"]["firmware_sharing"]=sharing&&BoardPeerArtifact::transferable();
       if(!sharing)d["artifacts"].to<JsonArray>();
     }
     String out;serializeJson(d,out);return out;
@@ -32,12 +32,12 @@ class PeerArtifactInfo {
     e["catalogue"]="/api/peers/discovered";e["discover"]="/api/peers/discover";
     e["stage"]="/api/peers/update";e["apply"]="/api/firmware/apply";
     e["automatic_apply"]=false;e["passive_identity"]=true;
-    e["firmware_sharing"]=PakarPeerArtifact::transferable();e["download_requires_auth"]=true;
+    e["firmware_sharing"]=BoardPeerArtifact::transferable();e["download_requires_auth"]=true;
     e["hash_state"]=failed_?"failed":done_==size_&&size_?"ready":"preparing";
-    auto a=d["artifacts"].to<JsonArray>();if(digest_.length()&&PakarPeerArtifact::transferable()) {
-      auto item=a.add<JsonObject>();item["family"]=PakarPeerArtifact::key();
-      item["image_marker"]=PakarPeerArtifact::family();item["version"]=BoardCore::BuildInfo::kVersion;
-      item["image_release_marker"]=PakarPeerArtifact::releaseMarker();
+    auto a=d["artifacts"].to<JsonArray>();if(digest_.length()&&BoardPeerArtifact::transferable()) {
+      auto item=a.add<JsonObject>();item["family"]=BoardPeerArtifact::key();
+      item["image_marker"]=BoardPeerArtifact::family();item["version"]=BoardCore::BuildInfo::kVersion;
+      item["image_release_marker"]=BoardPeerArtifact::releaseMarker();
       item["bytes"]=size_;item["sha256"]=digest_;item["path"]="/firmware/download";
       item["model"]=FirmwarePlatform::model();item["role"]=BoardCore::GameRole::name;
     }

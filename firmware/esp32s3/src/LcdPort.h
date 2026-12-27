@@ -2,21 +2,21 @@
 #include <Arduino.h>
 #include <LcdDisplay.h>
 #include "BoardPins.h"
-#ifndef PAKAR_S3_LCD_ENABLED
-#define PAKAR_S3_LCD_ENABLED 1
+#ifndef BOARD_S3_LCD_ENABLED
+#define BOARD_S3_LCD_ENABLED 1
 #endif
-#if PAKAR_S3_LCD_ENABLED != 0 && PAKAR_S3_LCD_ENABLED != 1
-#error "PAKAR_S3_LCD_ENABLED must be0 or1"
+#if BOARD_S3_LCD_ENABLED != 0 && BOARD_S3_LCD_ENABLED != 1
+#error "BOARD_S3_LCD_ENABLED must be0 or1"
 #endif
-#if PAKAR_S3_LCD_ENABLED
+#if BOARD_S3_LCD_ENABLED
 #include <Wire.h>
 #endif
 
-namespace PakarS3 {
+namespace BoardS3 {
 class LcdPort final:private BoardCore::LcdDisplay::Bus {
  public:
   LcdPort():display_(*this){}
-  static constexpr bool configured(){return PAKAR_S3_LCD_ENABLED!=0;}
+  static constexpr bool configured(){return BOARD_S3_LCD_ENABLED!=0;}
   void begin(uint32_t now);
   void service(uint32_t now);
   bool present(const char *one,const char *two,uint32_t holdMs,uint32_t now);
@@ -29,7 +29,7 @@ class LcdPort final:private BoardCore::LcdDisplay::Bus {
  private:
   bool probe(uint8_t address)override;
   bool write(uint8_t address,uint8_t value)override;
-#if PAKAR_S3_LCD_ENABLED
+#if BOARD_S3_LCD_ENABLED
   TwoWire wire_{1}; // Independent S3 hardware I2C, never AVR A4/A5/TM1637.
 #endif
   BoardCore::LcdDisplay display_;

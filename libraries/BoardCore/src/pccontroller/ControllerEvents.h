@@ -73,7 +73,7 @@ public:
   void reset(uint8_t cause, uint32_t count);
   // Emits an immediate typed transition; measurements remain in STATUS.
   void alert(ControllerAlertKind kind, bool active);
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
   void automation(ControllerAutomationState state, uint8_t recordId,
                   uint8_t actionKind, uint8_t actionTarget);
 #endif

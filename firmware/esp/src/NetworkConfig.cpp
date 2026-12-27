@@ -212,7 +212,7 @@ bool NetworkConfigStore::save() {
   if (!complete || !verified || !filesystem_->rename(kPending, kPath)) {
     error_ = F("network settings commit failed; previous settings preserved"); return false;
   }
-  error_ = String(); PakarConfiguration::changes().saved(PakarConfiguration::Network); return true;
+  error_ = String(); BoardConfiguration::changes().saved(BoardConfiguration::Network); return true;
 }
 
 bool NetworkConfigStore::setAddressing(bool dhcp, const String &address,
@@ -278,13 +278,13 @@ bool NetworkConfigStore::configure(const char *hostname,
   if (!WiFi.setHostname(hostname)) { error_ = F("Cannot set network hostname"); return false; }
   // Set the SDK's retained policy before STA starts, and reapply below once
   // started: mode changes/reconnects must not restore implicit modem sleep.
-  WiFi.setSleep(PAKAR_S3_WIFI_MODEM_SLEEP != 0);
+  WiFi.setSleep(BOARD_S3_WIFI_MODEM_SLEEP != 0);
 #endif
   if (!WiFi.mode(apEnabled ? (stationEnabled() ? WIFI_AP_STA : WIFI_AP) : WIFI_STA)) {
     error_ = F("Cannot start requested Wi-Fi mode"); return false;
   }
 #if defined(ESP32)
-  const bool sleepPolicyApplied = WiFi.setSleep(PAKAR_S3_WIFI_MODEM_SLEEP != 0);
+  const bool sleepPolicyApplied = WiFi.setSleep(BOARD_S3_WIFI_MODEM_SLEEP != 0);
   // Network's global buffer is only 32 bytes in SDK 3.3.12. Apply the full
   // validated DNS label to each netif before addressing/association as well.
   if ((stationEnabled() && (!WiFi.STA.setHostname(hostname) ||
@@ -377,7 +377,7 @@ bool NetworkConfigStore::beginTemporaryStation(const String &ssid,const String &
   if(!WiFi.mode(WIFI_STA)||!WiFi.config(IPAddress(0,0,0,0),IPAddress(0,0,0,0),IPAddress(0,0,0,0))){
     error_=F("Temporary station setup failed; restore required");return false;
   }
-  WiFi.setSleep(PAKAR_S3_WIFI_MODEM_SLEEP!=0);
+  WiFi.setSleep(BOARD_S3_WIFI_MODEM_SLEEP!=0);
   WiFi.begin(ssid.c_str(),password.c_str(),0,bssid,true);
   error_=String();return true;
 }

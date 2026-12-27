@@ -3,10 +3,10 @@
 #include <FS.h>
 #include <AudioCues.h>
 #include <KeyPresentation.h>
-#ifndef PAKAR_INITIAL_KEY_MASK
-#define PAKAR_INITIAL_KEY_MASK 511
+#ifndef BOARD_INITIAL_KEY_MASK
+#define BOARD_INITIAL_KEY_MASK 511
 #endif
-static_assert(PAKAR_INITIAL_KEY_MASK >= 1 && PAKAR_INITIAL_KEY_MASK <= 511,
+static_assert(BOARD_INITIAL_KEY_MASK >= 1 && BOARD_INITIAL_KEY_MASK <= 511,
               "initial key mask must select one to nine boxes");
 // ESP owns persistent game configuration. AVR receives the enabled mask over
 // the existing acknowledged link; it must not guess configuration after reset.
@@ -63,7 +63,7 @@ struct KeyGameSettings {
       g["id"]=i+1;g["override_colors"]=v.overrideColors;g["win_rgb"]=v.win;g["lose_rgb"]=v.lose;
       g["win_motion"]=v.winMotion;g["lose_motion"]=v.loseMotion;}
   }
-  uint16_t enabledMask=PAKAR_INITIAL_KEY_MASK;
+  uint16_t enabledMask=BOARD_INITIAL_KEY_MASK;
   bool extendedEffects=false;
   uint16_t chasePeriodMs=900;
   bool chaseNeighbors=true, chaseInvert=false;

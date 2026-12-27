@@ -90,7 +90,7 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Remove PakarController?'),
+        title: const Text('Remove BoardController?'),
         content: const Text(
           'Android will ask you to confirm uninstalling this app. Its local settings and enrollment may be removed. No board or other app will be uninstalled.',
         ),
@@ -154,19 +154,19 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
         children: [
           WorkspaceHeader(
             title: 'App updates',
-            icon: PakarIcons.cloud,
+            icon: BoardIcons.cloud,
             actions: [
               IconButton(
                 onPressed: working || busy ? null : () => run(model.refresh),
                 tooltip: 'Refresh package',
-                icon: const Icon(PakarIcons.arrowClockwise),
+                icon: const Icon(BoardIcons.arrowClockwise),
               ),
             ],
           ),
           if (widget.extensionsFirst) ...widget.extensions,
           WorkspaceSection(
             title: 'This Android app',
-            icon: PakarIcons.circuitry,
+            icon: BoardIcons.circuitry,
             children: [
               if (model.package.isNotEmpty) ...[
                 Text(
@@ -208,7 +208,7 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                     model.available!['source_kind'] != 'incoming')
                   action(
                     'Receive update',
-                    PakarIcons.cloud,
+                    BoardIcons.cloud,
                     model.downloadPending,
                   ),
               ],
@@ -228,18 +228,18 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                   children: [
                     action(
                       'Install update',
-                      PakarIcons.lightning,
+                      BoardIcons.lightning,
                       model.updates.install,
                     ),
                     action(
                       'Discard package',
-                      PakarIcons.warning,
+                      BoardIcons.warning,
                       model.updates.abort,
                     ),
                     if (state['install_permission'] == false)
                       action(
                         'Allow app installs',
-                        PakarIcons.gear,
+                        BoardIcons.gear,
                         model.updates.permission,
                       ),
                   ],
@@ -260,12 +260,12 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                 children: [
                   action(
                     'Import APK',
-                    PakarIcons.floppyDisk,
+                    BoardIcons.floppyDisk,
                     model.updates.pickLocal,
                   ),
                   action(
                     'Export installed APK',
-                    PakarIcons.floppyDisk,
+                    BoardIcons.floppyDisk,
                     model.updates.exportInstalled,
                   ),
                 ],
@@ -288,13 +288,13 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
           ),
           WorkspaceSection(
             title: 'Nearby app instances',
-            icon: PakarIcons.broadcast,
+            icon: BoardIcons.broadcast,
             trailing: IconButton(
               tooltip: 'Discover app instances',
               onPressed: model.discovery.scanning || working
                   ? null
                   : () => run(() => model.discovery.scan()),
-              icon: const Icon(PakarIcons.arrowClockwise),
+              icon: const Icon(BoardIcons.arrowClockwise),
             ),
             children: [
               SizedBox(
@@ -348,12 +348,12 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                 children: [
                   action(
                     'Receive app',
-                    PakarIcons.cloud,
+                    BoardIcons.cloud,
                     () => model.updates.pullPeer(peerAddress.text),
                   ),
                   action(
                     'Send app',
-                    PakarIcons.broadcast,
+                    BoardIcons.broadcast,
                     () => model.updates.pushPeer(peerAddress.text),
                   ),
                 ],
@@ -362,14 +362,14 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
           ),
           WorkspaceSection(
             title: 'Manual package source',
-            icon: PakarIcons.cloud,
+            icon: BoardIcons.cloud,
             children: [
               field(source, 'HTTP(S) APK URL'),
               field(digest, 'SHA-256'),
               field(size, 'APK size in bytes', number: true),
               action(
                 'Download APK',
-                PakarIcons.cloud,
+                BoardIcons.cloud,
                 () => model.updates.download(
                   source.text,
                   sha256: digest.text.trim(),
@@ -384,7 +384,7 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                 ),
                 action(
                   'Download offered update',
-                  PakarIcons.cloud,
+                  BoardIcons.cloud,
                   model.downloadPending,
                 ),
               ],
@@ -392,7 +392,7 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
           ),
           WorkspaceSection(
             title: 'Distribution preferences',
-            icon: PakarIcons.gear,
+            icon: BoardIcons.gear,
             children: [
               for (final item in [
                 (
@@ -454,17 +454,17 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  action('Save preferences', PakarIcons.floppyDisk, () async {
+                  action('Save preferences', BoardIcons.floppyDisk, () async {
                     await savePreferences();
                   }),
                   action(
                     'Check for updates',
-                    PakarIcons.arrowClockwise,
+                    BoardIcons.arrowClockwise,
                     model.checkNow,
                   ),
                   action(
                     'Enable update notifications',
-                    PakarIcons.gear,
+                    BoardIcons.gear,
                     model.updates.notificationPermission,
                   ),
                 ],
@@ -474,7 +474,7 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
           if (!widget.extensionsFirst) ...widget.extensions,
           WorkspaceSection(
             title: 'Advanced app management',
-            icon: PakarIcons.gear,
+            icon: BoardIcons.gear,
             children: [
               Text(
                 model.management.state,
@@ -525,10 +525,10 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                 children: [
                   action(
                     'Save management policy',
-                    PakarIcons.floppyDisk,
+                    BoardIcons.floppyDisk,
                     savePreferences,
                   ),
-                  action('Enroll this app', PakarIcons.cloud, () async {
+                  action('Enroll this app', BoardIcons.cloud, () async {
                     await savePreferences();
                     await model.management.enroll(
                       fields['management_base']!.text.trim(),
@@ -541,24 +541,24 @@ class _AppUpdatesPageState extends State<AppUpdatesPage> {
                   }, enabled: enrollment.text.isNotEmpty),
                   action(
                     'Report now',
-                    PakarIcons.broadcast,
+                    BoardIcons.broadcast,
                     model.reportManagement,
                     enabled:
                         model.management.enrolled &&
                         model.settings['management_enabled'] == true,
                   ),
-                  action('Forget enrollment', PakarIcons.warning, () async {
+                  action('Forget enrollment', BoardIcons.warning, () async {
                     await model.management.forget();
                     model.changed();
                   }, enabled: model.management.enrolled),
                   action(
                     'Clean abandoned staging',
-                    PakarIcons.arrowClockwise,
+                    BoardIcons.arrowClockwise,
                     model.cleanup,
                   ),
                   action(
                     'Uninstall this app…',
-                    PakarIcons.warning,
+                    BoardIcons.warning,
                     removeSelf,
                     enabled: state['transfer_id'] == null,
                   ),

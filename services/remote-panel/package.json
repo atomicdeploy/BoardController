@@ -1,5 +1,5 @@
 {
-  "name": "pakarcontroller-remote-panel",
+  "name": "boardcontroller-remote-panel",
   "private": true,
   "type": "module",
   "engines": {"node": ">=24.0.0"},

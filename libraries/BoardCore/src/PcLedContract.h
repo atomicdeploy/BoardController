@@ -2,10 +2,10 @@
 #include <stdint.h>
 #include "Protocol.h"
 
-#ifndef PAKAR_PC_ESP_LED
-#define PAKAR_PC_ESP_LED 1
+#ifndef BOARD_PC_ESP_LED
+#define BOARD_PC_ESP_LED 1
 #endif
-static_assert(PAKAR_PC_ESP_LED == 0 || PAKAR_PC_ESP_LED == 1, "PAKAR_PC_ESP_LED must be 0 or 1");
+static_assert(BOARD_PC_ESP_LED == 0 || BOARD_PC_ESP_LED == 1, "BOARD_PC_ESP_LED must be 0 or 1");
 
 namespace BoardCore {
 // Adapter of actual PCController ProtocolRuntime::AddressableLed and
@@ -16,7 +16,7 @@ template<class Output> class PcLedContract {
  public:
   explicit PcLedContract(Output &output) : output_(output) {}
   Protocol::Error handle(const uint8_t *p, uint8_t n) {
-#if PAKAR_PC_ESP_LED
+#if BOARD_PC_ESP_LED
     if (!p || !n) return Protocol::kBadPayload;
     // A legacy commit must never publish another streaming source's partial.
     if (!output_.available()) return Protocol::kBusy;

@@ -64,8 +64,8 @@ export async function downloadFirmware({origin='http://ledboard.local',output,re
   if(prior&&!resume)throw Error('Partial file already exists; explicitly resume or choose a new path');
   if(prior&&prior.size>maxDownloadSize)throw Error('Partial file exceeds the 64 MiB bound');
   if(!run)return {plan:true,origin:url.origin,output:destination,resume,device_contacted:false,firmware_written:false};
-  const user=environment.PAKAR_DOWNLOAD_USERNAME,password=environment.PAKAR_DOWNLOAD_PASSWORD;
-  if((user===undefined)!==(password===undefined))throw Error('Set both PAKAR_DOWNLOAD_USERNAME/PASSWORD or neither');
+  const user=environment.BOARD_DOWNLOAD_USERNAME,password=environment.BOARD_DOWNLOAD_PASSWORD;
+  if((user===undefined)!==(password===undefined))throw Error('Set both BOARD_DOWNLOAD_USERNAME/PASSWORD or neither');
   if(user!==undefined&&(!/^[A-Za-z0-9._-]{1,32}$/.test(user)||!/^[\x20-\x7e]{8,64}$/.test(password)))throw Error('Invalid download credentials');
   const auth=user===undefined?{}:{Authorization:'Basic '+Buffer.from(user+':'+password).toString('base64')};
   // An enclosing update may already own a peer. Pin even the first backup
@@ -77,14 +77,14 @@ export async function downloadFirmware({origin='http://ledboard.local',output,re
   const check=()=>{if(signal?.aborted)throw Error('Download cancelled; partial file retained');if(now()>=deadline)throw Error('Download deadline; partial file retained');};
   const read=async(path,options={})=>{
     check();const r=await request(url,path,{...options,expectedAddress:peer?.address,
-      headers:{...auth,...(peer?{'X-Pakar-Board':peer.board,'X-Pakar-Boot':peer.boot}:{}),...options.headers}});check();
+      headers:{...auth,...(peer?{'X-Board-Board':peer.board,'X-Board-Boot':peer.boot}:{}),...options.headers}});check();
     // C++ single_header rejects duplicate authority/integrity values even when
     // a transport might otherwise discard or coalesce identical duplicates.
-    for(const name of ['content-length','content-range','content-md5','digest','x-firmware-md5','etag','x-pakar-board','x-pakar-boot'])
+    for(const name of ['content-length','content-range','content-md5','digest','x-firmware-md5','etag','x-board-board','x-board-boot'])
       if(r.distinctHeaders?.[name]&&r.distinctHeaders[name].length!==1)throw Error('Duplicate critical firmware header');
     if(r.status<200||r.status>=300)throw Error('Download read rejected (HTTP '+r.status+'); no retry');
     if(peer){
-      const board=r.headers['x-pakar-board'],boot=r.headers['x-pakar-boot'];
+      const board=r.headers['x-board-board'],boot=r.headers['x-board-boot'];
       // Operator-selected recovery may read a producer that lacks BOTH newer
       // response headers. Same-address + before/after status/boot + whole MD5
       // remain mandatory. Never accept conflicting or half-present identities.
@@ -96,7 +96,7 @@ export async function downloadFirmware({origin='http://ledboard.local',output,re
   const json=async(path)=>{const r=await read(path);let value;try{value=JSON.parse(r.body)}catch{throw Error('Invalid download metadata JSON')};return {value,remote:r.remote};};
   const first=await json('/api/status');peer=boardPeer(first.value,first.remote,expectedPeer,{maintenanceBoard});
   const info=(await json('/update/info')).value;
-  if(info.product!=='PakarController'||!md5Pattern.test(info.hash??'')||!Number.isSafeInteger(info.size)||info.size<24||info.size>maxDownloadSize)
+  if(info.product!=='BoardController'||!md5Pattern.test(info.hash??'')||!Number.isSafeInteger(info.size)||info.size<24||info.size>maxDownloadSize)
     throw Error('Invalid running firmware metadata');
   const expected=info.hash.toLowerCase(),total=info.size;
   if(prior&&prior.size>total)throw Error('Partial file is larger than running firmware');

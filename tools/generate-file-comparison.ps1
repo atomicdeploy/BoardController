@@ -94,11 +94,11 @@ $rows = foreach ($source in (Import-Csv -LiteralPath $LedgerPath)) {
     $routes = @($capabilities.concerns | Where-Object {
         $_.id -ne 'donor-audit' -and $source.origin -in $_.origins -and $source.path -match $_.path_pattern
     })
-    if ($entry -and (-not (Test-PakarDonorSnapshot $source $entry) -or $entry.sha256 -ne $source.sha256)) { throw "Donor hash changed or source absent: $key" }
+    if ($entry -and (-not (Test-BoardDonorSnapshot $source $entry) -or $entry.sha256 -ne $source.sha256)) { throw "Donor hash changed or source absent: $key" }
     [pscustomobject][ordered]@{
         origin=$source.origin; path=$source.path; revision=$source.revision; source_sha256=$source.sha256
         concerns=$(if ($routes.Count) { $routes.id -join ' | ' } else { 'donor-audit: specialist routing pending' })
-        tracking_issues=(@(3) + @($routes | ForEach-Object {$_.issue}) | Sort-Object -Unique | ForEach-Object { "https://github.com/atomicdeploy/PakarController/issues/$_" }) -join ' | '
+        tracking_issues=(@(3) + @($routes | ForEach-Object {$_.issue}) | Sort-Object -Unique | ForEach-Object { "https://github.com/atomicdeploy/BoardController/issues/$_" }) -join ' | '
         comparison= $(if ($entry) { $entry.verdict } else { 'pending-comparison' })
         source_read=$(if ($entry) { 'complete' } elseif ($source.review_status -eq 'complete-read-awaiting-comparison') { 'complete-awaiting-comparison' } else { 'not-certified-by-this-comparison' })
         target_mapping=$(if ($entry) { ($entry.targets | ForEach-Object { Format-Reference $_ }) -join ' | ' } else { '' })
@@ -121,7 +121,7 @@ $auditOnly = @($rows | Where-Object concerns -eq 'donor-audit: specialist routin
 Write-Host "$($rows.Count) files accounted for; $($evidence.Count) hash-bound comparisons; $pending pending; $gaps known parity gaps. Test-code anchors are not test execution or physical proof."
 if ($ReportPath) {
     $report = [Collections.Generic.List[string]]::new()
-    $report.Add('# PakarController donor comparison')
+    $report.Add('# BoardController donor comparison')
     $report.Add('')
     $report.Add('Whole-repository superiority is **not established**. This report exposes retained code, scoped improvements, omissions and gaps; it does not turn missing reviews into exclusions.')
     $report.Add('')
@@ -164,7 +164,7 @@ if ($ReportPath) {
     $report.Add('')
     $report.Add('Every pending path has its own CSV row. Its omission reason explicitly says there is no approved reason to leave it out. Prior keyword screening or an unbound historical adaptation note is not accepted as behavior proof. This includes all still-pending PuzzleBoard/40LED variants and ControllerBoardMini legacy files, plus unreviewed Pealayer/PCController/PU850 files, assets, dependencies, tests and scripts. Earlier focused variant notes remain useful routing evidence, not complete comparative certification.')
     $report.Add('')
-    $report.Add('File-by-file checklist: https://github.com/atomicdeploy/PakarController/issues/3. Master production acceptance: https://github.com/atomicdeploy/PakarController/issues/2. Run `pwsh -File tools/generate-file-comparison.ps1 -RequireComplete` to enforce the comparison gate. It must fail while any pending comparison or known source parity gap remains. Physical, deployment, visual and all-surface acceptance are separate gates even after this one passes.')
+    $report.Add('File-by-file checklist: https://github.com/atomicdeploy/BoardController/issues/3. Master production acceptance: https://github.com/atomicdeploy/BoardController/issues/2. Run `pwsh -File tools/generate-file-comparison.ps1 -RequireComplete` to enforce the comparison gate. It must fail while any pending comparison or known source parity gap remains. Physical, deployment, visual and all-surface acceptance are separate gates even after this one passes.')
     if (-not $Check) { New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ReportPath) | Out-Null }
     Write-ChangedReport $ReportPath (($report -join "`n") + "`n")
 }

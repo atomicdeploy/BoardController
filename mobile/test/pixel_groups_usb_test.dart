@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/usb_transport.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/usb_transport.dart';
 
 import 'pixel_groups_test.dart' show groupJson;
 import 'pixel_diagnostic_usb_api_test.dart' show DiagnosticUsbApiFixture;

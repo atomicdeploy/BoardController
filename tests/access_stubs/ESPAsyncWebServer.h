@@ -97,7 +97,7 @@ class AsyncWebServerRequest : public std::enable_shared_from_this<AsyncWebServer
   AsyncWebServerRequest(){
     // Normal fixtures model an introduced supported app. Negative admission
     // cases explicitly remove/replace this header; never relax production.
-    headers["X-Pakar-Version"].text="0.2.8";
+    headers["X-Board-Version"].text="0.2.8";
     connection.onSend=[this](){const auto boundary=connection.sentWire.find("\r\n\r\n");
       if(boundary!=String::npos)body=connection.sentWire.substr(boundary+4);};
     connection.onClose=[this](){if(disconnectCallback)disconnectCallback();};

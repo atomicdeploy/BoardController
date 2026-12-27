@@ -77,7 +77,7 @@ adds `kEspPanel`, `kEspPanelResponse` and explicit `kCapEspPanel` instead.
 
 Current paired source hooks and their acceptance requirements:
 
-1. AVR HELLO advertises `kCapEspPanel` only when `PAKAR_PC_MENU` is compiled.
+1. AVR HELLO advertises `kCapEspPanel` only when `BOARD_PC_MENU` is compiled.
    Route actual `kEspPanel`/`kEspPanelResponse` into
    `pcController.observeEspPanel(frame, now)`; handle these even in the polling
    receive path. Do not forward or invent an ACK before this method accepts.
@@ -138,8 +138,8 @@ No business action is executed while the ESP submenu is already active.
 
 ## Additional hardware backlog
 
-Tracked durably in [optional TFT LCD and W5500 issue #19](https://github.com/atomicdeploy/PakarController/issues/19),
-under production acceptance [#2](https://github.com/atomicdeploy/PakarController/issues/2).
+Tracked durably in [optional TFT LCD and W5500 issue #19](https://github.com/atomicdeploy/BoardController/issues/19),
+under production acceptance [#2](https://github.com/atomicdeploy/BoardController/issues/2).
 Existing issue titles and bodies were checked before creating this focused
 backlog. TFT remains a reservation. Optional W5500 native ETH/lwIP source and
 SDK build now exist; physical voltage/pin acceptance and live Ethernet tests

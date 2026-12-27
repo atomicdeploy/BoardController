@@ -9,7 +9,7 @@ const firmware=readFileSync(new URL('../firmware/esp/application.ino',import.met
 assert.match(firmware,/server\.native\(\)\.on\(AsyncURIMatcher::exact\("\/basic"\)/,'Immutable page bypasses the hardware queue');
 assert.match(firmware,/AsyncURIMatcher::exact\("\/basic"\), HTTP_GET\|HTTP_HEAD,[\s\S]*?serveStaticAsset\(request,"text\/html; charset=utf-8",kBasicUi,sizeof\(kBasicUi\)-1,kStaticBasicEtag\)/,'Basic page must use the shared bounded asset response with HEAD and its own validator');
 const assetService=readFileSync(new URL('../firmware/esp/src/StaticAssetService.h',import.meta.url),'utf8');
-assert.match(assetService,/new PakarHttpDetail::SnapshotResponse\(status,type,\s*status==200\?static_cast<const char\*>\(bytes\):nullptr,status==200\?length:0,\{\}\)/,'Shared response retains explicit byte length, not the char* send_P heap overload');
+assert.match(assetService,/new BoardHttpDetail::SnapshotResponse\(status,type,\s*status==200\?static_cast<const char\*>\(bytes\):nullptr,status==200\?length:0,\{\}\)/,'Shared response retains explicit byte length, not the char* send_P heap overload');
 const {createBasicCells,createPeerHttp}=vm.runInNewContext(peer+'\n'+js+'\n({createBasicCells,createPeerHttp})',{URLSearchParams,Headers,AbortController,setTimeout,clearTimeout,crypto:webcrypto});
 function fixture(){
   const status={version:'0.2.8',board_id:'esp32s3-aabbccddeeff',boot_id:'1'.repeat(32),http_peer_fencing:true,hostname:'ledboard',pixels:480,
@@ -28,7 +28,7 @@ function fixture(){
     }
     if(url.pathname==='/api/cells'){
       assert.equal(method,'POST');assert(init.body instanceof URLSearchParams);assert.equal(init.body.get('effect'),'immediate');
-      assert.equal(init.headers.get('X-Pakar-Board'),status.board_id);assert.equal(init.headers.get('X-Pakar-Boot'),status.boot_id);
+      assert.equal(init.headers.get('X-Board-Board'),status.board_id);assert.equal(init.headers.get('X-Board-Boot'),status.boot_id);
       assert.deepEqual([...init.body.keys()],['ids','state','effect']);
       status.cells[Number(init.body.get('ids'))-1]=init.body.get('state');
       if(f.afterPost)f.afterPost();return Response.json({accepted:true,count:f.ackCount??1});

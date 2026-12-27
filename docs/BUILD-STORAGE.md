@@ -69,9 +69,9 @@ Exact reviewed CLI source:
 
 ### Native debug artifacts (historical measurements)
 
-The Pakar canonical Cargo target occupied 13.49 GiB: debug/test 10.408 GiB
+The Board canonical Cargo target occupied 13.49 GiB: debug/test 10.408 GiB
 (deps 7.847, incremental 1.947, build helpers 0.613), release 3.081 GiB.
-Six retained hashed Pakar test PDBs alone were approximately 260 MiB each.
+Six retained hashed Board test PDBs alone were approximately 260 MiB each.
 Default full debug information, retained compiler/dependency generations and
 separate debug/release outputs explain most of this project's footprint.
 This measures retained logical bytes, not SSD physical writes or endurance loss.
@@ -81,11 +81,11 @@ mobile .dart_tool 0.204 GiB, firmware outputs 0.090 GiB. Shared Arduino15 is
 10.57 GiB (packages 7.39, internal 0.69, staging 2.43); Cargo registry is 1.465
 GiB and Gradle 2.915 GiB. They are shared SDK/cache state, not safe blanket-clean
 targets. Separate Pealayer cache measured 31.98 GiB and an active Pealayer GNU
-test build was observed. It is outside Pakar ownership and was left untouched.
+test build was observed. It is outside Board ownership and was left untouched.
 
 The Flutter 3.47.3 SDK installation was verified from its existing version file
 and launcher. The matching downloaded installer is redundant for installed use.
-Requested cleanup of Pakar's ignored debug cache and that installer (12.206 GiB
+Requested cleanup of Board's ignored debug cache and that installer (12.206 GiB
 combined) was blocked by execution policy before execution. Both remain present;
 no space was reclaimed and no shared toolchain/source/backup was deleted.
 
@@ -113,7 +113,7 @@ no space was reclaimed and no shared toolchain/source/backup was deleted.
   CI still verifies all components on its own runners using the same low-symbol
   profiles and native wrapper; it does not churn this PC's cache.
 - Run fixtures directly from the built executable. Maintain one stable
-  outputs/PakarController/staging candidate, not another complete package per edit.
+  outputs/BoardController/staging candidate, not another complete package per edit.
   tools/stage-desktop.ps1 accepts an existing exe, hashes source/destination and
   skips an identical copy. Changed payloads are copied once to a verified pending
   file then renamed. It never builds, copies SDKs/firmware/APKs, saves credentials,
@@ -130,7 +130,7 @@ no space was reclaimed and no shared toolchain/source/backup was deleted.
 ./tools/build-desktop.ps1 -Mode Release
 ./tools/build-firmware.ps1 -Target esp8266 -LinkMode busy-wire
 ./tools/build-firmware.ps1 -Target avr -LinkMode polling -Plan
-./tools/stage-desktop.ps1 -Source ./desktop/target/release/pakarcontroller.exe -StageDirectory ../../outputs/PakarController/staging
+./tools/stage-desktop.ps1 -Source ./desktop/target/release/boardcontroller.exe -StageDirectory ../../outputs/BoardController/staging
 ```
 
 Linux: ./build.sh busy-wire esp8266; ./build.sh polling avr --clean is an explicit

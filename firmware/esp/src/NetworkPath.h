@@ -16,12 +16,12 @@ struct State {
   uint32_t routeChanges=0,resolverChanges=0;
   bool ethernetDhcp = true;
 #if defined(ARDUINO_ARCH_ESP32)
-  PakarS3::EthernetPort ethernet;
+  BoardS3::EthernetPort ethernet;
 #endif
 };
 inline State &state() { static State value; return value; }
 #if defined(ARDUINO_ARCH_ESP32)
-inline PakarS3::EthernetPort &ethernet() { return state().ethernet; }
+inline BoardS3::EthernetPort &ethernet() { return state().ethernet; }
 #endif
 inline void begin(const char *hostname,bool ethernetEnabled=true) {
 #if defined(ARDUINO_ARCH_ESP32)
@@ -103,8 +103,8 @@ inline bool service() {
 inline void serviceDns(uint32_t now, bool immediate = false) {
 #if defined(ARDUINO_ARCH_ESP32)
   if (state().selected == Interface::Wifi)
-    PakarS3::serviceDhcpDns(now, networkConfig.dhcpEnabled(), immediate);
-#if PAKAR_S3_ETHERNET_ENABLED && PAKAR_S3_DNS_GATEWAY_FALLBACK
+    BoardS3::serviceDhcpDns(now, networkConfig.dhcpEnabled(), immediate);
+#if BOARD_S3_ETHERNET_ENABLED && BOARD_S3_DNS_GATEWAY_FALLBACK
   // DHCP W5500 profile: same conservative backup/gateway recovery as STA.
   // Never force a public resolver or rewrite a static profile.
   if (state().selected == Interface::Ethernet && state().ethernetDhcp) {

@@ -582,7 +582,7 @@ mod tests {
         let sha = "a".repeat(64);
         assert!(
             validate_remote(
-                "https://firmware.example/PakarController/manifest.json",
+                "https://firmware.example/BoardController/manifest.json",
                 &sha,
                 3
             )
@@ -749,8 +749,8 @@ mod tests {
                 let text = String::from_utf8(bytes).unwrap();
                 let lower = text.to_lowercase();
                 assert!(text.starts_with("POST /api/peers/update"));
-                assert!(lower.contains("x-pakar-board: destination-board"));
-                assert!(lower.contains(&format!("x-pakar-boot: {boot}")));
+                assert!(lower.contains("x-board-board: destination-board"));
+                assert!(lower.contains(&format!("x-board-boot: {boot}")));
                 assert!(
                     lower.contains(
                         "authorization: basic ZGVzdGluYXRpb246ZGVzdC1zZWNyZXQ="

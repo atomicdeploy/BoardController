@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 // Explicit opt-in, real board mutation through the shipped mobile API class.
 // A host-VM result is NOT Android deployment, visual or physical acceptance.
 void main() {
-  final origin = Platform.environment['PAKAR_REALTIME_ORIGIN'];
+  final origin = Platform.environment['BOARD_REALTIME_ORIGIN'];
   test('Authorized live WS command latency and same-board readback', () async {
-    final api = PakarApi(baseUrl: origin!);
+    final api = BoardApi(baseUrl: origin!);
     StreamSubscription<DeviceStatus>? subscription;
     try {
       final before = await api.status();
@@ -43,7 +43,7 @@ void main() {
           'LIVE mobile API same-boot ACK/readback: $state ${timer.elapsedMicroseconds / 1000} ms',
         );
       }
-      final fallback = PakarApi(baseUrl: origin);
+      final fallback = BoardApi(baseUrl: origin);
       try {
         final peer = await fallback.status();
         expect(peer.json['boot_id'], before.json['boot_id']);

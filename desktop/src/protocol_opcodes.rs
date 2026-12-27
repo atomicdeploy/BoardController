@@ -1,6 +1,6 @@
 // Generated from PCController Project/ProtocolContract.json; DO NOT EDIT.
 #[allow(dead_code)]
-pub mod pakar {
+pub mod board {
     pub const MAGIC: u8 = 0xA5;
     pub const RESERVED: u8 = 0;
     pub const MAXIMUM_PAYLOAD: usize = 48;
@@ -118,6 +118,7 @@ pub mod controller {
     pub const AUTOMATION_PUT: u8 = 0x47;
     pub const AUTOMATION_REMOVE: u8 = 0x48;
     pub const AUTOMATION_CLEAR: u8 = 0x49;
+    pub const VIRTUAL_KEY_HOLD: u8 = 0x4B;
     pub const ACK: u8 = 0x80;
     pub const HELLO_RESPONSE: u8 = 0x81;
     pub const ERROR_RESPONSE: u8 = 0x82;

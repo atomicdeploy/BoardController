@@ -1,0 +1,23 @@
+[Unit]
+Description=BoardController private Internet control panel over MQTT
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boardremote
+Group=boardremote
+WorkingDirectory=/opt/boardcontroller-remote-panel
+Environment=BOARD_REMOTE_CONFIG=/etc/boardcontroller-remote-panel/config.json
+ExecStart=/usr/bin/node /opt/boardcontroller-remote-panel/services/remote-panel/service.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-namespace PakarS3 {
+namespace BoardS3 {
 // Legacy SCP sink: exact /user/name only, no recursive/shell command execution.
 class ScpUpload {
  public:

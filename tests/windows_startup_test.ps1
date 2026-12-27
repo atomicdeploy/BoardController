@@ -7,7 +7,7 @@ function Reject([byte[]]$Bytes,[string]$Reason) {
     $taskFixture=Join-Path $taskRoot 'build/native/windows-startup-fixture.exe'
     New-Item -ItemType Directory -Force -Path (Split-Path $taskFixture -Parent) | Out-Null
     [IO.File]::WriteAllBytes($taskFixture,$Bytes)
-    try {Assert-PakarWindowsGuiExecutable $taskFixture} catch {
+    try {Assert-BoardWindowsGuiExecutable $taskFixture} catch {
         if($_.Exception.Message -notlike $Reason){throw "Unexpected package rejection: $_"}
         return
     }
@@ -28,10 +28,10 @@ Reject $taskBytes 'Unexpected native application identity*'
 Reject $taskBytes 'Invalid PE header range*'
 if($Executable) {
     $Executable=[IO.Path]::GetFullPath($Executable)
-    Assert-PakarWindowsGuiExecutable $Executable
+    Assert-BoardWindowsGuiExecutable $Executable
     foreach($taskOption in @('--help','--version')) {
         $taskOutput=Invoke-PackageProbe $Executable $taskOption (Split-Path $Executable -Parent)
-        if($taskOutput -notmatch '^PakarController '){throw "Missing redirected CLI identity: $taskOption"}
+        if($taskOutput -notmatch '^BoardController '){throw "Missing redirected CLI identity: $taskOption"}
     }
     $taskChild=[Diagnostics.Process]::new()
     try {

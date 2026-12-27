@@ -2,9 +2,9 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const sketch=read('firmware/esp/application.ino');
-assert.match(sketch,/uint8_t defaultPhysicalCell\(uint8_t logicalCell\)\s*{\s*#if PAKAR_FIRST_WINS_ENABLED\s*return logicalCell >= 1 && logicalCell <= LedGrid::kCells \? logicalCell : 0;\s*#else\s*return BoardCore::TableCellMapping::physicalForLogical\(logicalCell\);\s*#endif\s*}/,
+assert.match(sketch,/uint8_t defaultPhysicalCell\(uint8_t logicalCell\)\s*{\s*#if BOARD_FIRST_WINS_ENABLED\s*return logicalCell >= 1 && logicalCell <= LedGrid::kCells \? logicalCell : 0;\s*#else\s*return BoardCore::TableCellMapping::physicalForLogical\(logicalCell\);\s*#endif\s*}/,
   'Keys retain direct group order while the table profile retains its calibrated cable mapping');
-assert.match(sketch,/loadLedPreferences\(\);\s+loadCellMapping\(\);[\s\S]*?sceneStore.begin[\s\S]*?#if PAKAR_LED_START_CELL_CHASE\s+grid.setStaticMode\(true\);\s+grid.setPattern\(LedGrid::kPatternCellChase\)/);
+assert.match(sketch,/loadLedPreferences\(\);\s+loadCellMapping\(\);[\s\S]*?sceneStore.begin[\s\S]*?#if BOARD_LED_START_CELL_CHASE\s+grid.setStaticMode\(true\);\s+grid.setPattern\(LedGrid::kPatternCellChase\)/);
 assert.match(sketch,/value == F\("cell-chase"\)\) return LedGrid::kPatternCellChase/);
 const preset=sketch.slice(sketch.indexOf('if(server.hasArg("preset"))'),sketch.indexOf('const int logical = server.arg("logical_id")'));
 assert.match(preset,/server.arg\("preset"\)!=F\("table-cable"\)/);
@@ -14,8 +14,8 @@ assert.doesNotMatch(preset,/names\[|memset\(/); // Preserve custom cell names.
 assert.match(preset,/grid.setPhysicalMapping\(cellMapping.physical,LedGrid::kCells\)/);
 const build=read('tools/build-firmware.ps1');
 assert.match(build,/\[switch\] \$CellChaseOnBoot/);
-assert.match(build,/if \(\$CellChaseOnBoot\) \{ \$flags \+= ' -DPAKAR_LED_START_CELL_CHASE=1' \}/);
-assert.doesNotMatch(build,/\$flags \+= ' -DPAKAR_S3_LED_USE_DMA=1'/);
+assert.match(build,/if \(\$CellChaseOnBoot\) \{ \$flags \+= ' -DBOARD_LED_START_CELL_CHASE=1' \}/);
+assert.doesNotMatch(build,/\$flags \+= ' -DBOARD_S3_LED_USE_DMA=1'/);
 assert.match(build,/config\/esp32s3\/LedBackend.h/);
 assert.match(build,/ReadAllText\(\$ledProfile.Path\) -cne \$ledProfile.Content/);
 assert.match(build,/\[IO.FileShare\]::None/);

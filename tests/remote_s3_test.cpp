@@ -7,7 +7,7 @@ uint32_t testNow=1000;
 fs::FS LittleFS;TestEsp ESP;TestUpdater Update;
 std::map<std::string,TestResponse>testResponses;
 std::vector<TestRequest>testRequests;
-const char *pakarTrustAnchorPem(){return "fixture trust anchor";}
+const char *boardTrustAnchorPem(){return "fixture trust anchor";}
 unsigned prepares=0,programs=0,releases=0;
 const RemoteFirmware *observedJob=nullptr;
 unsigned verifyProgressCalls=0;uint32_t lastVerifiedBytes=0;
@@ -26,13 +26,13 @@ int8_t finish(const RemoteFirmware::Plan&p,bool commit,String&){assert(p.targets
 String hash(const std::vector<uint8_t>&v){FirmwarePlatform::Sha256 c;c.add(v.data(),v.size());return c.hex();}
 std::vector<uint8_t>bytes(const String&s){return {s.begin(),s.end()};}
 struct Fixture {
- String url="https://updates.example.test/PakarController/manifest.json",imageUrl="https://updates.example.test/PakarController/esp.bin",sha;
+ String url="https://updates.example.test/BoardController/manifest.json",imageUrl="https://updates.example.test/BoardController/esp.bin",sha;
  std::vector<uint8_t>image=std::vector<uint8_t>(1843552,0);
  Fixture(){
    OtaFixture::reset();LittleFS=fs::FS{};ESP=TestEsp{};Update=TestUpdater{};
    testResponses.clear();testRequests.clear();prepares=programs=releases=0;testNow=1000;
    image[0]=0xe9;image[1]=5;image[12]=9;image[23]=1;
-   JsonDocument d;d["product"]="PakarController";d["profile"]="pakar-esp32s3-atmega328p";d["link_mode"]="buffered";
+   JsonDocument d;d["product"]="BoardController";d["profile"]="board-esp32s3-atmega328p";d["link_mode"]="buffered";
    auto e=d["esp"].to<JsonObject>();e["url"]=imageUrl;e["size"]=image.size();e["sha256"]=hash(image);e["version"]="0.2.8";e["model"]="esp32s3";
    String text;serializeJson(d,text);sha=hash(bytes(text));testResponses[url].bytes=bytes(text);testResponses[imageUrl].bytes=image;
  }
@@ -125,25 +125,25 @@ int main(){
  }
  {Fixture f;RemoteFirmware j;j.begin("boot-A",prepare,program,finish);
   const String url="http://source.local/firmware/download",boot="0123456789abcdef0123456789abcdef";
-  const char *marker=PakarPeerArtifact::family();memcpy(f.image.data()+1020,marker,strlen(marker)); // crosses chunk boundary
-  const char releaseMarker[]="PAKAR-PEER-RELEASE:0.2.9:END";memcpy(f.image.data()+2040,releaseMarker,sizeof(releaseMarker));
+  const char *marker=BoardPeerArtifact::family();memcpy(f.image.data()+1020,marker,strlen(marker)); // crosses chunk boundary
+  const char releaseMarker[]="BOARD-PEER-RELEASE:0.2.9:END";memcpy(f.image.data()+2040,releaseMarker,sizeof(releaseMarker));
   JsonDocument source;source["hostname"]="source.local";source["address"]="192.168.1.21";
   source["board_id"]="source-board";source["boot_id"]=boot;
-  auto a=source["artifact"].to<JsonObject>();a["family"]=PakarPeerArtifact::key();a["version"]="0.2.9";
+  auto a=source["artifact"].to<JsonObject>();a["family"]=BoardPeerArtifact::key();a["version"]="0.2.9";
   a["path"]="/firmware/download";a["bytes"]=uint32_t(f.image.size());a["sha256"]=hash(f.image);
   testResponses[url].bytes=f.image;testResponses[url].board="source-board";testResponses[url].boot=boot;
   assert(j.stagePeer(source.as<JsonObjectConst>(),"Basic source-only-secret"));Fixture::pump(j,"ready");
   assert(OtaFixture::selections==0&&prepares==0&&testRequests.back().authorization=="Basic source-only-secret");
   RemoteFirmware resumed;resumed.begin("boot-B",prepare,program,finish);assert(!strcmp(resumed.phase(),"ready"));
   assert(j.cancel(1,"boot-A"));a["family"]="different-board-role";assert(!j.stagePeer(source.as<JsonObjectConst>(),""));
-  a["family"]=PakarPeerArtifact::key();a["version"]="0.2.8+other-build";assert(!j.stagePeer(source.as<JsonObjectConst>(),""));
+  a["family"]=BoardPeerArtifact::key();a["version"]="0.2.8+other-build";assert(!j.stagePeer(source.as<JsonObjectConst>(),""));
   a["version"]="0.2.9";source["address"]="8.8.8.8";assert(!j.stagePeer(source.as<JsonObjectConst>(),""));
   source["address"]="192.168.1.21";testResponses[url].boot="changed-boot";
   assert(j.stagePeer(source.as<JsonObjectConst>(),""));Fixture::pump(j,"failed");assert(OtaFixture::selections==0);
   // A correct transport/hash cannot substitute an old binary for a newer
   // advertised release. Both retained markers cross verification chunks.
   testResponses[url].boot=boot;
-  const char wrongRelease[]="PAKAR-PEER-RELEASE:0.2.8:END";memcpy(f.image.data()+2040,wrongRelease,sizeof(wrongRelease));
+  const char wrongRelease[]="BOARD-PEER-RELEASE:0.2.8:END";memcpy(f.image.data()+2040,wrongRelease,sizeof(wrongRelease));
   testResponses[url].bytes=f.image;a["sha256"]=hash(f.image);
   assert(j.stagePeer(source.as<JsonObjectConst>(),""));Fixture::pump(j,"failed");assert(OtaFixture::selections==0&&prepares==0);
  }

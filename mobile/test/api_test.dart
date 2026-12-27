@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/lan_resolver.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/lan_resolver.dart';
 
 void main() {
   test('User read recovers superseded snapshot without replaying a command', () async {
     var reads=0;
-    final api=PakarApi(client:MockClient((request) async {
+    final api=BoardApi(client:MockClient((request) async {
       expect(request.method,'GET');
       return http.Response(jsonEncode({'version':'0.2.8','hostname':'ledboard',
         'board_id':'fixture-board','boot_id':'a'*32,'command_clock_ms':++reads==2?100:200}),200);
@@ -25,7 +25,7 @@ void main() {
   });
   test('Older HTTP producer reply is superseded, not a freshly returned cached observation; equal clocks remain valid', () async {
     var reads = 0, publications = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (_) async => http.Response(
           jsonEncode({
@@ -55,7 +55,7 @@ void main() {
   });
   test('Concurrent status consumers join one read, but a replacement owner does not', () async {
     final replies = <Completer<http.Response>>[];
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((_) {
         final next = Completer<http.Response>();
         replies.add(next);
@@ -87,7 +87,7 @@ void main() {
     () async {
       final pending = Completer<http.Response>();
       var reads = 0;
-      final api = PakarApi(
+      final api = BoardApi(
         client: MockClient((request) async {
           if (request.method == 'POST') return http.Response('{}', 200);
           if (++reads == 2) return pending.future;
@@ -116,7 +116,7 @@ void main() {
     final writeAck = Completer<http.Response>();
     final duringWrite = Completer<http.Response>();
     var reads = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') return writeAck.future;
         if (++reads == 2) return duringWrite.future;
@@ -154,7 +154,7 @@ void main() {
   test('Changed endpoint discards an in-flight status and never dispatches its queued POST', () async {
     final pending = Completer<http.Response>();
     var posts = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') {
           posts++;
@@ -176,7 +176,7 @@ void main() {
   test('Changing credentials revokes same-host cached identity without logging secrets', () async {
     var reads = 0, posts = 0;
     final pending = Completer<http.Response>();
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') {
           posts++;
@@ -203,11 +203,11 @@ void main() {
   });
   test('Endpoint rejects credentials/path injection', () {
     expect(
-      PakarApi.normalizeEndpoint(' ledboard.local '),
+      BoardApi.normalizeEndpoint(' ledboard.local '),
       'http://ledboard.local',
     );
     expect(
-      PakarApi.normalizeEndpoint('https://renamed.local:8443/'),
+      BoardApi.normalizeEndpoint('https://renamed.local:8443/'),
       'https://renamed.local:8443',
     );
     for (final value in [
@@ -217,12 +217,12 @@ void main() {
       'http://board.local?x=1',
       'http://board.local#frag',
     ]) {
-      expect(() => PakarApi.normalizeEndpoint(value), throwsFormatException);
+      expect(() => BoardApi.normalizeEndpoint(value), throwsFormatException);
     }
   });
   test('Mutation with lost response is attempted exactly once', () async {
     var posts = 0, discoveries = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') {
           ++posts;
@@ -247,7 +247,7 @@ void main() {
     await api.close();
   });
   test('Renamed local label uses identity-checked read discovery', () async {
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'http://renamed.local',
       client: MockClient((request) async {
         if (request.url.host.endsWith('.local')) {
@@ -273,7 +273,7 @@ void main() {
   });
   test('Wrong responding hostname cannot authorize a mutation', () async {
     var posts = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient((request) async {
         if (request.method == 'POST') ++posts;
         return http.Response('{"version":"0.2.8","hostname":"other"}', 200);

@@ -9,7 +9,7 @@ No new API generation, route alias, hostname suffix or persistent write exists.
 The TUI requires a valid, acknowledged fence before sending mutations. Old
 firmware remains readable and selectable but cannot dispatch TUI actions. Each
 cell still gets a fresh capability/latch preflight. Mutating commands inherit
-`X-Pakar-Board` and `X-Pakar-Boot` on every nested shared-parser request. Firmware
+`X-Board-Board` and `X-Board-Boot` on every nested shared-parser request. Firmware
 rejects a partial, malformed or mismatched supplied pair with HTTP409
 `peer_changed` before handler dispatch. Both upload callbacks check it before
 writing too: normal async middleware executes after upload callbacks.

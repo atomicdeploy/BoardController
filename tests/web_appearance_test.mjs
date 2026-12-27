@@ -38,14 +38,14 @@ test('live host theme events leave System preference unchanged and respect expli
 
 const web=readFileSync(new URL('../firmware/esp/src/WebUi.h',import.meta.url),'utf8');
 const shipped=web.match(/<script>([\s\S]*?)<\/script>/i)[1];
-const prepaint=web.match(/<script data-pakar-presentation>([\s\S]*?)<\/script>/i)[1];
+const prepaint=web.match(/<script data-board-presentation>([\s\S]*?)<\/script>/i)[1];
 const code=prepaint+'\n'+shipped.slice(shipped.indexOf('// BEGIN BROWSER APPEARANCE'),shipped.indexOf('// END BROWSER APPEARANCE'));
 const catalog=JSON.parse(readFileSync(new URL('../assets/themes/palettes.json',import.meta.url),'utf8'));
 function fixture({stored=null,light=false,storageFailure=false}={}){
   const ids=['appearanceTheme','appearancePalette','appearanceAccent','appearanceCustom','appearanceDialog','appearanceForm','appearanceOpen','appearanceClose','appearanceCancel','appearanceError','uiLanguage','uiDirection','uiHaptics','uiHapticsRow'];
   const nodes=Object.fromEntries(ids.map(id=>[id,{value:'',disabled:false,open:false,textContent:'',listeners:{},addEventListener(k,v){this.listeners[k]=v},showModal(){this.open=true},close(){this.open=false}}]));
   const properties=new Map(),root={dataset:{},style:{setProperty:(key,value)=>properties.set(key,value)}};
-  const media={matches:light,addEventListener(k,v){this.listener=v}},events={},storage=new Map(stored===null?[]:[['pakar-appearance',stored]]);
+  const media={matches:light,addEventListener(k,v){this.listener=v}},events={},storage=new Map(stored===null?[]:[['board-appearance',stored]]);
   let writes=0;
   // These dependencies belong to the separate locale/haptics tests and the
   // full embedded-app fixture; this slice exercises the actual appearance owner.
@@ -77,18 +77,18 @@ test('dialog draft/cancel never changes applied appearance; apply uses contrasti
 test('System browser events repaint without rewriting saved System preference; forced theme is stable',()=>{
   const f=fixture({stored:JSON.stringify({theme:'system',color_palette:'studio',accent_color:'windows_blue'})});
   assert.equal(f.root.dataset.theme,'dark');f.media.matches=true;f.media.listener();assert.equal(f.root.dataset.theme,'light');
-  assert.equal(JSON.parse(f.storage.get('pakar-appearance')).theme,'system');assert.equal(f.writes,0);
+  assert.equal(JSON.parse(f.storage.get('board-appearance')).theme,'system');assert.equal(f.writes,0);
   f.run("browserAppearance={...browserAppearance,theme:'dark'};applyBrowserAppearance()");
   f.media.listener();assert.equal(f.root.dataset.theme,'dark');assert.equal(f.writes,0);
 });
 test('invalid storage and CSS-like values cannot enter palette/accent roles; cross-tab update never echoes a write',()=>{
   const f=fixture({stored:'{broken'});assert.equal(f.root.dataset.palette,'studio');
   f.events.storage({key:'unrelated',newValue:'{}'});assert.equal(f.root.dataset.theme,'dark');
-  f.events.storage({key:'pakar-appearance',newValue:JSON.stringify({theme:'light',color_palette:'native',accent_color:'custom',custom_accent_color:'#123456'})});
+  f.events.storage({key:'board-appearance',newValue:JSON.stringify({theme:'light',color_palette:'native',accent_color:'custom',custom_accent_color:'#123456'})});
   assert.equal(f.properties.get('--accent'),'#123456');assert.equal(f.root.dataset.theme,'light');
-  f.events.storage({key:'pakar-appearance',newValue:JSON.stringify({theme:'invalid',color_palette:'url(evil)',accent_color:'custom',custom_accent_color:'red;background:url(evil)',resolved_theme:'light'})});
+  f.events.storage({key:'board-appearance',newValue:JSON.stringify({theme:'invalid',color_palette:'url(evil)',accent_color:'custom',custom_accent_color:'red;background:url(evil)',resolved_theme:'light'})});
   assert.equal(f.root.dataset.palette,'studio');assert.equal(f.root.dataset.theme,'dark');assert.equal(f.properties.get('--accent'),'#0078d4');
-  assert.equal(f.writes,0);f.events.storage({key:'pakar-appearance',newValue:null});assert.equal(f.root.dataset.theme,'dark');
+  assert.equal(f.writes,0);f.events.storage({key:'board-appearance',newValue:null});assert.equal(f.root.dataset.theme,'dark');
 });
 test('unavailable storage still applies for this session and visibly reports failure',()=>{
   const f=fixture({storageFailure:true});f.appearanceOpen.listeners.click();f.appearanceTheme.value='light';

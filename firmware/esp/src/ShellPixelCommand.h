@@ -1,7 +1,7 @@
 #pragma once
 #include "ShellWire.h"
 
-namespace PakarShell {
+namespace BoardShell {
 struct PixelCommand {
   uint16_t index=0;
   uint8_t count=1;

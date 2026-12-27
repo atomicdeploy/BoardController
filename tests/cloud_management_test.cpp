@@ -48,7 +48,7 @@ void applied(){networkApplyPending=false;cloudApplyPending=false;}
 }
 int main() {
   fs::FS filesystem;assert(cloudConfig.begin(filesystem));assert(networkConfig.begin(filesystem));
-  pakarTestMillis=123;
+  boardTestMillis=123;
   String result;
   assert(cloud("{\"mqtt_enabled\":true,\"mqtt_tls\":true,\"mqtt_host\":\"mqtt.fixture.invalid\",\"mqtt_password\":\"fixture-secret\",\"telemetry_seconds\":17}",result,true));
   auto accepted=snapshot(result);

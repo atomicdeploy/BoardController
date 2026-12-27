@@ -2,7 +2,7 @@
 
 ## CI and existing build artifacts
 
-The firmware job publishes **PakarController-resources / resource-report.json**
+The firmware job publishes **BoardController-resources / resource-report.json**
 for 90 days and adds a resource table to its GitHub Actions summary. It reports:
 
 - ESP32-S3 raw application bytes against the smaller OTA slot read from the
@@ -46,7 +46,7 @@ node tools/resource-report.mjs --origin https://ledcontroller.digitalogic.ir --o
 Run the same command on ASUS over SSH when only ASUS can resolve/reach the board.
 Remote URLs must already route to the authorized board's `/api/telemetry`; this
 command does not enable cloud access or bypass authentication. If authentication
-is enabled, set both `PAKAR_RESOURCE_USERNAME` and `PAKAR_RESOURCE_PASSWORD` in the
+is enabled, set both `BOARD_RESOURCE_USERNAME` and `BOARD_RESOURCE_PASSWORD` in the
 process environment, not command arguments or repository files. Requests are
 bounded GETs, use the shared client identity headers, never follow redirects,
 and never refresh the filesystem, flash firmware or change a scene.

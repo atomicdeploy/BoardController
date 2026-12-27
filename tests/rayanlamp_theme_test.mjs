@@ -1,4 +1,4 @@
-// Actual RayanLamp theme.test.ts scenarios, adapted to the shipped Pakar code.
+// Actual RayanLamp theme.test.ts scenarios, adapted to the shipped Board code.
 // No Vitest, signal runtime, donor build or physical board connection.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,11 +6,11 @@ import {test} from 'node:test';
 import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const web=read('firmware/esp/src/WebUi.h');
-const bootstrap=web.match(/<script data-pakar-presentation>([\s\S]*?)<\/script>/)[1];
+const bootstrap=web.match(/<script data-board-presentation>([\s\S]*?)<\/script>/)[1];
 const controller=read('assets/themes/browser-appearance.js');
 assert.equal(bootstrap.split('// BEGIN BROWSER CONTROLLER')[1].split('// END BROWSER CONTROLLER')[0].trim(),controller.trim());
 function fixture({appearance={theme:'system'},locale='system',direction='auto',languages=['en-US'],light=false,blocked=false,missingMedia=false}={}){
-  const storage=new Map([['pakar-appearance',JSON.stringify(appearance)],['pakar-locale',locale],['pakar-direction',direction]]);
+  const storage=new Map([['board-appearance',JSON.stringify(appearance)],['board-locale',locale],['board-direction',direction]]);
   let writes=0;
   const listeners=new Set(),events=new Map(),properties=new Map();
   const media={matches:light,addEventListener(type,fn){assert.equal(type,'change');listeners.add(fn)},removeEventListener(type,fn){assert.equal(type,'change');listeners.delete(fn)}};
@@ -29,7 +29,7 @@ function fixture({appearance={theme:'system'},locale='system',direction='auto',l
 test('RayanLamp system mode updates browser chrome metadata without rewriting saved preference',()=>{
   const f=fixture();assert.equal(f.root.dataset.themePreference,'system');assert.equal(f.nodes.scheme.content,'dark');assert.equal(f.nodes.color.content,'#080a0e');
   f.change(true);assert.equal(f.root.dataset.resolvedTheme,'light');assert.equal(f.root.style.colorScheme,'light');assert.equal(f.nodes.scheme.content,'light');assert.equal(f.nodes.color.content,'#edf1f5');
-  assert.equal(JSON.parse(f.storage.get('pakar-appearance')).theme,'system');assert.equal(f.writes,0);
+  assert.equal(JSON.parse(f.storage.get('board-appearance')).theme,'system');assert.equal(f.writes,0);
 });
 test('RayanLamp explicit override stays stable across system changes for every shared palette',()=>{
   for(const color_palette of ['studio','native'])for(const theme of ['dark','light']){
@@ -39,7 +39,7 @@ test('RayanLamp explicit override stays stable across system changes for every s
   }
 });
 test('RayanLamp pre-paint bootstrap runs before CSS/body, uses one palette engine and makes no device calls',()=>{
-  assert(web.indexOf('<script data-pakar-presentation>')<web.indexOf('<style>'));
+  assert(web.indexOf('<script data-board-presentation>')<web.indexOf('<style>'));
   assert(web.indexOf('</script>')<web.indexOf('<body>'));
   assert.equal(web.split('const PEALAYER_PALETTES=').length,2);
   assert.doesNotMatch(bootstrap,/\b(?:fetch|WebSocket|XMLHttpRequest)\b|document\.title\s*=|\bimport\s/);
@@ -59,7 +59,7 @@ test('Pre-paint survives blocked storage, missing OS API and malformed preferenc
   assert.equal(invalid.root.lang,'en');assert.equal(invalid.root.dir,'ltr');assert.equal(invalid.root.dataset.palette,'studio');assert.equal(invalid.writes,0);
 });
 test('Cross-tab reset repaints metadata, malformed JSON preserves session and never echoes storage writes',()=>{
-  const f=fixture();f.storageEvent({key:'pakar-appearance',newValue:JSON.stringify({theme:'light',color_palette:'native'})});assert.equal(f.nodes.color.content,'#eeeeee');
-  f.storageEvent({key:'pakar-appearance',newValue:'{bad'});assert.equal(f.nodes.color.content,'#eeeeee');
-  f.storage.delete('pakar-appearance');f.storageEvent({key:null});assert.equal(f.root.dataset.theme,'dark');assert.equal(f.nodes.color.content,'#080a0e');assert.equal(f.writes,0);
+  const f=fixture();f.storageEvent({key:'board-appearance',newValue:JSON.stringify({theme:'light',color_palette:'native'})});assert.equal(f.nodes.color.content,'#eeeeee');
+  f.storageEvent({key:'board-appearance',newValue:'{bad'});assert.equal(f.nodes.color.content,'#eeeeee');
+  f.storage.delete('board-appearance');f.storageEvent({key:null});assert.equal(f.root.dataset.theme,'dark');assert.equal(f.nodes.color.content,'#080a0e');assert.equal(f.writes,0);
 });

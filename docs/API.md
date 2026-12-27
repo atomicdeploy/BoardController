@@ -24,7 +24,7 @@ All interfaces use [one living, unversioned contract](API-POLICY.md).
 Numbered API namespaces are rejected with 404, never redirected or aliased.
 
 Open your configured hostname (`http://ledboard.local/` for this instance;
-factory default `http://pakarcontroller.local/`, with IP only as a recovery fallback).
+factory default `http://boardcontroller.local/`, with IP only as a recovery fallback).
 Authentication is disabled by default. Web and native clients read `enabled`
 from `/api/auth/info` and do not ask for credentials when it is false. Enable
 **Require authentication** in Device access to protect HTTP routes and `/ws`
@@ -58,7 +58,7 @@ the only USB reader/writer; API requests wait for ACK and actual board readback.
 Implemented compatible reads include `/api/status`,
 `/api/cells/mapping`, public `/description.xml` and `/api/discovery`.
 Table cell/batch, brightness, mode, effect and LED output mutations use the same
-existing routes and require `X-Pakar-Board`/`X-Pakar-Boot` fencing. `/ws` and
+existing routes and require `X-Board-Board`/`X-Board-Boot` fencing. `/ws` and
 `POST /api/command` use the existing command envelope; HTTP recovery accepts
 the existing URL-encoded `packet` field. A repeated identical request ID retrieves
 its receipt rather than dispatching a second command. USB capabilities expose
@@ -158,7 +158,7 @@ Urboot programs the AVR application, not the ESP. ESP self-update remains OTA.
 Read `GET /api/avr/maintenance`. To start, POST form fields `method=isp|urboot`,
 `operation=probe|backup|program`, a unique ASCII `request_id` (1–40 letters,
 digits, underscore/hyphen) and `expires_at_ms` from the current board's
-`command_clock_ms + 55000`. Both `X-Pakar-Board` and `X-Pakar-Boot` are
+`command_clock_ms + 55000`. Both `X-Board-Board` and `X-Board-Boot` are
 mandatory. Program also requires the exact complete staged 32768-byte image's
 lowercase `sha256`. Upload it using the existing `/api/avr/image` first.
 Admission is HTTP202, not completion. Poll this same job or observe the normal
@@ -236,7 +236,7 @@ missing field or the board's CPU model.
 
 S3 runtime-capable images additionally advertise `available_backends` and
 `runtime_switch`. GPIO and RMT/DMA are independently included with
-`PAKAR_S3_LED_GPIO_ENABLED` / `PAKAR_S3_LED_RMT_ENABLED`; both default to zero.
+`BOARD_S3_LED_GPIO_ENABLED` / `BOARD_S3_LED_RMT_ENABLED`; both default to zero.
 The canonical dual-driver build passes `-S3LedGpio -S3LedRmtDma` and defaults
 to GPIO when no saved choice exists. A no-driver image never owns the LED pin.
 
@@ -261,7 +261,7 @@ buzzer capabilities. This is the AVR EEPROM Silent flag, not Windows/phone/brows
 notification volume. Programming safety remains a separate forced mute.
 
 Changes use the existing PCController contract: GET_SETTINGS (`4`) →
-SET_SETTINGS (`5`, complete preserved 21-byte Pakar record with flags bit0 changed)
+SET_SETTINGS (`5`, complete preserved 21-byte Board record with flags bit0 changed)
 → actual AVR ACK → GET_SETTINGS with matching values and `persisted=true`.
 Native USB uses the same inner requests through opcode `0x56`, response `0xB0`,
 without requiring or opening Wi-Fi. HTTP uses `/api/avr/contracts` and its
@@ -420,7 +420,7 @@ not optical confirmation or completion of a fade. An uncertain outcome is not
 automatically replayed, nor converted into per-cell requests. USB carries one
 boot-fenced opcode `0x5F`: state byte, effect byte and ten-byte 80-cell bitmap
 (cell1 is bit0 of the first bitmap byte). Native CLI:
-`PakarController.exe --led-cells 1-80 white immediate`; the selected USB method
+`BoardController.exe --led-cells 1-80 white immediate`; the selected USB method
 works offline without a network fallback. MQTT/outbound WebSocket use
 `{"command":"cells","ids":"1-80","state":"red","effect":"fade"}`.
 
@@ -507,7 +507,7 @@ Passwords are never returned.
 Run `node tools/benchmark-led-api.mjs --run --origin http://ledboard.local --backend rmt-dma`
 on a host that resolves the board. Use `gpio-static` for that compiled backend;
 the tool never switches the physical driver silently. Optional Basic credentials
-come only from `PAKAR_BENCH_USERNAME` / `PAKAR_BENCH_PASSWORD` environment variables.
+come only from `BOARD_BENCH_USERNAME` / `BOARD_BENCH_PASSWORD` environment variables.
 Default workload is8seconds each in static/effects rendering, two read clients
 and a single5Hz writer touching cells1/80 (not full-table flashing). Reports
 request/write throughput, p50/p95/p99 latency, optional minimum observed free heap,
@@ -519,7 +519,7 @@ stream pixels, animation phase or proof of physical light output.
 ## Persistent device name
 
 Authenticated GET/POST `/api/device/name`; POST form field `hostname=ledboard.local`.
-CLI: `PakarController.exe --command device name` / `--command device rename ledboard.local`.
+CLI: `BoardController.exe --command device name` / `--command device rename ledboard.local`.
 See [device naming](DEVICE-NAME.md) for complete CLI, authentication, recovery,
 name validation, connection changes and verification instructions.
 
@@ -767,7 +767,7 @@ with a maintenance lease; a background worker performs I/O, never the game loop.
 DNS is bounded to 900 ms. ICMP uses 700 ms per reply and a 200 ms interval.
 HTTPS uses a pinned resolved public IPv4 address, the original TLS hostname/SNI,
 the SDK CA bundle, an absolute read deadline, no redirects or insecure fallback,
-and a `PakarController/<version>` user agent. Public-IP bodies are limited to 64
+and a `BoardController/<version>` user agent. Public-IP bodies are limited to 64
 bytes with a known Content-Length and must contain one valid public IPv4 address.
 IPv6 public-IP lookup and traceroute are not implemented or advertised.
 

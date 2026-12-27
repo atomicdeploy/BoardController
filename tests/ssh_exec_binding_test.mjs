@@ -20,7 +20,7 @@ const args=process.argv.slice(2);
 if(args.length&&(args.length!==2||args[0]!=='--arduino-json'))throw Error('Use --arduino-json INCLUDE_PATH');
 const json=resolve(args.length?args[1]:resolve(homedir(),'Documents/Arduino/libraries/ArduinoJson/src'));
 for(const role of [0,1]){
- for(const [command,args] of [[process.env.CXX||'g++',['-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',`-DPAKAR_FIRST_WINS_ENABLED=${role}`,'-I',resolve('firmware/esp/src'),'-I',json,generated,'-o',output]],[output,[]]]){
+ for(const [command,args] of [[process.env.CXX||'g++',['-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',`-DBOARD_FIRST_WINS_ENABLED=${role}`,'-I',resolve('firmware/esp/src'),'-I',json,generated,'-o',output]],[output,[]]]){
   const result=spawnSync(command,args,{stdio:'inherit',timeout:60000});if(result.error||result.status!==0)throw Error('Actual SSH exec binding fixture failed');
  }
 }

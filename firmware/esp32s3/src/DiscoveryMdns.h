@@ -3,7 +3,7 @@
 #include <PeerCompatibility.h>
 #include <GameRole.h>
 
-namespace PakarS3 {
+namespace BoardS3 {
 // PU850's one hostname/service owner, adapted to checked Arduino-ESP32 startup.
 // In3.3.12 the const-char addServiceTxt convenience overload discards its bool;
 // select the actual checked overload just as that SDK wrapper does internally.
@@ -23,18 +23,18 @@ bool startDiscoveryMdns(Responder &responder,const char *hostname,const char *ap
     discoveryTxt(responder,"http","tcp","app",appName) &&
     discoveryTxt(responder,"http","tcp","app_id",appId) &&
     discoveryTxt(responder,"http","tcp","version",version) &&
-    responder.addService("pakarcontroller","tcp",80) &&
-    discoveryTxt(responder,"pakarcontroller","tcp","api","/api/status") &&
-    discoveryTxt(responder,"pakarcontroller","tcp","websocket","/ws") &&
-    discoveryTxt(responder,"pakarcontroller","tcp","version",version) &&
-    discoveryTxt(responder,"pakarcontroller","tcp","role",BoardCore::GameRole::name) &&
-    discoveryTxt(responder,"pakarcontroller","tcp","minimum_app",BoardCore::PeerCompatibility::minimumApp) &&
-    discoveryTxt(responder,"pakarcontroller","tcp","minimum_board",BoardCore::PeerCompatibility::minimumBoard) &&
-    discoveryTxt(responder,"pakarcontroller","tcp","version_check",BoardCore::PeerCompatibility::enforced?"true":"false") &&
-    responder.addService("pakar-stream","udp",streamPort) &&
+    responder.addService("boardcontroller","tcp",80) &&
+    discoveryTxt(responder,"boardcontroller","tcp","api","/api/status") &&
+    discoveryTxt(responder,"boardcontroller","tcp","websocket","/ws") &&
+    discoveryTxt(responder,"boardcontroller","tcp","version",version) &&
+    discoveryTxt(responder,"boardcontroller","tcp","role",BoardCore::GameRole::name) &&
+    discoveryTxt(responder,"boardcontroller","tcp","minimum_app",BoardCore::PeerCompatibility::minimumApp) &&
+    discoveryTxt(responder,"boardcontroller","tcp","minimum_board",BoardCore::PeerCompatibility::minimumBoard) &&
+    discoveryTxt(responder,"boardcontroller","tcp","version_check",BoardCore::PeerCompatibility::enforced?"true":"false") &&
+    responder.addService("board-stream","udp",streamPort) &&
     (!shellPort||responder.addService("telnet","tcp",shellPort)) &&
     (!sshPort||responder.addService("ssh","tcp",sshPort));
   if(!complete)responder.end();
   return complete;
 }
-} // namespace PakarS3
+} // namespace BoardS3

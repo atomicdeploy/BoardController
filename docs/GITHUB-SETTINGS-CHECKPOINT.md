@@ -1,8 +1,8 @@
 # Native device settings and remaining acceptance
 
-Settings tracking: [native device settings #4](https://github.com/atomicdeploy/PakarController/issues/4).
-Parent tracking: [production acceptance #2](https://github.com/atomicdeploy/PakarController/issues/2),
-[exact donor comparisons #3](https://github.com/atomicdeploy/PakarController/issues/3).
+Settings tracking: [native device settings #4](https://github.com/atomicdeploy/BoardController/issues/4).
+Parent tracking: [production acceptance #2](https://github.com/atomicdeploy/BoardController/issues/2),
+[exact donor comparisons #3](https://github.com/atomicdeploy/BoardController/issues/3).
 
 ## Delivered source and local acceptance
 
@@ -40,4 +40,4 @@ were taken with the existing repository exporter, while navigation used the
 production CLI/IPC. Model/HTTP/GUI fixtures are labeled and are not hardware.
 
 Exact controls, source mapping, intentional build-only limits and tests:
-[DEVICE-SETTINGS.md](https://github.com/atomicdeploy/PakarController/blob/feature/pealayer-desktop-foundation/docs/DEVICE-SETTINGS.md).
+[DEVICE-SETTINGS.md](https://github.com/atomicdeploy/BoardController/blob/feature/pealayer-desktop-foundation/docs/DEVICE-SETTINGS.md).

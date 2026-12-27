@@ -5,5 +5,5 @@ if errorlevel 1 (
   echo [ERROR] Node.js20.19 or newer is required. 1>&2
   exit /b 3
 )
-node.exe "%~dp0tools\pakar.mjs" %*
+node.exe "%~dp0tools\board.mjs" %*
 exit /b %errorlevel%

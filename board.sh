@@ -5,4 +5,4 @@ command -v node >/dev/null || { printf '[ERROR] Node.js20.19 or newer is require
 # Actual PU build.sh scoped repository cwd also handles WSL/Git-Bash calling
 # Windows node.exe: a /mnt/c absolute path is not a native Windows filename.
 cd "$root"
-exec node tools/pakar.mjs "$@"
+exec node tools/board.mjs "$@"

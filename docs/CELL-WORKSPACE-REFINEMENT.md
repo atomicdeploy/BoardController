@@ -19,17 +19,17 @@ This is a scoped desktop/Web improvement, not a declaration that the entire dono
 
 The JSON companion embeds the reviewed original excerpts, full original-file snapshot hashes and target-file hashes. These are bounded code reviews, NOT complete-file reviews. The canonical Pealayer workspace was dirty and left untouched; its base HEAD was 78563ff7501e13cb8e40a60dd181f69f127c550d. Snapshot hashes, not that HEAD, identify the reviewed bytes.
 
-| Reviewed Pealayer source | PakarController target | Imported/adapted implementation |
+| Reviewed Pealayer source | BoardController target | Imported/adapted implementation |
 | --- | --- | --- |
 | src/app.rs:1897-1978 | desktop/src/ui/shell.rs | Tab-button recording lifecycle, empty-header popup, deferred docking edits, transparent legacy carets and application icon overlay. Empty-header detection uses actual leaf header rectangles, avoiding blank workspace false positives. |
-| src/ui/layout.rs:11986-12011 | desktop/src/ui/layout.rs:108 | Actual checkbox panel visibility selector, eye icons and close/open actions adapted to Pakar's seven panels. |
+| src/ui/layout.rs:11986-12011 | desktop/src/ui/layout.rs:108 | Actual checkbox panel visibility selector, eye icons and close/open actions adapted to Board's seven panels. |
 | src/ui/layout.rs:12121-12130 | desktop/src/ui/layout.rs | Actual on_tab_button rectangle collection. |
 | src/ui/layout.rs::paint_dock_disclosure_icons | desktop/src/ui/layout.rs:139 | Actual Phosphor caret painter with hover color; existing egui_dock hit targets retained. |
-| src/ui/menu.rs:485-491 | desktop/src/ui/shell.rs | Actual nested Panels selector pattern, with Pakar panel vocabulary. |
+| src/ui/menu.rs:485-491 | desktop/src/ui/shell.rs | Actual nested Panels selector pattern, with Board panel vocabulary. |
 | src/ui/status_bar.rs:24,169-189 and whole-bar menu | desktop/src/ui/status_bar.rs:57 | Item-level hide pattern and whole-bar checkbox restoration adapted to controller status. |
 | Existing imported ui/dialog.rs, ui/icons.rs, ui/palette.rs | desktop/src/ui/cell_table.rs | Reuses real dialog-section, Phosphor icon and app palette modules; domain selection/painter/batch code is new, not a copied media timeline. |
 
-Concrete omissions from these slices: media/frame-rate status is not imported because this application intentionally excludes mpv/media playback and timeline/cues. Physical status-RGB and donor hardware-warning widgets cannot advertise Pealayer board capabilities that the ESP/AVR peer does not provide; Pakar retains its own authoritative connection/telemetry/message surfaces. Media panel enum entries are replaced by Table, Effect controls, Front panel, Hardware monitor, Network & cloud, Streaming and Events. Donor translation calls are not represented as full translation parity: remaining locale coverage stays in issue #5. Donor background/context media actions are excluded from these controller headers, not from the ledger silently.
+Concrete omissions from these slices: media/frame-rate status is not imported because this application intentionally excludes mpv/media playback and timeline/cues. Physical status-RGB and donor hardware-warning widgets cannot advertise Pealayer board capabilities that the ESP/AVR peer does not provide; Board retains its own authoritative connection/telemetry/message surfaces. Media panel enum entries are replaced by Table, Effect controls, Front panel, Hardware monitor, Network & cloud, Streaming and Events. Donor translation calls are not represented as full translation parity: remaining locale coverage stays in issue #5. Donor background/context media actions are excluded from these controller headers, not from the ledger silently.
 
 The cell interaction state machine is controller-specific. Selection is not itself a command, and queued cell writes require peer readback. Copying cue/timeline mutation behavior would violate these contracts. Useful unreviewed donor code remains pending rather than being declared unnecessary.
 
@@ -42,7 +42,7 @@ The cell interaction state machine is controller-specific. Selection is not itse
 - Both busy-wire and polling ESP/AVR profiles compile; AVR+Urboot images are 32768 bytes. ESP IRAM is 63055/65536 bytes (96%); that is a remaining capacity risk, not a measured runtime failure.
 - cell-manager.png is an actual final-binary native capture against an explicitly SIMULATED, isolated read-only peer; that fixture refuses hardware mutations and WebSocket upgrades. Its red WebSocket log is a fixture limitation, not live hardware evidence.
 - running-table.png is the actual replaced production-profile app. It correctly reports the configured http://ledboard.local peer as offline. Captures use the existing xcap helper constrained to the expected PID. The normal Windows capture service failed twice and provided no accessibility tree; native interactive gesture acceptance is still pending, not claimed from model tests.
-- User-authorized graceful replacement: old PID 40100 acknowledged quit; new PID 74824 reports 0.2.7, single-instance/tray available and the same endpoint/panels. Old executable saved as PakarController.previous.exe; preferences backed up before replacement. The candidate SHA-256 is 563678af67f969e855264928dfbf807cfb4d3e1e6dccec7e01202beb30d180d0.
+- User-authorized graceful replacement: old PID 40100 acknowledged quit; new PID 74824 reports 0.2.7, single-instance/tray available and the same endpoint/panels. Old executable saved as BoardController.previous.exe; preferences backed up before replacement. The candidate SHA-256 is 563678af67f969e855264928dfbf807cfb4d3e1e6dccec7e01202beb30d180d0.
 - No firmware/EEPROM/device settings were written. ASUS SSH localhost:1022 refuses connection and ledboard.local does not resolve from this PC. Firmware packages are candidates awaiting reachable physical hardware.
 
 The global file ledger remains honest: 1868 files inventoried, 31 complete-file comparisons, 1837 pending, 16 reviewed files with gaps. This UI pass does not complete those 1837 reviews. Remaining work stays in #2, #3 and #5; PR #1 remains draft.
@@ -50,8 +50,8 @@ The global file ledger remains honest: 1868 files inventoried, 31 complete-file 
 ## Reproduce
 
 ```text
-cargo test --locked --manifest-path desktop/Cargo.toml --bin pakarcontroller
-cargo build --locked --release --manifest-path desktop/Cargo.toml --bin pakarcontroller
+cargo test --locked --manifest-path desktop/Cargo.toml --bin boardcontroller
+cargo build --locked --release --manifest-path desktop/Cargo.toml --bin boardcontroller
 node tests/web_cell_table_test.mjs
 node tests/web_access_test.mjs
 node tests/web_remote_test.mjs

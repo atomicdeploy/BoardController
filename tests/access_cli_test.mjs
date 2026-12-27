@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {cliStatus,cliHeaders,assertCliIdentity} from './cli_peer_fixture.mjs';
 const run=promisify(execFile);
-const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/pakarcontroller.exe',import.meta.url));
+const exe=process.argv[2]||fileURLToPath(new URL('../desktop/target/release/boardcontroller.exe',import.meta.url));
 // Loopback only: actual built CLI serialization and acknowledgement handling.
 // This does not establish device persistence, DHCP or deployed firmware success.
 let enabled=false,wrongAck=false,posts=0,preflights=0;
@@ -27,8 +27,8 @@ const server=http.createServer(async(req,res)=>{
   res.end(JSON.stringify({updated:true,enabled:wrongAck?!enabled:enabled,reauthenticate:enabled}));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const env={...process.env,PAKAR_ENDPOINT:'http://127.0.0.1:'+server.address().port,
-  PAKAR_USER:'owner',PAKAR_PASSWORD:'private-fixture',PAKAR_NEW_PASSWORD:'new-fixture-secret'};
+const env={...process.env,BOARD_ENDPOINT:'http://127.0.0.1:'+server.address().port,
+  BOARD_USER:'owner',BOARD_PASSWORD:'private-fixture',BOARD_NEW_PASSWORD:'new-fixture-secret'};
 try{
   const info=await run(exe,['--command','auth','info'],{env,timeout:5000});
   assert.equal(JSON.parse(info.stdout).enabled,false);assert.equal(posts,0);assert.equal(preflights,0,'Auth info remains a public bootstrap without a device status preflight');

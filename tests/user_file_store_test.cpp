@@ -8,12 +8,12 @@ using Store=UserFileStore<Digest>;
 static uint32_t available=1024*1024;
 static uint32_t freeSpace(){return available;}
 int main(){
- assert(!PakarUploadSpace::begin(UINT32_MAX,UINT32_MAX));
- assert(PakarUploadSpace::begin(65536+8192,4096));
- assert(!PakarUploadSpace::begin(65536+8191,4096));
- assert(PakarUploadSpace::write(65536+4096,1,1));
- assert(!PakarUploadSpace::write(UINT32_MAX,UINT32_MAX,1));
- assert(!PakarUploadSpace::write(UINT32_MAX,0,0));
+ assert(!BoardUploadSpace::begin(UINT32_MAX,UINT32_MAX));
+ assert(BoardUploadSpace::begin(65536+8192,4096));
+ assert(!BoardUploadSpace::begin(65536+8191,4096));
+ assert(BoardUploadSpace::write(65536+4096,1,1));
+ assert(!BoardUploadSpace::write(UINT32_MAX,UINT32_MAX,1));
+ assert(!BoardUploadSpace::write(UINT32_MAX,0,0));
  fs::FS fs;Store store;store.begin(fs,true,freeSpace);uint32_t time=1,security=7,token=123;
  auto call=[&](const char *action,JsonDocument &body){JsonDocument result;assert(!deserializeJson(result,store.request(action,body.as<JsonObjectConst>(),time,security,token)));return result;};
  JsonDocument body;auto listed=call("list",body);assert(listed["accepted"]==true&&listed["files"].size()==0&&fs.writes==0);

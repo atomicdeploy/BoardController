@@ -20,14 +20,14 @@ namespace FirmwarePlatform {
 inline String sketchMd5() {
 #if defined(ARDUINO_ARCH_ESP32)
   // Arduino's MD5 loop directly calls ESP.flashRead, bypassing partition APIs.
-  PakarS3::ScopedLedFlashPause pause;
+  BoardS3::ScopedLedFlashPause pause;
   if(!pause) return String();
 #endif
   return ESP.getSketchMD5();
 }
 inline auto flashChipMode() -> decltype(ESP.getFlashChipMode()) {
 #if defined(ARDUINO_ARCH_ESP32)
-  PakarS3::ScopedLedFlashPause pause;
+  BoardS3::ScopedLedFlashPause pause;
   if(!pause) return FM_UNKNOWN;
 #endif
   return ESP.getFlashChipMode();
@@ -35,7 +35,7 @@ inline auto flashChipMode() -> decltype(ESP.getFlashChipMode()) {
 inline uint32_t flashChipSpeed() {
 #if defined(ARDUINO_ARCH_ESP32)
   // Arduino reads the image header through esp_flash_read, not a partition API.
-  PakarS3::ScopedLedFlashPause pause;
+  BoardS3::ScopedLedFlashPause pause;
   if(!pause) return 0;
 #endif
   return ESP.getFlashChipSpeed();
@@ -178,9 +178,9 @@ inline void abortUpdate() {
 }
 inline const char *profile() {
 #if defined(ARDUINO_ARCH_ESP32)
-  return "pakar-esp32s3-atmega328p";
+  return "board-esp32s3-atmega328p";
 #else
-  return "pakar-nodemcu-atmega328p";
+  return "board-nodemcu-atmega328p";
 #endif
 }
 inline const char *model() {

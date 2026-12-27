@@ -69,7 +69,7 @@ mod workspace_layout;
 
 use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
 use connection::Method as Transport;
-use protocol_opcodes::{pakar as wire, controller as pc_wire};
+use protocol_opcodes::{board as wire, controller as pc_wire};
 use eframe::egui;
 use reqwest::blocking::Client;
 use serde::Deserialize;
@@ -3623,7 +3623,7 @@ fn command_route(selected: Transport, wifi_fresh: bool, usb_fresh: bool) -> Opti
         _ => None,
     }
 }
-struct PakarControllerApp {
+struct BoardControllerApp {
     peer_workspace: peer_catalogue::Workspace,
     firmware_feed: Option<firmware_feed::Session>,
     firmware_transfer: Option<firmware_progress::Transfer>,
@@ -3749,7 +3749,7 @@ struct PakarControllerApp {
     mapping_retry: diagnostics::Backoff,
 }
 
-impl Drop for PakarControllerApp {
+impl Drop for BoardControllerApp {
     fn drop(&mut self) {
         // The sole owner sends the final zero lease before closing its handle.
         // A crashed process is bounded by the firmware's 3s expiry instead.
@@ -3760,7 +3760,7 @@ impl Drop for PakarControllerApp {
     }
 }
 
-impl PakarControllerApp {
+impl BoardControllerApp {
     fn new(context: &eframe::CreationContext<'_>) -> Self {
         let config = config::AppConfig::load().unwrap_or_else(|error| {
             cli_eprintln!("{error}");
@@ -3769,8 +3769,8 @@ impl PakarControllerApp {
         // apply resolves system/override locale and owns the initial font install.
         config::apply(&context.egui_ctx, &config);
         let dock = ui::layout::restore(&config.dock_layout);
-        let screenshot_harness = std::env::var_os("PAKAR_SCREENSHOT_PATH").is_some()
-            && std::env::var_os("PAKAR_CONFIG_FILE").is_some()
+        let screenshot_harness = std::env::var_os("BOARD_SCREENSHOT_PATH").is_some()
+            && std::env::var_os("BOARD_CONFIG_FILE").is_some()
             && !config.single_instance;
         let (http_tx, http_rx) = mpsc::channel();
         let (ws_tx, ws_rx) = mpsc::channel();
@@ -3786,20 +3786,20 @@ impl PakarControllerApp {
         let events = event_tx.clone();
         let gate = connection_gate.clone();
         thread::Builder::new()
-            .name("pakar-http".into())
+            .name("board-http".into())
             .spawn(move || http_worker(http_rx, events, ctx, gate))
             .unwrap();
         let ctx = context.egui_ctx.clone();
         let events = event_tx.clone();
         let gate = connection_gate.clone();
         thread::Builder::new()
-            .name("pakar-websocket".into())
+            .name("board-websocket".into())
             .spawn(move || ws_worker(ws_rx, events, ctx, gate))
             .unwrap();
         let ctx = context.egui_ctx.clone();
         let gate = connection_gate.clone();
         thread::Builder::new()
-            .name("pakar-serial".into())
+            .name("board-serial".into())
             .spawn(move || serial_worker(serial_rx, event_tx, ctx, gate))
             .unwrap();
         let tray = if screenshot_harness {
@@ -3883,16 +3883,16 @@ impl PakarControllerApp {
             winner_notice: Default::default(),
             #[cfg(windows)]
             windows_desktop: windows_desktop.ok().flatten(),
-            base: std::env::var("PAKAR_ENDPOINT").unwrap_or_else(|_| config.endpoint.clone()),
-            user: std::env::var("PAKAR_USER").unwrap_or_else(|_| config.user.clone()),
-            password: std::env::var("PAKAR_PASSWORD").unwrap_or_default(),
+            base: std::env::var("BOARD_ENDPOINT").unwrap_or_else(|_| config.endpoint.clone()),
+            user: std::env::var("BOARD_USER").unwrap_or_else(|_| config.user.clone()),
+            password: std::env::var("BOARD_PASSWORD").unwrap_or_default(),
             access_user: String::new(),
             access_password: String::new(),
             access_confirm: String::new(),
             access_info: None,
             access_enabled: false,
             access_requirement: None,
-            serial_port: std::env::var("PAKAR_SERIAL")
+            serial_port: std::env::var("BOARD_SERIAL")
                 .unwrap_or_else(|_| config.serial_port.clone()),
             transport: config.connection_method,
             status: None,
@@ -3905,7 +3905,7 @@ impl PakarControllerApp {
             brightness: 255,
             pattern: "none".into(),
             display_value: 1,
-            display_text: "PAKAR CONTROLLER".into(),
+            display_text: "BOARD CONTROLLER".into(),
             buzzer_frequency: 1032,
             buzzer_duration: 100,
             key_layout_edit: false,
@@ -4376,9 +4376,9 @@ impl PakarControllerApp {
         };
         self.record_event("Maintenance",&self.device_settings.message.clone());
         if severity==messaging::Severity::Error {
-            self.notify_detailed_id("pakar.maintenance","Maintenance result","Maintenance did not complete.",&self.device_settings.message,severity);
+            self.notify_detailed_id("board.maintenance","Maintenance result","Maintenance did not complete.",&self.device_settings.message,severity);
         }else{
-            self.notify_id("pakar.maintenance","Maintenance result",&self.device_settings.message,severity);
+            self.notify_id("board.maintenance","Maintenance result",&self.device_settings.message,severity);
         }
         self.configuration_loaded=false;
     }
@@ -4883,7 +4883,7 @@ impl PakarControllerApp {
                     self.record_event("Settings", &self.device_settings.message.clone());
                     if severity == messaging::Severity::Error {
                         self.notify_detailed_id(
-                            "pakar.settings",
+                            "board.settings",
                             "Device settings result",
                             "Device settings were not applied.",
                             &self.device_settings.message,
@@ -4891,7 +4891,7 @@ impl PakarControllerApp {
                         );
                     } else {
                         self.notify_id(
-                            "pakar.settings",
+                            "board.settings",
                             "Device settings result",
                             &self.device_settings.message,
                             severity,
@@ -4982,7 +4982,7 @@ impl PakarControllerApp {
                     self.request_missing_usb_pixels();
                     if matches!(
                         self.message.as_str(),
-                        "Connecting through USB" | "Connecting to PakarController"
+                        "Connecting through USB" | "Connecting to BoardController"
                     ) {
                         self.message = "USB connected".into();
                     }
@@ -5132,7 +5132,7 @@ impl PakarControllerApp {
                     self.table.fail_pending_edits(error.clone());
                     self.record_event("Operation failed", &error);
                     self.notify_detailed_id(
-                        "pakar.operation-failed",
+                        "board.operation-failed",
                         "Operation failed",
                         "The requested operation did not complete.",
                         &error,
@@ -5255,7 +5255,7 @@ impl PakarControllerApp {
         let state = self.live_status().map(|s| s.avr_online);
         if let Some((message, severity)) = self.connection_notice.observe(state, Instant::now()) {
             self.record_event("Connection", message);
-            self.notify_id("pakar.connection", "Connection changed", message, severity);
+            self.notify_id("board.connection", "Connection changed", message, severity);
         }
         let tip = match self.live_status() {
             Some(s) => format!(
@@ -5263,10 +5263,10 @@ impl PakarControllerApp {
                 s.capabilities
                     .as_ref()
                     .map(|c| c.title())
-                    .unwrap_or_else(|| "PakarController".into()),
+                    .unwrap_or_else(|| "BoardController".into()),
                 if s.avr_online { "online" } else { "offline" }
             ),
-            None => "PakarController — device offline".into(),
+            None => "BoardController — device offline".into(),
         };
         if let Some(tray) = &mut self.tray {
             match tray.refresh_tooltip(&tip, Instant::now()) {
@@ -5310,7 +5310,7 @@ impl PakarControllerApp {
     }
 }
 
-impl eframe::App for PakarControllerApp {
+impl eframe::App for BoardControllerApp {
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         // Adapted from Pealayer: eframe runs logic while minimized/occluded.
         // IPC/tray, device results and status must not depend on painting.
@@ -5339,9 +5339,9 @@ impl eframe::App for PakarControllerApp {
 fn environment_endpoint() -> Endpoint {
     let saved = config::AppConfig::load().unwrap_or_default();
     Endpoint {
-        base: std::env::var("PAKAR_ENDPOINT").unwrap_or(saved.endpoint),
-        user: std::env::var("PAKAR_USER").unwrap_or(saved.user),
-        password: std::env::var("PAKAR_PASSWORD").unwrap_or_default(),
+        base: std::env::var("BOARD_ENDPOINT").unwrap_or(saved.endpoint),
+        user: std::env::var("BOARD_USER").unwrap_or(saved.user),
+        password: std::env::var("BOARD_PASSWORD").unwrap_or_default(),
     }
 }
 
@@ -5481,8 +5481,8 @@ fn text_command_output(
         use maintenance::Operation;
         let operation=match words {
             ["firmware","status"]=>Operation::RemoteStatus,
-            ["firmware","fetch",url,sha] | ["firmware","fetch",url,sha,"all"]=>Operation::RemoteStage{url:(*url).into(),sha256:(*sha).into(),targets:3,bearer:std::env::var("PAKAR_FIRMWARE_TOKEN").unwrap_or_default()},
-            ["firmware","fetch",url,sha,target]=>Operation::RemoteStage{url:(*url).into(),sha256:(*sha).into(),targets:match *target{"esp"=>1,"avr"=>2,_=>return Err("Target must be all, esp or avr".into())},bearer:std::env::var("PAKAR_FIRMWARE_TOKEN").unwrap_or_default()},
+            ["firmware","fetch",url,sha] | ["firmware","fetch",url,sha,"all"]=>Operation::RemoteStage{url:(*url).into(),sha256:(*sha).into(),targets:3,bearer:std::env::var("BOARD_FIRMWARE_TOKEN").unwrap_or_default()},
+            ["firmware","fetch",url,sha,target]=>Operation::RemoteStage{url:(*url).into(),sha256:(*sha).into(),targets:match *target{"esp"=>1,"avr"=>2,_=>return Err("Target must be all, esp or avr".into())},bearer:std::env::var("BOARD_FIRMWARE_TOKEN").unwrap_or_default()},
             ["firmware",action,id,boot,sha] if *action=="apply" || *action=="cancel"=>{
                 // Read-only preflight. Never fetch replacement identity for an
                 // unpinned mutation; the caller must supply the advertised triple.
@@ -5613,7 +5613,7 @@ fn text_command_output(
             HttpCommand::NameChange(endpoint.clone(), (*name).into(), None),
         )? {
             buffer_println!(
-                "Device confirmed persistent name saved. Reconnect at {} after Wi-Fi reassociates. Set PAKAR_ENDPOINT to this URL for subsequent CLI calls.",
+                "Device confirmed persistent name saved. Reconnect at {} after Wi-Fi reassociates. Set BOARD_ENDPOINT to this URL for subsequent CLI calls.",
                 next.base
             );
             if !pending {
@@ -5641,8 +5641,8 @@ fn text_command_output(
         return Ok(());
     }
     if let ["auth", "change", user] = words {
-        let password = std::env::var("PAKAR_NEW_PASSWORD").map_err(
-            |_| "Set PAKAR_NEW_PASSWORD privately; do not put passwords in command arguments",
+        let password = std::env::var("BOARD_NEW_PASSWORD").map_err(
+            |_| "Set BOARD_NEW_PASSWORD privately; do not put passwords in command arguments",
         )?;
         access::validate(user, &password, &password)?;
         let next = Endpoint {
@@ -5655,7 +5655,7 @@ fn text_command_output(
             HttpCommand::AccessChange(endpoint.clone(), next, true),
         )?;
         buffer_println!(
-            "Credentials saved. Update PAKAR_USER/PAKAR_PASSWORD before further commands."
+            "Credentials saved. Update BOARD_USER/BOARD_PASSWORD before further commands."
         );
         return Ok(());
     }
@@ -5819,7 +5819,7 @@ fn main() -> eframe::Result {
         match result {
             Ok(()) => cli_println!("Client management operation completed"),
             Err(error) => {
-                cli_eprintln!("PakarController: {error}");
+                cli_eprintln!("BoardController: {error}");
                 std::process::exit(2);
             }
         }
@@ -5841,7 +5841,7 @@ fn main() -> eframe::Result {
         match result {
             Ok(()) => cli_println!("Managed app update operation completed"),
             Err(error) => {
-                cli_eprintln!("PakarController: {error}");
+                cli_eprintln!("BoardController: {error}");
                 std::process::exit(2);
             }
         }
@@ -5855,7 +5855,7 @@ fn main() -> eframe::Result {
         Ok(true) => return Ok(()),
         Ok(false) => {}
         Err(error) => {
-            cli_eprintln!("PakarController: {error}");
+            cli_eprintln!("BoardController: {error}");
             std::process::exit(2);
         }
     }
@@ -5902,7 +5902,7 @@ fn main() -> eframe::Result {
                         platform::instance::send(&command, Duration::from_millis(300))
                     {
                         if reply["accepted"] == true {
-                            cli_println!("Forwarded to active PakarController");
+                            cli_println!("Forwarded to active BoardController");
                             return Ok(());
                         }
                     }
@@ -5924,8 +5924,8 @@ fn main() -> eframe::Result {
     // Set the process/shell identity before eframe creates its first HWND.
     // Isolated framebuffer fixtures retain their no-production-shell policy.
     #[cfg(windows)]
-    if !(std::env::var_os("PAKAR_SCREENSHOT_PATH").is_some()
-        && std::env::var_os("PAKAR_CONFIG_FILE").is_some()
+    if !(std::env::var_os("BOARD_SCREENSHOT_PATH").is_some()
+        && std::env::var_os("BOARD_CONFIG_FILE").is_some()
         && !config.single_instance)
         && let Err(error) = platform::windows_jump_list::install()
     {
@@ -5934,21 +5934,21 @@ fn main() -> eframe::Result {
     // Explicitly sized screenshot fixtures never change normal window policy.
     // All three isolation gates must be present before reading fixture geometry.
     let fixture_size = screenshot_fixture_size(
-        std::env::var_os("PAKAR_SCREENSHOT_PATH").is_some()
-            && std::env::var_os("PAKAR_CONFIG_FILE").is_some()
+        std::env::var_os("BOARD_SCREENSHOT_PATH").is_some()
+            && std::env::var_os("BOARD_CONFIG_FILE").is_some()
             && !config.single_instance,
-        std::env::var("PAKAR_SCREENSHOT_WIDTH").ok().as_deref(),
-        std::env::var("PAKAR_SCREENSHOT_HEIGHT").ok().as_deref(),
+        std::env::var("BOARD_SCREENSHOT_WIDTH").ok().as_deref(),
+        std::env::var("BOARD_SCREENSHOT_HEIGHT").ok().as_deref(),
     );
     let options = eframe::NativeOptions {
         // Fixture window geometry/egui storage must not read or overwrite the
         // production app's separate eframe persistence directory.
-        persistence_path: std::env::var_os("PAKAR_CONFIG_FILE")
+        persistence_path: std::env::var_os("BOARD_CONFIG_FILE")
             .filter(|_| !config.single_instance)
             .map(|path| std::path::PathBuf::from(path).with_extension("window-state")),
         viewport: egui::ViewportBuilder::default()
             .with_visible(true)
-            .with_active(std::env::var_os("PAKAR_SCREENSHOT_PATH").is_none())
+            .with_active(std::env::var_os("BOARD_SCREENSHOT_PATH").is_none())
             .with_inner_size(fixture_size.unwrap_or([1180.0, 760.0]))
             .with_maximized(fixture_size.is_none())
             .with_icon(branding::window_icon())
@@ -5959,7 +5959,7 @@ fn main() -> eframe::Result {
         application_identity::APP_NAME,
         options,
         Box::new(move |c| {
-            let mut app = PakarControllerApp::new(c);
+            let mut app = BoardControllerApp::new(c);
             app.dispatch(command, &c.egui_ctx);
             Ok(Box::new(app))
         }),
@@ -5979,7 +5979,7 @@ fn screenshot_fixture_size(isolated: bool, width: Option<&str>, height: Option<&
 fn startup_connection_message(enabled: bool, method: Transport) -> &'static str {
     if !enabled { "" }
     else if method == Transport::Serial { "Connecting through USB" }
-    else { "Connecting to PakarController" }
+    else { "Connecting to BoardController" }
 }
 
 #[cfg(test)]
@@ -5990,7 +5990,7 @@ mod tests {
             assert_eq!(super::startup_connection_message(false, method), "");
         }
         assert_eq!(super::startup_connection_message(true, super::Transport::Serial), "Connecting through USB");
-        assert_eq!(super::startup_connection_message(true, super::Transport::WiFi), "Connecting to PakarController");
+        assert_eq!(super::startup_connection_message(true, super::Transport::WiFi), "Connecting to BoardController");
     }
     #[test]
     fn screenshot_fixture_geometry_requires_isolation_and_bounded_pair() {
@@ -6167,7 +6167,7 @@ mod tests {
     #[test]
     fn backup_export_rejects_wrong_length_and_preserves_existing_files() {
         let destination =
-            std::env::temp_dir().join(format!("pakar-fixture-{}.bin", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("board-fixture-{}.bin", uuid::Uuid::new_v4()));
         let client = super::Client::builder().no_proxy().build().unwrap();
         let operation = super::maintenance::Operation::Download {
             eeprom: true,
@@ -6612,8 +6612,8 @@ mod tests {
     }
     #[test]
     fn cell_states_cycle() {
-        assert_eq!(PakarControllerApp::next_cell_state("white"), ("red", 1));
-        assert_eq!(PakarControllerApp::next_cell_state("red"), ("off", 2));
+        assert_eq!(BoardControllerApp::next_cell_state("white"), ("red", 1));
+        assert_eq!(BoardControllerApp::next_cell_state("red"), ("off", 2));
     }
     #[test]
     fn serial_display_state_extension_preserves_old_status() {

@@ -9,8 +9,8 @@ use std::{
     path::{Path, PathBuf},
     time::{Duration, Instant},
 };
-const MARKER: &str = ".pakar-managed-installation.json";
-const CACHE: &str = ".pakar-client-updates";
+const MARKER: &str = ".board-managed-installation.json";
+const CACHE: &str = ".board-client-updates";
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Managed {
     pub product: String,
@@ -104,12 +104,12 @@ pub fn managed() -> Result<Managed, String> {
 }
 fn managed_at(root: &Path) -> Result<Managed, String> {
     let m: Managed = read(&root.join(MARKER))?;
-    if m.product != "PakarController"
+    if m.product != "BoardController"
         || uuid::Uuid::parse_str(&m.owner).is_err()
         || m.executable.parent() != Some(root)
         || m.executable.file_name().is_none_or(|n| {
             !n.to_string_lossy()
-                .eq_ignore_ascii_case("PakarController.exe")
+                .eq_ignore_ascii_case("BoardController.exe")
         })
         || m.executable.canonicalize().ok().as_ref() != Some(&m.executable)
         || m.preferences.canonicalize().ok().as_ref() != Some(&m.preferences)
@@ -147,9 +147,9 @@ pub fn initialize() -> Result<(), String> {
         .map_err(|_| "Executable unavailable")?;
     if executable.file_name().is_none_or(|n| {
         !n.to_string_lossy()
-            .eq_ignore_ascii_case("PakarController.exe")
+            .eq_ignore_ascii_case("BoardController.exe")
     }) {
-        return Err("Only the canonical PakarController.exe can initialize management".into());
+        return Err("Only the canonical BoardController.exe can initialize management".into());
     }
     let preferences = crate::config::AppConfig::path()
         .canonicalize()
@@ -166,11 +166,29 @@ pub fn initialize() -> Result<(), String> {
         }
         return Err("Managed installation marker belongs to another profile".into());
     }
+    // Keep the prior owner only for the same verified installation and profile.
+    // A missing or ambiguous managed record must never generate a second owner.
+    let installation_owner = match (option_env!("BOARD_STORAGE_PREFIX"), option_env!("BOARD_INSTALLATION_NAME")) {
+        (Some(prefix), Some(product)) => {
+            let previous: Managed = read(&root.join(format!(".{prefix}-managed-installation.json")))?;
+            if previous.product != product || previous.preferences != preferences
+                || previous.executable != root.join(format!("{product}.exe"))
+                || uuid::Uuid::parse_str(&previous.owner).is_err()
+            {
+                return Err("The previous managed profile does not match this installation".into());
+            }
+            regular(&previous.executable)?;
+            owner(&previous.executable)?;
+            previous.owner
+        }
+        (None, None) => uuid::Uuid::new_v4().to_string(),
+        _ => return Err("Incomplete installation identity".into()),
+    };
     write_new(
         &root.join(MARKER),
         &Managed {
-            product: "PakarController".into(),
-            owner: uuid::Uuid::new_v4().to_string(),
+            product: "BoardController".into(),
+            owner: installation_owner,
             executable,
             preferences,
         },
@@ -319,8 +337,8 @@ pub fn helper(journal_path: &Path) -> Result<(), String> {
     }
     let mut child = std::process::Command::new(&j.current);
     child
-        .env("PAKAR_CONFIG_FILE", &j.preferences)
-        .env("PAKAR_CLIENT_HEALTH_JOURNAL", journal_path);
+        .env("BOARD_CONFIG_FILE", &j.preferences)
+        .env("BOARD_CLIENT_HEALTH_JOURNAL", journal_path);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -348,7 +366,7 @@ pub fn helper(journal_path: &Path) -> Result<(), String> {
     Err("Candidate health is unverified; no process was killed and rollback is preserved".into())
 }
 pub fn acknowledge_health() -> Result<(), String> {
-    let Some(path) = std::env::var_os("PAKAR_CLIENT_HEALTH_JOURNAL") else {
+    let Some(path) = std::env::var_os("BOARD_CLIENT_HEALTH_JOURNAL") else {
         return Ok(());
     };
     let path = PathBuf::from(path);
@@ -540,13 +558,13 @@ mod tests {
     #[test]
     fn managed_records_keep_package_and_profile_explicit_without_secret_material() {
         let m = Managed {
-            product: "PakarController".into(),
+            product: "BoardController".into(),
             owner: uuid::Uuid::new_v4().to_string(),
-            executable: "PakarController.exe".into(),
+            executable: "BoardController.exe".into(),
             preferences: "preferences.json".into(),
         };
         let value = serde_json::to_value(&m).unwrap();
-        assert_eq!(value["product"], "PakarController");
+        assert_eq!(value["product"], "BoardController");
         assert!(value.get("token").is_none());
         assert!(value.get("password").is_none());
         let decoded: Managed = serde_json::from_value(value).unwrap();
@@ -557,7 +575,7 @@ mod tests {
         let j = Journal {
             owner: uuid::Uuid::new_v4().to_string(),
             parent_pid: 123,
-            current: "PakarController.exe".into(),
+            current: "BoardController.exe".into(),
             current_sha: "a".repeat(64),
             candidate: "b.pending.exe".into(),
             candidate_sha: "b".repeat(64),

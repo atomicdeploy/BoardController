@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/advanced_page.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/network_tools_page.dart';
+import 'package:boardcontroller/advanced_page.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/network_tools_page.dart';
 
 import 'dart:convert';
 
 import 'peer_fixture.dart';
 
-class NetworkToolsFixture extends PakarApi {
+class NetworkToolsFixture extends BoardApi {
   NetworkToolsFixture() : super(enforcePeerVersions: false);
   final writes = <Map<String, dynamic>>[];
   final settings = <String, dynamic>{

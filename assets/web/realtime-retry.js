@@ -1,5 +1,5 @@
 // Actual RayanLamp webui/src/sync.ts scheduleReconnect/prepareReconnect/stop
-// adapted to Pakar's authenticated status GET, not a Go CSRF/session endpoint.
+// adapted to Board's authenticated status GET, not a Go CSRF/session endpoint.
 // api.ts request's AbortController/12-second bound/finally cleanup is retained
 // for that read only. No blind session refresh or mutating-request retry.
 // MIT notice: desktop/licenses/RayanLamp-MIT.txt. Never replay a device write.

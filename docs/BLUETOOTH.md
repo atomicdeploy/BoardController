@@ -28,7 +28,7 @@ authority. Missing command receipts report uncertainty, not automatic replay.
 
 | Attribute | UUID | Operation |
 |---|---|---|
-| Service | `a4b68d10-5c3f-4c5a-9f12-50616b617243` | Pakar-compatible candidate discovery |
+| Service | `a4b68d10-5c3f-4c5a-9f12-50616b617243` | Board-compatible candidate discovery |
 | RX | `a4b68d11-5c3f-4c5a-9f12-50616b617243` | Write with response |
 | TX | `a4b68d12-5c3f-4c5a-9f12-50616b617243` | Notifications |
 | INFO | `a4b68d13-5c3f-4c5a-9f12-50616b617243` | Read verified identity/capabilities |
@@ -62,7 +62,7 @@ does not release the SDK's internal pools/tasks. `started` and
 boot with BLE Off actually omits initialization. A pending reply/configuration
 ACK is not evidence that heap was recovered or the radio is operational.
 
-`PAKAR_S3_BLE_ENABLED=0` is the build-time exclusion. It preserves the saved
+`BOARD_S3_BLE_ENABLED=0` is the build-time exclusion. It preserves the saved
 request across firmware replacement. Use `tools/build-firmware.ps1 -Target
 esp32s3 -S3Bluetooth disabled` for that profile; `-S3Bluetooth runtime` retains
 runtime configuration (default Off). The same ignored application-only profile
@@ -116,13 +116,13 @@ SDK reports 2207655 program bytes and 127672 static-RAM bytes. Android 0.2.7+10,
 `b673361d72ac498b7b6d6436ed6084e651156cc18feda7924c4032f47a5e8f87`.
 Existing preview signer/package verified with apksigner/aapt; this is not new
 production-key signing. The exact APK is hash-verified on ASUS at
-`C:\Users\David\Documents\PakarController\staging\PakarController.apk`.
+`C:\Users\David\Documents\BoardController\staging\BoardController.apk`.
 Actual Kotlin/APK compilation, analyzer, 9 focused BLE fixtures and the corrected
 device-directory/mirroring files pass. Installed phone/radio acceptance remains
 open; the latest ADB inventory was empty. No native build/replacement is needed
 for this Android transport change.
 
-The APK is also [published through the configured app-update endpoint](https://office.digitalogic.ir/pakar/packages/b673361d72ac498b7b6d6436ed6084e651156cc18feda7924c4032f47a5e8f87/PakarController.apk).
+The APK is also [published through the configured app-update endpoint](https://office.digitalogic.ir/board/packages/b673361d72ac498b7b6d6436ed6084e651156cc18feda7924c4032f47a5e8f87/BoardController.apk).
 
 ### Actual board delivery, not phone acceptance
 
@@ -160,13 +160,13 @@ Read-only ASUS diagnostics can use Windows PowerShell:
 
 Omit `-ReadInfo` for advertisement-only inspection. A wait timeout does not mean
 Windows has cancelled its underlying connection operation. The diagnostic sends
-no Pakar command and is not a replacement for the Flutter acceptance test.
+no Board command and is not a replacement for the Flutter acceptance test.
 
 Use `tools/test-bluetooth.ps1` for bounded C++ frame/receipt and integration
 fixtures, and `tools/build-mobile.ps1 -Mode Test -TestPath test/ble_transport_test.dart`
 for the fake-GATT client path. Build through the normal firmware/mobile wrappers
 and reuse their existing caches. Track source, board and installed-phone proof
-separately in [issue20](https://github.com/atomicdeploy/PakarController/issues/20).
+separately in [issue20](https://github.com/atomicdeploy/BoardController/issues/20).
 
 Primary references: [Espressif Bluetooth support](https://documentation.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/bt-architecture/overview.html),
 [radio coexistence](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/coexist.html),

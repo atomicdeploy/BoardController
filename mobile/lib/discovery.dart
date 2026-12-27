@@ -41,7 +41,7 @@ class DiscoveredDevice {
   final String observedAddress;
 
   Set<String> get origins =>
-      {endpoint, ...aliases}.map(PakarApi.normalizeEndpoint).toSet();
+      {endpoint, ...aliases}.map(BoardApi.normalizeEndpoint).toSet();
   Set<String> get ips => {
     ...addresses.map(normalizeAddress).whereType<String>(),
     for (final origin in origins) ?normalizeAddress(Uri.parse(origin).host),
@@ -129,7 +129,7 @@ class DiscoveryCatalog {
   /// merged board. One reachable interface does not verify its other routes.
   Set<String> observedOrigins(DiscoveredDevice value) => {
     for (final route in _recent.where(value.sameBoard))
-      PakarApi.normalizeEndpoint(route.endpoint),
+      BoardApi.normalizeEndpoint(route.endpoint),
   };
   List<DiscoveredDevice> merge(Iterable<DiscoveredDevice> observations) {
     _recent = observations.take(128).toList();
@@ -144,7 +144,7 @@ DiscoveredDevice? parseMdns(Map<dynamic, dynamic> value) {
     return null;
   }
   try {
-    final endpoint = PakarApi.normalizeEndpoint(value['endpoint']);
+    final endpoint = BoardApi.normalizeEndpoint(value['endpoint']);
     final kind = value['kind'] == 'bridge' ? 'bridge' : 'board';
     final host =
         (value['hostname'] is String && (value['hostname'] as String).isNotEmpty
@@ -168,7 +168,7 @@ DiscoveredDevice? parseMdns(Map<dynamic, dynamic> value) {
       addresses: {if (value['address'] is String) value['address'] as String},
       aliases: {
         if (validHostname(host))
-          PakarApi.normalizeEndpoint(
+          BoardApi.normalizeEndpoint(
             Uri.parse(endpoint).replace(host: '$host.local').toString(),
           ),
       },
@@ -187,7 +187,7 @@ class DeviceDiscovery {
   final DiscoveryCatalog catalog;
   final Future<List<DiscoveredDevice>> Function()? advertisements;
   final Future<DiscoveredDevice?> Function(DiscoveredDevice)? verify;
-  static const channel = MethodChannel('ir.digitalogic.pakar/discovery');
+  static const channel = MethodChannel('ir.digitalogic.board/discovery');
   final errors = <String, String>{};
   bool verificationComplete = false;
   bool _scanning = false;
@@ -331,7 +331,7 @@ class DeviceDiscovery {
               'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\n'
               'MAN: "ssdp:discover"\r\nMX: 1\r\nST: ssdp:all\r\n'
               'USER-AGENT: ${PeerIdentity.current.userAgent}\r\n'
-              'X-Pakar-Version: ${PeerIdentity.current.version}\r\n\r\n',
+              'X-Board-Version: ${PeerIdentity.current.version}\r\n\r\n',
             ),
             InternetAddress('239.255.255.250'),
             1900,
@@ -366,7 +366,7 @@ DiscoveredDevice? parseSsdp(Uint8List packet, {String? source}) {
         normalizeAddress(u.host) != normalizeAddress(source)) {
       return null;
     }
-    final endpoint = PakarApi.normalizeEndpoint(
+    final endpoint = BoardApi.normalizeEndpoint(
       u.replace(path: '', query: null, fragment: null).toString(),
     );
     return DiscoveredDevice(
@@ -398,15 +398,15 @@ DiscoveredDevice? parseMndp(Uint8List packet, String source) {
     if (name.isEmpty ||
         name.length > 96 ||
         RegExp(r'[\x00-\x1f\x7f]').hasMatch(name) ||
-        !(utf8.decode(fields[12] ?? []) == 'PakarController' ||
-            utf8.decode(fields[0xff01] ?? []) == 'pakarcontroller') ||
+        !(utf8.decode(fields[12] ?? []) == 'BoardController' ||
+            utf8.decode(fields[0xff01] ?? []) == 'boardcontroller') ||
         fields[1]?.length != 6 ||
         packet[0] != 0 ||
         packet[1] != 0 ||
         normalizeAddress(source) == null) {
       return null;
     }
-    final application = utf8.decode(fields[0xff01] ?? []) == 'pakarcontroller';
+    final application = utf8.decode(fields[0xff01] ?? []) == 'boardcontroller';
     final portBytes = fields[0xff02];
     if (application && (portBytes == null || portBytes.length != 2)) {
       return null;
@@ -417,7 +417,7 @@ DiscoveredDevice? parseMndp(Uint8List packet, String source) {
     if (port == 0) return null;
     return DiscoveredDevice(
       name,
-      PakarApi.normalizeEndpoint('http://$source:$port'),
+      BoardApi.normalizeEndpoint('http://$source:$port'),
       'MNDP',
       boardId: application ? '' : utf8.decode(fields[11] ?? []),
       instanceId: application ? utf8.decode(fields[11] ?? []) : '',
@@ -431,12 +431,12 @@ DiscoveredDevice? parseMndp(Uint8List packet, String source) {
 }
 
 /// Adapt actual PCController verifyDiscoveredDevice: bounded read-only HTTP,
-/// DIRECT, no redirects/secrets. Pakar exposes public UPnP XML instead of healthz.
+/// DIRECT, no redirects/secrets. Board exposes public UPnP XML instead of healthz.
 /// Compatibility is not authentication; command capability/boot fences remain.
 Future<DiscoveredDevice?> verifyDiscoveredDevice(
   DiscoveredDevice candidate,
 ) async {
-  final origin = Uri.parse(PakarApi.normalizeEndpoint(candidate.endpoint));
+  final origin = Uri.parse(BoardApi.normalizeEndpoint(candidate.endpoint));
   final client = HttpClient()
     ..findProxy = ((_) => 'DIRECT')
     ..connectionTimeout = const Duration(seconds: 1);
@@ -452,8 +452,8 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
     if (ip != null) observedIps.add(ip);
     if (path == '/api/peer/info' && ip != null) identityAddress = ip;
     if (path == '/api/peer/info') {
-      identityBoard = response.headers.value('x-pakar-board');
-      identityBoot = response.headers.value('x-pakar-boot');
+      identityBoard = response.headers.value('x-board-board');
+      identityBoot = response.headers.value('x-board-boot');
     }
     final bytes = <int>[];
     if ((response.contentLength) > 16384) {
@@ -475,8 +475,8 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
       if (response.$1 == 200) {
         final value = jsonDecode(response.$2);
         if (value is Map<String, dynamic> &&
-            (value['product'] == 'PakarController' ||
-                value['application'] == 'PakarController')) {
+            (value['product'] == 'BoardController' ||
+                value['application'] == 'BoardController')) {
           info = value;
         }
       }
@@ -521,7 +521,7 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
       );
     }
     final xml = await read('/description.xml');
-    final metadata = xml.$1 == 200 ? pakarXmlIdentity(xml.$2) : null;
+    final metadata = xml.$1 == 200 ? boardXmlIdentity(xml.$2) : null;
     if (metadata != null &&
         candidate.udn.isNotEmpty &&
         candidate.udn != metadata.$2) {
@@ -613,7 +613,7 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
 
 /// Deliberately accepts only the bounded flat identity fields of our public
 /// description, not arbitrary XML/DTDs, external entities or executable markup.
-(String, String)? pakarXmlIdentity(String xml) {
+(String, String)? boardXmlIdentity(String xml) {
   if (xml.length > 16384 ||
       RegExp(r'<!DOCTYPE|<!ENTITY', caseSensitive: false).hasMatch(xml) ||
       !RegExp(r'<root(?:\s|>)').hasMatch(xml) ||
@@ -633,11 +633,11 @@ Future<DiscoveredDevice?> verifyDiscoveredDevice(
   }
 
   final model = tag('modelName'), name = tag('friendlyName'), udn = tag('UDN');
-  if (!{'PakarController', 'Pakar Table', 'Pakar Controller'}.contains(model) ||
+  if (!{'BoardController', 'Board Table', 'BoardController'}.contains(model) ||
       tag('manufacturer') != 'AtomicDeploy' ||
       (tag('modelURL') != null &&
           tag('modelURL') !=
-              'https://github.com/atomicdeploy/PakarController') ||
+              'https://github.com/atomicdeploy/BoardController') ||
       !validText(name, 96) ||
       udn == null ||
       !(tag('modelNumber') == 'bridge'

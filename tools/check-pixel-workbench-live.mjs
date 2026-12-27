@@ -12,7 +12,7 @@ let owner,lease=null,diagnosticRevision=null,initial,base,diagnosticTouched=fals
 const evidence={origin:origin.origin,board:expected,optical_verified:false,flash_writes:false};
 async function json(path,form){
   const response=await deviceRequest(origin,path,{form,expectedAddress:owner?.address,
-    headers:owner?{'X-Pakar-Board':owner.board,'X-Pakar-Boot':owner.boot}:{}});
+    headers:owner?{'X-Board-Board':owner.board,'X-Board-Boot':owner.boot}:{}});
   if(response.status!==200)throw Error(`${path}: HTTP ${response.status}; no retry`);
   const value=JSON.parse(response.body.toString('utf8'));
   return {value,remote:response.remote};

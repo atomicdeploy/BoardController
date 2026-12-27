@@ -112,7 +112,7 @@ not fabricated setters. Cloud/notification pages configure the existing shared
 owners and never enable anything merely by opening the page.
 
 An optional PU850-derived **read-only** UDP listener is included by S3 build
-flag `-EnableUdpDiagnostics` (`PAKAR_REMOTE_QUERY_UDP_ENABLED=1`). Default is
+flag `-EnableUdpDiagnostics` (`BOARD_REMOTE_QUERY_UDP_ENABLED=1`). Default is
 excluded. It additionally requires a ready access policy with authentication
 disabled and shell enabled; enabling authentication shuts the listener down.
 UDP is not an authentication mechanism or an alternative firmware/control
@@ -194,8 +194,8 @@ and these fixtures do not establish installed-board, interactive-terminal or
 physical LED/audio acceptance. Full game-presentation override editing,
 localized Unicode input and graphical-client parity remain open in issue #29.
 
-Run `PakarController.exe --tui` in an interactive terminal. It uses the same
-`PAKAR_ENDPOINT`, `PAKAR_USER` and private `PAKAR_PASSWORD` as the CLI; prefer
+Run `BoardController.exe --tui` in an interactive terminal. It uses the same
+`BOARD_ENDPOINT`, `BOARD_USER` and private `BOARD_PASSWORD` as the CLI; prefer
 `http://ledboard.local`. Redirected stdin/stdout is rejected before raw mode,
 escape sequences or network requests. Scripts should use `--status` or
 `--command` instead. Normal/error exits restore the cursor, screen and raw mode.
@@ -251,7 +251,7 @@ controls and USB/discovery transport choice. ESP HTTP board/boot fencing now
 exists (see HTTP-PEER-FENCING.md); AVR-only reset and other transports/clients
 still need their own session identity and ownership acceptance.
 Full desktop/Web/mobile parity and physical tests remain open. The donor macOS
-diagnostic sampler and Linux/macOS native CI need real Pakar platform coverage;
+diagnostic sampler and Linux/macOS native CI need real Board platform coverage;
 no libmpv/media jobs are copied into this media-free client.
 
 Native model/HTTP tests exercise shared selection, sanitization, no-ACK/offline

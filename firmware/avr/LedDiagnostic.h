@@ -2,10 +2,10 @@
 // D6 sender adapted from PCController Project/AddressableLeds.cpp, itself
 // derived from Adafruit NeoPixel's 16 MHz AVR 20-cycle sender.
 #pragma once
-#ifndef PAKAR_AVR_LED_DIAGNOSTIC
-#define PAKAR_AVR_LED_DIAGNOSTIC 0
+#ifndef BOARD_AVR_LED_DIAGNOSTIC
+#define BOARD_AVR_LED_DIAGNOSTIC 0
 #endif
-#if PAKAR_AVR_LED_DIAGNOSTIC
+#if BOARD_AVR_LED_DIAGNOSTIC
 #include <avr/interrupt.h>
 #include <util/delay.h>
 namespace LedDiagnostic {

@@ -78,7 +78,7 @@ function Add-LedgerRows {
                 if($LASTEXITCODE -ne 0){throw 'Cannot verify pinned source tree'}
                 $taskOid=[regex]::Match(($taskTree -join "`n"),'^[0-9]+ blob ([a-f0-9]{40})\t').Groups[1].Value
                 $taskCandidate=[pscustomobject]@{origin=$Origin;availability='pinned-blob';revision=$Revision;sha256=$taskPinned.sha256}
-                if($taskOid -eq $taskPinned.source_blob.git_sha -and (Test-PakarDonorSnapshot $taskCandidate $taskPinned)){
+                if($taskOid -eq $taskPinned.source_blob.git_sha -and (Test-BoardDonorSnapshot $taskCandidate $taskPinned)){
                     $Rows.Add([pscustomobject][ordered]@{
                         origin=$Origin;revision=$Revision;path=$normalized;sha256=$taskPinned.sha256;bytes=$taskPinned.source_blob.bytes;
                         category=(Get-Category -Origin $Origin -RelativePath $normalized);availability='pinned-blob';screening_signals='';review_status='screened';reuse_target='';

@@ -1,4 +1,4 @@
-#define PAKAR_FTP_ENABLED 1
+#define BOARD_FTP_ENABLED 1
 #include "UserFileStore.h"
 #include <cassert>
 #include <deque>
@@ -30,8 +30,8 @@ bool apStarted=false;bool shellBusy(){return maintenance;}bool networkApplyPendi
 bool maintenanceApiIdle(){return !maintenance&&!artifactReaders;}
 String maintenanceApiError(const char* text){return String("{\"accepted\":false,\"error\":\"")+text+"\"}";}
 String managedUserFileRequest(JsonObjectConst q,bool stream){if(!flashAllowed)return maintenanceApiError("led_flash_guard_busy");return store.request(q["action"]|"",q,millis(),accessConfig.revision,++token,stream);}
-namespace PakarShell {bool unsignedNumber(const char*,uint32_t,uint32_t&){return false;}}
-namespace PakarConfiguration {enum {Shell};struct Changes {void saved(int){}};Changes& changes(){static Changes c;return c;}}
+namespace BoardShell {bool unsignedNumber(const char*,uint32_t,uint32_t&){return false;}}
+namespace BoardConfiguration {enum {Shell};struct Changes {void saved(int){}};Changes& changes(){static Changes c;return c;}}
 enum {HTTP_GET,HTTP_POST};
 struct Server {template<class F>void on(const char*,int,F){}void send(int,const char*,const String&){}bool hasArg(const char*){return false;}String arg(const char*){return "";}}server;
 bool authenticate(){return true;}
@@ -56,7 +56,7 @@ int main(){
   flashAllowed=false;++accessConfig.revision;turn();assert(artifactReaders==1&&fileTransferCancelPending);flashAllowed=true;turn();assert(!artifactReaders); // Cleanup retry after auth revocation.
   DeviceFtp::stop();assert(DeviceFtp::settings.enabled);DeviceFtp::settings.enabled=0;DeviceFtp::begin();assert(DeviceFtp::settings.enabled); // Saved enable.
   assert(reader.open("probe.bin",false));uint8_t check[16];size_t count=sizeof(check);assert(reader.read(0,check,count)&&count==payload.size()&&!memcmp(check,payload.data(),count));assert(reader.close());
-  sockets[1]={};accepts[21].push_back(1);turn(100);command("USER user");command("PASS password123");command("EPSV");pakarTestMillis=15001;turn(350);assert(sockets[1].out.find("425 Data connection timed out")!=std::string::npos);
-  pakarTestMillis=75002;turn();assert(DeviceFtp::control.fd()<0);
+  sockets[1]={};accepts[21].push_back(1);turn(100);command("USER user");command("PASS password123");command("EPSV");boardTestMillis=15001;turn(350);assert(sockets[1].out.find("425 Data connection timed out")!=std::string::npos);
+  boardTestMillis=75002;turn();assert(DeviceFtp::control.fd()<0);
   puts("Actual FTP socket binding: persistent opt-in, same-IP passive admission, binary upload/download, partial writes, reset abort, auth revocation and deferred flash-fence cleanup passed (socket/NVS/FS doubles). No live ESP network claim.");
 }

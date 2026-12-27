@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
-class MappingApi extends PakarApi {
+class MappingApi extends BoardApi {
   DeviceStatus observation = DeviceStatus({
     ...peerFixture().json,
     'board_id': 'mapping-board',

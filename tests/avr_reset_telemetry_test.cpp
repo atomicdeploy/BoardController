@@ -1,5 +1,5 @@
 // Adapt actual PCController Tools/VirtualBoard/tests/reset_telemetry_test.cpp:
-// same torn/CRC/slot/counter rollover semantics, with Pakar ownership bounds.
+// same torn/CRC/slot/counter rollover semantics, with Board ownership bounds.
 #include "../firmware/avr/ResetTelemetry.h"
 #include <EEPROM.h>
 #include <WireCodec.h>
@@ -7,7 +7,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-void pakarTestSetResetCause(uint8_t);
+void boardTestSetResetCause(uint8_t);
 int address(uint8_t slot){return EepromLayout::ResetJournalAddress+slot*6;}
 uint8_t crc(uint32_t count){return BoardCore::WireCodec::crc8(reinterpret_cast<uint8_t*>(&count),4);}
 void record(uint8_t slot,uint32_t count,bool committed=true,bool corrupt=false){
@@ -19,14 +19,14 @@ bool valid(uint8_t slot,uint32_t expected){
   return count==expected && EEPROM.bytes[address(slot)+4]==crc(count) && EEPROM.bytes[address(slot)+5]==0xa7;
 }
 int main(){
-  static_assert(EepromLayout::ResetJournalAddress==416 && EepromLayout::ResetJournalEnd==800,"Pakar reset ownership moved");
+  static_assert(EepromLayout::ResetJournalAddress==416 && EepromLayout::ResetJournalEnd==800,"Board reset ownership moved");
   EEPROM.reset();memset(EEPROM.bytes,0x5a,416);memset(EEPROM.bytes+800,0x5a,224);
-  pakarTestSetResetCause(1);ResetTelemetry first;first.begin();
+  boardTestSetResetCause(1);ResetTelemetry first;first.begin();
   assert(first.count()==1 && first.cause()==1 && first.persisted() && first.allowWelcome() && valid(0,1));
   for(unsigned i=0;i<1024;++i)if(i<416 || i>=800)assert(EEPROM.bytes[i]==0x5a);
   const auto writes=EEPROM.writes;first.begin();assert(first.count()==1 && EEPROM.writes==writes);
   // A Prog-held reset is observable but cannot invalidate an ISP EEPROM backup.
-  EEPROM.reset();record(5,41);pakarTestSetResetCause(2);
+  EEPROM.reset();record(5,41);boardTestSetResetCause(2);
   uint8_t snapshot[1024];memcpy(snapshot,EEPROM.bytes,sizeof(snapshot));
   const auto beforeProg=EEPROM.writes;ResetTelemetry readOnly;readOnly.begin(false);
   assert(readOnly.count()==42 && readOnly.cause()==2 && !readOnly.persisted());
@@ -50,7 +50,7 @@ int main(){
   ResetTelemetry wrap;wrap.begin();assert(wrap.count()==1 && valid(0,1));
   ResetTelemetry next;next.begin();assert(next.count()==2 && valid(1,2));
   for(uint8_t cause=0;cause<16;++cause){
-    pakarTestSetResetCause(cause);ResetTelemetry observed;observed.begin();
+    boardTestSetResetCause(cause);ResetTelemetry observed;observed.begin();
     assert(observed.cause()==cause && observed.allowWelcome()==((cause&3U)!=0 && (cause&12U)==0));
   }
   puts("Actual AVR reset journal: ownership416..799, cause capture projection, idempotence, CRC/torn-write recovery,64-slot/count rollover, readback failure and quiet WDT/BOR/unknown welcome policy passed. Host EEPROM double only, not AVR startup/Urboot or physical reset proof.");

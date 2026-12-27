@@ -88,7 +88,7 @@ second authorization model. Future DAV must reuse this same namespace/ownership.
 
 ## Optional microSD
 
-Normal images define `PAKAR_MICROSD_ENABLED=0`: no SD pins are assigned or probed.
+Normal images define `BOARD_MICROSD_ENABLED=0`: no SD pins are assigned or probed.
 For an ESP32-S3 with reviewed wiring, the build wrapper accepts `-S3MicroSd` plus
 explicit `-S3SdClk`, `-S3SdCmd`, `-S3SdD0`. All three must be distinct spare pins
 from 1, 2, 39–42. These are candidate common-DevKit GPIOs, not wiring approval;

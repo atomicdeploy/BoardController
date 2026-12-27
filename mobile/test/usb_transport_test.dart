@@ -5,20 +5,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/usb_transport.dart';
-import 'package:pakarcontroller/lan_resolver.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/models.dart' show audioCueNames;
-import 'package:pakarcontroller/protocol_opcodes.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/usb_transport.dart';
+import 'package:boardcontroller/lan_resolver.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/models.dart' show audioCueNames;
+import 'package:boardcontroller/protocol_opcodes.dart';
 
 class UsbFixture {
   UsbFixture() {
     transport.events.stream.listen((_) {}, onError: (Object _) {});
   }
-  final channel = const MethodChannel('test/pakar-usb');
+  final channel = const MethodChannel('test/board-usb');
   final stream = StreamController<dynamic>.broadcast(sync: true);
-  late final transport = PakarUsbTransport(
+  late final transport = BoardUsbTransport(
     channel: channel,
     nativeEvents: stream.stream,
   );
@@ -95,7 +95,7 @@ class UsbFixture {
         {
           'device_id': 12,
           'interface': 0,
-          'name': 'PakarController',
+          'name': 'BoardController',
           'permission': true,
         },
       ];
@@ -213,8 +213,8 @@ void main() {
     for (var discriminator = 1; discriminator < 256; discriminator++) {
       expect(UsbFrame.decode(encoded([165, discriminator, 0x11, 7, 1, 4])), isNull);
     }
-    final current = UsbFrame(PakarOpcode.audioCue, 7, [4]).encode();
-    expect(UsbFrame.decode(current.sublist(0, current.length-1))!.opcode, PakarOpcode.audioCue);
+    final current = UsbFrame(BoardOpcode.audioCue, 7, [4]).encode();
+    expect(UsbFrame.decode(current.sublist(0, current.length-1))!.opcode, BoardOpcode.audioCue);
     expect(() => UsbFrame(0x111, 7, []).encode(), throwsFormatException);
     final optional = UsbFrame(0xfc, 7, []).encode();
     expect(UsbFrame.decode(optional.sublist(0, optional.length-1))!.opcode, 0xfc);
@@ -245,7 +245,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(fixture.channel, fixture.invoke);
     var http = 0, dns = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'usb://12/0', usb: fixture.transport,
       client: MockClient((_) async { http++; throw StateError('No HTTP'); }),
       resolver: LanResolver(lookup: (_) async { dns++; throw StateError('No DNS'); }),
@@ -350,7 +350,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(fixture.channel, fixture.invoke);
     var http = 0, dns = 0;
-    final api = PakarApi(
+    final api = BoardApi(
       baseUrl: 'usb://12/0',
       usb: fixture.transport,
       client: MockClient((_) async {

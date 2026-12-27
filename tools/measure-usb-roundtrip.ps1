@@ -17,7 +17,7 @@ $session=(Get-Process -Id $PID).SessionId
 if(-not $owner -or $owner.SessionId -ne $session -or $session -eq 0 -or $owner.ExecutablePath -ine $ExecutablePath -or
    (Get-FileHash -LiteralPath $ExecutablePath).Hash -ine $ExpectedHash){throw 'Expected interactive owner/hash changed'}
 function Rpc($Command) {
-    $pipe=[IO.Pipes.NamedPipeClientStream]::new('.',"PakarController.Control.124b14fa4bf837fc.$session",[IO.Pipes.PipeDirection]::InOut,[IO.Pipes.PipeOptions]::Asynchronous)
+    $pipe=[IO.Pipes.NamedPipeClientStream]::new('.',"BoardController.Control.124b14fa4bf837fc.$session",[IO.Pipes.PipeDirection]::InOut,[IO.Pipes.PipeOptions]::Asynchronous)
     try {
         $pipe.Connect(1500);$pipe.ReadMode=[IO.Pipes.PipeTransmissionMode]::Message
         $request=[Text.Encoding]::UTF8.GetBytes(($Command|ConvertTo-Json -Compress))

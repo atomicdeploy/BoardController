@@ -250,7 +250,7 @@ impl Manifest {
     }
     pub fn title(&self) -> String {
         if !self.known() {
-            return "PakarController · Discovering capabilities".into();
+            return "BoardController · Discovering capabilities".into();
         }
         let label = if self.name.trim().is_empty() {
             "Connected board"
@@ -260,7 +260,7 @@ impl Manifest {
         let title = self
             .application()
             .map(|a| a.title.as_str())
-            .unwrap_or("PakarController");
+            .unwrap_or("BoardController");
         if self.hostname.is_empty() {
             format!("{title} · {label}")
         } else {

@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/automatic_board_connection.dart';
-import 'package:pakarcontroller/discovery.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/automatic_board_connection.dart';
+import 'package:boardcontroller/discovery.dart';
 
 import 'peer_fixture.dart';
 
@@ -43,7 +43,7 @@ void main() {
       verify: (p) async =>
           p.boardId == 'first' || p.boardId == 'second' ? p : null,
     );
-    final api = PakarApi();
+    final api = BoardApi();
     try {
       expect(await AutomaticBoardConnector(api, discovery).discover(), isNull);
       expect(discovery.verificationComplete, false);
@@ -156,7 +156,7 @@ void main() {
         return [];
       },
     );
-    final api = PakarApi(
+    final api = BoardApi(
       client: MockClient(
         (_) async => http.Response(
           jsonEncode({
@@ -200,7 +200,7 @@ void main() {
       },
       verify: (p) async => p,
     );
-    final api = PakarApi();
+    final api = BoardApi();
     final automatic = AutomaticBoardConnector(api, discovery);
     try {
       final first = automatic.discover(), joined = automatic.discover();

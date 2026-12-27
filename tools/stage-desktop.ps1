@@ -19,24 +19,24 @@ if ([IO.Path]::GetExtension($taskSource) -ne '.exe' -or -not (Test-Path -Literal
 if ($taskStage -eq [IO.Path]::GetPathRoot($taskStage) -or $taskStage -eq [Environment]::GetFolderPath('UserProfile')) {
     throw 'A dedicated staging directory is required.'
 }
-$taskDestination = Join-Path $taskStage 'PakarController.exe'
+$taskDestination = Join-Path $taskStage 'BoardController.exe'
 # Production replacement remains a separate graceful-IPC workflow.
 if ((Split-Path $taskStage -Leaf) -eq 'production') { throw 'Do not use staging to replace a running production app.' }
 if ($taskSource -eq $taskDestination) { throw 'Source and stage must be different paths.' }
-$taskIdentity = Get-PakarFileIdentity -Path $taskSource
-Assert-PakarWindowsGuiExecutable $taskSource
+$taskIdentity = Get-BoardFileIdentity -Path $taskSource
+Assert-BoardWindowsGuiExecutable $taskSource
 $taskHash = $taskIdentity.sha256
-$taskSame = Test-PakarFileContentEqual -Left $taskSource -Right $taskDestination
+$taskSame = Test-BoardFileContentEqual -Left $taskSource -Right $taskDestination
 if ($Plan) {
     [pscustomobject]@{Path=$taskDestination; SHA256=$taskHash; Changed=(-not $taskSame); Written=$false}
     return
 }
-$taskPending = Join-Path $taskStage 'PakarController.exe.pending'
-if ($ExpectedCommit) { Assert-PakarPackageSourceStable (Join-Path $PSScriptRoot '..') $ExpectedCommit }
+$taskPending = Join-Path $taskStage 'BoardController.exe.pending'
+if ($ExpectedCommit) { Assert-BoardPackageSourceStable (Join-Path $PSScriptRoot '..') $ExpectedCommit }
 if ($Probe) {
-    if ((Get-Item -LiteralPath $taskSource).VersionInfo.ProductName -ne 'PakarController') { throw 'Probe requires Pakar executable identity.' }
+    if ((Get-Item -LiteralPath $taskSource).VersionInfo.ProductName -ne 'BoardController') { throw 'Probe requires Board executable identity.' }
     $taskHelp = Invoke-PackageProbe $taskSource '--help' ([IO.Path]::GetDirectoryName($taskSource))
-    if ($taskHelp -notmatch 'PakarController') { throw 'Package CLI probe failed identity check.' }
+    if ($taskHelp -notmatch 'BoardController') { throw 'Package CLI probe failed identity check.' }
 }
 if ($taskSame) {
     [pscustomobject]@{Path=$taskDestination; SHA256=$taskHash; Changed=$false; Written=$false}
@@ -46,6 +46,6 @@ if (Test-Path -LiteralPath $taskPending) { throw 'Pending stage exists; inspect 
 New-Item -ItemType Directory -Force -Path $taskStage | Out-Null
 Copy-Item -LiteralPath $taskSource -Destination $taskPending
 if ((Get-FileHash -LiteralPath $taskPending -Algorithm SHA256).Hash -ne $taskHash) { throw 'Staged artifact checksum mismatch.' }
-if ($ExpectedCommit) { Assert-PakarPackageSourceStable (Join-Path $PSScriptRoot '..') $ExpectedCommit }
+if ($ExpectedCommit) { Assert-BoardPackageSourceStable (Join-Path $PSScriptRoot '..') $ExpectedCommit }
 Move-Item -LiteralPath $taskPending -Destination $taskDestination -Force
 [pscustomobject]@{Path=$taskDestination; SHA256=$taskHash; Changed=$true; Written=$true}

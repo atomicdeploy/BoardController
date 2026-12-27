@@ -19,12 +19,12 @@ $serial.DtrEnable = $false; $serial.RtsEnable = $false; $serial.ReadTimeout = 10
 $script:accessSequence = 0
 function Send-AccessChunk([byte[]] $Payload) {
     $script:accessSequence++
-    $null = Send-PakarNetworkRequest $serial ([byte][PakarOpcode]::AccessConfig) ([byte]$script:accessSequence) $Payload ([byte][PakarOpcode]::Ack) 5000
+    $null = Send-BoardNetworkRequest $serial ([byte][BoardOpcode]::AccessConfig) ([byte]$script:accessSequence) $Payload ([byte][BoardOpcode]::Ack) 5000
 }
 try {
     $serial.Open(); Start-Sleep -Milliseconds 250; $serial.DiscardInBuffer()
-    $hello=Send-PakarNetworkRequest $serial ([byte][PakarOpcode]::Hello) 1 (New-PakarToolUsbHello) ([byte][PakarOpcode]::HelloResponse) 5000
-    Assert-PakarToolUsbHello $hello
+    $hello=Send-BoardNetworkRequest $serial ([byte][BoardOpcode]::Hello) 1 (New-BoardToolUsbHello) ([byte][BoardOpcode]::HelloResponse) 5000
+    Assert-BoardToolUsbHello $hello
     $script:accessSequence=1
     Send-AccessChunk ([byte[]] @(0))
     foreach ($entry in @(@{Type=1;Value=$Username}, @{Type=2;Value=$secret})) {

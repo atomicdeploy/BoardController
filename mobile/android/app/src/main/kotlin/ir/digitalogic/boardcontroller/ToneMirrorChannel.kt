@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.app.Activity
 import android.content.Context
@@ -21,7 +21,7 @@ import kotlin.math.sin
  * Timing/cancellation policy adapted from PCController buzzer_mirror.go. */
 class ToneMirrorChannel(private val activity: Activity, messenger: BinaryMessenger) {
     private data class Note(val hz: Int, val end: Long, val duration: Long)
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/tone-mirror")
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/tone-mirror")
     private val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val executor = Executors.newSingleThreadExecutor()
     private val guard = Any()

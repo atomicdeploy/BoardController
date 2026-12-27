@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec bash "$root/pakar.sh" dependencies "$@"
+exec bash "$root/board.sh" dependencies "$@"

@@ -20,7 +20,7 @@ class PixelCorrectionPreview extends ChangeNotifier {
   });
   static const path = '/api/pixels/corrections/preview';
   static const ttlMs = 10000;
-  final PakarApi api;
+  final BoardApi api;
   final bool Function() allowed;
   final Map<String, dynamic> Function() configuration;
   final int Function() pixels;

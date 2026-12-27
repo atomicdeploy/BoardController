@@ -38,8 +38,8 @@ Assert-Rejected {& $taskConsult -Concern build-storage -RequireLive -DonorRoots 
 # A CI runner has neither C: nor the canonical donor checkout. A missing PS
 # drive must label live bytes unavailable, not throw from Join-Path or pretend
 # the donor was live-verified. Existing snapshot/target gates still apply.
-$taskAbsentDriveRoots=@{Pealayer='PakarAbsentDonorDrive:\source';RayanLamp='PakarAbsentDonorDrive:\lamp'}
-Assert-Reuse (-not (Get-PSDrive -Name PakarAbsentDonorDrive -ErrorAction SilentlyContinue)) 'Negative fixture drive must not exist'
+$taskAbsentDriveRoots=@{Pealayer='BoardAbsentDonorDrive:\source';RayanLamp='BoardAbsentDonorDrive:\lamp'}
+Assert-Reuse (-not (Get-PSDrive -Name BoardAbsentDonorDrive -ErrorAction SilentlyContinue)) 'Negative fixture drive must not exist'
 $taskAbsentGate=& $taskConsult -Concern build-storage -Gate -DonorRoots $taskAbsentDriveRoots
 Assert-Reuse ($taskAbsentGate.GateChecked -and @($taskAbsentGate.Rows | Where-Object Live -ne unavailable).Count -eq 0) 'Unavailable drive retains snapshot gate without live claims'
 Assert-Rejected {& $taskConsult -Concern build-storage -Gate -RequireLive -DonorRoots $taskAbsentDriveRoots} 'unavailable or stale'
@@ -99,13 +99,13 @@ Write-FixtureEvidence $taskEntry
 $taskPriorTarget=$env:CARGO_TARGET_DIR
 try{
     $env:CARGO_TARGET_DIR='relative-cache'
-    Assert-Reuse ((Get-PakarCargoTargetDirectory $taskRoot) -eq (Join-Path $taskRoot 'relative-cache')) 'Actual donor relative cache resolution'
+    Assert-Reuse ((Get-BoardCargoTargetDirectory $taskRoot) -eq (Join-Path $taskRoot 'relative-cache')) 'Actual donor relative cache resolution'
 }finally{if($null -ne $taskPriorTarget){$env:CARGO_TARGET_DIR=$taskPriorTarget}else{Remove-Item Env:CARGO_TARGET_DIR -ErrorAction SilentlyContinue}}
 . (Join-Path $taskRoot 'tools/package-probe-windows.ps1')
-$taskProbe=Invoke-PackageProbe $env:COMSPEC '/d /c echo Pakar-probe' $taskRoot
-Assert-Reuse ($taskProbe.Trim() -eq 'Pakar-probe') 'Actual imported short-lived process stdout'
+$taskProbe=Invoke-PackageProbe $env:COMSPEC '/d /c echo Board-probe' $taskRoot
+Assert-Reuse ($taskProbe.Trim() -eq 'Board-probe') 'Actual imported short-lived process stdout'
 Assert-Rejected {Invoke-PackageProbe $env:COMSPEC '/d /c exit 7' $taskRoot} 'failed \(7\)'
-Assert-Rejected {Assert-PakarPackageSourceStable $taskRoot ('0'*40)} 'source commit changed'
+Assert-Rejected {Assert-BoardPackageSourceStable $taskRoot ('0'*40)} 'source commit changed'
 # Imported storage summary sets StrictMode in callers: single remaining actions
 # must be treated as arrays, not scalar strings with a nonexistent Count.
 . (Join-Path $taskRoot 'tools/storage-hygiene.ps1') -FunctionsOnly

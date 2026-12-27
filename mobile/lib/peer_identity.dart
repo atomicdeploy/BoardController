@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -33,7 +34,7 @@ class PeerIdentity {
     WebSocket.userAgent = userAgent;
   }
   static final current = PeerIdentity();
-  static const channel = MethodChannel('ir.digitalogic.pakar/app-updates');
+  static const channel = MethodChannel('ir.digitalogic.board/app-updates');
   final sessionId = _id();
   late String installationId = sessionId;
   String version = peerDefaultVersion, build = peerDefaultBuild;
@@ -49,12 +50,12 @@ class PeerIdentity {
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      var saved = preferences.getString('pakarcontroller.peer_installation');
+      var saved = preferences.getString('$storageProduct.peer_installation');
       if (saved == null) {
         // Preserve the existing app discovery identity across every transport.
         try {
           final previous = jsonDecode(
-            preferences.getString('pakar.app_updates') ?? '{}',
+            preferences.getString('$storagePrefix.app_updates') ?? '{}',
           );
           if (previous is Map && previous['instance_id'] is String) {
             saved = previous['instance_id'];
@@ -65,17 +66,17 @@ class PeerIdentity {
       }
       if (saved != null && RegExp(r'^[A-Za-z0-9_-]{16,80}$').hasMatch(saved)) {
         installationId = saved;
-        if (preferences.getString('pakarcontroller.peer_installation') !=
+        if (preferences.getString('$storageProduct.peer_installation') !=
             saved) {
           await preferences.setString(
-            'pakarcontroller.peer_installation',
+            '$storageProduct.peer_installation',
             saved,
           );
         }
       } else {
         installationId = _id();
         await preferences.setString(
-          'pakarcontroller.peer_installation',
+          '$storageProduct.peer_installation',
           installationId,
         );
       }
@@ -111,23 +112,23 @@ class PeerIdentity {
   }
 
   String get userAgent =>
-      'PakarController/$version (${Platform.operatingSystem}; mobile; build/$build)';
+      'BoardController/$version (${Platform.operatingSystem}; mobile; build/$build)';
   Map<String, String> get headers => {
     'User-Agent': userAgent,
-    'X-Pakar-Client': 'pakarcontroller-mobile',
-    'X-Pakar-Version': version,
-    'X-Pakar-Client-Id': installationId,
-    'X-Pakar-Client-Session': sessionId,
-    'X-Pakar-Build': build,
+    'X-Board-Client': 'boardcontroller-mobile',
+    'X-Board-Version': version,
+    'X-Board-Client-Id': installationId,
+    'X-Board-Client-Session': sessionId,
+    'X-Board-Build': build,
   };
   Map<String, String> get webSocketHeaders =>
       {...headers}..remove('User-Agent');
   Map<String, String> get serverHeaders => {
     'Server': userAgent,
-    'X-Pakar-Product': 'pakarcontroller-mobile',
-    'X-Pakar-Version': version,
-    'X-Pakar-Build': build,
-    'X-Pakar-Instance': installationId,
+    'X-Board-Product': 'boardcontroller-mobile',
+    'X-Board-Version': version,
+    'X-Board-Build': build,
+    'X-Board-Instance': installationId,
   };
 
   Map<String, dynamic> report({
@@ -137,7 +138,7 @@ class PeerIdentity {
   }) => {
     'id': installationId,
     'session_id': sessionId,
-    'application': 'pakarcontroller-mobile',
+    'application': 'boardcontroller-mobile',
     'version': version,
     'build': build,
     'hostname': _text(Platform.localHostname, 64),

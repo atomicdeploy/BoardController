@@ -8,12 +8,12 @@ export function cliStatus({hostname='fixture-board',...additional}={}) {
     capabilities:{board_kind:'controller',hostname,acknowledged_features:['network']},...additional};
 }
 export function cliHeaders(res) {
-  for(const [key,value]of Object.entries({Server:'PakarController/'+toolRelease.version,'Content-Type':'application/json',
-    'X-Pakar-Version':toolRelease.version,'X-Pakar-Board-Version':toolRelease.version,'X-Pakar-Build':String(toolRelease.build)}))res.setHeader(key,value);
+  for(const [key,value]of Object.entries({Server:'BoardController/'+toolRelease.version,'Content-Type':'application/json',
+    'X-Board-Version':toolRelease.version,'X-Board-Board-Version':toolRelease.version,'X-Board-Build':String(toolRelease.build)}))res.setHeader(key,value);
 }
 export function assertCliIdentity(req,pinned=false) {
-  assert.equal(req.headers['x-pakar-client'],'pakarcontroller-native');assert.equal(req.headers['x-pakar-version'],toolRelease.version);
-  assert.match(req.headers['user-agent'],new RegExp('^PakarController/'+toolRelease.version.replaceAll('.','\\.')+' '));
-  assert.match(req.headers['x-pakar-client-id'],/^[a-f0-9-]{36}$/);assert(req.headers['x-pakar-build']);
-  if(pinned){assert.equal(req.headers['x-pakar-board'],cliBoard);assert.equal(req.headers['x-pakar-boot'],cliBoot);}
+  assert.equal(req.headers['x-board-client'],'boardcontroller-native');assert.equal(req.headers['x-board-version'],toolRelease.version);
+  assert.match(req.headers['user-agent'],new RegExp('^BoardController/'+toolRelease.version.replaceAll('.','\\.')+' '));
+  assert.match(req.headers['x-board-client-id'],/^[a-f0-9-]{36}$/);assert(req.headers['x-board-build']);
+  if(pinned){assert.equal(req.headers['x-board-board'],cliBoard);assert.equal(req.headers['x-board-boot'],cliBoot);}
 }

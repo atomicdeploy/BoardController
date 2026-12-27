@@ -80,7 +80,7 @@ class PeersPage extends StatefulWidget {
     this.openUpdates,
   });
   final AppUpdateCoordinator? updates;
-  final PakarApi? api;
+  final BoardApi? api;
   final Future<void> Function()? openUpdates;
   final List<DiscoveredDevice> seeds;
   final Future<void> Function(DiscoveredDevice)? openBoard;
@@ -355,13 +355,13 @@ class _PeersPageState extends State<PeersPage> {
       children: [
         WorkspaceHeader(
           title: 'Boards & applications',
-          icon: PakarIcons.broadcast,
+          icon: BoardIcons.broadcast,
           subtitle: '${peers.length} discovered',
           actions: [
             IconButton.outlined(
               tooltip: 'Discover peers',
               onPressed: busy ? null : () => scan(),
-              icon: const Icon(PakarIcons.arrowClockwise),
+              icon: const Icon(BoardIcons.arrowClockwise),
             ),
           ],
         ),
@@ -446,7 +446,7 @@ class _PeersPageState extends State<PeersPage> {
                     children: [
                       Icon(
                         peer.kind == 'board'
-                            ? PakarIcons.circuitry
+                            ? BoardIcons.circuitry
                             : Icons.devices,
                       ),
                       const SizedBox(width: 12),
@@ -493,7 +493,7 @@ class _PeersPageState extends State<PeersPage> {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: busy ? null : () => widget.openBoard!(peer),
-                        icon: const Icon(PakarIcons.link),
+                        icon: const Icon(BoardIcons.link),
                         label: const Text('Open controls'),
                       ),
                     ),

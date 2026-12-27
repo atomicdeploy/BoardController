@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ('PakarController-ledger-test-' + [guid]::NewGuid())
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('BoardController-ledger-test-' + [guid]::NewGuid())
 $donor = Join-Path $scratch 'donor'
 New-Item -ItemType Directory -Path $donor -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'reuse_fixture/source.h') -Destination $donor

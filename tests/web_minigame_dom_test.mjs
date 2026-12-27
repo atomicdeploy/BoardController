@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const source=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
 const code=source.slice(source.indexOf('// BEGIN KEY GAME PRESS CONTROLS'),source.indexOf('function renderContext()'));
-const browser=await chromium.launch({channel:process.env.PAKAR_TEST_BROWSER_CHANNEL||'msedge',headless:true});
+const browser=await chromium.launch({channel:process.env.BOARD_TEST_BROWSER_CHANNEL||'msedge',headless:true});
 try{
   const page=await browser.newPage({viewport:{width:390,height:844}});
   await page.route('**/*',route=>route.abort());
@@ -50,7 +50,7 @@ try{
   await page.locator('[data-mini-choice]').click();
   assert.equal(await page.locator('[role=menuitemcheckbox] small').count(),3,'Each mode has a second-line description');
   assert.equal(await page.locator('[role=menuitemcheckbox] svg').count(),3,'Each mode has a vector icon');
-  if(process.env.PAKAR_GAME_MENU_CAPTURE)await page.screenshot({path:process.env.PAKAR_GAME_MENU_CAPTURE});
+  if(process.env.BOARD_GAME_MENU_CAPTURE)await page.screenshot({path:process.env.BOARD_GAME_MENU_CAPTURE});
   await page.getByRole('menuitemcheckbox').filter({hasText:'Toggle'}).click();
   assert.equal(await page.locator('[data-mini-form] [name=limit_ms]').inputValue(),'0','Mode selection replaces previous countdown with board defaults');
   await page.locator('[data-mini-form] [name=toggle_kind]').selectOption('press');

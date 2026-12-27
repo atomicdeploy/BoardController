@@ -41,8 +41,8 @@ class UsbFrame {
       throw const FormatException('USB opcode/sequence is not a byte');
     }
     final raw = [
-      PakarOpcode.magic,
-      PakarOpcode.reserved,
+      BoardOpcode.magic,
+      BoardOpcode.reserved,
       opcode,
       sequence,
       payload.length,
@@ -87,8 +87,8 @@ class UsbFrame {
       }
     }
     if (raw.length < 6 ||
-        raw[0] != PakarOpcode.magic ||
-        raw[1] != PakarOpcode.reserved ||
+        raw[0] != BoardOpcode.magic ||
+        raw[1] != BoardOpcode.reserved ||
         raw[4] > 48 ||
         raw.length != raw[4] + 6 ||
         crc(raw.take(raw.length - 1)) != raw.last) {
@@ -98,15 +98,15 @@ class UsbFrame {
   }
 }
 
-class PakarUsbTransport {
-  PakarUsbTransport({MethodChannel? channel, this.nativeEvents})
-    : channel = channel ?? const MethodChannel('ir.digitalogic.pakar/usb');
+class BoardUsbTransport {
+  BoardUsbTransport({MethodChannel? channel, this.nativeEvents})
+    : channel = channel ?? const MethodChannel('ir.digitalogic.board/usb');
   final MethodChannel channel;
   final Stream<dynamic>? nativeEvents;
   static Stream<dynamic>? _sharedNative;
   Stream<dynamic> get _native =>
       nativeEvents ??
-      (_sharedNative ??= const EventChannel('ir.digitalogic.pakar/usb-events')
+      (_sharedNative ??= const EventChannel('ir.digitalogic.board/usb-events')
           .receiveBroadcastStream()
           .asBroadcastStream());
   final events = StreamController<Map<String, dynamic>>.broadcast(sync: true);
@@ -215,9 +215,9 @@ class PakarUsbTransport {
         );
       }
       final hello = await _exchange(
-        PakarOpcode.hello,
+        BoardOpcode.hello,
         [3, ...version.parts],
-        {PakarOpcode.helloResponse},
+        {BoardOpcode.helloResponse},
       );
       if (hello.payload.length < 9 || hello.payload[1] != 2) {
         throw const FormatException('USB HELLO is not an ESP board');
@@ -227,7 +227,7 @@ class PakarUsbTransport {
       );
       for (var offset = 0; offset < report.length; offset += 44) {
         final end = (offset + 44).clamp(0, report.length);
-        await _ack(PakarOpcode.peerReport, [
+        await _ack(BoardOpcode.peerReport, [
           ..._u16(report.length),
           ..._u16(offset),
           ...report.sublist(offset, end),
@@ -315,28 +315,28 @@ class PakarUsbTransport {
       final pending = _pending[frame.sequence];
       if (pending != null &&
           (_expected[frame.sequence]!.contains(frame.opcode) ||
-              frame.opcode == PakarOpcode.errorResponse)) {
+              frame.opcode == BoardOpcode.errorResponse)) {
         _pending.remove(frame.sequence);
         _expected.remove(frame.sequence);
         pending.complete(frame);
       } else if (ready &&
-          frame.opcode == PakarOpcode.panelEvent &&
+          frame.opcode == BoardOpcode.panelEvent &&
           (_captureAge?.elapsedMilliseconds ?? 8000) < 8000) {
         final value = _panelEvent(frame.payload);
         if (value != null) {
           events.add(value);
         }
       } else if (ready && (frame.sequence == 0 || frame.sequence == 254)) {
-        if (frame.opcode == PakarOpcode.statusResponse ||
-            frame.opcode == PakarOpcode.cellEvent ||
-            frame.opcode == PakarOpcode.gameState) {
+        if (frame.opcode == BoardOpcode.statusResponse ||
+            frame.opcode == BoardOpcode.cellEvent ||
+            frame.opcode == BoardOpcode.gameState) {
           events.add({
             'type': 'changed',
             'board_id': latest!.json['board_id'],
             'boot_id': latest!.json['boot_id'],
           });
-        } else if (frame.opcode == PakarOpcode.panelEvent ||
-            frame.opcode == PakarOpcode.pcContractResponse) {
+        } else if (frame.opcode == BoardOpcode.panelEvent ||
+            frame.opcode == BoardOpcode.pcContractResponse) {
           events.add({
             'type': 'usb-peripheral',
             'opcode': frame.opcode,
@@ -430,7 +430,7 @@ class PakarUsbTransport {
       if (owner != _epoch) {
         throw const FormatException('USB owner retired');
       }
-      if (frame.opcode == PakarOpcode.errorResponse) {
+      if (frame.opcode == BoardOpcode.errorResponse) {
         throw FormatException(
           'Board rejected USB request 0x${op.toRadixString(16)} (code ${frame.payload.length > 1 ? frame.payload[1] : "unknown"}); not retried',
         );
@@ -443,7 +443,7 @@ class PakarUsbTransport {
   }
 
   Future<void> _ack(int op, List<int> p) async {
-    final frame = await _exchange(op, p, {PakarOpcode.ack});
+    final frame = await _exchange(op, p, {BoardOpcode.ack});
     if (frame.payload.length != 2 ||
         frame.payload[0] != op ||
         frame.payload[1] != 0) {
@@ -468,13 +468,13 @@ class PakarUsbTransport {
         await _renewDemand();
       }
       final f = await _exchange(
-        PakarOpcode.getTableSnapshot,
+        BoardOpcode.getTableSnapshot,
         [
           _nonce,
           ..._u16(bytes.length),
           ...List.generate(4, (i) => token >> (8 * i) & 255),
         ],
-        {PakarOpcode.tableSnapshotResponse},
+        {BoardOpcode.tableSnapshotResponse},
       );
       final p = f.payload;
       if (p.length < 10 || p[0] != _nonce || _le(p, 7, 2) != bytes.length) {
@@ -642,9 +642,9 @@ class PakarUsbTransport {
     }
     final flags = _foreground ? _demand | (_diagnosticPixels ? 8 : 0) : 0;
     final response = await _exchange(
-      PakarOpcode.hostDemand,
+      BoardOpcode.hostDemand,
       [..._u16(flags), ..._u16(flags == 0 ? 0 : 3000)],
-      {PakarOpcode.hostDemandResponse},
+      {BoardOpcode.hostDemandResponse},
     );
     if (response.payload.length != 4 ||
         _le(response.payload, 0, 2) != flags ||
@@ -737,9 +737,9 @@ class PakarUsbTransport {
       if (_demandAge.elapsedMilliseconds >= 900) await _renewDemand();
       admit();
       final frame = await _exchange(
-        PakarOpcode.usbApi,
+        BoardOpcode.usbApi,
         [action, ...payload],
-        {PakarOpcode.usbApiResponse},
+        {BoardOpcode.usbApiResponse},
       );
       admit();
       final p = frame.payload;
@@ -816,7 +816,7 @@ class PakarUsbTransport {
     } finally {
       if (token != 0 && owner == _epoch && ready && authorize()) {
         try {
-          await _ack(PakarOpcode.usbApi, [4, ...tokenBytes()]);
+          await _ack(BoardOpcode.usbApi, [4, ...tokenBytes()]);
         } on Object {
           /* No replay. */
         }
@@ -1131,7 +1131,7 @@ class PakarUsbTransport {
             'Acknowledged AVR game press unavailable',
           );
         }
-        op = PakarOpcode.gamePress;
+        op = BoardOpcode.gamePress;
         payload = [integer('key', 1, 9)];
       case '/api/game/settings':
         if (values.containsKey('presentation')) {
@@ -1145,7 +1145,7 @@ class PakarUsbTransport {
           if (current is! Map) {
             throw const FormatException('Presentation readback unavailable');
           }
-          op = PakarOpcode.keyPresentation;
+          op = BoardOpcode.keyPresentation;
           if (patch.containsKey('groups')) {
             final groups = patch['groups'] as List;
             if (patch.length != 1 || groups.length != 1) {
@@ -1204,7 +1204,7 @@ class PakarUsbTransport {
         if (hasMelodies && !features.has('game-melodies')) {
           throw const FormatException('USB game melodies not acknowledged');
         }
-        op = PakarOpcode.keySettings;
+        op = BoardOpcode.keySettings;
         payload = List.filled(hasMelodies ? 19 : 17, 0);
         const fields = [
           'enabled_mask',
@@ -1241,7 +1241,7 @@ class PakarUsbTransport {
         if (!features.has('leds')) {
           throw const FormatException('USB LEDs not acknowledged');
         }
-        op = PakarOpcode.cellAction;
+        op = BoardOpcode.cellAction;
         payload = [
           integer('id', 1, 80),
           state(values['state']),
@@ -1256,7 +1256,7 @@ class PakarUsbTransport {
         for (final id in ids) {
           bitmap[(id - 1) ~/ 8] |= 1 << ((id - 1) % 8);
         }
-        op = PakarOpcode.cellsAction;
+        op = BoardOpcode.cellsAction;
         payload = [
           state(values['state']),
           _effect(values['effect']),
@@ -1275,19 +1275,19 @@ class PakarUsbTransport {
           bitmap[i ~/ 8] |= 1 << (i % 8);
           packed[i ~/ 4] |= state(entry.value) << ((i % 4) * 2);
         }
-        op = PakarOpcode.cellAssignments;
+        op = BoardOpcode.cellAssignments;
         payload = [...bitmap, ...packed];
       case '/api/cells/lock':
         if (!features.has('cell-lock')) {
           throw const FormatException('USB lock not acknowledged');
         }
-        op = PakarOpcode.cellLock;
+        op = BoardOpcode.cellLock;
         payload = [_boolean(values['enabled'])];
       case '/api/brightness':
-        op = PakarOpcode.setBrightness;
+        op = BoardOpcode.setBrightness;
         payload = [integer('value', 1, 255)];
       case '/api/effect':
-        op = PakarOpcode.setLedPattern;
+        op = BoardOpcode.setLedPattern;
         payload = [
           switch (values['value']) {
             'none' => 0,
@@ -1301,7 +1301,7 @@ class PakarUsbTransport {
         if (values['value'] != before.mode) {
           throw const FormatException('This board has one baked-in game mode');
         }
-        op = PakarOpcode.setMode;
+        op = BoardOpcode.setMode;
         payload = [
           switch (values['value']) {
             'cell' => 1,
@@ -1316,10 +1316,10 @@ class PakarUsbTransport {
             'Acknowledged game reset is not supported by this firmware',
           );
         }
-        op = PakarOpcode.gameReset;
+        op = BoardOpcode.gameReset;
         payload = [];
       case '/api/led/output':
-        op = PakarOpcode.setLedOutput;
+        op = BoardOpcode.setLedOutput;
         if (values.containsKey('backend') && !features.allows(path, values)) {
           throw const FormatException(
             'This LED transmitter is not available on the connected board',
@@ -1361,7 +1361,7 @@ class PakarUsbTransport {
         }
         _diagnosticPixels = true;
         await _renewDemand();
-        op = PakarOpcode.pixelDiagnostic;
+        op = BoardOpcode.pixelDiagnostic;
         payload = [
           ..._u16(index),
           count,
@@ -1387,9 +1387,9 @@ class PakarUsbTransport {
     }
     // One physical dispatch only. ACK is not accepted as an applied state.
     final reply = await _exchange(
-      PakarOpcode.tableCommand,
+      BoardOpcode.tableCommand,
       [...fence, op, ...payload],
-      {PakarOpcode.ack},
+      {BoardOpcode.ack},
     );
     if (reply.payload.length != 2 ||
         reply.payload[0] != op ||
@@ -1397,8 +1397,8 @@ class PakarUsbTransport {
       throw const FormatException('USB command receipt mismatch; no replay');
     }
     var actual = await _snapshot();
-    if (op == PakarOpcode.keySettings && gameMelodyPatch(values) ||
-        op == PakarOpcode.setLedOutput && values.containsKey('backend')) {
+    if (op == BoardOpcode.keySettings && gameMelodyPatch(values) ||
+        op == BoardOpcode.setLedOutput && values.containsKey('backend')) {
       // The ESP persists first; AVR playback configuration settles on its next
       // service turn. Observe that receipt without replaying the mutation.
       final started = Stopwatch()..start();
@@ -1409,7 +1409,7 @@ class PakarUsbTransport {
             actual.json['boot_id'] != before.json['boot_id']) {
           throw const FormatException('Command owner retired; no replay');
         }
-        if (op == PakarOpcode.setLedOutput) {
+        if (op == BoardOpcode.setLedOutput) {
           final driver = LedBackendState.fromStatus(actual.json);
           if (driver?.failed == true) {
             throw FormatException(driver!.failureDescription);
@@ -1419,7 +1419,7 @@ class PakarUsbTransport {
         actual = await _snapshot();
       }
     }
-    if (op == PakarOpcode.pixelDiagnostic) {
+    if (op == BoardOpcode.pixelDiagnostic) {
       final start = Stopwatch()..start();
       while ((actual.json['pixel_frame'] as Map?)?['pending'] == true &&
           start.elapsed < const Duration(seconds: 5)) {
@@ -1444,25 +1444,25 @@ class PakarUsbTransport {
         'USB command owner retired; outcome not claimed',
       );
     }
-    if ((op == PakarOpcode.keySettings || op == PakarOpcode.keyPresentation) &&
+    if ((op == BoardOpcode.keySettings || op == BoardOpcode.keyPresentation) &&
             !commandReadbackMatches(actual, path, values) ||
-        op == PakarOpcode.gameReset &&
+        op == BoardOpcode.gameReset &&
             (actual.winner != 0 ||
                 actual.effect != 'none' ||
                 actual.ledOutputEnabled != true) ||
-        op == PakarOpcode.cellAction &&
+        op == BoardOpcode.cellAction &&
             actual.json['cells'][payload[0] - 1] != values['state'] ||
-        op == PakarOpcode.cellsAction &&
+        op == BoardOpcode.cellsAction &&
             _ids(values['ids'])
                 .any((id) => actual.json['cells'][id - 1] != values['state']) ||
-        op == PakarOpcode.cellLock &&
+        op == BoardOpcode.cellLock &&
             actual.json['red_lock'] != (payload[0] == 1) ||
-        op == PakarOpcode.setBrightness && actual.brightness != payload[0] ||
-        op == PakarOpcode.setLedPattern && actual.effect != values['value'] ||
-        op == PakarOpcode.setMode && actual.mode != values['value'] ||
-        op == PakarOpcode.setLedOutput &&
+        op == BoardOpcode.setBrightness && actual.brightness != payload[0] ||
+        op == BoardOpcode.setLedPattern && actual.effect != values['value'] ||
+        op == BoardOpcode.setMode && actual.mode != values['value'] ||
+        op == BoardOpcode.setLedOutput &&
             !commandReadbackMatches(actual, path, values) ||
-        op == PakarOpcode.cellAssignments &&
+        op == BoardOpcode.cellAssignments &&
             CellAssignments.fromRows(jsonDecode(values['assignments']!))
                 .values
                 .entries
@@ -1518,9 +1518,9 @@ class PakarUsbTransport {
           );
         }
         return _exchange(
-          PakarOpcode.pcContract,
+          BoardOpcode.pcContract,
           [opcode, ...payload],
-          {PakarOpcode.pcContractResponse},
+          {BoardOpcode.pcContractResponse},
         );
       });
   Future<void> cue(String cue) => _exclusive(() async {
@@ -1545,7 +1545,7 @@ class PakarUsbTransport {
     if (index < 0 || latest?.audioCues.contains(cue) != true) {
       throw const FormatException('Melody not acknowledged by this USB board');
     }
-    await _ack(PakarOpcode.audioCue, [index]);
+    await _ack(BoardOpcode.audioCue, [index]);
   });
   Future<BoardSound> boardSound({bool? silent}) => _exclusive(() async {
     if (latest?.avrOnline != true ||
@@ -1555,9 +1555,9 @@ class PakarUsbTransport {
     }
     Future<BoardSound> read() async {
       final f = await _exchange(
-        PakarOpcode.pcContract,
+        BoardOpcode.pcContract,
         [ControllerOpcode.getSettings],
-        {PakarOpcode.pcContractResponse},
+        {BoardOpcode.pcContractResponse},
       );
       if (f.payload.length != 23 ||
           f.payload.first != ControllerOpcode.settingsResponse) {
@@ -1577,9 +1577,9 @@ class PakarUsbTransport {
           int.parse(expected.substring(i, i + 2), radix: 16),
       ];
       final reply = await _exchange(
-        PakarOpcode.pcContract,
+        BoardOpcode.pcContract,
         [ControllerOpcode.setSettings, ...bytes],
-        {PakarOpcode.pcContractResponse},
+        {BoardOpcode.pcContractResponse},
       );
       if (reply.payload.length != 3 ||
           reply.payload[0] != ControllerOpcode.ack ||
@@ -1625,7 +1625,7 @@ class PakarUsbTransport {
         repeat < 0) {
       throw const FormatException('Invalid display timing');
     }
-    await _ack(PakarOpcode.displayText, [
+    await _ack(BoardOpcode.displayText, [
       5,
       ..._u16(speed),
       text.length,

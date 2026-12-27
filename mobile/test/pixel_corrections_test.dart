@@ -2,14 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_corrections_editor.dart';
-import 'package:pakarcontroller/pixel_corrections_page.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_corrections_editor.dart';
+import 'package:boardcontroller/pixel_corrections_page.dart';
 
 import 'peer_fixture.dart';
 
-class CorrectionsFixture extends PakarApi {
+class CorrectionsFixture extends BoardApi {
   int writes = 0;
   Map<String, dynamic> value = {
     'enabled': true,

@@ -85,7 +85,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Tone player compilation failed' }
 & $toneBinary
 if ($LASTEXITCODE -ne 0) { throw 'Tone player tests failed' }
 $identityBinary = Join-Path $outputDirectory 'device_identity_test.exe'
-foreach ($identityFlags in @('-DPAKAR_TABLE_ENABLED=1','-DPAKAR_TABLE_ENABLED=0','-DPAKAR_IDENTITY_CUSTOM=1')) {
+foreach ($identityFlags in @('-DBOARD_TABLE_ENABLED=1','-DBOARD_TABLE_ENABLED=0','-DBOARD_IDENTITY_CUSTOM=1')) {
     $applicationBinary = Join-Path $outputDirectory 'application_identity_test.exe'
     & g++ -std=c++17 -Wall -Wextra -Werror $identityFlags -I (Join-Path $projectRoot 'tests/access_stubs') -I (Join-Path $projectRoot 'libraries/BoardCore/src') -I (Join-Path $projectRoot 'firmware/esp/src') (Join-Path $projectRoot 'tests/application_identity_test.cpp') -o $applicationBinary
     if ($LASTEXITCODE -ne 0) { throw 'Application identity profile compilation failed' }
@@ -99,7 +99,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Identity tests failed' }
 $accessBinary = Join-Path $outputDirectory 'access_policy_test.exe'
 $contextBinary = Join-Path $outputDirectory 'device_context_test.exe'
 foreach($gameModeCode in @(1,2)) {
- & g++ -std=c++17 -Wall -Wextra -Werror "-DPAKAR_GAME_MODE=$gameModeCode" -I (Join-Path $projectRoot 'libraries/BoardCore/src') (Join-Path $projectRoot 'tests/device_context_test.cpp') -o $contextBinary
+ & g++ -std=c++17 -Wall -Wextra -Werror "-DBOARD_GAME_MODE=$gameModeCode" -I (Join-Path $projectRoot 'libraries/BoardCore/src') (Join-Path $projectRoot 'tests/device_context_test.cpp') -o $contextBinary
  if ($LASTEXITCODE -ne 0) { throw 'Device context compilation failed' }
  & $contextBinary
  if ($LASTEXITCODE -ne 0) { throw 'Device context tests failed' }

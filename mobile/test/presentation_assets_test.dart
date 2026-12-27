@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/presentation_assets.dart';
+import 'package:boardcontroller/presentation_assets.dart';
 
 void main() {
   const text = '{"revision":1,"palette":{"primary":"00ff00"}}';

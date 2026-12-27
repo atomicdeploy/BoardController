@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -13,7 +13,7 @@ class SnakeLauncherActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent.action == Intent.ACTION_VIEW &&
-            intent.dataString == "pakarcontroller://mini-app/snake") {
+            intent.dataString == "boardcontroller://mini-app/snake") {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:18490/snake")))
             } catch (_: ActivityNotFoundException) {

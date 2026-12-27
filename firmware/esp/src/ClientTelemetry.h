@@ -3,13 +3,13 @@
 #include <ArduinoJson.h>
 #include <PeerCompatibility.h>
 
-#ifndef PAKAR_CLIENT_TELEMETRY_CAPACITY
+#ifndef BOARD_CLIENT_TELEMETRY_CAPACITY
 #if defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
 // Full public reports include bounded hardware/settings JSON and User-Agent.
 // Eight inline records consume 10624 bytes before any network/OTA heap use.
-#define PAKAR_CLIENT_TELEMETRY_CAPACITY 2
+#define BOARD_CLIENT_TELEMETRY_CAPACITY 2
 #else
-#define PAKAR_CLIENT_TELEMETRY_CAPACITY 8
+#define BOARD_CLIENT_TELEMETRY_CAPACITY 8
 #endif
 #endif
 
@@ -17,7 +17,7 @@
 // Incoming IP is observed by ESP; other client fields are self-reported.
 class ClientTelemetry {
  public:
-  static constexpr size_t kCapacity=PAKAR_CLIENT_TELEMETRY_CAPACITY;
+  static constexpr size_t kCapacity=BOARD_CLIENT_TELEMETRY_CAPACITY;
   static_assert(kCapacity>=1 && kCapacity<=8,"Client telemetry capacity outside 1..8");
   __attribute__((noinline)) bool report(const String &json,const String &peer,uint32_t now,const String &agent=String(),const String &headerVersion=String()) {
     if(json.length()>1536) return false;

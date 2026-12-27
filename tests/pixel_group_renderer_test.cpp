@@ -48,7 +48,7 @@ int main(){
     for(uint16_t p=layout.start(group);p<layout.start(group)+layout.count(group);++p)assert(FastLED.pixels[p]==FastLED.pixels[layout.start(group)]);
   uint8_t chunk[3]={25,50,75};assert(grid.stagePixels(0,chunk,1));assert(!grid.configureGroups(layout));
   assert(grid.commitStaged());assert(grid.canConfigureGroups());
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
   for(uint8_t i=0;i<LedGrid::kCells;++i)physical[i]=i+1;
   grid.setPhysicalMapping(physical,LedGrid::kCells);
   grid.configureKeys(7,0xffffff,0x00ff00,0xff0000);grid.showWinner(1);grid.service(pixelTestNow+=1000);

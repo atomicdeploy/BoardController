@@ -1,4 +1,4 @@
-//! Actual Pealayer image decoder adapted to Pakar's single cross-surface master.
+//! Actual Pealayer image decoder adapted to Board's single cross-surface master.
 pub use crate::brand_image::{icon_bytes, compact_icon_bytes};
 use eframe::egui;
 use std::hash::{Hash, Hasher};
@@ -16,7 +16,7 @@ pub fn sync_peer(
     peer.map(|p| &p.role).hash(&mut hash);
     let signature = hash.finish();
     let changed = ctx.data_mut(|data| {
-        let id = egui::Id::new("pakar-peer-window-icon");
+        let id = egui::Id::new("board-peer-window-icon");
         if data.get_temp::<u64>(id) == Some(signature) {
             false
         } else {
@@ -49,7 +49,7 @@ pub fn sync_peer(
         ),
         egui::TextureOptions::LINEAR,
     );
-    ctx.data_mut(|data| data.insert_temp(egui::Id::new("pakar-peer-brand-texture"), texture));
+    ctx.data_mut(|data| data.insert_temp(egui::Id::new("board-peer-brand-texture"), texture));
     let shared = std::sync::Arc::new(icon.clone());
     for viewport in ctx.input(|input| input.raw.viewports.keys().copied().collect::<Vec<_>>()) {
         ctx.send_viewport_cmd_to(viewport, egui::ViewportCommand::Icon(Some(shared.clone())));
@@ -58,13 +58,13 @@ pub fn sync_peer(
 }
 pub fn peer_logo(ui: &mut egui::Ui, size: f32, app: Option<&crate::identity::Application>) {
     let texture = ui.ctx().data_mut(|data| {
-        data.get_temp::<egui::TextureHandle>(egui::Id::new("pakar-peer-brand-texture"))
+        data.get_temp::<egui::TextureHandle>(egui::Id::new("board-peer-brand-texture"))
     });
     if let Some(texture) = texture {
         ui.add(egui::Image::new(&texture).fit_to_exact_size(egui::vec2(size, size)))
             .on_hover_text(format!(
                 "{} application logo",
-                app.map(|a| a.name.as_str()).unwrap_or("PakarController")
+                app.map(|a| a.name.as_str()).unwrap_or("BoardController")
             ));
     } else {
         logo(ui, size);
@@ -87,14 +87,14 @@ pub fn window_icon() -> egui::IconData {
 }
 
 pub fn logo(ui: &mut egui::Ui, size: f32) {
-    let id = egui::Id::new("pakar-shared-brand-texture");
+    let id = egui::Id::new("board-shared-brand-texture");
     let texture = ui
         .ctx()
         .data_mut(|data| data.get_temp::<egui::TextureHandle>(id));
     let texture = texture.unwrap_or_else(|| {
         let icon = window_icon();
         let texture = ui.ctx().load_texture(
-            "PakarController application icon",
+            "BoardController application icon",
             egui::ColorImage::from_rgba_unmultiplied(
                 [icon.width as usize, icon.height as usize],
                 &icon.rgba,
@@ -106,7 +106,7 @@ pub fn logo(ui: &mut egui::Ui, size: f32) {
         texture
     });
     ui.add(egui::Image::new(&texture).fit_to_exact_size(egui::vec2(size, size)))
-        .on_hover_text("PakarController application logo");
+        .on_hover_text("BoardController application logo");
 }
 
 #[cfg(test)]
@@ -139,7 +139,7 @@ mod tests {
             board_kind: "controller".into(),
             application: Some(crate::identity::Application {
                 id: "table.app".into(),
-                name: "Pakar Table".into(),
+                name: "Board Table".into(),
                 title: "Table controller".into(),
                 icon_png_base64: include_str!("../../assets/branding/app-icon.png.base64")
                     .trim()
@@ -159,7 +159,7 @@ mod tests {
                 .iter()
                 .any(|c| matches!(c, egui::ViewportCommand::Icon(Some(_))))
         }));
-        peer.application.as_mut().unwrap().name = "Pakar Keys".into();
+        peer.application.as_mut().unwrap().name = "Board Keys".into();
         let mut output = ctx.run_ui(egui::RawInput::default(), |_| {
             assert!(sync_peer(&ctx, Some(&peer)).is_some());
             assert!(sync_peer(&ctx, None).is_some());
@@ -174,18 +174,18 @@ mod tests {
         assert_eq!((icon.width, icon.height), (1024, 1024));
         assert_eq!(
             crate::brand_image::rgba_at_size(64).as_slice(),
-            &include_bytes!(concat!(env!("OUT_DIR"), "/pakar-icon-64.rgba"))[..]
+            &include_bytes!(concat!(env!("OUT_DIR"), "/board-icon-64.rgba"))[..]
         );
         assert_eq!(
             crate::brand_image::rgba_at_size(32).as_slice(),
-            &include_bytes!(concat!(env!("OUT_DIR"), "/pakar-icon-32.rgba"))[..]
+            &include_bytes!(concat!(env!("OUT_DIR"), "/board-icon-32.rgba"))[..]
         );
         assert!(icon.rgba.chunks_exact(4).any(|pixel| pixel[3] > 0));
         assert!(icon_data_from_bytes(b"broken artwork").is_none());
     }
 
     // Adapted donor shell_derivative_preserves_native_master_and_multiple_resolutions:
-    // decode the ICO's PNG frames, since Pakar's image dependency is PNG-only.
+    // decode the ICO's PNG frames, since Board's image dependency is PNG-only.
     #[test]
     fn shell_derivative_preserves_native_master_and_multiple_resolutions() {
         let bytes = crate::brand_image::native_icon_bytes(icon_bytes()).unwrap();

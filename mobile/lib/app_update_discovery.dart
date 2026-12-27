@@ -9,9 +9,12 @@ import 'package:flutter/services.dart';
 
 import 'peer_identity.dart';
 
-const appUpdatePackage = 'ir.digitalogic.pakar.pakarcontroller';
-const appUpdateServiceType = '_pakar-update._tcp.';
-const appUpdateSsdpType = 'urn:atomicdeploy:device:PakarControllerApp';
+const appUpdatePackage = String.fromEnvironment(
+  'BOARD_ANDROID_PACKAGE',
+  defaultValue: 'ir.digitalogic.boardcontroller',
+);
+const appUpdateServiceType = '_board-update._tcp.';
+const appUpdateSsdpType = 'urn:atomicdeploy:device:BoardControllerApp';
 
 /// A read-only package source, never a connected board or installation grant.
 class AppUpdatePeer {
@@ -77,7 +80,7 @@ Future<AppUpdatePeer?> verifyAppUpdatePeer(AppUpdatePeer candidate) async {
     }
     final raw = jsonDecode(utf8.decode(bytes));
     if (raw is! Map<String, dynamic> ||
-        raw['product'] != 'PakarController' ||
+        raw['product'] != 'BoardController' ||
         raw['kind'] != 'android-app' ||
         raw['package_sharing'] != true ||
         raw['rpc'] != '/api/rpc' ||
@@ -138,18 +141,18 @@ AppUpdatePeer? parseAppUpdateSsdp(Uint8List bytes, String source) {
     }
     final location = Uri.parse(headers['location'] ?? '');
     if (headers['st'] != appUpdateSsdpType ||
-        headers['x-pakar-product'] != 'pakarcontroller-mobile' ||
+        headers['x-board-product'] != 'boardcontroller-mobile' ||
         location.path != '/api/app-updates' ||
         InternetAddress.tryParse(location.host)?.address != source ||
-        !_text(headers['x-pakar-instance'], 128)) {
+        !_text(headers['x-board-instance'], 128)) {
       return null;
     }
     return AppUpdatePeer(
-      name: _text(headers['x-pakar-name'], 96)
-          ? headers['x-pakar-name']!
-          : 'PakarController',
+      name: _text(headers['x-board-name'], 96)
+          ? headers['x-board-name']!
+          : 'BoardController',
       origin: _origin(location.toString()),
-      instanceId: headers['x-pakar-instance']!,
+      instanceId: headers['x-board-instance']!,
       protocols: const {'SSDP'},
     );
   } on FormatException {
@@ -186,7 +189,7 @@ AppUpdatePeer? parseAppUpdateMndp(Uint8List bytes, String source) {
     if (!_text(name, 96) ||
         !_text(instance, 128) ||
         fields[1]?.length != 6 ||
-        utf8.decode(fields[0xff01] ?? []) != 'pakarcontroller-mobile' ||
+        utf8.decode(fields[0xff01] ?? []) != 'boardcontroller-mobile' ||
         fields[0xff02]?.length != 2) {
       return null;
     }
@@ -209,7 +212,7 @@ AppUpdatePeer? parseAppUpdateMndp(Uint8List bytes, String source) {
 class AppUpdateDiscovery extends ChangeNotifier {
   AppUpdateDiscovery({this.advertisements, this.verify});
   static const channel = MethodChannel(
-    'ir.digitalogic.pakar/app-update-discovery',
+    'ir.digitalogic.board/app-update-discovery',
   );
   final Future<List<AppUpdatePeer>> Function()? advertisements;
   final Future<AppUpdatePeer?> Function(AppUpdatePeer)? verify;
@@ -409,7 +412,7 @@ class AppUpdateDiscovery extends ChangeNotifier {
             'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\n'
             'MAN: "ssdp:discover"\r\nMX: 1\r\nST: $appUpdateSsdpType\r\n'
             'USER-AGENT: ${PeerIdentity.current.userAgent}\r\n'
-            'X-Pakar-Version: ${PeerIdentity.current.version}\r\n\r\n',
+            'X-Board-Version: ${PeerIdentity.current.version}\r\n\r\n',
           ),
           InternetAddress('239.255.255.250'),
           1900,
@@ -543,11 +546,11 @@ class AppUpdateDiscovery extends ChangeNotifier {
           utf8.encode(
             'HTTP/1.1 200 OK\r\nST: $appUpdateSsdpType\r\n'
             'SERVER: ${PeerIdentity.current.userAgent} UPnP/1.1\r\n'
-            'X-Pakar-Version: ${PeerIdentity.current.version}\r\n'
-            'X-Pakar-Build: ${PeerIdentity.current.build}\r\n'
+            'X-Board-Version: ${PeerIdentity.current.version}\r\n'
+            'X-Board-Build: ${PeerIdentity.current.build}\r\n'
             'LOCATION: http://${ip.address}:$_port/api/app-updates\r\n'
-            'X-Pakar-Product: pakarcontroller-mobile\r\nX-Pakar-Instance: $_instance\r\n'
-            'X-Pakar-Name: $_name\r\nCACHE-CONTROL: max-age=60\r\n\r\n',
+            'X-Board-Product: boardcontroller-mobile\r\nX-Board-Instance: $_instance\r\n'
+            'X-Board-Name: $_name\r\nCACHE-CONTROL: max-age=60\r\n\r\n',
           ),
           destination,
           port,
@@ -578,7 +581,7 @@ class AppUpdateDiscovery extends ChangeNotifier {
     field(16, utf8.encode('mobile build/${PeerIdentity.current.build}'));
     field(11, utf8.encode(_instance));
     field(12, utf8.encode('Android application endpoint'));
-    field(0xff01, utf8.encode('pakarcontroller-mobile'));
+    field(0xff01, utf8.encode('boardcontroller-mobile'));
     field(0xff02, [_port! >> 8, _port! & 255]);
     return bytes.takeBytes();
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/workspace_activity_strip.dart';
+import 'package:boardcontroller/workspace_activity_strip.dart';
 
 const reduced = [
   ('table', 'Table', Icons.table_chart),

@@ -1,15 +1,15 @@
 # Actual PU850 Tool/build-all.ps1 Write-Step, Assert-Executable and Invoke-Native
 # adapted for shared warm-cache wrappers, NO_COLOR and preserved native exits.
-function Write-PakarStep {
+function Write-BoardStep {
     param([Parameter(Mandatory)][string]$Message)
     if($null -ne [Environment]::GetEnvironmentVariable('NO_COLOR')){Write-Host "[STEP] $Message"}
     else{Write-Host "[STEP] $Message" -ForegroundColor Cyan}
 }
-function Assert-PakarExecutable {
+function Assert-BoardExecutable {
     param([Parameter(Mandatory)][string]$Name,[Parameter(Mandatory)][string]$InstallHint)
     if(-not(Get-Command $Name -ErrorAction SilentlyContinue)){throw "Required command '$Name' absent. $InstallHint"}
 }
-function Invoke-PakarNative {
+function Invoke-BoardNative {
     param([Parameter(Mandatory)][string]$WorkingDirectory,[Parameter(Mandatory)][string]$FilePath,[string[]]$Arguments=@())
     Push-Location -LiteralPath $WorkingDirectory
     try{

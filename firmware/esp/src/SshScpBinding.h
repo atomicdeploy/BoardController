@@ -1,17 +1,17 @@
 #pragma once
-#if PAKAR_SCP_ENABLED
+#if BOARD_SCP_ENABLED
 // Included beside the shell on the application loop. Crypto task never touches
 // LittleFS, the public index, flash scheduling or JSON ownership.
 struct SshScpSession {
   uint32_t token=0,revision=0,listOffset=0;
   char name[65]{};String hash;
   bool ready=false,failed=false,finished=false;
-  PakarS3::ScpDownload download;
+  BoardS3::ScpDownload download;
 } sshScp;
 void serviceSshScp(){
   auto&s=sshScp;
   if(!s.token)return;
-  if(!PakarS3::SshPolicy::admitted(s.token,deviceSsh.active(),s.revision,accessConfig.securityRevision())){s=SshScpSession{};return;}
+  if(!BoardS3::SshPolicy::admitted(s.token,deviceSsh.active(),s.revision,accessConfig.securityRevision())){s=SshScpSession{};return;}
   if(s.finished)return;
   auto emit=[&](const uint8_t* bytes,size_t count){return deviceSsh.output(s.token,s.revision,bytes,count);};
   if(s.failed){
@@ -41,7 +41,7 @@ void serviceSshScp(){
     }
     return true;
   },emit);
-  if(s.download.phase()==PakarS3::ScpDownload::Failed){deviceSsh.close(s.token);s.finished=true;}
-  else if(s.download.phase()==PakarS3::ScpDownload::Done){deviceSsh.finish(s.token);s.finished=true;}
+  if(s.download.phase()==BoardS3::ScpDownload::Failed){deviceSsh.close(s.token);s.finished=true;}
+  else if(s.download.phase()==BoardS3::ScpDownload::Done){deviceSsh.finish(s.token);s.finished=true;}
 }
 #endif

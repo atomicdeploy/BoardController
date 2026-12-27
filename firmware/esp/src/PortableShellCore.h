@@ -13,7 +13,7 @@
 // Immutable catalogue replaces the donor's heap-linked registration: no dangling
 // callback/name ownership, per-session allocation or duplicate alias registration.
 // Execution remains in the existing authenticated, loop-owned command handlers.
-namespace PakarShell {
+namespace BoardShell {
 struct Command {
   const char *name, *canonical, *usage;
   bool readOnly;
@@ -125,4 +125,4 @@ template<class Write> void renderHelp(Write write,bool firstWins,bool ansi,bool 
 // Donor VT100 emitters retain callback-based transport independence. Unlike the
 // original, invalid/unbounded movement and color codes cannot escape to a terminal.
 using PortableShell::Terminal;
-} // namespace PakarShell
+} // namespace BoardShell

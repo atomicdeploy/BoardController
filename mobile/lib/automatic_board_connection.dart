@@ -41,14 +41,14 @@ AutomaticBoardChoice? uniqueAutomaticBoard(DiscoveryCatalog catalog) {
       : peer.endpoint;
   return AutomaticBoardChoice(
     peer,
-    PakarApi.normalizeEndpoint(named),
+    BoardApi.normalizeEndpoint(named),
     peer.endpoint,
   );
 }
 
 class AutomaticBoardConnector {
   AutomaticBoardConnector(this.api, this.discovery);
-  final PakarApi api;
+  final BoardApi api;
   final DeviceDiscovery discovery;
   Future<AutomaticBoardChoice?>? _pending;
 

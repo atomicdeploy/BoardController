@@ -1,6 +1,6 @@
 # Shared interface contract and current acceptance
 
-Owner: [issue #4](https://github.com/atomicdeploy/PakarController/issues/4).
+Owner: [issue #4](https://github.com/atomicdeploy/BoardController/issues/4).
 Donor decisions remain in `file-comparison-evidence.json` / `file-comparison.csv`,
 not a second exclusion ledger. This document records the interface contract and
 runtime acceptance boundaries. It does not certify complete production parity.

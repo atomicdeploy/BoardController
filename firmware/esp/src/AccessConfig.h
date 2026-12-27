@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <FS.h>
 #include <AccessPolicy.h>
+#include <StorageIdentity.h>
 #if defined(ARDUINO_ARCH_ESP32)
 #include <atomic>
 #endif
@@ -21,7 +22,7 @@ class AccessConfig {
   bool enabled() const { return ready_ && record_.enabled == 1; }
   bool defaultsActive() const {
     return ready_ && BoardCore::Access::equal(username(), "admin") &&
-           BoardCore::Access::equal(password(), "pakarcontroller");
+           BoardCore::Access::equal(password(), "boardcontroller");
   }
   bool verify(const char *user, const char *pass) const {
     return ready_ && BoardCore::Access::equal(user, username()) && BoardCore::Access::equal(pass, password());

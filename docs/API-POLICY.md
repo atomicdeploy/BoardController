@@ -1,8 +1,8 @@
 # One living API contract
 
-Tracking: [PakarController issue #16](https://github.com/atomicdeploy/PakarController/issues/16).
+Tracking: [BoardController issue #16](https://github.com/atomicdeploy/BoardController/issues/16).
 
-PakarController follows the user's unversioned policy established in the
+BoardController follows the user's unversioned policy established in the
 PCController chats, not the older API names retained in this alpha project.
 
 - Routes are `/api/status`, `/api/device/name`, `/api/firmware/fetch`, etc.
@@ -11,8 +11,8 @@ PCController chats, not the older API names retained in this alpha project.
   version-negotiation fallbacks.
 - JSON capabilities, identity, telemetry, client reports, firmware jobs and
   manifests have no product-generation selector. The firmware hardware profile
-  is `pakar-nodemcu-atmega328p`; the outbound WebSocket subprotocol is
-  `pakarcontroller`. Inbound WebSocket remains `/ws`.
+  is `board-nodemcu-atmega328p`; the outbound WebSocket subprotocol is
+  `boardcontroller`. Inbound WebSocket remains `/ws`.
 - Features and modes are explicitly acknowledged by the peer. Optional additive
   fields may be ignored; missing/malformed critical identity, geometry, capability,
   authentication, ownership, replay, deadline and integrity fields still reject
@@ -32,7 +32,7 @@ PCController chats, not the older API names retained in this alpha project.
 
 Audio availability now uses the AVR HELLO's explicit cue count and buzzer ACK,
 not a comparison against the AVR software version. Locale BroadcastChannel
-identity is also the stable unversioned `pakar-locale`.
+identity is also the stable unversioned `board-locale`.
 
 ## Evidence and exact adaptation
 
@@ -55,7 +55,7 @@ Actual donor `Tools/Controller/docs/Go-Embedding-API.md` was read completely.
 `tests/protocol_test.cpp`. The top-level 404 guard in `ipcjson/ipc.go` was
 read at function scope and adapted into `ApiPolicy.h` plus the async middleware.
 **The large ipc.go file was not read completely and remains pending in the
-whole-file ledger.** Pakar generalizes its guard to all numbered namespaces.
+whole-file ledger.** Board generalizes its guard to all numbered namespaces.
 
 ## Deliberate preservation, not API compatibility
 

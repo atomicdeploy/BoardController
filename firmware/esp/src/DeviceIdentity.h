@@ -5,13 +5,13 @@
 #if defined(ARDUINO_ARCH_ESP32) && __has_include(<build/config/esp32s3/LedBackend.h>)
 #include <build/config/esp32s3/LedBackend.h>
 #endif
-#ifndef PAKAR_DEFAULT_HOSTNAME
-#ifdef PAKAR_INITIAL_NAME
-#define PAKAR_NAME_STRINGIFY_(value) #value
-#define PAKAR_NAME_STRINGIFY(value) PAKAR_NAME_STRINGIFY_(value)
-#define PAKAR_DEFAULT_HOSTNAME PAKAR_NAME_STRINGIFY(PAKAR_INITIAL_NAME)
+#ifndef BOARD_DEFAULT_HOSTNAME
+#ifdef BOARD_INITIAL_NAME
+#define BOARD_NAME_STRINGIFY_(value) #value
+#define BOARD_NAME_STRINGIFY(value) BOARD_NAME_STRINGIFY_(value)
+#define BOARD_DEFAULT_HOSTNAME BOARD_NAME_STRINGIFY(BOARD_INITIAL_NAME)
 #else
-#define PAKAR_DEFAULT_HOSTNAME "pakarcontroller"
+#define BOARD_DEFAULT_HOSTNAME "boardcontroller"
 #endif
 #endif
 class DeviceIdentity {

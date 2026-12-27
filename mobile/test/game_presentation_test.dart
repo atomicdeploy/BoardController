@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/game_settings_command.dart';
+import 'package:boardcontroller/game_settings_command.dart';
 
 void main() {
   test('presentation is typed and bounds reject before dispatch', () {

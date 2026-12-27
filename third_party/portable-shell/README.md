@@ -11,26 +11,26 @@ change atomicdeploy/portable-shell first, then review and update this pin.
 
 This pin includes the Ardush AVR/STM32 integration: configurable prompt and
 suggestion storage, optional shift/subtract decimal formatting and a contextual
-Unicode navigation footer. Pakar keeps its existing capacities and native
+Unicode navigation footer. Board keeps its existing capacities and native
 formatting default. The new in-place tokenizer and asynchronous cursor probe
-remain available upstream; they are not copied into Pakar without a call site.
+remain available upstream; they are not copied into Board without a call site.
 `tools/test-shell.ps1` and the 27-entry source/hash gate pass for this update.
 Actual firmware CI and device acceptance remain separate gates.
 
 `TelnetShell.h`, `ShellTui.h` and the Terminal binding in `PortableShellCore.h`
-are thin adapters. Pakar retains command metadata, authentication, property
+are thin adapters. Board retains command metadata, authentication, property
 validation, hardware dispatch, SSH/FTP, USB ownership and session scheduling.
 The generic library does not gain authority to operate a board. The shared view
 retains secret drafts, capability checks and LED/pixel/game actions; diagnostics
 can be compiled out with `PS_DEVICE_VIEW_DIAGNOSTICS=0`. Default rendering adds
 red rounded framing and magenta selection, plus real Unicode direction symbols.
 
-PortableShell also gained Pakar's secret-history policy, complete escape-payload
+PortableShell also gained Board's secret-history policy, complete escape-payload
 sanitization and explicit scrubbing. Its rich C provider panels, UTF-8 command
 runtime, batch mode and host adapters remain available in that same repository.
 The event interface preserves the existing authenticated dispatcher. CPU type does not select a reduced presentation.
 
-The comparison and reusable integration guide is upstream `PAKAR-INTEGRATION.md`.
+The comparison and reusable integration guide is upstream `BOARD-INTEGRATION.md`.
 The 17 older entries below remain historical source evidence, not another live
 implementation. Ten current component entries bring the authoritative ledger
 to 27 files. Their original Git history is preserved; nothing is silently retired.
@@ -41,7 +41,7 @@ Requested branch: `copilot/organize-readme-into-plan`. License: MIT, retained in
 
 `upstream/` is an unmodified source/reference snapshot, **not a second firmware
 shell or compiled dependency**. Original README/implementation claims describe
-the donor and are not Pakar acceptance claims. The one-byte CodeQL environment
+the donor and are not Board acceptance claims. The one-byte CodeQL environment
 marker is a Git symlink to `.` (mode 120000), inventoried but not installed: it
 contains no program or reusable tool and would introduce recursive traversal.
 Every file's original SHA-256, exact mapping, omissions and remaining acceptance
@@ -54,7 +54,7 @@ are in the existing `docs/legacy-source-ledger.csv` and
 strcmp command lookup and VT100 callback emitters. The catalogue now owns command
 recognition, aliases, maintenance admission, help and completion. It uses immutable
 descriptors rather than heap-linked registration; dynamic command removal is not
-exposed on a production controller. `edit` opens the existing real Pakar TUI.
+exposed on a production controller. `edit` opens the existing real Board TUI.
 
 `TelnetShell.h` uses the adapted VT100 output helpers and adds bounded command and
 property completion. Tab extends a unique/common prefix; repeated ambiguous Tab
@@ -97,27 +97,27 @@ The TCP client handles fragmented Telnet negotiation, socket/stdout backpressure
 bounded connection/command deadlines and restoration of terminal state.
 
 No UDP command shell is exposed: the donor's broken UDP reply implementation is
-not a safe authentication/ownership protocol. Existing Pakar UDP discovery is
+not a safe authentication/ownership protocol. Existing Board UDP discovery is
 unchanged; a dedicated UDP command transport is not claimed by this integration.
 
 ## Source comparison findings
 
 - Donor serial functions are stubs; the telnet example neither binds nor accepts.
-  Its UDP socket never records/connects a destination for replies. Pakar's actual
+  Its UDP socket never records/connects a destination for replies. Board's actual
   USB transport, Telnet negotiation, multi-session leases and output ACK windows
   remain authoritative instead of copying nonfunctional transports.
-- Donor escape parsing synchronously reads subsequent bytes; Pakar handles
+- Donor escape parsing synchronously reads subsequent bytes; Board handles
   fragmented CSI/SS3/NVT input without blocking LED/UART work.
-- Donor edit is a print-and-wait loop, not an editable TUI. Pakar retains its
+- Donor edit is a print-and-wait loop, not an editable TUI. Board retains its
   staged property/table editor and explicit command admission.
 - Donor argv parsing uses strtok and heap allocation; its setters use unchecked
-  atoi/atof and raw pointers. Pakar retains bounded validators and protected owner
+  atoi/atof and raw pointers. Board retains bounded validators and protected owner
   APIs. Arbitrary runtime float-variable binding is not a board requirement.
 - History remains eight fixed entries with password/credential filtering and
   disconnect scrubbing, not heap strdup of every command.
 - Platform samples' direct GPIO writes and unbounded startup/stdio loops are not
   installed: they bypass board pin ownership and production scheduling. The
-  examples are retained as original source, not described as working Pakar tools.
+  examples are retained as original source, not described as working Board tools.
 - Donor Makefile's clean/install/uninstall and debug profile do not override the
   existing low-write, cross-platform guarded build. Tests run in the established
   native cache via `tools/test-shell.ps1`, not a second donor build directory.

@@ -1,6 +1,6 @@
 # Donor audit and release gate
 
-Tracking: https://github.com/atomicdeploy/PakarController/issues/2
+Tracking: https://github.com/atomicdeploy/BoardController/issues/2
 
 `legacy-source-ledger.csv` inventories canonical Pealayer/PCController, the
 legacy ControllerBoardMini tree (excluding duplicate Puzzles and generated

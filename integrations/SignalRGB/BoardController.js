@@ -1,11 +1,11 @@
-// PakarController network plugin. Original integration, using SignalRGB's public
+// BoardController network plugin. Original integration, using SignalRGB's public
 // network socket API and DiscoveryService controller-registration contract.
-// Configure this endpoint to match an explicitly started PakarController DDP input.
+// Configure this endpoint to match an explicitly started BoardController DDP input.
 import { udp } from "@SignalRGB/udp";
 
 const target = { host: "127.0.0.1", port: 4048, pixels: 480 };
-export function Name() { return "PakarController"; }
-export function Publisher() { return "PakarController"; }
+export function Name() { return "BoardController"; }
+export function Publisher() { return "BoardController"; }
 export function Version() { return "1.0.0"; }
 export function Type() { return "network"; }
 export function Size() { return [target.pixels, 1]; }
@@ -22,9 +22,9 @@ let sequence = 0;
 let lastSend = 0;
 /* global device, service, streamEnabled */
 export function Initialize() {
-  if (!Number.isInteger(target.pixels) || target.pixels < 1 || target.pixels > 480) throw new Error("PakarController LED count must be 1..480");
+  if (!Number.isInteger(target.pixels) || target.pixels < 1 || target.pixels > 480) throw new Error("BoardController LED count must be 1..480");
   socket = udp.createSocket();
-  socket.on("error", err => device.log(`PakarController UDP: ${err}`));
+  socket.on("error", err => device.log(`BoardController UDP: ${err}`));
   socket.connect(target.host, target.port);
   sequence = 0;
   lastSend = 0;
@@ -51,10 +51,10 @@ export function Shutdown() {
 
 export function DiscoveryService() {
   // Explicitly configured endpoint, not an mDNS claim or a health assertion.
-  // Registering the device does not start PakarController's receiver.
+  // Registering the device does not start BoardController's receiver.
   this.Initialize = function () {
-    const id = `pakarcontroller-ddp-${target.host}-${target.port}`;
-    const endpoint = { id, name: "PakarController RGB input", ip: target.host, port: target.port, pixels: target.pixels };
+    const id = `boardcontroller-ddp-${target.host}-${target.port}`;
+    const endpoint = { id, name: "BoardController RGB input", ip: target.host, port: target.port, pixels: target.pixels };
     if (service.getController(id) === undefined) {
       service.addController(endpoint);
     }

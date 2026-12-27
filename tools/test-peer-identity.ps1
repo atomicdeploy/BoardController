@@ -12,11 +12,11 @@ $taskJson=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Arduino/libra
 foreach($taskMode in @('enabled','disabled')) {
   $taskBinary=Join-Path $taskOut ('peer_compatibility_'+$taskMode+'.exe')
   $taskArgs=@('-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror')+$taskIncludes
-  if($taskMode -eq 'disabled'){$taskArgs+='-DPAKAR_ENFORCE_PEER_VERSIONS=0'}
-  Invoke-PakarNative -WorkingDirectory $taskRoot -FilePath 'g++' -Arguments ($taskArgs+@('tests/peer_compatibility_test.cpp','-o',$taskBinary))
-  Invoke-PakarNative -WorkingDirectory $taskRoot -FilePath $taskBinary
+  if($taskMode -eq 'disabled'){$taskArgs+='-DBOARD_ENFORCE_PEER_VERSIONS=0'}
+  Invoke-BoardNative -WorkingDirectory $taskRoot -FilePath 'g++' -Arguments ($taskArgs+@('tests/peer_compatibility_test.cpp','-o',$taskBinary))
+  Invoke-BoardNative -WorkingDirectory $taskRoot -FilePath $taskBinary
 }
 $taskBinary=Join-Path $taskOut 'client_telemetry_test.exe'
-Invoke-PakarNative -WorkingDirectory $taskRoot -FilePath 'g++' -Arguments (@('-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror')+$taskIncludes+@('-I','tests/access_stubs','-I',$taskJson,'tests/client_telemetry_test.cpp','-o',$taskBinary))
-Invoke-PakarNative -WorkingDirectory $taskRoot -FilePath $taskBinary
+Invoke-BoardNative -WorkingDirectory $taskRoot -FilePath 'g++' -Arguments (@('-std=c++17','-O2','-g0','-Wall','-Wextra','-Werror')+$taskIncludes+@('-I','tests/access_stubs','-I',$taskJson,'tests/client_telemetry_test.cpp','-o',$taskBinary))
+Invoke-BoardNative -WorkingDirectory $taskRoot -FilePath $taskBinary
 & (Join-Path $PSScriptRoot 'test-web-access.ps1')

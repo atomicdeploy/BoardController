@@ -15,7 +15,7 @@ for(const id of ['settingsMessage','networkSave','cloudSave','settingsReload','w
 for(const id of ['statusRgbSettings','rgbEnabled','rgbPin','rgbConfirmed','rgbBrightness','rgbRead','rgbSave'])nodes[id]=element();
 nodes.mqttSecretMode.value=nodes.websocketSecretMode.value='keep';
 const network={station_enabled:true,ap_enabled:true,station_ssid:'DRS Tether'};
-const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.digitalogic.ir',mqtt_port:8883,mqtt_user:'pakar',mqtt_base_topic:'pakar',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'',websocket_port:443,websocket_path:'/',websocket_token_set:false,telemetry_seconds:30};
+const cloud={mqtt_enabled:false,mqtt_tls:true,mqtt_host:'mqtt.digitalogic.ir',mqtt_port:8883,mqtt_user:'board',mqtt_base_topic:'board',mqtt_password_set:true,websocket_enabled:false,websocket_tls:true,websocket_host:'',websocket_port:443,websocket_path:'/',websocket_token_set:false,telemetry_seconds:30};
 let saved={network:{...network},cloud:{...cloud}},calls=[],behavior='success';
 const fixturePeer=Object.freeze({board:'fixture',boot:'a'.repeat(32),generation:1});
 const context=vm.createContext({peerHttp:{pin:()=>fixturePeer,writable:()=>true},DEVICE_SETTINGS:catalog,TextEncoder,URLSearchParams,console,localStorage:{getItem(){return null}},document:{querySelector:s=>nodes[s.slice(1)]},currentPeer:()=>({known:true,has:f=>f==='network'}),confirm:()=>true,

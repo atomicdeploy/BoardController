@@ -22,13 +22,13 @@ int main(){
   PeerCatalogue restored;restored.begin("self-board");assert(!restored.automaticChecks()&&!restored.sharing());
   JsonDocument d;d["source"]["hostname"]="neighbor.local";d["source"]["address"]="192.168.1.21";
   d["source"]["board_id"]="neighbor";d["source"]["boot_id"]=boot;
-  auto a=d["source"]["artifact"].to<JsonObject>();a["family"]=PakarPeerArtifact::key();a["version"]="0.2.9";a["bytes"]=4096;
+  auto a=d["source"]["artifact"].to<JsonObject>();a["family"]=BoardPeerArtifact::key();a["version"]="0.2.9";a["bytes"]=4096;
   a["sha256"]="1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef";a["path"]="/firmware/download";
   assert(decode(catalogue.offer(encode(d),"192.168.1.22"))["accepted"]==false);
   assert(decode(catalogue.offer(encode(d),"192.168.1.21"))["accepted"]==true); // checks OFF still answers
   assert(decode(catalogue.snapshot())["offer_verified"]==false&&OtaFixture::begins==0);
   testNow+=60001;assert(decode(catalogue.snapshot())["offer"].isNull());
-  JsonDocument identity;identity["product"]="PakarController";identity["kind"]="desktop-app";identity["instance_id"]="standalone-app";identity["version"]="99.0.0";
+  JsonDocument identity;identity["product"]="BoardController";identity["kind"]="desktop-app";identity["instance_id"]="standalone-app";identity["version"]="99.0.0";
   const String url="http://neighbor.local:8789/api/peer/info";testResponses[url].bytes=std::vector<uint8_t>();
   const String info=encode(identity);testResponses[url].bytes.assign(info.begin(),info.end());
   mdns_ip_addr_t address;address.addr.u_addr.ip4.addr=0x1501a8c0;
@@ -37,10 +37,10 @@ int main(){
   auto state=decode(catalogue.snapshot());assert(!catalogue.busy()&&state["peers"].size()==1);
   assert(state["peers"][0]["info"]["kind"]=="desktop-app");assert(OtaFixture::begins==0);
   assert(decode(catalogue.configure("{\"automatic_check\":false,\"accept_offers\":true,\"sharing\":true}"))["accepted"]==true);
-  JsonDocument local;local["product"]="PakarController";local["kind"]="board";local["board_id"]="self-board";local["boot_id"]=boot;local["hostname"]="self-board";
+  JsonDocument local;local["product"]="BoardController";local["kind"]="board";local["board_id"]="self-board";local["boot_id"]=boot;local["hostname"]="self-board";
   auto ourImage=local["artifacts"].to<JsonArray>().add<JsonObject>();ourImage.set(a);ourImage["version"]="0.2.8";
   const String localInfo=encode(local);catalogue.setLocalInfo([localInfo](){return localInfo;});
-  identity.clear();identity["product"]="PakarController";identity["kind"]="board";identity["board_id"]="older-board";identity["boot_id"]=boot;
+  identity.clear();identity["product"]="BoardController";identity["kind"]="board";identity["board_id"]="older-board";identity["boot_id"]=boot;
   auto oldImage=identity["artifacts"].to<JsonArray>().add<JsonObject>();oldImage.set(a);oldImage["version"]="0.2.7";
   result.port=80;const String boardUrl="http://neighbor.local:80/api/peer/info",offerUrl="http://neighbor.local:80/api/peer/offer";
   const String older=encode(identity);testResponses[boardUrl].bytes.assign(older.begin(),older.end());testResponses[boardUrl].board="older-board";testResponses[boardUrl].boot=boot;
@@ -55,7 +55,7 @@ int main(){
   mdns_result_t nodes[8];std::string names[8];
   for(unsigned i=0;i<8;++i){
     names[i]="node-"+std::to_string(i);nodes[i].hostname=names[i].c_str();nodes[i].port=8789;nodes[i].addr=&address;nodes[i].next=i<7?&nodes[i+1]:nullptr;
-    JsonDocument app;app["product"]="PakarController";app["kind"]="desktop-app";app["instance_id"]=names[i];app["version"]="0.2.9";
+    JsonDocument app;app["product"]="BoardController";app["kind"]="desktop-app";app["instance_id"]=names[i];app["version"]="0.2.9";
     app["client"]["hardware_report"]=String(1800,'x');app["exchange"]["future_optional_data"]=String(900,'x');
     const String packet=encode(app),url=String("http://")+names[i].c_str()+".local:8789/api/peer/info";
     testResponses[url].bytes.assign(packet.begin(),packet.end());

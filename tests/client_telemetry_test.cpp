@@ -12,7 +12,7 @@ int main(){
   assert(replaced=="{\"probe\":true}");
   ClientTelemetry registry;
   assert(registry.json(0)=="[]");
-  assert(registry.report("{\"id\":\"one\",\"version\":\"0.2.8\",\"hostname\":\"ASUS\",\"application\":\"PakarController\",\"cpu_count\":8,\"password\":\"not-recorded\"}","192.0.2.1",1));
+  assert(registry.report("{\"id\":\"one\",\"version\":\"0.2.8\",\"hostname\":\"ASUS\",\"application\":\"BoardController\",\"cpu_count\":8,\"password\":\"not-recorded\"}","192.0.2.1",1));
   assert(!registry.report("{\"id\":\"one\",\"version\":\"0.2.8\"}","192.0.2.2",2));
   assert(!registry.report("{\"id\":\"bad\",\"version\":\"0.2.8\",\"cpu_count\":\"8\"}","192.0.2.1",3));
   assert(!registry.report("{\"id\":\"bad\",\"version\":\"0.2.8\",\"os\":\"bad\\nvalue\"}","192.0.2.1",3));
@@ -24,7 +24,7 @@ int main(){
   JsonDocument streamed;assert(!deserializeJson(streamed,registry.json(100)));
   assert(streamed[0]["id"]=="one" && streamed[0]["cpu_count"]==8);
   assert(streamed[0]["password"].isNull());
-  pakarTestStringConcatAllowed=false;assert(registry.json(100).isEmpty());pakarTestStringConcatAllowed=true;
+  boardTestStringConcatAllowed=false;assert(registry.json(100).isEmpty());boardTestStringConcatAllowed=true;
   assert(!registry.report("{\"id\":\"old\",\"version\":\"0.2.6\"}","192.0.2.1",2));
   assert(!registry.report("{\"id\":\"missing-version\"}","192.0.2.1",2));
   assert(registry.report("{\"id\":\"one\",\"version\":\"0.2.8\"}","192.0.2.2",120002));
@@ -40,8 +40,8 @@ int main(){
   assert(refreshed.size()==ClientTelemetry::kCapacity && refreshed[0]["id"]=="one" && refreshed[0]["cpu_count"]==16);
   assert(registry.report("{\"id\":\"ninth\",\"version\":\"0.2.8\"}","192.0.2.4",240005));
   ClientTelemetry details;
-  const String report="{\"id\":\"session\",\"session_id\":\"same-session\",\"application\":\"PakarController\",\"version\":\"0.2.8\",\"build\":14,\"hardware\":{\"model\":\"Actual model\",\"password\":\"secret\"},\"capabilities\":[\"websocket\",\"websocket\"],\"settings\":{\"theme\":\"dark\",\"token\":\"secret\"}}";
-  assert(details.report(report,"192.0.2.10",1,"PakarController/0.2.8","0.2.8"));
+  const String report="{\"id\":\"session\",\"session_id\":\"same-session\",\"application\":\"BoardController\",\"version\":\"0.2.8\",\"build\":14,\"hardware\":{\"model\":\"Actual model\",\"password\":\"secret\"},\"capabilities\":[\"websocket\",\"websocket\"],\"settings\":{\"theme\":\"dark\",\"token\":\"secret\"}}";
+  assert(details.report(report,"192.0.2.10",1,"BoardController/0.2.8","0.2.8"));
   assert(details.report(report,"usb",2)); // Same declared session, different observed transport.
   assert(!details.report(report,"usb",3,String(),"0.2.9"));
   JsonDocument detail;assert(!deserializeJson(detail,details.json(4)));

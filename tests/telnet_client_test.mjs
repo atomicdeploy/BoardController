@@ -22,7 +22,7 @@ async function session(kind){
     socket.on('error',()=>{});
     socket.write(Buffer.from([255,251,1]));
     // Deliberately fragmented negotiation/prompt, as on real TCP streams.
-    socket.write('PakarController @ fixture\r\n\x1b[36m');
+    socket.write('BoardController @ fixture\r\n\x1b[36m');
     setImmediate(()=>socket.write(kind==='auth'?'Password: ':'fixture\x1b[0m> '));
     let pending='';const input=telnetDecoder(()=>{},bytes=>{
       pending+=bytes.toString();

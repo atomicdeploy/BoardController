@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/discovery.dart';
-import 'package:pakarcontroller/peers_page.dart';
+import 'package:boardcontroller/discovery.dart';
+import 'package:boardcontroller/peers_page.dart';
 
 class _Transport extends AutomatedTestWidgetsFlutterBinding {
   @override
@@ -20,7 +20,7 @@ void main() {
       request.response.headers.contentType = ContentType.json;
       request.response.write(
         jsonEncode({
-          'product': 'PakarController',
+          'product': 'BoardController',
           'kind': 'desktop-app',
           'instance_id': 'native-peer',
           'hostname': 'desktop',
@@ -72,13 +72,13 @@ void main() {
           if (request.uri.path == '/api/peer/info') {
             request.response.headers.contentType = ContentType.json;
             request.response.headers.set(
-              'x-pakar-board',
+              'x-board-board',
               mismatch ? 'foreign-board' : 'private-board',
             );
-            request.response.headers.set('x-pakar-boot', boot);
+            request.response.headers.set('x-board-boot', boot);
             request.response.write(
               jsonEncode({
-                'product': 'PakarController',
+                'product': 'BoardController',
                 'kind': 'board',
                 'board_id': 'private-board',
                 'boot_id': boot,

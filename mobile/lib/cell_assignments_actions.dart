@@ -209,7 +209,7 @@ class _CellAssignmentsActionsState extends State<CellAssignmentsActions> {
       observed.json['cells'],
     );
     final written = await documents.export(
-      'pakar-cells.$extension',
+      'board-cells.$extension',
       assignments.encode(extension),
       stillOwned: () => sameOwner(owner),
     );
@@ -232,7 +232,7 @@ class _CellAssignmentsActionsState extends State<CellAssignmentsActions> {
             if (widget.status.peer.has('cell-lock') ||
                 widget.seenFeatures.contains('cell-lock'))
               FilterChip(
-                avatar: const Icon(PakarIcons.lock, size: 18),
+                avatar: const Icon(BoardIcons.lock, size: 18),
                 label: Text('Lock ${displayName('lost').toLowerCase()} cells'),
                 selected: lock == true,
                 tooltip:
@@ -265,7 +265,7 @@ class _CellAssignmentsActionsState extends State<CellAssignmentsActions> {
                       ? () => widget.selectColor!(color)
                       : null,
                   icon: Icon(
-                    PakarIcons.circle,
+                    BoardIcons.circle,
                     size: 18,
                     color: cellActionColor(color, widget.status.json),
                   ),

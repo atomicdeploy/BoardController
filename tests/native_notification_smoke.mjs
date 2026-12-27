@@ -14,7 +14,7 @@ const owner=Number(pidText);
 assert(Number.isSafeInteger(owner)&&owner>0,'Expected a positive owned process ID');
 async function status(){
   const state=JSON.parse((await run(exe,['--app-status'])).stdout.trim());
-  assert.equal(state.application,'PakarController');
+  assert.equal(state.application,'BoardController');
   assert.equal(state.process_id,owner,'Never operate a different GUI owner');
   assert.equal(state.single_instance,true);
   return state;
@@ -38,7 +38,7 @@ assert(after.notifications.shell_events.shown>before.notifications.shell_events.
 assert.equal(after.notifications.failed,before.notifications.failed);
 await mkdir(output,{recursive:true});
 const screenshot=capture?path.join(output,'notification-preferences.png'):null;
-if(capture){ await status(); await run(capture,[screenshot,'Preferences — PakarController']); }
+if(capture){ await status(); await run(capture,[screenshot,'Preferences — BoardController']); }
 const receipt={scope:'Actual local Windows Shell notification, not device/ASUS acceptance',
   source_commit:sourceCommit,process_id:owner,
   executable_sha256:createHash('sha256').update(await readFile(exe)).digest('hex'),

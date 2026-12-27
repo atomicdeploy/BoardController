@@ -8,12 +8,12 @@ context acceptance on #10, platform delivery on #2 and donor imports on #3.
 
 | Actual source read through EOF | Target / adaptation |
 |---|---|
-| PCController Tools/Controller/web/src/peripheral-availability.ts | mobile/lib/peer_context.dart: ready AND advertised contract through Pakar schema 1. Individual Display/Text/Buzzer ACKs, strict Table geometry/modes, no inferred cells/peripherals. Display additionally requires measured TM1637 ACK. |
+| PCController Tools/Controller/web/src/peripheral-availability.ts | mobile/lib/peer_context.dart: ready AND advertised contract through Board schema 1. Individual Display/Text/Buzzer ACKs, strict Table geometry/modes, no inferred cells/peripherals. Display additionally requires measured TM1637 ACK. |
 | PCController Tools/Controller/web/src/peripheral-availability.test.ts | peer_context_test.dart/widget_test.dart: unsupported schema, missing ACKs, buzzer-only peer, cross-profile identity, missing IO, invalid geometry and phone/tablet navigation. Different PCController bit values and currently absent sensor drivers are not guessed. |
 | Pealayer src/branding.rs | Existing canonical asset generator now produces Dart bytes from the exact desktop/Web master; main.dart resolves bounded inline peer artwork and fallback. File-backed presets/media playback states are not blindly copied to ESP/Android; useful icon preferences/launcher artwork remain pending. |
 | RayanLamp internal/i18n/digits.go | cell_search.dart latinDigits imports the two actual Persian/Arabic-Indic decimal maps; only numeric input is normalized. MIT notice already retained; names, credentials and wire identifiers are not globally rewritten. |
-| Pakar desktop/src/ui/cell_search.rs | Dart parse/formatCellSelection adapts sorted range compaction, #IDs, whitespace/semicolon/comma separators, Unicode dash/comma normalization, strict 1–80 bounds and length limit. One selection backs gestures and Find; partial invalid drafts retain the last valid selection. |
-| Pakar desktop/src/ui/cell_table.rs cell_surface | Flutter AnimatedContainer uses neutral alternating cell fills, selection-first amber outline, hover/focus precedence, 140ms transition and fixed-width inside geometry; no LED-state tint or column background. |
+| Board desktop/src/ui/cell_search.rs | Dart parse/formatCellSelection adapts sorted range compaction, #IDs, whitespace/semicolon/comma separators, Unicode dash/comma normalization, strict 1–80 bounds and length limit. One selection backs gestures and Find; partial invalid drafts retain the last valid selection. |
+| Board desktop/src/ui/cell_table.rs cell_surface | Flutter AnimatedContainer uses neutral alternating cell fills, selection-first amber outline, hover/focus precedence, 140ms transition and fixed-width inside geometry; no LED-state tint or column background. |
 | Pealayer scripts/storage-hygiene.ps1 via the existing imported helper | build-mobile.ps1 reuses Get-DirectorySummary, canonical mobile/build, existing SDK, preflight gates, resolved locked dependencies, cache/free-space guards and no clean. |
 
 Only complete donor reads are extended in the authoritative

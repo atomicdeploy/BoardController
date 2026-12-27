@@ -11,7 +11,7 @@ updates. Its tab menu opens the same Preferences/panel commands. Drag a tab to
 reorder, split or float it; resize splitters and floating groups normally.
 Closing a panel follows the existing workspace visibility owner.
 
-Pakar's egui 0.36 dependency family remains coherent. CraftUI is pinned to its
+Board's egui 0.36 dependency family remains coherent. CraftUI is pinned to its
 upstream egui 0.36 revision; Pealayer uses its own reviewed egui 0.37 revision.
 This is not a second stored layout or an embedded media-player implementation.
 
@@ -38,11 +38,11 @@ The release build completed successfully. Native framebuffer captures at a
 1280×800 logical viewport show egui Dock, CraftUI and grouped Appearance with
 the actual mode selector. They use the same simulated, read-only loopback peer
 and recorded binary identity, not a physical device. Files live under the
-canonical PakarController verification directory. Both presentations also
+canonical BoardController verification directory. Both presentations also
 expose existing fixed-content clipping in a very narrow Keys panel; this is a
 separate responsive-content gap, not accepted as resolved by a docking switch.
 
-Pealayer companion: ToghrolTP/pealayer#225. Pakar companion: #49, stacked on #48.
+Pealayer companion: ToghrolTP/pealayer#225. Board companion: #49, stacked on #48.
 No physical board, firmware or output changes are part of this work.
 
 For repeatable isolated screenshots, the existing native visual fixture accepts

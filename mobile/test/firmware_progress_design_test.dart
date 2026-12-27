@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/app_theme.dart';
-import 'package:pakarcontroller/firmware_progress.dart';
+import 'package:boardcontroller/app_theme.dart';
+import 'package:boardcontroller/firmware_progress.dart';
 
 Future<void> showProgress(
   WidgetTester tester,

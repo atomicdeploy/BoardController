@@ -1,4 +1,4 @@
-# PakarController mobile
+# BoardController mobile
 
 Current source identity is **0.2.8+23**, shared with
 `../interfaces/client-release.json`; read the installed package to identify an
@@ -132,7 +132,7 @@ historical checkpoint were 3.47.3/3.13.3; the current Dart SDK constraint is
 An already-installed package reports its actual package version.
 
 Peer version admission is enabled by default with a 0.2.8 support floor;
-`PAKAR_ENFORCE_PEER_VERSIONS=false` disables only version checks in a build,
+`BOARD_ENFORCE_PEER_VERSIONS=false` disables only version checks in a build,
 not identity, authentication, capability, replay or update integrity checks.
 Use the canonical wrapper's `-DisablePeerVersionChecks` switch with
 `-Mode ApkPreview -BuildOnly` for such an APK; omitting it keeps enforcement enabled.
@@ -170,10 +170,10 @@ actual donor mappings, safety boundaries and remaining physical acceptance.
 Complete localization/appearance and Android-back draft protection remain open.
 
 ```powershell
-./tools/build-mobile.ps1 -Mode Test -CaptureView SettingsTablet -CapturePath C:\absolute\outputs\PakarController\mobile\new-settings.png
+./tools/build-mobile.ps1 -Mode Test -CaptureView SettingsTablet -CapturePath C:\absolute\outputs\BoardController\mobile\new-settings.png
 ```
 
-Capture paths must be new files within this task's outputs/PakarController.
+Capture paths must be new files within this task's outputs/BoardController.
 SettingsPhone, FirmwareTablet, FirmwarePhone and Table are also supported; captures assert zero mutations and
 do not control an installed phone or the production Windows desktop.
 
@@ -214,8 +214,8 @@ address; Host and TLS identity remain unchanged.
 Use the single **Updates & support** menu entry. Data-only presentation updates
 are shown first; package transfer, automatic policy and troubleshooting share
 that workspace. The default presentation source is
-`https://office.digitalogic.ir/pakar/api/presentation`; the default live feed is
-`wss://office.digitalogic.ir/pakar/api/events`. Existing explicitly saved sources
+`https://office.digitalogic.ir/board/api/presentation`; the default live feed is
+`wss://office.digitalogic.ir/board/api/events`. Existing explicitly saved sources
 are retained. Checks/downloads/install requests are default-on; Android still
 requires its installer consent. Same/older releases are quietly ignored.
 
@@ -232,6 +232,6 @@ options. Secrets, arbitrary shell execution and remote installer calls are not
 exposed. Stop/background revokes the token; ADB is recovery, not this API's transport.
 
 Operators publish a newer data bundle with
-`node /opt/pakarcontroller-management/services/client-management/operator.mjs presentation JSON_FILE`
+`node /opt/boardcontroller-management/services/client-management/operator.mjs presentation JSON_FILE`
 on the office host. `node tools/verify-presentation-service.mjs` verifies actual
 HTTPS digest/bytes and the WSS session-bound notice without contacting a device.

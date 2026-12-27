@@ -69,22 +69,22 @@ export function collectArtifacts(directory,{required=false,compress=false,includ
 }
 export function artifactMarkdown(report,url='') {
   const link=/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+(?:\/artifacts\/\d+)?$/.test(url)?`\n[Download build artifacts](${url})\n`:'';
-  return '# PakarController firmware artifacts\n\n'+`Source: \`${report.source_sha}\` · source tree ${report.source_dirty?'dirty / not a release':'clean'}\n`+link+
+  return '# BoardController firmware artifacts\n\n'+`Source: \`${report.source_sha}\` · source tree ${report.source_dirty?'dirty / not a release':'clean'}\n`+link+
     '\n| Artifact | Bytes | SHA-256 |\n|---|---:|---|\n'+report.artifacts.map(row=>`| ${row.path} | ${row.size.toLocaleString('en-US')} | \`${row.sha256}\` |`).join('\n')+
     '\n\nMD5 and format/size metadata are in firmware-report.json. Build artifacts do not prove installation, electrical/optical operation or physical acceptance.\n';
 }
 export function main(args=process.argv.slice(2)) {
   const options=new Set(args);for(const arg of options)if(!['--write','--require','--compress','--legacy','--help'].includes(arg))throw Error('Unknown report option');
-  if(options.has('--help')){console.log('PakarController artifacts: read-only by default. --write emits stable metadata; --require needs three AVR profiles and ESP32-S3. --legacy additionally collects unfinished ESP8266 artifacts; --compress adds separate legacy .gz only.');return;}
+  if(options.has('--help')){console.log('BoardController artifacts: read-only by default. --write emits stable metadata; --require needs three AVR profiles and ESP32-S3. --legacy additionally collects unfinished ESP8266 artifacts; --compress adds separate legacy .gz only.');return;}
   const root=fileURLToPath(new URL('../',import.meta.url)),directory=resolve(root,'build');
   const source_sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
   const source_dirty=!!execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim();
-  const report={product:'PakarController',source_sha,source_dirty,release_targets:['esp32s3','atmega328p'],legacy_esp8266:'unfinished; resource-budget failures; explicit opt-in artifacts only',scope:'existing artifact bytes, not embedded-source or hardware proof',artifacts:collectArtifacts(directory,{required:options.has('--require'),compress:options.has('--compress'),includeLegacy:options.has('--legacy')})};
+  const report={product:'BoardController',source_sha,source_dirty,release_targets:['esp32s3','atmega328p'],legacy_esp8266:'unfinished; resource-budget failures; explicit opt-in artifacts only',scope:'existing artifact bytes, not embedded-source or hardware proof',artifacts:collectArtifacts(directory,{required:options.has('--require'),compress:options.has('--compress'),includeLegacy:options.has('--legacy')})};
   if(options.has('--write')){
     unchangedWrite(resolve(directory,'firmware-report.json'),JSON.stringify(report,null,2)+'\n');
     unchangedWrite(resolve(directory,'SHA256SUMS'),report.artifacts.map(row=>`${row.sha256}  ${row.path}`).join('\n')+'\n');
   }
-  if(process.env.GITHUB_STEP_SUMMARY)writeFileSync(process.env.GITHUB_STEP_SUMMARY,artifactMarkdown(report,process.env.PAKAR_ARTIFACT_URL??''),{flag:'a'});
+  if(process.env.GITHUB_STEP_SUMMARY)writeFileSync(process.env.GITHUB_STEP_SUMMARY,artifactMarkdown(report,process.env.BOARD_ARTIFACT_URL??''),{flag:'a'});
   console.log(JSON.stringify(report,null,2));return report;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{main();}catch(error){console.error(error.message);process.exitCode=1;}}

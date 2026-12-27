@@ -18,11 +18,11 @@ export function createPanel({config,client,html,basic,font,release,now=Date.now,
   const gateway=new Gateway({client,topic:config.topic,board:config.board,release,now,timeout});
   const sessions=new Map(),failures=new Map(),reports=new Map();
   const expected=Buffer.from(config.password_sha256,'hex');
-  const headers=res=>{res.setHeader('Server','PakarController-RemotePanel/'+toolRelease.version);res.setHeader('X-Pakar-Application','pakarcontroller-remote-panel');res.setHeader('X-Pakar-Version',toolRelease.version);res.setHeader('X-Pakar-Web-Version',release.version);res.setHeader('X-Pakar-Transport','mqtt');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');if(gateway.status){res.setHeader('X-Pakar-Board',gateway.status.board_id);res.setHeader('X-Pakar-Boot',gateway.status.boot_id);res.setHeader('X-Pakar-Board-Version',gateway.status.version)}};
+  const headers=res=>{res.setHeader('Server','BoardController-RemotePanel/'+toolRelease.version);res.setHeader('X-Board-Application','boardcontroller-remote-panel');res.setHeader('X-Board-Version',toolRelease.version);res.setHeader('X-Board-Web-Version',release.version);res.setHeader('X-Board-Transport','mqtt');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');if(gateway.status){res.setHeader('X-Board-Board',gateway.status.board_id);res.setHeader('X-Board-Boot',gateway.status.boot_id);res.setHeader('X-Board-Board-Version',gateway.status.version)}};
   const json=(res,status,value)=>{headers(res);res.writeHead(status,{'Content-Type':'application/json;charset=utf-8'});res.end(JSON.stringify(value))};
   function auth(req,res){
     const at=now();for(const [key,expiry]of sessions)if(expiry<=at)sessions.delete(key);
-    const token=req.headers.cookie?.match(/(?:^|;\s*)pakar_remote_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+    const token=req.headers.cookie?.match(/(?:^|;\s*)board_remote_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     if(token&&sessions.get(token)>at)return true;
     const encoded=req.headers.authorization?.match(/^Basic ([A-Za-z0-9+/=]{1,512})$/)?.[1];
     if(!encoded)return false;
@@ -31,17 +31,17 @@ export function createPanel({config,client,html,basic,font,release,now=Date.now,
     if(colon<0||!equal(digest(text.slice(0,colon)),digest(config.username))||!equal(digest(text.slice(colon+1)),expected)){
       if(failures.size>128)failures.clear();failures.set(req.socket.remoteAddress,{at,count:prior&&at-prior.at<60000?prior.count+1:1});return false;
     }
-    if(res){if(sessions.size>=16)sessions.delete(sessions.keys().next().value);const next=randomBytes(32).toString('hex');sessions.set(next,at+8*3600000);res.setHeader('Set-Cookie','pakar_remote_session='+next+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800')}
+    if(res){if(sessions.size>=16)sessions.delete(sessions.keys().next().value);const next=randomBytes(32).toString('hex');sessions.set(next,at+8*3600000);res.setHeader('Set-Cookie','board_remote_session='+next+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800')}
     return true;
   }
-  const challenge=res=>{headers(res);res.writeHead(401,{'WWW-Authenticate':'Basic realm="PakarController remote panel", charset="UTF-8"','Content-Type':'text/plain;charset=utf-8'});res.end('Sign in to the private remote panel. Device/broker credentials are not used here.')};
+  const challenge=res=>{headers(res);res.writeHead(401,{'WWW-Authenticate':'Basic realm="BoardController remote panel", charset="UTF-8"','Content-Type':'text/plain;charset=utf-8'});res.end('Sign in to the private remote panel. Device/broker credentials are not used here.')};
   const clientAllowed=req=>{
     if(config.enforce_peer_versions===false||toolPolicy.enforce===false)return true;
     const policy=gateway.status?.compatibility;
     if(policy?.enforced===false)return true;
     // Same-origin browsers run the exact served Web package. Native callers
     // identify themselves; Origin absence must not be mistaken for a browser.
-    const version=req.headers['x-pakar-version']??(req.headers.origin===origin.origin?release.version:undefined);
+    const version=req.headers['x-board-version']??(req.headers.origin===origin.origin?release.version:undefined);
     return peerVersionAllowed(version,policy?.minimum_app??toolPolicy.minimum_app,policy?.maximum_app??toolPolicy.maximum_app);
   };
   async function body(req){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>8192)throw failure(413,'request_too_large');chunks.push(chunk)}return Buffer.concat(chunks).toString('utf8')}
@@ -83,7 +83,7 @@ export function createPanel({config,client,html,basic,font,release,now=Date.now,
         let fields;
         if(req.headers['content-type']?.includes('application/json')){let p;try{p=JSON.parse(text)}catch{throw failure(400,'invalid_json')}if(!p||Array.isArray(p)||typeof p!=='object')throw failure(400,'invalid_json');fields=Object.entries(p).map(([k,v])=>[k,typeof v==='object'?JSON.stringify(v):String(v)]);}else fields=new URLSearchParams(text);
         const form=new URLSearchParams(url.search);for(const [key,value]of fields){if(form.has(key))throw failure(400,'duplicate_parameter');form.append(key,value)}
-        const [command,values,count]=commandFor(path,form),pin={board:req.headers['x-pakar-board'],boot:req.headers['x-pakar-boot']};
+        const [command,values,count]=commandFor(path,form),pin={board:req.headers['x-board-board'],boot:req.headers['x-board-boot']};
         const reply=await gateway.command(command,values,pin);
         let result;try{result=JSON.parse(reply.message)}catch{}
         if(path==='/api/led/output'){if(!result||typeof result.enabled!=='boolean')throw failure(502,'invalid_board_ack');json(res,200,result);return}
@@ -130,17 +130,17 @@ export function createPanel({config,client,html,basic,font,release,now=Date.now,
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const config=JSON.parse(readFileSync(process.env.PAKAR_REMOTE_CONFIG??'/etc/pakarcontroller-remote-panel/config.json','utf8'));
+  const config=JSON.parse(readFileSync(process.env.BOARD_REMOTE_CONFIG??'/etc/boardcontroller-remote-panel/config.json','utf8'));
   const root=resolve(fileURLToPath(new URL('../../',import.meta.url))),ui=resolve(config.ui_directory??root+'/firmware/esp/src');
   const header=readFileSync(ui+'/WebUi.h','utf8'),html=header.match(/R"HTML\(([\s\S]*)\)HTML";/)?.[1];
   if(!html)throw Error('Actual project Web UI missing');
-  const release=JSON.parse(html.match(/const PAKAR_WEB_BUILD = (\{[^\n]+\});/)?.[1]??'null');
+  const release=JSON.parse(html.match(/const BOARD_WEB_BUILD = (\{[^\n]+\});/)?.[1]??'null');
   if(!release?.version||!release?.minimum_board||release.enforcePeerVersions!==true)throw Error('Explicit supported-release Web identity required');
   const control=JSON.parse(readFileSync(config.mqtt_file,'utf8'));
   const client=mqtt.connect('mqtts://'+control.host+':'+control.port,{username:control.username,password:control.password,
-    clientId:'pakar-panel-'+randomBytes(8).toString('hex'),clean:true,queueQoSZero:false,reconnectPeriod:2000,resubscribe:false,connectTimeout:8000,rejectUnauthorized:true});
+    clientId:'board-panel-'+randomBytes(8).toString('hex'),clean:true,queueQoSZero:false,reconnectPeriod:2000,resubscribe:false,connectTimeout:8000,rejectUnauthorized:true});
   const basicSource=readFileSync(ui+'/basic.html','utf8').replace('{{PEER_HTTP}}',readFileSync(ui+'/peer-http.js','utf8')).replace('{{BASIC_CELLS}}',readFileSync(ui+'/basic-cells.js','utf8'));
   const panel=createPanel({config,client,html,basic:basicSource,font:readFileSync(root+'/assets/fonts/Vazirmatn-Regular.ttf'),release});
-  panel.server.listen(config.port??18744,'127.0.0.1',()=>console.log(JSON.stringify({service:'pakarcontroller-remote-panel',version:toolRelease.version,web_version:release.version,bind:'127.0.0.1',port:config.port??18744,board:config.board,transport:'mqtt',authenticated:true})));
+  panel.server.listen(config.port??18744,'127.0.0.1',()=>console.log(JSON.stringify({service:'boardcontroller-remote-panel',version:toolRelease.version,web_version:release.version,bind:'127.0.0.1',port:config.port??18744,board:config.board,transport:'mqtt',authenticated:true})));
   process.on('SIGTERM',()=>panel.close().then(()=>process.exit(0)));
 }

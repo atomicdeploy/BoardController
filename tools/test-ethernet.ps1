@@ -20,7 +20,7 @@ if($Plan){return [pscustomobject]@{
 }}
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $taskOutput) | Out-Null
 foreach($taskProfile in @(0,1)) {
-  & g++ "-DPAKAR_S3_ETHERNET_ENABLED=$taskProfile" @taskArguments
+  & g++ "-DBOARD_S3_ETHERNET_ENABLED=$taskProfile" @taskArguments
   if($LASTEXITCODE){throw 'Ethernet adapter fixture compilation failed'}
   & $taskOutput
   if($LASTEXITCODE){throw 'Ethernet adapter fixture assertions failed'}

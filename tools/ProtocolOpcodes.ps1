@@ -1,6 +1,6 @@
 # Generated from PCController Project/ProtocolContract.json; DO NOT EDIT.
-enum PakarEnvelope { Magic = 165; Reserved = 0; MaximumPayload = 48 }
-enum PakarOpcode {
+enum BoardEnvelope { Magic = 165; Reserved = 0; MaximumPayload = 48 }
+enum BoardOpcode {
   Hello = 1
   GetStatus = 2
   SetStreamPeriod = 3
@@ -112,6 +112,7 @@ enum ControllerOpcode {
   AutomationPut = 71
   AutomationRemove = 72
   AutomationClear = 73
+  VirtualKeyHold = 75
   Ack = 128
   HelloResponse = 129
   ErrorResponse = 130

@@ -16,7 +16,7 @@ without connecting a board and are not added to the end-user table controls.
 - Enable **Share installed app on this network** on a source instance. The
   foreground app exposes `/healthz`, `/api/app-updates` and package-only
   JSON-RPC `/api/rpc`, normally on TCP18992. Enable discovery on receivers:
-  `_pakar-update._tcp.` DNS-SD/mDNS, SSDP and MNDP discover candidates; a bounded
+  `_board-update._tcp.` DNS-SD/mDNS, SSDP and MNDP discover candidates; a bounded
   direct manifest GET verifies the product/package/instance before showing them.
   Discovered routes coalesce by instance identity. Discovery is not trust or
   installation permission. Push requires receiver approval and an expiring
@@ -55,7 +55,7 @@ ordinary WebSocket or genuine Engine.IO/Socket.IO namespace and heartbeat
 handling, with configurable namespace/event. The socket carries small offers;
 image bytes are fetched separately over pinned HTTP(S), not unbounded events.
 
-App catalog requests send `X-Pakar-App-Session` and `X-Pakar-App-Package`.
+App catalog requests send `X-Board-App-Session` and `X-Board-App-Package`.
 Return a JSON offer or `{ "offers": [...] }` (maximum16/64KiB). An app offer
 contains `package`, newer integer `version_code`, `version_name`, `bytes`,
 lowercase `sha256`, `url`, the echoed `session`, and `expires_at_ms` (future,
@@ -65,8 +65,8 @@ advertised metadata cannot override its signer or contents.
 An app feed first receives `subscribe` with `events`, `session`, `package` and
 `instance_id`; ordinary WS offers add `type: "app-update-offer"` (or the
 configured event). Socket.IO uses the configured event/data tuple instead.
-Firmware catalogs send `X-Pakar-Firmware-Session`, `X-Pakar-Board` and
-`X-Pakar-Boot`. Firmware offers use the same session/board/boot/deadline/hash/
+Firmware catalogs send `X-Board-Firmware-Session`, `X-Board-Board` and
+`X-Board-Boot`. Firmware offers use the same session/board/boot/deadline/hash/
 origin constraints as the existing [firmware inbox](API.md#application-firmware-inbox-file-delivery-and-observed-progress).
 They contain `id`, `session`, `board_id`, `boot_id`, `expires_at_ms`, `url`,
 `sha256`, `kind` (`binary`/`manifest`) and `target` (`esp`/`avr`/`all`).
@@ -96,7 +96,7 @@ browser was introduced. This is app/fixture acceptance, not physical flashing.
 |---|---|
 | Pealayer web_ui/src/components/ServerFilePicker.tsx | mobile/lib/documents.dart, Android MainActivity.kt and firmware_page.dart: single selection, cancel, bounded/disabled state, stale ownership, review before acceptance. Android's document provider owns navigation/search instead of an ESP endpoint that does not exist. |
 | Pealayer web_ui/src/preferenceFiles.ts | Actual case-insensitive dot-extension suffix rule in documents.dart, executed by the firmware picker. File extension is not authenticity. Provider content URIs are not converted to filesystem parent paths. |
-| Canonical Pakar desktop/src/maintenance.rs | firmware.dart: explicit selected targets, HTTPS manifest and lowercase SHA-256 validation, exact job/boot/hash/target pins, phase guards, positive ACKs, full backup/image bounds, truthful stage/apply/completion and no replay. Adds fresh identity read before apply/cancel. |
+| Canonical Board desktop/src/maintenance.rs | firmware.dart: explicit selected targets, HTTPS manifest and lowercase SHA-256 validation, exact job/boot/hash/target pins, phase guards, positive ACKs, full backup/image bounds, truthful stage/apply/completion and no replay. Adds fresh identity read before apply/cancel. |
 | Actual ESP RemoteFirmware JSON, MaintenanceRoutes and upload handlers | Exact /api/firmware/remote/fetch/apply/cancel, /api/avr/probe/backup/image/program, stored backup GETs and /update multipart fields. No synthetic defaults or unadvertised EEPROM/fuse restoration controls. |
 
 Original-byte donor hashes, normalized target/test hashes and exact omitted code

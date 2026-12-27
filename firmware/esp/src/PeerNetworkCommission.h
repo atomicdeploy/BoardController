@@ -89,7 +89,7 @@ class PeerNetworkCommission {
         heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)<24576U)return error("commissioning_low_memory");
     // Boot-fenced role/hostname checks below remain mandatory even when this
     // expected ID was inferred by the caller from a prior AP observation.
-    if(!worker_&&xTaskCreate(worker,"pakar-peer-net",8192,this,1,&worker_)!=pdPASS)return error("worker_unavailable");
+    if(!worker_&&xTaskCreate(worker,"board-peer-net",8192,this,1,&worker_)!=pdPASS)return error("worker_unavailable");
     JsonDocument receipt;receipt["request_id"]=id;receipt["target_board_id"]=board;
     receipt["hostname"]=host;receipt["role"]=role;receipt["phase"]="queued";receipt["busy"]=true;
     receipt["automatic_retry"]=false;receipt["restart_resumed"]=false;
@@ -152,13 +152,13 @@ class PeerNetworkCommission {
     PinnedClient client(ip);HTTPClient http;String result;code=0;fenced=false;
     http.setConnectTimeout(700);http.setTimeout(1000);http.setReuse(false);http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
     if(!http.begin(client,String("http://")+host_+".local"+path))return result;
-    http.setUserAgent(String("PakarController/")+BoardCore::BuildInfo::kVersion+" (peer-network-commission)");
-    http.addHeader("X-Pakar-Version",BoardCore::BuildInfo::kVersion);http.addHeader("X-Pakar-Board",board_);
-    if(boot_.length())http.addHeader("X-Pakar-Boot",boot_);
-    const char *headers[]={"X-Pakar-Board","X-Pakar-Boot"};http.collectHeaders(headers,2);
+    http.setUserAgent(String("BoardController/")+BoardCore::BuildInfo::kVersion+" (peer-network-commission)");
+    http.addHeader("X-Board-Version",BoardCore::BuildInfo::kVersion);http.addHeader("X-Board-Board",board_);
+    if(boot_.length())http.addHeader("X-Board-Boot",boot_);
+    const char *headers[]={"X-Board-Board","X-Board-Boot"};http.collectHeaders(headers,2);
     if(form){http.addHeader("Content-Type","application/x-www-form-urlencoded");code=http.POST(*form);}else code=http.GET();
-    const String replyBoot=http.header("X-Pakar-Boot");
-    fenced=http.header("X-Pakar-Board")==board_&&BoardCore::PeerRoutePolicy::hexId(replyBoot.c_str())&&(!boot_.length()||replyBoot==boot_);
+    const String replyBoot=http.header("X-Board-Boot");
+    fenced=http.header("X-Board-Board")==board_&&BoardCore::PeerRoutePolicy::hexId(replyBoot.c_str())&&(!boot_.length()||replyBoot==boot_);
     const int count=http.getSize();
     if(fenced&&count>0&&count<=24576&&result.reserve(count)){
       auto *stream=http.getStreamPtr();uint8_t block[256];const uint32_t at=millis();
@@ -187,7 +187,7 @@ class PeerNetworkCommission {
     const IPAddress address=WiFi.gatewayIP();const String targetIp=address.toString();
     if(!BoardCore::PeerRoutePolicy::privateIpv4(targetIp.c_str())||address==WiFi.localIP())return "invalid_peer_gateway";
     int code=0;bool fenced=false;String raw=request(address,"/api/peer/info",nullptr,code,fenced);JsonDocument d;
-    if(code!=200||!fenced||deserializeJson(d,raw)||d["application"]!="PakarController"||
+    if(code!=200||!fenced||deserializeJson(d,raw)||d["application"]!="BoardController"||
         d["board_id"]!=board_||d["hostname"]!=host_||!BoardCore::PeerRoutePolicy::hexId(d["boot_id"]|"")||
         !BoardCore::PeerCompatibility::boardAllowed(d["version"]|""))return "peer_identity_not_verified";
     boot_=d["boot_id"].as<String>();

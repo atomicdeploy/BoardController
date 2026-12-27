@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -36,7 +36,7 @@ import java.util.zip.ZipFile
  */
 class AppUpdateChannel(private val activity: Activity, messenger: BinaryMessenger) {
     companion object { var liveChannel: MethodChannel? = null }
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/app-updates")
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/app-updates")
     private val io = Executors.newSingleThreadExecutor()
     private val waiting = AtomicInteger()
     private val root = File(activity.cacheDir, "peer-upgrades")
@@ -66,7 +66,7 @@ class AppUpdateChannel(private val activity: Activity, messenger: BinaryMessenge
                     val manager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     val permitted = (Build.VERSION.SDK_INT < 33 || activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) && manager.areNotificationsEnabled()
                     if (permitted) {
-                        val channelId = "pakar_updates"
+                        val channelId = "board_updates"
                         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel(channelId, "App updates", NotificationManager.IMPORTANCE_DEFAULT))
                         val intent = Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         val open = PendingIntent.getActivity(activity, 3043, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -74,7 +74,7 @@ class AppUpdateChannel(private val activity: Activity, messenger: BinaryMessenge
                         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(activity, channelId) else Notification.Builder(activity)
                         val notice = builder
                             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                            .setContentTitle("PakarController update available")
+                            .setContentTitle("BoardController update available")
                             .setContentText("${name.ifEmpty { "New version" }} · build $code")
                             .setContentIntent(open).setAutoCancel(true).build()
                         manager.notify(3043, notice)
@@ -105,7 +105,7 @@ class AppUpdateChannel(private val activity: Activity, messenger: BinaryMessenge
                     val intent = Intent(if (call.method == "pick") Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "application/vnd.android.package-archive"
-                        if (call.method == "export") putExtra(Intent.EXTRA_TITLE, "PakarController.apk")
+                        if (call.method == "export") putExtra(Intent.EXTRA_TITLE, "BoardController.apk")
                     }
                     document = result
                     activity.startActivityForResult(intent, if (call.method == "pick") pickCode else exportCode)

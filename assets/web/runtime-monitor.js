@@ -1,4 +1,4 @@
-// Orbit EspLoad/storage-telemetry presentation adapted to Pakar's peer owner.
+// Orbit EspLoad/storage-telemetry presentation adapted to Board's peer owner.
 // Uses the existing API; samples are session-only and never persisted as live.
 (function(root){
   'use strict';

@@ -3,7 +3,7 @@
 #include "../firmware/esp32s3/src/SshPolicy.h"
 #include <cassert>
 #include <cstdio>
-#define PAKAR_SCP_ENABLED 1
+#define BOARD_SCP_ENABLED 1
 namespace FirmwarePlatform {
 struct Sha256 {uint32_t value=0;void begin(){value=0;}void add(const void* bytes,size_t count){const auto*p=static_cast<const uint8_t*>(bytes);for(size_t i=0;i<count;++i)value=value*33+p[i];}String hex()const{char s[65];snprintf(s,sizeof(s),"%064x",value);return s;}};
 }
@@ -13,7 +13,7 @@ namespace SystemPlatform {void randomBytes(void* out,size_t count){memset(out,1,
 struct {
   uint32_t token=9;bool blocked=false,closed=false,finished=false;unsigned exit=99;std::string wire;
   uint32_t active(){return token;}
-  bool output(uint32_t t,uint32_t r,const uint8_t* bytes,size_t count){if(blocked||!PakarS3::SshPolicy::admitted(t,token,r,accessConfig.revision))return false;wire.append(reinterpret_cast<const char*>(bytes),count);return true;}
+  bool output(uint32_t t,uint32_t r,const uint8_t* bytes,size_t count){if(blocked||!BoardS3::SshPolicy::admitted(t,token,r,accessConfig.revision))return false;wire.append(reinterpret_cast<const char*>(bytes),count);return true;}
   void close(uint32_t){closed=true;}
   void finish(uint32_t,unsigned status=0){finished=true;exit=status;}
 } deviceSsh;

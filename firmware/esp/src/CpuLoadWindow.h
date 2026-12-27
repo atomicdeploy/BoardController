@@ -3,7 +3,7 @@
 
 // Adapted from Orbit EspLoad.h: use elapsed microseconds and idle runtime,
 // never MHz as an estimate of utilization. Pure policy for portable host tests.
-namespace PakarCpu {
+namespace BoardCpu {
 struct Sample {
   bool valid=false;
   uint32_t at=0,windowMs=0,tasks=0;
@@ -30,4 +30,4 @@ class Window {
  private:
   bool ready_=false;uint64_t previous_=0;uint32_t idle_[2]{};
 };
-} // namespace PakarCpu
+} // namespace BoardCpu

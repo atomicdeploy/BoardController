@@ -26,7 +26,7 @@ fn exchange(shared: &Shared, o: &Observation, method: &str, path: &str,
     body: Value, headers: &BTreeMap<String,String>, lifetime: Duration) -> Result<Value,String> {
     current(shared,o)?;
     require_pin(o,headers)?;
-    let forwarding=trace(headers.get("x-pakar-route").map(String::as_str),&shared.settings.instance_id)?;
+    let forwarding=trace(headers.get("x-board-route").map(String::as_str),&shared.settings.instance_id)?;
     let lifetime=lifetime.min(Duration::from_secs(8));
     if lifetime.is_zero() {return Err("Request expired; nothing sent".into());}
     let result=match &o.route {
@@ -60,7 +60,7 @@ fn exchange(shared: &Shared, o: &Observation, method: &str, path: &str,
             let url=format!("{}{}",endpoint.base.trim_end_matches('/'),path);
             let mut request=if method=="GET" {client.get(url)} else {client.post(url)};
             request=request.timeout(lifetime.min(Duration::from_secs(4)))
-                .basic_auth(&endpoint.user,Some(&endpoint.password)).header("X-Pakar-Route",forwarding);
+                .basic_auth(&endpoint.user,Some(&endpoint.password)).header("X-Board-Route",forwarding);
             request=if method=="GET" {request.query(&body)} else {request.json(&body)};
             current(shared,o)?;
             let response=request.send().map_err(|_|"Upstream outcome unavailable; no replay")?;

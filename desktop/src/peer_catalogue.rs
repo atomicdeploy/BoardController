@@ -32,7 +32,7 @@ impl Peer {
         self.identity["name"]
             .as_str()
             .or_else(|| self.identity["hostname"].as_str())
-            .unwrap_or("PakarController")
+            .unwrap_or("BoardController")
     }
     pub fn board(&self) -> bool {
         self.identity["kind"].as_str().unwrap_or("board") == "board"
@@ -47,7 +47,7 @@ pub fn parse_identity(
     let product = value["product"]
         .as_str()
         .or_else(|| value["application"].as_str());
-    if product != Some("PakarController") {
+    if product != Some("BoardController") {
         return None;
     }
     let kind = value["kind"].as_str().unwrap_or("board");
@@ -99,7 +99,7 @@ pub fn probe(endpoint: &str) -> Option<Peer> {
     }
     let client = reqwest::blocking::Client::builder()
         .user_agent(format!(
-            "PakarController/{} (peer-discovery)",
+            "BoardController/{} (peer-discovery)",
             crate::peer_identity::VERSION
         ))
         .no_proxy()
@@ -119,12 +119,12 @@ pub fn probe(endpoint: &str) -> Option<Peer> {
     let address = response.remote_addr();
     let board = response
         .headers()
-        .get("x-pakar-board")
+        .get("x-board-board")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     let boot = response
         .headers()
-        .get("x-pakar-boot")
+        .get("x-board-boot")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     let mut body = Vec::new();
@@ -257,7 +257,7 @@ impl Workspace {
     }
 }
 pub fn public_info(instance: &str, hostname: &str, bridge_enabled: bool) -> Value {
-    json!({"product":"PakarController","kind":"desktop-app","role":"controller","id":instance,"instance_id":instance,
+    json!({"product":"BoardController","kind":"desktop-app","role":"controller","id":instance,"instance_id":instance,
         "session_id":crate::peer_identity::session_id(),"version":crate::peer_identity::VERSION,"hostname":hostname,
         "compatibility":crate::peer_identity::advertised_policy(),"exchange":{"passive_identity":true,"bridge_enabled":bridge_enabled,"automatic_apply":false,"native_package_sharing":false},
         "artifacts":[],"client":crate::client_telemetry::Reporter::new().value_for_transport("bridge")})
@@ -267,7 +267,7 @@ mod tests {
     use super::*;
     #[test]
     fn app_peer_needs_no_board_and_release_gate_does_not_hide_identity() {
-        let value = json!({"product":"PakarController","kind":"desktop-app","instance_id":"test-app","version":"99.0.0","exchange":{"automatic_check":false}});
+        let value = json!({"product":"BoardController","kind":"desktop-app","instance_id":"test-app","version":"99.0.0","exchange":{"automatic_check":false}});
         let peer = parse_identity("http://127.0.0.1:8789", value, None, None).unwrap();
         assert!(!peer.board());
         assert_eq!(peer.key(), "app:test-app");
@@ -275,7 +275,7 @@ mod tests {
     #[test]
     fn board_requires_matching_body_and_transport_identity() {
         let boot = "0123456789abcdef0123456789abcdef";
-        let value = json!({"product":"PakarController","kind":"board","board_id":"board-one","boot_id":boot});
+        let value = json!({"product":"BoardController","kind":"board","board_id":"board-one","boot_id":boot});
         assert!(
             parse_identity(
                 "http://board.local",
@@ -298,7 +298,7 @@ mod tests {
     #[test]
     fn board_transfer_uses_observed_private_address_and_newer_same_role_only() {
         let boot = "0123456789abcdef0123456789abcdef";
-        let value = json!({"product":"PakarController","kind":"board","board_id":"source-board","boot_id":boot,
+        let value = json!({"product":"BoardController","kind":"board","board_id":"source-board","boot_id":boot,
             "role":"table","hostname":"source-board","artifacts":[{"family":"same-pin-build","version":"0.2.9","sha256":"a".repeat(64),"bytes":4096,"path":"/firmware/download"}]});
         let mut peer = parse_identity(
             "http://source-board.local",

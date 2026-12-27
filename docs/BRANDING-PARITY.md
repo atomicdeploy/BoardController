@@ -1,4 +1,4 @@
-# One PakarController application icon
+# One BoardController application icon
 
 ## Current high-DPI control-grid design
 
@@ -12,7 +12,7 @@ from that master. Existing role-specific board artwork and custom peer icons
 retain their identity and priority.
 
 `generate-application-artwork.mjs --render` deliberately invokes the external
-Sharp rasterizer through PAKAR_SHARP_MODULE. Ordinary generation and `--check`
+Sharp rasterizer through BOARD_SHARP_MODULE. Ordinary generation and `--check`
 require no image package: source/output hashes in application-artwork.json
 guard every committed derivative. The compact 64px base64 derivative remains
 under the 4096-character identity budget for ESP/peer/Web headers. README,
@@ -26,14 +26,14 @@ checkpoint only; they are not evidence that these new assets are installed.
 The previous mobile import covered only the in-app header, leaving all five
 Flutter template launcher PNGs in place. This was an omitted OS consumer.
 `generate-branding.mjs` now preserves the exact shared master in
-`drawable-nodpi/pakar_application.png`; legacy and API-26 adaptive launcher XML
+`drawable-nodpi/board_application.png`; legacy and API-26 adaptive launcher XML
 use that drawable, a Studio background and mask-safe insets. Both manifest icon
 and roundIcon resolve this same resource. The five obsolete template PNGs are
 removed (recoverable from Git), not retained as density-dependent fallbacks.
 No extra artwork source, dependency download, resize cache or donor build.
 Compiled and streamed-installed the corrected preview without repeating the
 Flutter test/analyzer pass. AAPT resolves the APK launcher to its adaptive XML,
-whose foreground is drawable/pakar_application. The APK's optimized res/XZ.png
+whose foreground is drawable/board_application. The APK's optimized res/XZ.png
 has SHA-256 05bc6ce48c57eb8bf6c8f1acd98f10389ae2e6fcc40b4bf41b09f9ce39c85783,
 byte-identical to the canonical PNG, not a Flutter density fallback. Physical
 ADB readback confirms MainActivity in foreground; the actual running UI was
@@ -63,15 +63,15 @@ No new drawing, font substitution, donor build, dependency download or duplicate
 cache was needed. The neutral blue-gray color is the existing shell artwork;
 branding is no longer independently tinted by each surface's accent palette.
 
-| Actual donor code | Pakar consumer |
+| Actual donor code | Board consumer |
 |---|---|
 | `src/branding.rs::icon_data_from_bytes` | Imported unchanged in `desktop/src/branding.rs`; window icon and cached header/About texture decode the same master. |
 | `src/branding.rs::native_icon_bytes` | Actual native-master preservation, Lanczos3 alpha-preserving resize, seven PNG-frame ICO directory/offset encoding in `desktop/src/brand_image.rs`. Only the AppConfig/playback resolver is replaced by supplied shared bytes; made host-independent for build use. |
-| `shell_derivative_preserves_native_master_and_multiple_resolutions` test | Adapted to parse/decode every ICO PNG frame, as Pakar deliberately enables PNG-only image decoding. Native multi-frame preservation is tested too. |
-| `builtin_icon_bytes`/`icon_bytes` embedded/no-cache behavior | Single Pakar master, decoded once in memory; no media states/preset copies and no disk cache. Full custom/preset/state resolver remains pending below. |
+| `shell_derivative_preserves_native_master_and_multiple_resolutions` test | Adapted to parse/decode every ICO PNG frame, as Board deliberately enables PNG-only image decoding. Native multi-frame preservation is tested too. |
+| `builtin_icon_bytes`/`icon_bytes` embedded/no-cache behavior | Single Board master, decoded once in memory; no media states/preset copies and no disk cache. Full custom/preset/state resolver remains pending below. |
 | `HeaderBar.tsx` resolved `img src={appIconPath...}` with application-logo alt text | Web header and login now render an image from the same master, not a diamond or font fallback. `tools/generate-branding.mjs` mechanically embeds it. |
 | `webPlatform.ts` favicon/touch artwork binding | Static standalone ESP page binds favicon and touch image to the same resolved master. Inline data works before login and avoids a separate protected icon endpoint/external dependency. |
-| `build.rs` application icon resource vs quick-action resource separation | Pakar PE/windows/tray use master derivatives; actual imported Phosphor quick-action rasterizer remains for semantic action icons, not application branding. |
+| `build.rs` application icon resource vs quick-action resource separation | Board PE/windows/tray use master derivatives; actual imported Phosphor quick-action rasterizer remains for semantic action icons, not application branding. |
 
 Native consumers: executable resource, startup window/taskbar icon, tray,
 toolbar application mark and About. Web consumers: authenticated header, login,

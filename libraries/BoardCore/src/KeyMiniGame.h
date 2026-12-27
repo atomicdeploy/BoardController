@@ -5,38 +5,38 @@
 
 // Individual inclusion flags are application flags, not alternative board roles.
 // Keep stable names/IDs when an optional mode is compiled out.
-#ifndef PAKAR_GAME_PRESS_TO_WIN
-#define PAKAR_GAME_PRESS_TO_WIN 1
+#ifndef BOARD_GAME_PRESS_TO_WIN
+#define BOARD_GAME_PRESS_TO_WIN 1
 #endif
-#ifndef PAKAR_GAME_ILLUMINATED
-#define PAKAR_GAME_ILLUMINATED 1
+#ifndef BOARD_GAME_ILLUMINATED
+#define BOARD_GAME_ILLUMINATED 1
 #endif
-#ifndef PAKAR_GAME_COLOR_MATCH
-#define PAKAR_GAME_COLOR_MATCH 1
+#ifndef BOARD_GAME_COLOR_MATCH
+#define BOARD_GAME_COLOR_MATCH 1
 #endif
-#ifndef PAKAR_GAME_SIMON
-#define PAKAR_GAME_SIMON 1
+#ifndef BOARD_GAME_SIMON
+#define BOARD_GAME_SIMON 1
 #endif
-#ifndef PAKAR_GAME_MEMORY_PAIRS
-#define PAKAR_GAME_MEMORY_PAIRS 1
+#ifndef BOARD_GAME_MEMORY_PAIRS
+#define BOARD_GAME_MEMORY_PAIRS 1
 #endif
-#ifndef PAKAR_GAME_CLEAR_ALL
-#define PAKAR_GAME_CLEAR_ALL 1
+#ifndef BOARD_GAME_CLEAR_ALL
+#define BOARD_GAME_CLEAR_ALL 1
 #endif
-#ifndef PAKAR_GAME_COLOR_ORDER
-#define PAKAR_GAME_COLOR_ORDER 1
+#ifndef BOARD_GAME_COLOR_ORDER
+#define BOARD_GAME_COLOR_ORDER 1
 #endif
-#ifndef PAKAR_GAME_SWITCH_PATTERN
-#define PAKAR_GAME_SWITCH_PATTERN 1
+#ifndef BOARD_GAME_SWITCH_PATTERN
+#define BOARD_GAME_SWITCH_PATTERN 1
 #endif
-#ifndef PAKAR_GAME_REACTION_CHASE
-#define PAKAR_GAME_REACTION_CHASE 1
+#ifndef BOARD_GAME_REACTION_CHASE
+#define BOARD_GAME_REACTION_CHASE 1
 #endif
-#ifndef PAKAR_GAME_TOGGLE
-#define PAKAR_GAME_TOGGLE 1
+#ifndef BOARD_GAME_TOGGLE
+#define BOARD_GAME_TOGGLE 1
 #endif
-#ifndef PAKAR_GAME_MINE_FIELD
-#define PAKAR_GAME_MINE_FIELD 1
+#ifndef BOARD_GAME_MINE_FIELD
+#define BOARD_GAME_MINE_FIELD 1
 #endif
 
 namespace BoardCore {
@@ -104,12 +104,12 @@ class KeyMiniGame {
   static constexpr uint16_t keyBit(uint8_t key){return key>=1&&key<=9?uint16_t(1U<<(key-1)):0;}
   static uint8_t count(uint16_t mask){uint8_t n=0;while(mask){n+=mask&1;mask>>=1;}return n;}
   static constexpr uint16_t compiledMask(){return
-    (PAKAR_GAME_PRESS_TO_WIN?1U<<PressToWin:0U)|(PAKAR_GAME_ILLUMINATED?1U<<Illuminated:0U)|
-    (PAKAR_GAME_COLOR_MATCH?1U<<ColorMatch:0U)|(PAKAR_GAME_SIMON?1U<<Simon:0U)|
-    (PAKAR_GAME_MEMORY_PAIRS?1U<<MemoryPairs:0U)|(PAKAR_GAME_CLEAR_ALL?1U<<ClearAll:0U)|
-    (PAKAR_GAME_COLOR_ORDER?1U<<ColorOrder:0U)|(PAKAR_GAME_SWITCH_PATTERN?1U<<SwitchPattern:0U)|
-    (PAKAR_GAME_REACTION_CHASE?1U<<ReactionChase:0U)|(PAKAR_GAME_TOGGLE?1U<<Toggle:0U)|
-    (PAKAR_GAME_MINE_FIELD?1U<<MineField:0U);}
+    (BOARD_GAME_PRESS_TO_WIN?1U<<PressToWin:0U)|(BOARD_GAME_ILLUMINATED?1U<<Illuminated:0U)|
+    (BOARD_GAME_COLOR_MATCH?1U<<ColorMatch:0U)|(BOARD_GAME_SIMON?1U<<Simon:0U)|
+    (BOARD_GAME_MEMORY_PAIRS?1U<<MemoryPairs:0U)|(BOARD_GAME_CLEAR_ALL?1U<<ClearAll:0U)|
+    (BOARD_GAME_COLOR_ORDER?1U<<ColorOrder:0U)|(BOARD_GAME_SWITCH_PATTERN?1U<<SwitchPattern:0U)|
+    (BOARD_GAME_REACTION_CHASE?1U<<ReactionChase:0U)|(BOARD_GAME_TOGGLE?1U<<Toggle:0U)|
+    (BOARD_GAME_MINE_FIELD?1U<<MineField:0U);}
   static bool available(Mode mode){return mode<ModeCount&&(compiledMask()&(1U<<mode));}
   static const char *name(Mode mode){
     switch(mode){case PressToWin:return "press-to-win";case Illuminated:return "illuminated";
@@ -188,31 +188,31 @@ class KeyMiniGame {
     [[maybe_unused]] uint8_t keys[9]{};uint8_t n=0;
     for(uint8_t k=1;k<=9;++k)if(participating_&keyBit(k))keys[n++]=k;
     switch(config_.mode){
-#if PAKAR_GAME_COLOR_MATCH
+#if BOARD_GAME_COLOR_MATCH
       case ColorMatch:
         for(uint8_t i=0;i<n;++i)targets_[keys[i]-1]=random(config_.paletteSize);
         // Never begin already solved, including a single-box installation.
         player_[keys[0]-1]=(targets_[keys[0]-1]+1)%config_.paletteSize;
         break;
 #endif
-#if PAKAR_GAME_MEMORY_PAIRS
+#if BOARD_GAME_MEMORY_PAIRS
       case MemoryPairs:
         shuffle(keys,n);
         for(uint8_t i=0;i<n;++i)targets_[keys[i]-1]=i/2;
         break;
 #endif
-#if PAKAR_GAME_COLOR_ORDER
+#if BOARD_GAME_COLOR_ORDER
       case ColorOrder:
         shuffle(keys,n);for(uint8_t i=0;i<n;++i)targets_[keys[i]-1]=i;
         break;
 #endif
-#if PAKAR_GAME_SWITCH_PATTERN
+#if BOARD_GAME_SWITCH_PATTERN
       case SwitchPattern:
         for(uint8_t i=0;i<n;++i)targets_[keys[i]-1]=random(2);
         targets_[keys[0]-1]=1; // Non-empty target, not trivially solved.
         break;
 #endif
-#if PAKAR_GAME_MINE_FIELD
+#if BOARD_GAME_MINE_FIELD
       case MineField:
         for(uint8_t i=0;i<n;++i)player_[keys[i]-1]=random(2);
         // Always present a playable mixture, even if the random seed generated
@@ -221,7 +221,7 @@ class KeyMiniGame {
         for(uint8_t i=0;i<n;++i)if(player_[keys[i]-1])latched_|=keyBit(keys[i]);
         break;
 #endif
-#if PAKAR_GAME_SIMON
+#if BOARD_GAME_SIMON
       case Simon:
         for(uint8_t i=0;i<32;++i)sequence_[i]=keys[random(n)];
         enter(Show,now);target_=sequence_[0];emitNote(target_-1);return true;
@@ -263,21 +263,21 @@ class KeyMiniGame {
     if(phase_!=Input)return false;
     held_|=mask;heldAt_[key-1]=now;++revision_;
     switch(config_.mode){
-#if PAKAR_GAME_PRESS_TO_WIN
+#if BOARD_GAME_PRESS_TO_WIN
       case PressToWin:winner_=key;latched_=mask;finish(Success,now);emitNote(key-1);break;
 #endif
-#if PAKAR_GAME_ILLUMINATED || PAKAR_GAME_REACTION_CHASE
+#if BOARD_GAME_ILLUMINATED || BOARD_GAME_REACTION_CHASE
       case Illuminated:case ReactionChase:
         if(key==target_){lastReaction_=now-targetAt_;if(!bestReaction_||lastReaction_<bestReaction_)bestReaction_=lastReaction_;
           feedbackGood_=true;emitNote(4);enter(Feedback,now);
         }else mistake(now);
         break;
 #endif
-#if PAKAR_GAME_COLOR_MATCH
+#if BOARD_GAME_COLOR_MATCH
       case ColorMatch:player_[key-1]=(player_[key-1]+1)%config_.paletteSize;
         emitNote(player_[key-1]);if(patternMatches())finish(Success,now);break;
 #endif
-#if PAKAR_GAME_SIMON
+#if BOARD_GAME_SIMON
       case Simon:
         cueKey_=key;cueAt_=now;
         emitNote(key-1);
@@ -285,7 +285,7 @@ class KeyMiniGame {
         else{++progress_;feedbackGood_=true;enter(Feedback,now);}
         break;
 #endif
-#if PAKAR_GAME_MEMORY_PAIRS
+#if BOARD_GAME_MEMORY_PAIRS
       case MemoryPairs:
         if((matched_&mask)||first_==key)break;
         emitNote(targets_[key-1]);
@@ -295,13 +295,13 @@ class KeyMiniGame {
           enter(Feedback,now);}
         break;
 #endif
-#if PAKAR_GAME_CLEAR_ALL
+#if BOARD_GAME_CLEAR_ALL
       case ClearAll:
         if(!(latched_&mask)){latched_|=mask;++progress_;emitNote(key-1);}
         if(latched_==participating_)finish(Success,now);
         break;
 #endif
-#if PAKAR_GAME_COLOR_ORDER
+#if BOARD_GAME_COLOR_ORDER
       case ColorOrder:
         if(latched_&mask)break;
         if(targets_[key-1]==progress_){latched_|=mask;++progress_;emitNote(targets_[key-1]);
@@ -309,7 +309,7 @@ class KeyMiniGame {
         }else mistake(now);
         break;
 #endif
-#if PAKAR_GAME_SWITCH_PATTERN
+#if BOARD_GAME_SWITCH_PATTERN
       case SwitchPattern:
         if(config_.hard)player_[key-1]=1;else player_[key-1]^=1;
         emitNote(player_[key-1]?4:0);
@@ -317,12 +317,12 @@ class KeyMiniGame {
         else if(config_.hard&&player_[key-1]&&!targets_[key-1])finish(Failed,now);
         break;
 #endif
-#if PAKAR_GAME_TOGGLE
+#if BOARD_GAME_TOGGLE
       case Toggle:
         if(config_.toggleKind==Flip)latched_^=mask;else latched_|=mask;
         player_[key-1]=(latched_&mask)!=0;emitNote(player_[key-1]?1:0);break;
 #endif
-#if PAKAR_GAME_MINE_FIELD
+#if BOARD_GAME_MINE_FIELD
       case MineField:
         player_[key-1]^=1;latched_^=mask;emitNote(player_[key-1]?3:7);
         if(!latched_||latched_==participating_)finish(Success,now);
@@ -350,7 +350,7 @@ class KeyMiniGame {
         if(config_.mode==Simon){enter(Show,now);target_=sequence_[0];emitNote(target_-1);}
         else{enter(Input,now);chooseTarget(now);}}
     }
-#if PAKAR_GAME_SIMON
+#if BOARD_GAME_SIMON
     if(phase_==Show&&config_.mode==Simon){
       const uint32_t age=now-phaseAt_;
       if(target_&&age>=config_.showMs){target_=0;++revision_;}
@@ -477,7 +477,7 @@ class KeyMiniGame {
         case ColorOrder:button.rgb=indicator.rgb=(latched_&keyBit(k))?0:color(targets_[k-1]);break;
         case SwitchPattern:button.rgb=player_[k-1]?0x00ffff:0;indicator.rgb=targets_[k-1]?0x00ffff:0;break;
         case Toggle:button.rgb=indicator.rgb=(latched_&keyBit(k))?0x00ff00:0xff0000;break;
-#if PAKAR_GAME_MINE_FIELD
+#if BOARD_GAME_MINE_FIELD
         case MineField:
           button.rgb=indicator.rgb=player_[k-1]?0xffff00:0x00ffff;
           if(!player_[k-1]){button.effect=indicator.effect=Presentation::Pulse;

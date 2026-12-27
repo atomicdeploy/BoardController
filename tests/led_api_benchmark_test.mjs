@@ -16,7 +16,7 @@ async function fixture(backend,scenario='success') {
       assert.equal(url.pathname,'/api/status');state.free_heap_bytes--;
       if(scenario!=='stalled')state.led_output.driver.transmitted+=backend==='rmt-dma'?4:1;reply=state;
     }else{
-      assert.equal(req.headers['x-pakar-board'],original.board_id);assert.equal(req.headers['x-pakar-boot'],original.boot_id);
+      assert.equal(req.headers['x-board-board'],original.board_id);assert.equal(req.headers['x-board-boot'],original.boot_id);
       let text='';for await(const chunk of req)text+=chunk;const form=new URLSearchParams(text);posts.push({path:url.pathname,form:Object.fromEntries(form)});
       if(url.pathname==='/api/cells'){
         const ids=form.get('ids').split(',').map(Number);assert(ids.every(v=>v>=1&&v<=80));assert(['immediate','fade'].includes(form.get('effect')));
@@ -34,7 +34,7 @@ async function fixture(backend,scenario='success') {
   });
   await new Promise(resolve=>server.listen(0,'localhost',resolve));
   try {
-    const options={origin:'http://localhost:'+server.address().port,expectedBackend:scenario==='backend-mismatch'?(backend==='rmt-dma'?'gpio-static':'rmt-dma'):backend,durationSeconds:.06,readers:2,hz:5,run:true,environment:{PAKAR_BENCH_USERNAME:'owner',PAKAR_BENCH_PASSWORD:'fixture_secret'}};
+    const options={origin:'http://localhost:'+server.address().port,expectedBackend:scenario==='backend-mismatch'?(backend==='rmt-dma'?'gpio-static':'rmt-dma'):backend,durationSeconds:.06,readers:2,hz:5,run:true,environment:{BOARD_BENCH_USERNAME:'owner',BOARD_BENCH_PASSWORD:'fixture_secret'}};
     const report=await runLedApiBenchmark(options);assert(report.not_optical_proof);assert(!JSON.stringify(report).includes('fixture_secret'));
     if(scenario==='success'){
       assert(report.ok&&report.restored&&!report.unknown);assert.deepEqual(state.cells,original.cells);assert.equal(state.effect,original.effect);assert.equal(state.led_output.mode,original.led_output.mode);

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/peer_context.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/peer_context.dart';
 
 void main() {
   test('LCD preview requires its own complete initialization/frame ACK', () {

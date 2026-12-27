@@ -7,9 +7,9 @@ physical link acceptance or permission to remove the old busy wire yet.
 
 | Mode | AVR flags | Unsolicited transmission |
 |---|---|---|
-| busy-wire (unchanged default) | PAKAR_USE_BUSY_WIRE=1, PAKAR_UART_BUFFERED=0 | Existing LOW-ready wire; INPUT_PULLUP retained |
-| polling | PAKAR_USE_BUSY_WIRE=0, PAKAR_UART_BUFFERED=0 | Status replies only; no busy GPIO |
-| buffered (S3 preparation) | PAKAR_USE_BUSY_WIRE=0, PAKAR_UART_BUFFERED=1 | Whole-frame TX space required; no busy GPIO |
+| busy-wire (unchanged default) | BOARD_USE_BUSY_WIRE=1, BOARD_UART_BUFFERED=0 | Existing LOW-ready wire; INPUT_PULLUP retained |
+| polling | BOARD_USE_BUSY_WIRE=0, BOARD_UART_BUFFERED=0 | Status replies only; no busy GPIO |
+| buffered (S3 preparation) | BOARD_USE_BUSY_WIRE=0, BOARD_UART_BUFFERED=1 | Whole-frame TX space required; no busy GPIO |
 
 Use `./tools/build-firmware.ps1 -Target avr -LinkMode buffered`, or
 `./build.sh buffered avr`. The wrapper rejects buffered ESP8266/both targeting:

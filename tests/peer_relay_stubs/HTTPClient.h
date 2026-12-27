@@ -21,7 +21,7 @@ class HTTPClient {
   void addHeader(const String &key,const String &value){if(key!="Host"&&key!="User-Agent")request_.headers[key]=value;}
   void collectHeaders(const char **,unsigned){}
   int GET(){return dispatch("GET","");}int POST(const String &body){return dispatch("POST",body);}
-  String header(const String &key){return key=="X-Pakar-Board"?reply_.board:key=="X-Pakar-Boot"?reply_.boot:String();}
+  String header(const String &key){return key=="X-Board-Board"?reply_.board:key=="X-Board-Boot"?reply_.boot:String();}
   int getSize()const{return int(reply_.body.size());}TestHttpStream *getStreamPtr(){return &stream_;}
   bool connected()const{return stream_.available()>0;}void end(){}
  private:

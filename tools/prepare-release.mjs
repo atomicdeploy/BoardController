@@ -46,10 +46,13 @@ function prepare(){
     const stage=join(output,'.staging',name.replace(/\.zip$/,''));
     mkdirSync(stage,{recursive:true});
     for(const [name,data] of files){mkdirSync(dirname(join(stage,name)),{recursive:true});writeFileSync(join(stage,name),data,{flag:'wx'});}
-    const result=spawnSync('zip',['-q',join(output,name),...files.map(([name])=>name)],{cwd:stage,stdio:'inherit'});
+    const archive=join(output,name);
+    const windows=process.platform==='win32';
+    const zipTool=windows?join(process.env.ProgramFiles,'7-Zip','7z.exe'):'zip';
+    const result=spawnSync(zipTool,[...(windows?['a','-tzip']:['-q']),archive,...files.map(([name])=>name)],{cwd:stage,stdio:'inherit'});
     if(result.error)throw result.error;
     if(result.status!==0)throw Error('Package archive failed');
-    const verify=spawnSync('zip',['-T',join(output,name)],{stdio:'inherit'});
+    const verify=spawnSync(zipTool,[windows?'t':'-T',archive],{stdio:'inherit'});
     if(verify.error)throw verify.error;
     if(verify.status!==0)throw Error('Archive integrity test failed');
   };
@@ -66,19 +69,19 @@ function prepare(){
     const json=Buffer.from(JSON.stringify(value,null,2)+'\n');
     emit(`esp-${mode}.bin`,esp);emit(`avr-${mode}.bin`,avr);emit(`manifest-${mode}.json`,json);
     emit(`avr-${mode}.hex`,appHex);emit(`avr-${mode}-with-bootloader.hex`,fullHex);
-    zip(`PakarController-firmware-${mode}.zip`,[...docs,[`esp-${mode}.bin`,esp],[`avr-${mode}.bin`,avr],[`avr-${mode}.hex`,appHex],[`avr-${mode}-with-bootloader.hex`,fullHex],[`manifest-${mode}.json`,json]]);
+    zip(`BoardController-firmware-${mode}.zip`,[...docs,[`esp-${mode}.bin`,esp],[`avr-${mode}.bin`,avr],[`avr-${mode}.hex`,appHex],[`avr-${mode}-with-bootloader.hex`,fullHex],[`manifest-${mode}.json`,json]]);
   }
-  const native=readFileSync(join(input,'windows','pakarcontroller.exe'));
+  const native=readFileSync(join(input,'windows','boardcontroller.exe'));
   if(native.length<64||native.subarray(0,2).toString()!=='MZ')throw Error('Missing Windows PE executable');
-  zip('PakarController-Windows.zip',[...docs,['pakarcontroller.exe',native],
-    ['integrations/SignalRGB/PakarController.js',readFileSync('integrations/SignalRGB/PakarController.js')],
+  zip('BoardController-Windows.zip',[...docs,['boardcontroller.exe',native],
+    ['integrations/SignalRGB/BoardController.js',readFileSync('integrations/SignalRGB/BoardController.js')],
     ['integrations/RGB-INPUT.md',readFileSync('docs/RGB-INPUT.md')],
     ['integrations/PCController-MIT.txt',readFileSync('docs/licenses/PCController-MIT.txt')]]);
   const apk=readFileSync(join(input,'android','app-release.apk'));
   if(apk.length<64||apk.subarray(0,4).toString('hex')!=='504b0304')throw Error('Missing Android preview APK');
-  emit('PakarController-Android-preview.apk',apk);
+  emit('BoardController-Android-preview.apk',apk);
   const assets=()=>readdirSync(output).filter(name=>!name.startsWith('.')).map(name=>({name,data:readFileSync(join(output,name))}));
-  emit('release-manifest.json',JSON.stringify({product:'PakarController',...identity,run,physicalAcceptance:false,
+  emit('release-manifest.json',JSON.stringify({product:'BoardController',...identity,run,physicalAcceptance:false,
     releaseTargets:['esp32s3','atmega328p'],legacyEsp8266:legacy?'explicit unfinished legacy artifacts included':'source/tooling preserved; resource-budget failures; not packaged',
     androidSigning:'preview',assets:assets().map(({name,data})=>({name,size:data.length,sha256:sha256(data)}))},null,2)+'\n');
   emit('RELEASE-NOTES.md',notes+`\n\nDraft prerelease; no automatic board flashing or physical acceptance.\n\n[Exact build](${run})\n\nVerify with \`sha256sum --check SHA256SUMS.txt\` and \`gh attestation verify ASSET --repo ${repository}\`. Firmware manifests pin both board images and the link mode; distribute the manifest hash through a separately trusted channel.\n`);

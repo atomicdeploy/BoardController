@@ -10,11 +10,11 @@ unverified after interruption. Donor source and task state were not changed.
 
 ## Actual imports
 
-| Donor source | Pakar target and use |
+| Donor source | Board target and use |
 |---|---|
-| webui/src/sync.ts | assets/web/realtime-retry.js and actual connectWs/refreshAuthenticated: actual 500 ms exponential retry, 10 s base cap, 0.8..1.2 jitter, prepare-before-open and stop cleanup. Pakar adds generation-safe cancellation, one queued owner, constructor-failure recovery and authenticated readback; no write replay. Leadership, typed event/config/diagnostic projection, audio ownership and sequence epochs remain pending, not wholesale synchronization parity. |
-| webui/src/sync.test.ts | tests/realtime_retry_test.mjs: actual prepare-before-reconnect and stop concepts adapted to Pakar status GET, plus shipped Web API/socket execution, stock jitter bounds, capped attempts, failed preparation, session loss, stale timers/promises, cancellation and deadlines. Other actual sequence/audio/leadership tests remain pending their implementations. |
-| webui/src/api.ts | assets/web/realtime-retry.js: actual AbortController, 12-second request bound and finally timer cleanup retained for reconnect's status GET; signal passed through actual refreshAuthenticated/api. Existing Pakar cookie/readback contract retained. Go coordinator routes/CSRF renewal and automatic mutating retry not copied; generic config revisions/errors/diagnostics/hotkey/integration/audio interfaces still require hardware/host adaptation. |
+| webui/src/sync.ts | assets/web/realtime-retry.js and actual connectWs/refreshAuthenticated: actual 500 ms exponential retry, 10 s base cap, 0.8..1.2 jitter, prepare-before-open and stop cleanup. Board adds generation-safe cancellation, one queued owner, constructor-failure recovery and authenticated readback; no write replay. Leadership, typed event/config/diagnostic projection, audio ownership and sequence epochs remain pending, not wholesale synchronization parity. |
+| webui/src/sync.test.ts | tests/realtime_retry_test.mjs: actual prepare-before-reconnect and stop concepts adapted to Board status GET, plus shipped Web API/socket execution, stock jitter bounds, capped attempts, failed preparation, session loss, stale timers/promises, cancellation and deadlines. Other actual sequence/audio/leadership tests remain pending their implementations. |
+| webui/src/api.ts | assets/web/realtime-retry.js: actual AbortController, 12-second request bound and finally timer cleanup retained for reconnect's status GET; signal passed through actual refreshAuthenticated/api. Existing Board cookie/readback contract retained. Go coordinator routes/CSRF renewal and automatic mutating retry not copied; generic config revisions/errors/diagnostics/hotkey/integration/audio interfaces still require hardware/host adaptation. |
 | internal/i18n/digits.go | desktop/src/ui/digits.rs, assets/web/rayanlamp.js and mobile/lib/cell_search.dart: actual two decimal-script maps, applied to native/Web/mobile Find cells. Persian and Arabic-Indic IDs produce the same canonical ASCII IDs/ranges; names/protocol payloads are not rewritten. |
 | webui/src/haptics.ts | assets/web/rayanlamp.js: actual semantic patterns, bounded audio cue construction, fail-closed visibility/reduced-motion checks, host-error containment and copied pattern arrays. Web appearance has opt-in Touch feedback, default off, disabled when unsupported. Explicit command HTTP success/error triggers it; telemetry and streaming frames never vibrate. HTTP success is not physical actuator readback. |
 | webui/src/haptics.test.ts | tests/rayanlamp_reuse_test.mjs: actual donor scenarios adapted to built-in Node assertions, plus unknown cue and mutable-host protections. No Vitest/Go dependency or donor build. |
@@ -41,7 +41,7 @@ track this donor; no second decision spreadsheet is introduced.
 The additional theme import preserves existing dark/Studio defaults and the
 resolved data-theme CSS contract; themePreference and resolvedTheme expose the
 separate states. Browser chrome uses the selected shared palette canvas, not
-RayanLamp's fixed lamp colors. Existing pakar-locale primary-language behavior
+RayanLamp's fixed lamp colors. Existing board-locale primary-language behavior
 and an explicit direction override are retained. Secondary Persian language
 does not override an English primary preference. These replacements are exact
 ledger decisions, not omissions hidden behind a visual resemblance.
@@ -67,7 +67,7 @@ tested with mixed Persian/Arabic-Indic digits through explicit save/readback.
 This extends the already fully read digits.go reuse, not an additional donor
 certificate. The RayanLamp settings view remains pending full comparison;
 mobile settings currently adapts the fully read Pealayer PreferencesTab and
-canonical Pakar device contracts instead. See MOBILE-SETTINGS.md.
+canonical Board device contracts instead. See MOBILE-SETTINGS.md.
 
 ## Inventory boundary
 
@@ -89,7 +89,7 @@ modifications. This is an inventory, not 100% import or full production parity.
   remain pending. This is not Windows OS-toast restoration or full store/Icon parity.
 - store.ts generic bootstrap/revision/configuration drafts, remote ownership,
   failure reconciliation and client lifecycle remain pending their actual API and
-  contracts dependencies. Its optimistic pending-patch retry is not copied: Pakar
+  contracts dependencies. Its optimistic pending-patch retry is not copied: Board
   must never automatically replay uncertain device writes. Lamplight state/labels
   are not applicable, but generic availability/diagnostics remain useful.
 - icon.tsx other generic symbols and labeled reusable icon API need actual
@@ -103,10 +103,10 @@ modifications. This is an inventory, not 100% import or full production parity.
   visibility-driven resource release: inspect winfx and UI hosts fully, adapt
   applicable window contracts to Rust/egui; Go/Walk is not copied as a second UI.
 - Notifications, tray, global hotkeys, single-instance/IPC, CLI/API/TUI:
-  compare against current Pakar and Pealayer implementations; import missing
+  compare against current Board and Pealayer implementations; import missing
   contracts without replacing the existing protocol or adding lamp-only actions.
 - Diagnostics endpoints and typed sanitized projections: read full projectors,
-  map only real Pakar routes, preserve optional observed values and never expose
+  map only real Board routes, preserve optional observed values and never expose
   Wi-Fi secrets or invent device capabilities.
 - Direct/relay connection selection, URL normalization/security, static PWA,
   full reconnect/leadership, Web audio cues and resource bounds remain pending.

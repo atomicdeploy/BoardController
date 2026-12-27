@@ -4,16 +4,16 @@
 #include "ShellNames.h"
 #if defined(ARDUINO_ARCH_ESP8266)
 #include <pgmspace.h>
-#define PAKAR_SHELL_METADATA_STORAGE PROGMEM
+#define BOARD_SHELL_METADATA_STORAGE PROGMEM
 #else
-#define PAKAR_SHELL_METADATA_STORAGE
+#define BOARD_SHELL_METADATA_STORAGE
 #endif
 
 struct ShellProperty {const char *key,*domain,*field;char type;bool writable,secret;};
 // Immutable descriptors belong in flash on the RAM-limited ESP8266. String
 // pointers retain their existing lifetime/encoding; copy the descriptor before
 // accessing it, rather than returning an unaligned flash-backed struct pointer.
-static const ShellProperty shellProperties[] PAKAR_SHELL_METADATA_STORAGE={
+static const ShellProperty shellProperties[] BOARD_SHELL_METADATA_STORAGE={
  {"hostname","device","hostname",'s',true,false},{"label","device","display_name",'s',true,false},
  {"version","device","version",'s',false,false},{"boot_id","device","boot_id",'s',false,false},
  {"firmware.hash","device","firmware_hash",'s',false,false},{"build.date","device","build_date",'s',false,false},
@@ -57,10 +57,10 @@ static const ShellProperty shellProperties[] PAKAR_SHELL_METADATA_STORAGE={
 #endif
  {"shell.enabled","shell","enabled",'b',true,false},{"shell.port","shell","port",'n',true,false},
  {"shell.color","shell","color",'b',true,false}
-#if PAKAR_SSH_ENABLED
+#if BOARD_SSH_ENABLED
  ,{"ssh.enabled","ssh","enabled",'b',true,false},{"ssh.port","ssh","port",'n',true,false}
 #endif
-#if PAKAR_FIRST_WINS_ENABLED
+#if BOARD_FIRST_WINS_ENABLED
  ,{"game.enabled_mask","game","enabled_mask",'n',true,false},
  {"game.auto_reset_ms","game","auto_reset_ms",'n',true,false},
  {"game.effects","game","extended_effects",'b',true,false},
@@ -87,8 +87,8 @@ inline ShellProperty shellPropertyAt(size_t index){
 inline bool shellProperty(const char *key,ShellProperty &result){
   if(key)for(size_t index=0;index<shellPropertyCount;++index){
     const auto candidate=shellPropertyAt(index);
-    if(PakarShell::sameName(key,candidate.key)){result=candidate;return true;}
+    if(BoardShell::sameName(key,candidate.key)){result=candidate;return true;}
   }
   result={};return false;
 }
-#undef PAKAR_SHELL_METADATA_STORAGE
+#undef BOARD_SHELL_METADATA_STORAGE

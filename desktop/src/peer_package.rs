@@ -11,7 +11,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
 };
-pub const FAMILY: &str = "pakar-native-windows-x64";
+pub const FAMILY: &str = "board-native-windows-x64";
 pub const PATH: &str = "/api/peer/package";
 const MAX: u64 = 256 * 1024 * 1024;
 struct Package {
@@ -83,7 +83,7 @@ pub fn serve(socket: &mut TcpStream, instance: &str, head: bool) -> Result<(), S
     socket
         .set_write_timeout(Some(std::time::Duration::from_secs(5)))
         .map_err(|e| e.to_string())?;
-    write!(socket,"HTTP/1.1 200 OK\r\n{}Content-Type: application/octet-stream\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Pakar-Peer: {}\r\nX-Pakar-SHA256: {}\r\nConnection: close\r\n\r\n",crate::peer_identity::server_headers(),p.bytes,instance,p.sha).map_err(|e|e.to_string())?;
+    write!(socket,"HTTP/1.1 200 OK\r\n{}Content-Type: application/octet-stream\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Board-Peer: {}\r\nX-Board-SHA256: {}\r\nConnection: close\r\n\r\n",crate::peer_identity::server_headers(),p.bytes,instance,p.sha).map_err(|e|e.to_string())?;
     if head {
         return Ok(());
     }
@@ -139,7 +139,7 @@ pub fn release(
         return Err("Peer package is not a newer compatible native release".into());
     }
     Ok(crate::client_management::Release {
-        product: "PakarController".into(),
+        product: "BoardController".into(),
         platform: "windows-x64".into(),
         version: version.into(),
         build,
@@ -228,17 +228,17 @@ fn download_at(
         || response.headers().contains_key("transfer-encoding")
         || response
             .headers()
-            .get("x-pakar-peer")
+            .get("x-board-peer")
             .and_then(|v| v.to_str().ok())
             != fresh.identity["instance_id"].as_str()
         || response
             .headers()
-            .get("x-pakar-client-id")
+            .get("x-board-client-id")
             .and_then(|v| v.to_str().ok())
             != fresh.identity["session_id"].as_str()
         || response
             .headers()
-            .get("x-pakar-sha256")
+            .get("x-board-sha256")
             .and_then(|v| v.to_str().ok())
             != Some(release.sha256.as_str())
     {
@@ -298,7 +298,7 @@ mod tests {
         let mut info = json!({"kind":"desktop-app","instance_id":uuid::Uuid::new_v4().to_string(),"session_id":uuid::Uuid::new_v4().to_string(),"artifacts":[{"family":FAMILY,"platform":"windows-x64","path":PATH,"version":"0.2.8","build":24,"bytes":1000,"sha256":"a".repeat(64)}]});
         assert!(release(&info, "http://peer.local:8789", "0.2.8", 23).is_ok());
         assert!(release(&info, "http://peer.local:8789", "0.2.8", 24).is_err());
-        info["artifacts"][0]["family"] = "pakar-android".into();
+        info["artifacts"][0]["family"] = "board-android".into();
         assert!(release(&info, "http://peer.local", "0.2.8", 23).is_err());
     }
     #[cfg(windows)]
@@ -320,7 +320,7 @@ mod tests {
             .collect::<String>();
         let id = uuid::Uuid::new_v4().to_string();
         let session = uuid::Uuid::new_v4().to_string();
-        let info = json!({"product":"PakarController","kind":"desktop-app","instance_id":id,"session_id":session,"artifacts":[{"family":FAMILY,"platform":"windows-x64","path":PATH,"version":crate::peer_identity::VERSION,"build":crate::client_management::build()+1,"bytes":bytes.len(),"sha256":sha}]});
+        let info = json!({"product":"BoardController","kind":"desktop-app","instance_id":id,"session_id":session,"artifacts":[{"family":FAMILY,"platform":"windows-x64","path":PATH,"version":crate::peer_identity::VERSION,"build":crate::client_management::build()+1,"bytes":bytes.len(),"sha256":sha}]});
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let origin = format!("http://{}", listener.local_addr().unwrap());
         listener.set_nonblocking(true).unwrap();
@@ -364,13 +364,13 @@ mod tests {
                 } else {
                     serde_json::to_vec(&info).unwrap()
                 };
-                write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nX-Pakar-Peer: {}\r\nX-Pakar-Client-Id: {}\r\nX-Pakar-SHA256: {}\r\nConnection: close\r\n\r\n",body.len(),id,session,sha).unwrap();
+                write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nX-Board-Peer: {}\r\nX-Board-Client-Id: {}\r\nX-Board-SHA256: {}\r\nConnection: close\r\n\r\n",body.len(),id,session,sha).unwrap();
                 socket.write_all(&body).unwrap();
             }
             assert_eq!(exports, 1); // second receive probes identity but does NOT re-stream the EXE
         });
         let root =
-            std::env::temp_dir().join(format!("pakar-peer-fixture-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("board-peer-fixture-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         let mut progress = 0;
         let (release, path) = download_at(&selected, Some(root.clone()), |done, total| {

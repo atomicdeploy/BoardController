@@ -188,5 +188,5 @@ request latency mean an exact ten-second optical interval is not guaranteed.
 Ctrl+C requests a
 safe release only if the previous receipt established ownership. An uncertain
 write is left to its TTL, never blindly cleared. Optional authentication uses
-`PAKAR_USERNAME` and `PAKAR_PASSWORD`, never command-line secrets. The examples
+`BOARD_USERNAME` and `BOARD_PASSWORD`, never command-line secrets. The examples
 export pure frame functions and an injectable transport for offline tests.

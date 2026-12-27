@@ -15,7 +15,7 @@ String envelope(const char *path="/api/peer/info",const char *hint="",bool comma
   if(command){JsonDocument p;p["type"]="command";p["request_id"]=d["request_id"];p["board_id"]=board;p["boot_id"]=boot;p["expires_at_ms"]=uint64_t(999999);d["packet"]=encode(p);}
   return encode(d);
 }
-String info(){JsonDocument d;d["application"]="PakarController";d["version"]="0.2.8";d["board_id"]=board;d["boot_id"]=boot;return encode(d);}
+String info(){JsonDocument d;d["application"]="BoardController";d["version"]="0.2.8";d["board_id"]=board;d["boot_id"]=boot;return encode(d);}
 void add(const String &body,int code=200){TestReply reply;reply.body=body;reply.code=code;replies.push_back(reply);}
 JsonDocument run(PeerRelay &relay,const String &raw){
   const unsigned released=stringNullReleases;auto receipt=json(relay.submit(raw,self));assert(receipt["accepted"]==true);
@@ -34,7 +34,7 @@ void stickyAndPersistent(){
   assert(mdnsCalls==1&&requests.size()==2&&requests.back().url=="http://keycontroller.local/api/status");
   assert(requests.back().address=="192.168.1.201");
   assert(requests.back().headers["Host"]=="keycontroller.local");
-  assert(requests.back().headers["User-Agent"].find("PakarController/")==0);
+  assert(requests.back().headers["User-Agent"].find("BoardController/")==0);
   assert(taskCreates==priorTasks+1); // One worker, not one task allocation/read.
   const String save="{\"action\":\"save\",\"board_id\":\"esp32s3-b81f3fbb0684\",\"hostname\":\"keycontroller.local\"}";
   assert(json(relay.saveRoute(save))["accepted"]==true&&fs.writes==1);

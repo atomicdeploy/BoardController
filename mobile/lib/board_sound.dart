@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 // PCController's MCU-owned Silent flag, not the phone's notification volume.
-// Keep the complete Pakar record when editing its single flag.
+// Keep the complete Board record when editing its single flag.
 class BoardSound {
   BoardSound._(this.bytes, this.persisted);
   final Uint8List bytes;

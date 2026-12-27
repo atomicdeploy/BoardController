@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using Store = PakarS3::StatusRgbConfig;
+using Store = BoardS3::StatusRgbConfig;
 int main() {
   fs::FS filesystem; Store settings;
   assert(settings.begin(filesystem));

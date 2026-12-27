@@ -1,6 +1,6 @@
 #pragma once
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Owned by LedOutput: wait for a complete frame boundary before flash can
 // suppress the SDK's non-cache-safe GDMA refill interrupt. A successful acquire
 // has exactly one release, including nested/multi-writer acquisitions. Before

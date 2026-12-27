@@ -3,12 +3,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/command_wire.dart';
-import 'package:pakarcontroller/led_backend.dart';
-import 'package:pakarcontroller/led_backend_control.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/output_panel.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/command_wire.dart';
+import 'package:boardcontroller/led_backend.dart';
+import 'package:boardcontroller/led_backend_control.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/output_panel.dart';
 
 import 'peer_fixture.dart';
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace PakarConfiguration {
+namespace BoardConfiguration {
 enum Scope : uint16_t { Identity=1, Network=2, Cloud=4, Auth=8, Shell=16,
   Ethernet=32, StatusRgb=64, Bluetooth=128, LedOutput=256, NetworkTools=512 };
 enum class Phase : uint8_t { Saved, Applied, Failed };

@@ -1,6 +1,6 @@
 # UPnP discovery and board icons
 
-PakarController advertises a UPnP **Basic:1 device**, not an Internet gateway.
+BoardController advertises a UPnP **Basic:1 device**, not an Internet gateway.
 SSDP `LOCATION` points to `/description.xml`; the description contains identity,
 version, presentation URL and one role-specific PNG icon:
 

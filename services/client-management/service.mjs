@@ -12,7 +12,7 @@ import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {WebSocketServer} from 'ws';
 import {isIP} from 'node:net';
-import {toolRelease,toolPolicy,toolVersionEnforced,toolSemver,peerVersionAllowed} from '../../tools/peer-identity.mjs';
+import {androidPackage,toolRelease,toolPolicy,toolVersionEnforced,toolSemver,peerVersionAllowed} from '../../tools/peer-identity.mjs';
 
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 const maximum=128*1024*1024, platforms=new Set(['android','windows-x64']);
@@ -22,15 +22,15 @@ const clean=(v,n=128)=>typeof v==='string'&&!/[\x00-\x1f\x7f]/.test(v)&&v.length
 const fail=(code,message)=>Object.assign(Error(message),{status:code});
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));};
 const compatibility=()=>({enforced:toolVersionEnforced(),minimum_app:toolPolicy.minimum_app,minimum_board:toolPolicy.minimum_board,maximum_app:toolPolicy.maximum_app,maximum_board:toolPolicy.maximum_board});
-export const serviceIdentity=()=>({product:toolRelease.product,application:'pakarcontroller-client-management',service:'client-management',version:toolRelease.version,build:toolRelease.build,compatibility:compatibility()});
-const serviceHeaders=()=>({Server:toolRelease.product+'/'+toolRelease.version,'X-Pakar-Application':'pakarcontroller-client-management','X-Pakar-Version':toolRelease.version,'X-Pakar-Build':String(toolRelease.build),'X-Pakar-Min-App-Version':toolPolicy.minimum_app,'X-Pakar-Version-Check':toolVersionEnforced()?'true':'false'});
+export const serviceIdentity=()=>({product:toolRelease.product,application:'boardcontroller-client-management',service:'client-management',version:toolRelease.version,build:toolRelease.build,compatibility:compatibility()});
+const serviceHeaders=()=>({Server:toolRelease.product+'/'+toolRelease.version,'X-Board-Application':'boardcontroller-client-management','X-Board-Version':toolRelease.version,'X-Board-Build':String(toolRelease.build),'X-Board-Min-App-Version':toolPolicy.minimum_app,'X-Board-Version-Check':toolVersionEnforced()?'true':'false'});
 function rejectHttpSocket(socket,code) {
   if(socket.destroyed||!socket.writable)return;
   socket.once('finish',()=>socket.destroy());
   socket.end('HTTP/1.1 '+code+' Rejected\r\n'+Object.entries(serviceHeaders()).map(([k,v])=>k+': '+v+'\r\n').join('')+'Connection: close\r\nCache-Control: no-store\r\nContent-Length: 0\r\n\r\n');
 }
 function compatible(req) {
-  const version=req.headers['x-pakar-version'];
+  const version=req.headers['x-board-version'];
   if(toolVersionEnforced()&&!peerVersionAllowed(version,toolPolicy.minimum_app,toolPolicy.maximum_app))throw fail(426,'Unsupported application version; download a supported app from the public release feed');
   return version;
 }
@@ -51,19 +51,19 @@ async function body(req,limit=16384){
 function bearer(req){const h=req.headers.authorization;return typeof h==='string'&&/^Bearer [a-zA-Z0-9_-]{43}$/.test(h)?h.slice(7):'';}
 function sameHash(a,b){return hash(a)&&hash(b)&&timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));}
 function validateRelease(raw){
-  if(!raw||raw.product!=='PakarController'||!platforms.has(raw.platform)||
+  if(!raw||raw.product!=='BoardController'||!platforms.has(raw.platform)||
     !toolSemver(raw.version)||!Number.isSafeInteger(raw.build)||raw.build<1||raw.build>2147483647||!Number.isSafeInteger(raw.bytes)||raw.bytes<64||raw.bytes>maximum||!hash(raw.sha256))throw fail(400,'Invalid release identity');
-  const out={product:'PakarController',platform:raw.platform,version:raw.version,build:raw.build,bytes:raw.bytes,sha256:raw.sha256};
+  const out={product:'BoardController',platform:raw.platform,version:raw.version,build:raw.build,bytes:raw.bytes,sha256:raw.sha256};
   if(raw.platform==='android'){
-    if(raw.package!=='ir.digitalogic.pakar.pakarcontroller'||!Array.isArray(raw.signers)||!raw.signers.length||raw.signers.length>4||raw.signers.some(v=>!hash(v)))throw fail(400,'Invalid Android package/signer identity');
+    if(raw.package!==androidPackage||!Array.isArray(raw.signers)||!raw.signers.length||raw.signers.length>4||raw.signers.some(v=>!hash(v)))throw fail(400,'Invalid Android package/signer identity');
     out.package=raw.package;out.version_code=raw.build;out.version_name=raw.version;out.signers=raw.signers;
   }
   if(raw.source_sha!==undefined){if(!/^[a-f0-9]{40}$/.test(raw.source_sha))throw fail(400,'Invalid source identity');out.source_sha=raw.source_sha;}
   return out;
 }
 export function telemetry(raw,client,observation={}){
-  if(raw.client_id!==client.id||raw.application!=='PakarController'||raw.platform!==client.platform)throw fail(409,'Client identity changed');
-  const out={client_id:client.id,application:'PakarController',platform:client.platform};
+  if(raw.client_id!==client.id||raw.application!=='BoardController'||raw.platform!==client.platform)throw fail(409,'Client identity changed');
+  const out={client_id:client.id,application:'BoardController',platform:client.platform};
   for(const key of ['version','update_state','connection_state','board_id','hostname','architecture','os','message'])if(raw[key]!==undefined){
     if(!clean(raw[key],key==='message'?256:128))throw fail(400,'Invalid telemetry text');out[key]=raw[key];
   }
@@ -89,7 +89,7 @@ export function telemetry(raw,client,observation={}){
 
 export async function createService({directory,publicBase,adminTokenHash,now=Date.now,test=false,iconPath}={}){
   const base=new URL(publicBase);
-  if(base.username||base.password||base.search||base.hash||base.pathname!=='/pakar'||(base.protocol!=='https:'&&!(test&&base.hostname==='localhost')))throw Error('Use an HTTPS /pakar service base');
+  if(base.username||base.password||base.search||base.hash||base.pathname!=='/board'||(base.protocol!=='https:'&&!(test&&base.hostname==='localhost')))throw Error('Use an HTTPS /board service base');
   if(!hash(adminTokenHash)||adminTokenHash===sha256(''))throw Error('Admin token hash is required');
   const root=resolve(directory);if(root===resolve('/')||root===resolve('.'))throw Error('Dedicated service data directory required');
   await mkdir(root,{recursive:true,mode:0o700});
@@ -110,14 +110,14 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   let publishing=false,closed=false,cleaning=false;const activeReads=new Map(),rates=new Map();
   function admin(req){if(!sameHash(sha256(bearer(req)),adminTokenHash))throw fail(401,'Administrator authentication required');}
   function client(req){const v=sql('SELECT * FROM clients WHERE token_hash=? AND revoked=0',sha256(bearer(req)));if(!v)throw fail(401,'Enrolled client authentication required');return v;}
-  function descriptor(row){const v=JSON.parse(row.metadata);return {...v,url:`${publicBase}/packages/${v.sha256}/${v.platform==='android'?'PakarController.apk':'PakarController.exe'}`};}
+  function descriptor(row){const v=JSON.parse(row.metadata);return {...v,url:`${publicBase}/packages/${v.sha256}/${v.platform==='android'?'BoardController.apk':'BoardController.exe'}`};}
   function releases(platform){return all('SELECT * FROM releases WHERE platform=? ORDER BY build DESC LIMIT 3',platform).map(descriptor);}
   function presentationManifest(){
     const row=sql('SELECT revision,sha,bytes FROM presentation ORDER BY revision DESC LIMIT 1');
     return row?{revision:row.revision,sha256:row.sha,bytes:row.bytes,url:`${publicBase}/presentation/${row.sha}.json`}:{revision:0};
   }
   function offers(session,pkg,presentation=false){
-    if(!identity(session)||pkg!=='ir.digitalogic.pakar.pakarcontroller')throw fail(400,'Valid app session and self package required');
+    if(!identity(session)||pkg!==androidPackage)throw fail(400,'Valid app session and self package required');
     const envelope={type:'app-update-offer',session,expires_at_ms:now()+55000};
     const data=presentationManifest();
     return {offers:[...(presentation&&data.revision>0?[{...envelope,kind:'presentation',package:pkg,...data,manifest_url:`${publicBase}/api/presentation`}]:[]),
@@ -126,7 +126,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   function announce(){for(const socket of sockets.clients){if(socket.readyState===1&&socket.subscription)for(const offer of offers(socket.subscription.session,socket.subscription.package,socket.subscription.presentation).offers)socket.send(JSON.stringify(offer));}}
   async function publish(req){
     if(publishing)throw fail(409,'Publication already active');
-    let raw;try{raw=JSON.parse(Buffer.from(req.headers['x-pakar-release']??'','base64').toString('utf8'));}catch{throw fail(400,'Missing release metadata');}
+    let raw;try{raw=JSON.parse(Buffer.from(req.headers['x-board-release']??'','base64').toString('utf8'));}catch{throw fail(400,'Missing release metadata');}
     const meta=validateRelease(raw);
     if(Number(req.headers['content-length'])!==meta.bytes)throw fail(400,'Exact artifact length required');
     const existing=sql('SELECT * FROM releases WHERE platform=? AND build=?',meta.platform,meta.build);
@@ -152,7 +152,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   }
   async function packageRead(req,res,sha,name){
     const row=sql('SELECT * FROM releases WHERE sha=?',sha);if(!row)throw fail(404,'Package not found');
-    const meta=JSON.parse(row.metadata),expected=meta.platform==='android'?'PakarController.apk':'PakarController.exe';
+    const meta=JSON.parse(row.metadata),expected=meta.platform==='android'?'BoardController.apk':'BoardController.exe';
     if(name!==expected)throw fail(404,'Package not found');
     const f=await open(join(blobs,sha),constants.O_RDONLY|(constants.O_NOFOLLOW??0));
     try{
@@ -197,7 +197,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   const server=http.createServer(async(req,res)=>{
     for(const [key,value]of Object.entries(serviceHeaders()))res.setHeader(key,value);
     try{
-      const path=new URL(req.url,'http://localhost').pathname.replace(/^\/pakar(?=\/|$)/,'')||'/';
+      const path=new URL(req.url,'http://localhost').pathname.replace(/^\/board(?=\/|$)/,'')||'/';
       const origin=req.headers.origin;if(origin&&origin!==base.origin)throw fail(403,'Cross-origin request rejected');
       const key=(req.headers['x-forwarded-for']??req.socket.remoteAddress??'').toString().split(',').at(-1).trim();
       const rate=rates.get(key)||{at:now(),n:0};if(now()-rate.at>60000){rate.at=now();rate.n=0;}if(++rate.n>1200)throw fail(429,'Request rate limit');
@@ -209,18 +209,18 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
           'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer'});return res.end(page);}
       if(req.method==='GET'&&path==='/api/releases'){
         const p=new URL(req.url,'http://localhost').searchParams.get('platform');if(!platforms.has(p))throw fail(400,'Unsupported platform');return json(res,200,{releases:releases(p)});}
-      if(req.method==='GET'&&path==='/api/app-updates')return json(res,200,offers(req.headers['x-pakar-app-session'],req.headers['x-pakar-app-package'],req.headers['x-pakar-presentation']==='true'));
+      if(req.method==='GET'&&path==='/api/app-updates')return json(res,200,offers(req.headers['x-board-app-session'],req.headers['x-board-app-package'],req.headers['x-board-presentation']==='true'));
       if(req.method==='GET'&&path==='/api/presentation')return json(res,200,presentationManifest());
       const dataAsset=/^\/presentation\/([a-f0-9]{64})\.json$/.exec(path);
       if(req.method==='GET'&&dataAsset){
         const row=sql('SELECT bundle,bytes FROM presentation WHERE sha=?',dataAsset[1]);if(!row)throw fail(404,'Presentation not found');
         res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Length':row.bytes,'X-Checksum-SHA256':dataAsset[1],'Cache-Control':'public, max-age=31536000, immutable'});return res.end(row.bundle);
       }
-      const artifact=/^\/packages\/([a-f0-9]{64})\/(PakarController\.(?:exe|apk))$/.exec(path);
+      const artifact=/^\/packages\/([a-f0-9]{64})\/(BoardController\.(?:exe|apk))$/.exec(path);
       if(artifact&&['GET','HEAD'].includes(req.method))return await packageRead(req,res,artifact[1],artifact[2]);
       if(req.method==='POST'&&path==='/api/clients/enroll'){
         const b=await body(req),e=sql('SELECT * FROM enrollments WHERE hash=?',sha256(typeof b.enrollment_token==='string'?b.enrollment_token:''));
-        if(!e||e.used||e.expires<=now()||!identity(b.client_id)||b.application!=='PakarController'||b.platform!==e.platform)throw fail(403,'Enrollment rejected');
+        if(!e||e.used||e.expires<=now()||!identity(b.client_id)||b.application!=='BoardController'||b.platform!==e.platform)throw fail(403,'Enrollment rejected');
         compatible(req);
         if(sql('SELECT id FROM clients WHERE id=?',b.client_id))throw fail(409,'Client identity already enrolled');
         if(sql('SELECT COUNT(*) AS n FROM clients').n>=100)throw fail(507,'Client registry full');
@@ -254,7 +254,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
           const b=await body(req),c=sql('SELECT * FROM clients WHERE id=? AND revoked=0',match[1]);if(!c)throw fail(404,'Enrolled client not found');
           if(match[2]==='revoke'){run('UPDATE clients SET revoked=1 WHERE id=?',c.id);return json(res,200,{revoked:true});}
           if(!['check-update','cleanup','uninstall'].includes(b.action))throw fail(400,'Unsupported management action');
-          if(b.action==='uninstall'&&(b.confirmation!=='uninstall PakarController'||JSON.parse(c.telemetry).allow_remote_uninstall!==true))throw fail(409,'Client has not enabled self-uninstall');
+          if(b.action==='uninstall'&&(b.confirmation!=='uninstall BoardController'||JSON.parse(c.telemetry).allow_remote_uninstall!==true))throw fail(409,'Client has not enabled self-uninstall');
           if(sql('SELECT COUNT(*) AS n FROM commands WHERE client=? AND expires>? AND claimed=0',c.id,now()).n>=4)throw fail(409,'Client command queue full');
           const id=randomUUID().replaceAll('-','');run('INSERT INTO commands(id,client,action,created,expires) VALUES(?,?,?,?,?)',id,c.id,b.action,now(),now()+55000);
           return json(res,202,{id,action:b.action,expires_at_ms:now()+55000,state:'queued'});}
@@ -267,7 +267,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
           const raw=await body(req);if(version&&raw.version!==version)throw fail(409,'Reported client version differs from request identity');
           const local=req.socket.remoteAddress?.replace(/^::ffff:/,'');
           const proxied=(local==='127.0.0.1'||local==='::1')&&req.headers['x-forwarded-for']&&isIP(key);
-          const data=telemetry(raw,c,{address:proxied?key:local,source:proxied?'loopback_reverse_proxy':'tcp_peer',agent:req.headers['user-agent'],application:req.headers['x-pakar-client'],session:req.headers['x-pakar-client-id']});
+          const data=telemetry(raw,c,{address:proxied?key:local,source:proxied?'loopback_reverse_proxy':'tcp_peer',agent:req.headers['user-agent'],application:req.headers['x-board-client'],session:req.headers['x-board-client-id']});
           run('UPDATE clients SET last_seen=?,telemetry=? WHERE id=?',now(),JSON.stringify(data),c.id);return json(res,200,{accepted:true,client_id:c.id,server_time_ms:now(),service:serviceIdentity()});}
         if(req.method==='GET'&&path==='/api/client/commands'){run('UPDATE clients SET last_seen=? WHERE id=?',now(),c.id);return json(res,200,{commands:all('SELECT id,action,expires AS expires_at_ms FROM commands WHERE client=? AND expires>? AND claimed=0 ORDER BY created LIMIT 4',c.id,now())});}
         const m=/^\/api\/client\/commands\/([a-f0-9]{32})\/(claim|result)$/.exec(path);
@@ -288,7 +288,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   server.on('upgrade',(req,socket,head)=>{
     const reject=code=>rejectHttpSocket(socket,code);
     let path;try{path=new URL(req.url,'http://localhost').pathname;}catch{reject(400);return;}
-    if(!['/api/events','/pakar/api/events'].includes(path)){reject(404);return;}
+    if(!['/api/events','/board/api/events'].includes(path)){reject(404);return;}
     if(req.headers.origin&&req.headers.origin!==base.origin){reject(403);return;}
     if(sockets.clients.size>=64){reject(503);return;}
     // Public immutable update offers are recovery/bootstrap, not enrollment,
@@ -301,7 +301,7 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   sockets.on('connection',ws=>{
     ws.alive=true;ws.on('pong',()=>{ws.alive=true;});
     const timer=setTimeout(()=>{if(!ws.subscription)ws.close(1008);},8000);timer.unref();
-    ws.on('message',wire=>{try{const s=JSON.parse(wire.toString());if(ws.subscription||s.type!=='subscribe'||!identity(s.session)||s.package!=='ir.digitalogic.pakar.pakarcontroller')throw Error();
+    ws.on('message',wire=>{try{const s=JSON.parse(wire.toString());if(ws.subscription||s.type!=='subscribe'||!identity(s.session)||s.package!==androidPackage)throw Error();
       ws.subscription={session:s.session,package:s.package,presentation:s.presentation===true};clearTimeout(timer);for(const offer of offers(s.session,s.package,s.presentation===true).offers)ws.send(JSON.stringify(offer));}catch{ws.close(1008);}});
     ws.on('close',()=>clearTimeout(timer));ws.on('error',()=>{});
   });
@@ -311,8 +311,8 @@ export async function createService({directory,publicBase,adminTokenHash,now=Dat
   return {server,close,cleanup,releases};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const app=await createService({directory:process.env.PAKAR_DATA,publicBase:process.env.PAKAR_PUBLIC_BASE,adminTokenHash:process.env.PAKAR_ADMIN_TOKEN_HASH,iconPath:process.env.PAKAR_ICON_FILE});
-  const port=Number(process.env.PAKAR_PORT??18743);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid listener port');
-  app.server.listen(port,'127.0.0.1',()=>console.log('PakarController client management listening on loopback'));
+  const app=await createService({directory:process.env.BOARD_DATA,publicBase:process.env.BOARD_PUBLIC_BASE,adminTokenHash:process.env.BOARD_ADMIN_TOKEN_HASH,iconPath:process.env.BOARD_ICON_FILE});
+  const port=Number(process.env.BOARD_PORT??18743);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid listener port');
+  app.server.listen(port,'127.0.0.1',()=>console.log('BoardController client management listening on loopback'));
   for(const signal of ['SIGTERM','SIGINT'])process.once(signal,async()=>{await app.close();process.exit(0);});
 }

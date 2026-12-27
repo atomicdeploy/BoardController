@@ -32,7 +32,7 @@ assert(service.includes('if(lifecycle_.mayStartAtBoot())start()'));
 const runtime=service.slice(service.indexOf('void service(uint32_t'),service.indexOf(' private:',service.indexOf('void service(uint32_t')));
 assert(!runtime.includes('start();'),'Runtime BLE setting must never enter blocking SDK initialization');
 assert(runtime.includes('if(connected()&&!retiring_.load(std::memory_order_acquire))fence(true)'));
-assert(!service.includes('desired_=mounted && PAKAR_S3_BLE_ENABLED'));
+assert(!service.includes('desired_=mounted && BOARD_S3_BLE_ENABLED'));
 for(const observed of ['requested_enabled','reboot_required','build_required','startup_attempted'])assert(routes.includes(`d["${observed}"]`));
 assert(service.includes('if(!lifecycle_.canRequest(enabled))'));
 assert(service.includes('return lifecycle_.available()&&lifecycle_.requested()'));
@@ -69,8 +69,8 @@ assert(routes.includes('hash.add(lease.c_str(),lease.length())'));
 assert(routes.includes('const String lease=String(epoch)+":"+pcBootId'));
 assert(routes.includes('request["expires_at_ms"].as<uint64_t>()-now>8000'));
 assert(routes.includes('commandClock()>=request["expires_at_ms"].as<uint64_t>()'));
-assert(routes.includes('PakarCommand::stringValue(request,"board_id")!=pcBoardId'));
-assert(routes.includes('PakarCommand::stringValue(request,"boot_id")!=pcBootId'));
+assert(routes.includes('BoardCommand::stringValue(request,"board_id")!=pcBoardId'));
+assert(routes.includes('BoardCommand::stringValue(request,"boot_id")!=pcBootId'));
 assert(routes.includes('if(!accessConfig.ready()||accessConfig.enabled())'));
 assert(routes.includes('if(!bleService.owns(epoch))'));
 assert(routes.includes('if(BleRoutes::readOnly)return'));
@@ -105,9 +105,9 @@ function networkServicesGuarded(source){
     if(/^\s*#endif\b/.test(line)){guards.pop();continue;}
     for(const call of calls)if(line.includes(call)){
       seen.set(call,(seen.get(call)||0)+1);
-      const both='defined(ARDUINO_ARCH_ESP32) && PAKAR_NETWORK_ENABLED';
+      const both='defined(ARDUINO_ARCH_ESP32) && BOARD_NETWORK_ENABLED';
       const s3=guards.includes('defined(ARDUINO_ARCH_ESP32)')||guards.includes(both);
-      const network=guards.includes('PAKAR_NETWORK_ENABLED')||guards.includes(both);
+      const network=guards.includes('BOARD_NETWORK_ENABLED')||guards.includes(both);
       if(!s3||!network)return false;
     }
   }
@@ -118,8 +118,8 @@ const loopOnly=main.slice(main.indexOf('void loop() {'));
 assert(!networkServicesGuarded(loopOnly.replace('  serviceBle();','')),'Missing service remains a failure');
 assert(!networkServicesGuarded(loopOnly.replace('  serviceBle();','')+'\nserviceBle();'),'A service outside the guard remains a failure');
 const negatedNetwork=loopOnly.replace(
-  /(#if )PAKAR_NETWORK_ENABLED(\r?\n(?:  servicePeerNetworkCommission\(\);\r?\n)?  servicePeerRelay\(\);)/,
-  '$1!PAKAR_NETWORK_ENABLED$2');
+  /(#if )BOARD_NETWORK_ENABLED(\r?\n(?:  servicePeerNetworkCommission\(\);\r?\n)?  servicePeerRelay\(\);)/,
+  '$1!BOARD_NETWORK_ENABLED$2');
 assert.notEqual(negatedNetwork,loopOnly,'Negative fixture must actually change the network guard');
 assert(!networkServicesGuarded(negatedNetwork),'Negated nested guard must fail');
 assert(!networkServicesGuarded(negatedNetwork.replaceAll('\r\n','\n')),'LF negative fixture must fail');

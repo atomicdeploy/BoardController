@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/pixel_diagnostic.dart';
-import 'package:pakarcontroller/minigame.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/pixel_diagnostic.dart';
+import 'package:boardcontroller/minigame.dart';
 
 import 'peer_fixture.dart';
 import 'minigame_test.dart' show miniStatus;
@@ -102,11 +102,11 @@ class CommandServer {
     });
   }
 
-  PakarApi api() => PakarApi(
+  BoardApi api() => BoardApi(
     baseUrl: 'http://127.0.0.1:${server.port}',
     commandHttpFallback: false,
   );
-  Future<StreamSubscription<DeviceStatus>> live(PakarApi api) async {
+  Future<StreamSubscription<DeviceStatus>> live(BoardApi api) async {
     await api.status();
     final ready = Completer<void>();
     final sub = api.liveStatus().listen((_) {
@@ -154,7 +154,7 @@ void main() {
     }
   });
   test('HTTP command fallback defaults enabled', () async {
-    final api = PakarApi();
+    final api = BoardApi();
     expect(api.commandHttpFallback, true);
     await api.close();
   });

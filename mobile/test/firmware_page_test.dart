@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/documents.dart';
-import 'package:pakarcontroller/firmware_page.dart';
-import 'package:pakarcontroller/firmware_image.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/documents.dart';
+import 'package:boardcontroller/firmware_page.dart';
+import 'package:boardcontroller/firmware_image.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'firmware_test.dart' show firmwareJob;
 
-class FirmwareApi extends PakarApi {
+class FirmwareApi extends BoardApi {
   Map<String, dynamic> observed = firmwareJob();
   int mutations = 0, reads = 0;
   bool loseProbe = false;

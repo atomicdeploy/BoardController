@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/main.dart';
+import 'package:boardcontroller/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'connection_lifecycle_test.dart' show LifecycleApi;
@@ -50,7 +50,7 @@ void main() {
           final api = ObservationApi()
             ..healthyWs = true
             ..observed = peer('board-A');
-          await tester.pumpWidget(PakarControllerApp(api: api));
+          await tester.pumpWidget(BoardControllerApp(api: api));
           await tester.pumpAndSettle();
           var workspace = tester
               .widget<TablePage>(find.byType(TablePage))

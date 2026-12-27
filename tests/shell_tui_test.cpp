@@ -14,7 +14,7 @@ static std::string plain(const std::string &text){
   return result;
 }
 int main(){
-  using T=PakarShell::ShellTui;
+  using T=BoardShell::ShellTui;
   {T pages;T::Snapshot s;T::Action a;s.cloudSettings=s.notificationSettings=true;pages.begin();
    pages.feed('\t',s,a);assert(pages.page()==T::Network);
    pages.feed('\t',s,a);assert(pages.page()==T::Cloud);

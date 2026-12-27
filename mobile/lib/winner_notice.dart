@@ -1,3 +1,4 @@
+import 'installation_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,8 +24,8 @@ final winnerAlerts=ValueNotifier(true);
 final winnerAlertSound=ValueNotifier(false);
 Future<void> loadWinnerPreferences() async {
   final prefs=await SharedPreferences.getInstance();
-  winnerAlerts.value=prefs.getBool('pakar.winner_alerts')??true;
-  winnerAlertSound.value=prefs.getBool('pakar.winner_sound')??false;
+  winnerAlerts.value=prefs.getBool('$storagePrefix.winner_alerts')??true;
+  winnerAlertSound.value=prefs.getBool('$storagePrefix.winner_sound')??false;
 }
 void showWinner(BuildContext context,int winner) {
   if(!winnerAlerts.value)return;
@@ -37,11 +38,11 @@ class WinnerPreferences extends StatelessWidget {
   @override Widget build(BuildContext context)=>Column(children:[
     ValueListenableBuilder(valueListenable:winnerAlerts,builder:(context,value,_)=>SwitchListTile(
       title:const Text('Winner notifications'),value:value,onChanged:(next)async{
-        winnerAlerts.value=next;(await SharedPreferences.getInstance()).setBool('pakar.winner_alerts',next);
+        winnerAlerts.value=next;(await SharedPreferences.getInstance()).setBool('$storagePrefix.winner_alerts',next);
       })),
     ValueListenableBuilder(valueListenable:winnerAlertSound,builder:(context,value,_)=>SwitchListTile(
       title:const Text('Winner notification sound'),value:value,onChanged:(next)async{
-        winnerAlertSound.value=next;(await SharedPreferences.getInstance()).setBool('pakar.winner_sound',next);
+        winnerAlertSound.value=next;(await SharedPreferences.getInstance()).setBool('$storagePrefix.winner_sound',next);
       })),
   ]);
 }

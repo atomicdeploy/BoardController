@@ -1,4 +1,4 @@
-package ir.digitalogic.pakar.pakarcontroller
+package ir.digitalogic.boardcontroller
 
 import android.Manifest
 import android.app.Activity
@@ -23,7 +23,7 @@ import io.flutter.plugin.common.MethodChannel
  * Reuses the donor DiscoveryChannel's main-loop/callback/close ownership pattern.
  */
 class HostWifiChannel(private val activity: Activity, messenger: BinaryMessenger) {
-    private val channel = MethodChannel(messenger, "ir.digitalogic.pakar/host-wifi")
+    private val channel = MethodChannel(messenger, "ir.digitalogic.board/host-wifi")
     private val cm = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val main = Handler(Looper.getMainLooper())
     private var callback: ConnectivityManager.NetworkCallback? = null

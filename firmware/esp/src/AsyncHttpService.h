@@ -8,7 +8,7 @@
 #include <atomic>
 #endif
 
-namespace PakarHttpDetail {
+namespace BoardHttpDetail {
 // Installed ESPAsyncWebServer3.12.1 may mark its final fill RESPONSE_END
 // before a short AsyncClient::add has drained that buffer. Its request ACK
 // handler then closes the response. Own known-length snapshots explicitly:
@@ -107,11 +107,11 @@ class AsyncHttpService {
   explicit AsyncHttpService(uint16_t port) : native_(port) {}
   AsyncWebServer &native() { return native_; }
   bool processing() const { return processing_.get(); }
-  uint32_t ingressEpoch() { PakarHttpDetail::Lock lock(queueMutex_);return ingressEpoch_; }
+  uint32_t ingressEpoch() { BoardHttpDetail::Lock lock(queueMutex_);return ingressEpoch_; }
   // Called only by loop ownership, before and after maintenance. Callback
   // publications carry this epoch, so none can survive either boundary.
   void setMaintenanceFence(bool active) {
-    PakarHttpDetail::Lock lock(queueMutex_);
+    BoardHttpDetail::Lock lock(queueMutex_);
     if(maintenanceFence_!=active){maintenanceFence_=active;++ingressEpoch_;}
   }
   AsyncWebServerRequest *request() { return current_.get(); }
@@ -130,7 +130,7 @@ class AsyncHttpService {
       mailbox->remoteAddress=request->client()->remoteIP().toString();
       request->onDisconnect([mailbox](){
         std::unique_ptr<AsyncWebServerResponse> abandoned;
-        {PakarHttpDetail::Lock lock(mailbox->mutex);mailbox->closed=true;abandoned=std::move(mailbox->response);}
+        {BoardHttpDetail::Lock lock(mailbox->mutex);mailbox->closed=true;abandoned=std::move(mailbox->response);}
         // Response destruction (including an owned File) is outside the lock.
       });
       auto paused=request->pause();
@@ -142,16 +142,16 @@ class AsyncHttpService {
       request->client()->onPoll([paused,mailbox](void *,AsyncClient *client){
         auto owned=paused.lock();if(!owned || !client || !client->connected())return;
         std::unique_ptr<AsyncWebServerResponse> response;
-        {PakarHttpDetail::Lock lock(mailbox->mutex);if(mailbox->closed)return;response=std::move(mailbox->response);}
+        {BoardHttpDetail::Lock lock(mailbox->mutex);if(mailbox->closed)return;response=std::move(mailbox->response);}
         if(response){owned->send(response.release());return;}
         // Exact behavior adapted from installed ESPAsyncWebServer3.12.1
         // WebRequest.cpp::_onPoll241-245; SDK onAck/disconnect remain intact.
         bool pendingOutput=false;
-        {PakarHttpDetail::Lock lock(mailbox->mutex);pendingOutput=mailbox->pendingOutput;}
+        {BoardHttpDetail::Lock lock(mailbox->mutex);pendingOutput=mailbox->pendingOutput;}
         if(auto *active=owned->getResponse();active && (client->canSend()||pendingOutput))active->_ack(owned.get(),0,0);
       });
       {
-        PakarHttpDetail::Lock lock(queueMutex_);
+        BoardHttpDetail::Lock lock(queueMutex_);
         for (auto &slot : pending_) if (slot.request.expired()) {
           slot.handler = handler; slot.mailbox=mailbox;slot.epoch=ingressEpoch_;slot.request = paused; return;
         }
@@ -180,7 +180,7 @@ class AsyncHttpService {
     std::function<void()> handler;
     bool stale=false;
     {
-      PakarHttpDetail::Lock lock(queueMutex_);
+      BoardHttpDetail::Lock lock(queueMutex_);
       // Producers reuse the first free slot. Always starting at slot zero can
       // therefore starve older status/mapping requests in the other slots.
       // Advance only when taking a live request: every occupied slot gets a
@@ -215,7 +215,7 @@ class AsyncHttpService {
     auto payload=std::make_shared<const String>(body);
     if(payload->length()!=body.length())
       return current_->beginResponse(503,"application/json","{\"error\":\"Response snapshot memory unavailable\"}");
-    return new PakarHttpDetail::SnapshotResponse(code,type,std::move(payload),pendingOutputObserver());
+    return new BoardHttpDetail::SnapshotResponse(code,type,std::move(payload),pendingOutputObserver());
   }
   void send(int code, const char *type, const String &body) {
     if (open()) send(beginResponse(code,type,body));
@@ -225,19 +225,19 @@ class AsyncHttpService {
   void send(AsyncWebServerResponse *response) {
     std::unique_ptr<AsyncWebServerResponse> owned(response);
     if(!currentMailbox_ || !response)return;
-    {PakarHttpDetail::Lock lock(currentMailbox_->mutex);
+    {BoardHttpDetail::Lock lock(currentMailbox_->mutex);
       if(currentMailbox_->closed || currentMailbox_->published)return;
       currentMailbox_->response=std::move(owned);currentMailbox_->published=true;}
   }
   void send_P(int code, const char *type, const char *body) {
     // Keep the large embedded UI in flash, not a per-client heap String.
-    if (open()) send(new PakarHttpDetail::SnapshotResponse(code,type,body,strlen_P(body),pendingOutputObserver()));
+    if (open()) send(new BoardHttpDetail::SnapshotResponse(code,type,body,strlen_P(body),pendingOutputObserver()));
   }
   void send_P(int code,const char *type,const uint8_t *body,size_t length,const char *encoding) {
     // Binary gzip contains NUL bytes: retain its exact length and the same
     // short-write/ACK ownership as other immutable flash snapshots.
     if(!open())return;
-    auto *response=new PakarHttpDetail::SnapshotResponse(code,type,reinterpret_cast<const char*>(body),length,pendingOutputObserver());
+    auto *response=new BoardHttpDetail::SnapshotResponse(code,type,reinterpret_cast<const char*>(body),length,pendingOutputObserver());
     if(encoding&&*encoding)response->addHeader("Content-Encoding",encoding);
     send(response);
   }
@@ -248,28 +248,28 @@ class AsyncHttpService {
  private:
   struct JsonBody {size_t used,total;char text[1];};
   struct Mailbox {
-    PakarHttpDetail::Mutex mutex;
+    BoardHttpDetail::Mutex mutex;
     bool closed=false,published=false,pendingOutput=false;
     String remoteAddress;
     std::unique_ptr<AsyncWebServerResponse> response;
   };
-  PakarHttpDetail::SnapshotResponse::PendingOutput pendingOutputObserver() {
+  BoardHttpDetail::SnapshotResponse::PendingOutput pendingOutputObserver() {
     std::weak_ptr<Mailbox> mailbox=currentMailbox_;
     return [mailbox](bool pending){if(auto owned=mailbox.lock()){
-      PakarHttpDetail::Lock lock(owned->mutex);owned->pendingOutput=pending;
+      BoardHttpDetail::Lock lock(owned->mutex);owned->pendingOutput=pending;
     }};
   }
   bool open() const {
     if(!current_ || !currentMailbox_)return false;
-    PakarHttpDetail::Lock lock(currentMailbox_->mutex);
+    BoardHttpDetail::Lock lock(currentMailbox_->mutex);
     return !currentMailbox_->closed && !currentMailbox_->published;
   }
   struct Pending { AsyncWebServerRequestPtr request;std::shared_ptr<Mailbox> mailbox;std::function<void()> handler;uint32_t epoch=0; };
   std::array<Pending, 8> pending_{};
   size_t nextSlot_=0; // Access only while holding queueMutex_.
-  PakarHttpDetail::Mutex queueMutex_;
+  BoardHttpDetail::Mutex queueMutex_;
   uint32_t ingressEpoch_=0;bool maintenanceFence_=false;
-  PakarHttpDetail::Processing processing_;
+  BoardHttpDetail::Processing processing_;
   std::shared_ptr<AsyncWebServerRequest> current_;
   std::shared_ptr<Mailbox> currentMailbox_;
   AsyncWebServer native_;

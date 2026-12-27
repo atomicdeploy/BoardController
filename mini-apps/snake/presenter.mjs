@@ -1,4 +1,4 @@
-// Uses Pakar's existing living presentation contract, identity and HTTP tooling.
+// Uses Board's existing living presentation contract, identity and HTTP tooling.
 import {randomBytes} from 'node:crypto';
 import {deviceOrigin,deviceRequest} from '../../tools/check-ethernet-live.mjs';
 import {boardPeer,toolHeaders,toolReport} from '../../tools/peer-identity.mjs';
@@ -8,13 +8,13 @@ export class Presenter {
   constructor({origin,request=deviceRequest,Socket,environment=process.env,now=()=>performance.now()}={}) {
     this.origin=deviceOrigin(origin);this.request=request;this.Socket=Socket;this.now=now;
     this.owner='snake-'+randomBytes(8).toString('hex');this.lease=null;this.uncertain=false;this.busy=false;
-    const user=environment.PAKAR_USERNAME,password=environment.PAKAR_PASSWORD;
-    if((user===undefined)!==(password===undefined))throw Error('Set both PAKAR_USERNAME and PAKAR_PASSWORD');
+    const user=environment.BOARD_USERNAME,password=environment.BOARD_PASSWORD;
+    if((user===undefined)!==(password===undefined))throw Error('Set both BOARD_USERNAME and BOARD_PASSWORD');
     this.headers=user===undefined?{}:{Authorization:'Basic '+Buffer.from(user+':'+password).toString('base64')};
   }
   async read(path,options={}) {
     const response=await this.request(this.origin,path,{...options,expectedAddress:this.peer?.address,
-      headers:{...this.headers,...(this.peer?{'X-Pakar-Board':this.peer.board,'X-Pakar-Boot':this.peer.boot}:{}),...options.headers}});
+      headers:{...this.headers,...(this.peer?{'X-Board-Board':this.peer.board,'X-Board-Boot':this.peer.boot}:{}),...options.headers}});
     if(response.status!==200)throw Error(`Board HTTP ${response.status}`);
     const value=JSON.parse(response.body.toString('utf8'));
     if(this.peer&&(value.board_id!==this.peer.board||value.boot_id!==this.peer.boot))throw Error('Board identity changed');
@@ -38,7 +38,7 @@ export class Presenter {
     if(!this.Socket)return;
     await new Promise(resolve=>{
       const url=new URL('/ws',this.origin);url.protocol=url.protocol==='https:'?'wss:':'ws:';
-      const ws=new this.Socket(url,{headers:toolHeaders({...this.headers,'X-Pakar-Board':this.peer.board,'X-Pakar-Boot':this.peer.boot}),
+      const ws=new this.Socket(url,{headers:toolHeaders({...this.headers,'X-Board-Board':this.peer.board,'X-Board-Boot':this.peer.boot}),
         maxPayload:65536,handshakeTimeout:2500,lookup:(_host,options,cb)=>cb(null,options.all?[{address:this.peer.address,family:4}]:this.peer.address,4)});
       this.socket=ws;let finished=false;
       const finish=()=>{if(!finished){finished=true;clearTimeout(timer);resolve();}};

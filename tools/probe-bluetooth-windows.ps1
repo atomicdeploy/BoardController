@@ -9,7 +9,7 @@ if($ReadInfo -and ($ExpectedBoardId -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,79}
 # PowerShell cannot subscribe to WinRT events, and ServiceUuids is an opaque RCW.
 # Use the installed .NET compiler plus Windows' existing WinMetadata projection;
 # Add-Type -ReferencedAssemblies itself cannot load these .winmd files.
-if(-not ('PakarBluetoothAdvertisementProbe' -as [type])){
+if(-not ('BoardBluetoothAdvertisementProbe' -as [type])){
   Add-Type -AssemblyName System.Runtime.WindowsRuntime
   Add-Type -AssemblyName System.Runtime
   Add-Type -AssemblyName System.Runtime.InteropServices.WindowsRuntime
@@ -35,7 +35,7 @@ using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Devices.Enumeration;
 using Windows.Foundation;
 using Windows.Storage.Streams;
-public static class PakarBluetoothAdvertisementProbe {
+public static class BoardBluetoothAdvertisementProbe {
     public sealed class Candidate {
         public string Address, Name, Service, InfoJson, InfoError;
         public short Rssi;
@@ -158,17 +158,17 @@ public static class PakarBluetoothAdvertisementProbe {
   } finally {$taskProvider.Dispose();$taskParameters.TempFiles.Delete()}
 }
 $taskInfoClock=[Diagnostics.Stopwatch]::StartNew()
-$taskResult=[PakarBluetoothAdvertisementProbe]::Run($Seconds)
+$taskResult=[BoardBluetoothAdvertisementProbe]::Run($Seconds)
 if($ReadInfo){
   $taskInfoCount=0
   foreach($taskCandidate in $taskResult.Candidates){
     if($taskInfoCount++ -ge 4 -or $taskInfoClock.ElapsedMilliseconds -ge 30000){$taskCandidate.InfoError='Bounded INFO candidate/30-second total probe budget exhausted';continue}
-    [PakarBluetoothAdvertisementProbe]::ReadInfo($taskCandidate,$taskInfoClock)
+    [BoardBluetoothAdvertisementProbe]::ReadInfo($taskCandidate,$taskInfoClock)
     if($taskCandidate.InfoTeardownDeferred){break} # Never queue another native operation after uncertainty.
     if($taskCandidate.InfoJson){
       try {
         $taskInfo=$taskCandidate.InfoJson | ConvertFrom-Json -ErrorAction Stop
-        if($taskInfo.product -cne 'PakarController' -or $taskInfo.board_id -cne $ExpectedBoardId -or $taskInfo.boot_id -cnotmatch '^[0-9a-f]{32}$'){throw 'INFO product/board/boot identity mismatch'}
+        if($taskInfo.product -cne 'BoardController' -or $taskInfo.board_id -cne $ExpectedBoardId -or $taskInfo.boot_id -cnotmatch '^[0-9a-f]{32}$'){throw 'INFO product/board/boot identity mismatch'}
         $taskCandidate.VerifiedBoard=$true
         $taskCandidate.Meaning='Uncached INFO product/expected board/boot verified; RPC, actuation and Android runtime unverified'
       } catch {$taskCandidate.InfoError=$_.Exception.Message}

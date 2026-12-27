@@ -40,7 +40,7 @@ void registerArtifactDownload() {
       }
       r->addHeader("Cache-Control","no-store");r->addHeader("Accept-Ranges","bytes");
       r->addHeader("X-Firmware-Size",String(total));
-      r->addHeader("Content-Disposition","attachment; filename=\"PakarController-esp-staged.bin\"");
+      r->addHeader("Content-Disposition","attachment; filename=\"BoardController-esp-staged.bin\"");
       if(range.partial)r->addHeader("Content-Range",String("bytes ")+range.start+"-"+range.end+"/"+total);
       request->send(r);return;
     }
@@ -90,7 +90,7 @@ void registerArtifactDownload() {
     }
     r->addHeader("Cache-Control","no-store");r->addHeader("Accept-Ranges","bytes");
     r->addHeader("X-Firmware-Size",String(total));
-    r->addHeader("Content-Disposition",String("attachment; filename=\"PakarController-")+kind+".bin\"");
+    r->addHeader("Content-Disposition",String("attachment; filename=\"BoardController-")+kind+".bin\"");
     if(range.partial)r->addHeader("Content-Range",String("bytes ")+range.start+"-"+range.end+"/"+total);
     request->send(r);
   });

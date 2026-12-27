@@ -15,7 +15,7 @@ class AdvancedPage extends StatelessWidget {
     required this.observed,
     required this.openSettings,
   });
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus? Function() observed;
   final void Function(String section) openSettings;
 

@@ -58,7 +58,7 @@ class StatusRgbPreview extends StatelessWidget {
   });
   final DeviceStatus? status;
   final bool fresh;
-  final PakarApi? api;
+  final BoardApi? api;
   @override
   Widget build(BuildContext context) {
     if (api?.isBluetooth == true) {
@@ -111,7 +111,7 @@ class StatusRgbPreview extends StatelessWidget {
   }
 }
 
-/// Reuses the existing PakarApi selected-route transport/fences. No TCP fallback
+/// Reuses the existing BoardApi selected-route transport/fences. No TCP fallback
 /// is added for Bluetooth or USB, and uncertain writes are never retried.
 class StatusRgbSettings extends StatefulWidget {
   const StatusRgbSettings({
@@ -122,7 +122,7 @@ class StatusRgbSettings extends StatefulWidget {
     required this.lockChanged,
     this.blocked = false,
   });
-  final PakarApi api;
+  final BoardApi api;
   final DeviceStatus status;
   final bool Function(String) authorized;
   final ValueChanged<bool> lockChanged;

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/documents.dart';
-import 'package:pakarcontroller/firmware_image.dart';
+import 'package:boardcontroller/documents.dart';
+import 'package:boardcontroller/firmware_image.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

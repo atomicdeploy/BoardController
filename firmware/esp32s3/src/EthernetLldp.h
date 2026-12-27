@@ -1,7 +1,7 @@
 #pragma once
 #include "Lldp.h"
 #include <esp_eth_driver.h>
-namespace PakarS3 {
+namespace BoardS3 {
 // Captures only the standard glue installed synchronously by our ETH.begin.
 // The actual callback and priv remain authoritative; no private SDK writes.
 class EthernetLldpSetup {

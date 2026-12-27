@@ -1,6 +1,6 @@
 # Native ESP32-S3 SSH shell
 
-Tracking: [#33](https://github.com/atomicdeploy/PakarController/issues/33).
+Tracking: [#33](https://github.com/atomicdeploy/BoardController/issues/33).
 This is an optional transport for the existing device shell, not an operating
 system shell. It does not execute host programs or require an ASUS gateway.
 
@@ -44,7 +44,7 @@ enabling SSH does not make an otherwise public management API private.
   when HTTP authentication is disabled. Anonymous authentication is rejected.
   No credentials from the upstream demonstration are used.
 - A unique ECDSA P-256 host key is generated on first enable and saved in the
-  `pakar-ssh` NVS namespace. Its SHA-256 fingerprint is reported by `/api/ssh`;
+  `board-ssh` NVS namespace. Its SHA-256 fingerprint is reported by `/api/ssh`;
   private key bytes never pass through the filesystem/file-download APIs.
   Existing malformed host keys fail closed, rather than being regenerated.
 - Ordinary OTA preserves NVS and therefore the host identity. Erasing NVS or
@@ -96,8 +96,8 @@ built SFTP accepts only `sftp`.
 ## Optional SCP uploads/downloads and SFTP
 
 Add **both** `-S3Ssh -S3Scp` to the reviewed build profile. The raw flags are
-`PAKAR_SSH_ENABLED=1` and `PAKAR_SCP_ENABLED=1`; SCP without SSH is a build error.
-Both are excluded by default. Add `-S3Sftp` (`PAKAR_SFTP_ENABLED=1`) for SFTP,
+`BOARD_SSH_ENABLED=1` and `BOARD_SCP_ENABLED=1`; SCP without SSH is a build error.
+Both are excluded by default. Add `-S3Sftp` (`BOARD_SFTP_ENABLED=1`) for SFTP,
 which also requires `-S3Ssh`. The portable build wrapper accepts `--s3-ssh
 --s3-scp --s3-sftp` as well. Transfers share the SSH listener/authentication and session limit;
 it creates no additional port. `/api/ssh` reports `scp_download` separately from
@@ -151,7 +151,7 @@ permissions. An interrupted standard transfer is not resumable.
 
 ## Optional passive FTP
 
-Include `-S3Ftp` (`PAKAR_FTP_ENABLED=1`) independently of SSH. It is excluded from
+Include `-S3Ftp` (`BOARD_FTP_ENABLED=1`) independently of SSH. It is excluded from
 ordinary images and starts disabled without a saved opt-in. Enable/configure through
 the existing management API, whose ordinary authentication policy still applies:
 
@@ -244,7 +244,7 @@ The registry archive SHA-256 is
 The library retains its LGPL licensing; consult upstream `COPYING`/`BSD` and
 preserve notices and relinking/source obligations when distributing a linked
 firmware. The sample server describes its example code as public-domain;
-Pakar adapts its bind/auth/channel flow, not its password logging, static
+Board adapts its bind/auth/channel flow, not its password logging, static
 credentials, standalone network initialization, echo loop or SPIFFS formatting.
 
 Upstream recommends disabling SDK hardware SHA for concurrent operation. This

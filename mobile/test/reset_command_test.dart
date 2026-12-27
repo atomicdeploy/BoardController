@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/command_wire.dart';
+import 'package:boardcontroller/command_wire.dart';
 import 'peer_fixture.dart';
 
 void main() {

@@ -11,11 +11,11 @@ assert(routes.indexOf('Durable Urboot backup verification failed')<routes.indexO
 assert(routes.includes('digest.hex()!=urbootImageSha || commandClock()>=avrMaintenanceDeadline'));
 assert(routes.includes('STAGE AVR RECOVERY'));
 assert(routes.includes('d["automatic_apply"]=false'));
-assert(routes.includes('hash==PakarAvrRecovery::sha256'));
+assert(routes.includes('hash==BoardAvrRecovery::sha256'));
 assert(main.includes('body+=BoardCore::StateAppearance::name(grid.state(cell))'));
 const assignmentImport=main.slice(main.indexOf('bool applyCellAssignments('),main.indexOf('uint64_t commandClock()'));
 assert(assignmentImport.includes('serviceScenePersistence(true)'));
-assert(main.includes('!PAKAR_AVR_LINK_ENABLED || urbootRawOwned'));
+assert(main.includes('!BOARD_AVR_LINK_ENABLED || urbootRawOwned'));
 assert(main.includes('if(urbootQueued) {serviceUpgrade();serviceUrbootJob();serviceUpgrade();return;}'));
 assert(main.includes('body+=urbootJobJson()'));
 assert(main.includes('urbootBusy.get() || passiveCaptureActive()'));
@@ -30,7 +30,7 @@ assert(routes.includes('if(raw)avrUart.releaseRaw();else avrUart.resetFrames()')
 assert(routes.includes('const bool isp=avrMaintenanceMethod=="isp"'));
 assert(routes.includes('if(success && isp)'));
 assert(!routes.includes('playUpdate'));
-assert(routes.includes('server.request()->getHeader("X-Pakar-Board")'));
+assert(routes.includes('server.request()->getHeader("X-Board-Board")'));
 assert(routes.includes('deadline-now>60000U'));
 assert(routes.includes('avrMaintenanceSeen[avrMaintenanceSeenCount++]=id'));
 assert(routes.includes('Admission expired before UART programming'));
@@ -80,8 +80,8 @@ assert(recovery.includes('avrIsp.recoverFlash(LittleFS,directory.c_str(),source,
 assert(recovery.includes('avrIsp.programFlash(source,eeprom,&flash,&armed)'));
 assert(recovery.indexOf('server.setMaintenanceFence(true)')<recovery.indexOf('avrIsp.recoverFlash'));
 assert(recovery.includes('~RecoveryFence()') && recovery.includes('hostLink.discardInput()'));
-assert(recovery.includes('PakarS3::LedOutput::acquireFlashPause()'));
-assert(recovery.includes('PakarS3::LedOutput::releaseFlashPause()'));
+assert(recovery.includes('BoardS3::LedOutput::acquireFlashPause()'));
+assert(recovery.includes('BoardS3::LedOutput::releaseFlashPause()'));
 assert(recovery.includes('addHash("eeprom_sha256","/eeprom.bin")'));
 assert(recovery.includes('addHash("metadata_sha256","/metadata.txt")'));
 assert(main.includes('server.hasArg("recovery_id")?avrRecoveryDirectory'));

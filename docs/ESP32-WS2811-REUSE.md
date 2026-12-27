@@ -9,7 +9,7 @@ matrix corruption or all480 physical pixels are fixed.
 
 ## Exact driver and API mapping
 
-| Donor code | Integrated Pakar path and decision |
+| Donor code | Integrated Board path and decision |
 |---|---|
 | `WS2811::show`, `_handleRmt`, task notification | `LedOutput::submit/work`: existing dedicated core1 worker, capacity-one complete-frame queue, coalescing and sleep. Retain modern IDF5 RMT/GDMA; do not add another driver/task. |
 | `_smphr`, setters and transmit lock | Existing serialized producer-owned frame, independent immutable worker frame and1440-byte internal DMA source. No setter can alter the in-flight source; no per-cell lock/command fan-out. |

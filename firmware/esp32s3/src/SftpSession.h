@@ -8,7 +8,7 @@
 #if defined(ARDUINO_ARCH_ESP32)
 #include <esp_heap_caps.h>
 #endif
-namespace PakarS3 {
+namespace BoardS3 {
 // Bounded SFTP v3 subset. This is a subsystem on the authenticated SSH channel,
 // NOT a second crypto implementation or a mapping to raw LittleFS paths.
 template<class Files> class SftpSession {

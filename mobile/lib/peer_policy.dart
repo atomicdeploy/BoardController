@@ -1,7 +1,7 @@
 /// Product compatibility is an admission policy, never an API selector.
 /// Unknown additive JSON/capability fields remain tolerated.
 const enforcePeerVersions = bool.fromEnvironment(
-  'PAKAR_ENFORCE_PEER_VERSIONS',
+  'BOARD_ENFORCE_PEER_VERSIONS',
   defaultValue: true,
 );
 const minimumPeerApp = '0.2.8', minimumPeerBoard = '0.2.8';

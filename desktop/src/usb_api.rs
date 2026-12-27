@@ -1,6 +1,6 @@
 //! Bounded API transfer on the existing USB owner; execute once, never replay.
 //! Uses the same open/append/execute/read/close contract as mobile UsbTransport.
-use crate::protocol_opcodes::pakar as wire;
+use crate::protocol_opcodes::board as wire;
 use crate::{DeviceStatus, usb_table};
 use serde_json::Value;
 use std::{sync::{mpsc::Sender, Arc, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};

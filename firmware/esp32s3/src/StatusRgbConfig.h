@@ -5,7 +5,7 @@
 #include "StatusRgb.h"
 #include "../../esp/src/ConfigurationChanges.h"
 
-namespace PakarS3 {
+namespace BoardS3 {
 // Persistent OWNER of onboard RGB configuration. Adapted from the actual
 // NetworkConfig.cpp / AccessConfig.cpp pending-file + readback + rename path.
 // Validation precedes writes; active configuration publishes only after commit.
@@ -56,7 +56,7 @@ class StatusRgbConfig {
     }
     active_ = candidate;
     persisted_ = true; error_ = "";
-    PakarConfiguration::changes().saved(PakarConfiguration::StatusRgb);
+    BoardConfiguration::changes().saved(BoardConfiguration::StatusRgb);
     return true;
   }
   const Configuration &configuration() const { return active_; }
@@ -109,4 +109,4 @@ class StatusRgbConfig {
   bool persisted_ = false;
   const char *error_ = "";
 };
-} // namespace PakarS3
+} // namespace BoardS3

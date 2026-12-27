@@ -1,6 +1,6 @@
 // One bundled artwork source for build/runtime native and pre-auth Web branding.
 // Pealayer HeaderBar consumes resolved artwork; its WebPlatform binds favicon
-// to that same resolved icon. Pakar embeds it for the standalone ESP surface.
+// to that same resolved icon. Board embeds it for the standalone ESP surface.
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 await import('./generate-application-artwork.mjs');
@@ -17,8 +17,8 @@ const original = web;
 const data = `data:image/png;base64,${asset}`;
 const blocks = {
   'FAVICON': `<link rel="icon" type="image/png" href="${data}"><link rel="apple-touch-icon" href="${data}">`,
-  'HEADER': `<img class="app-logo" src="${data}" width="42" height="42" alt="PakarController application logo">`,
-  'LOGIN': `<img class="app-logo" src="${data}" width="42" height="42" alt="PakarController application logo">`,
+  'HEADER': `<img class="app-logo" src="${data}" width="42" height="42" alt="BoardController application logo">`,
+  'LOGIN': `<img class="app-logo" src="${data}" width="42" height="42" alt="BoardController application logo">`,
 };
 for (const [name, body] of Object.entries(blocks)) {
   const begin = `<!-- BEGIN SHARED BRAND ${name} -->`, end = `<!-- END SHARED BRAND ${name} -->`;
@@ -52,7 +52,7 @@ if (mobilePrior !== dart) {
 }
 // Android's launcher is an OS resource, not the Flutter in-app header.
 // Preserve the master bytes; Android scales/masks it through native drawables.
-const launcher = new URL('../mobile/android/app/src/main/res/drawable-nodpi/pakar_application.png', import.meta.url);
+const launcher = new URL('../mobile/android/app/src/main/res/drawable-nodpi/board_application.png', import.meta.url);
 const launcherPng = await readFile(new URL('../assets/branding/app-icon-1024.png', import.meta.url));
 let launcherPrior;
 try { launcherPrior=await readFile(launcher); } catch(error) { if(error.code!=='ENOENT')throw error; }

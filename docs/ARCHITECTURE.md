@@ -7,7 +7,7 @@ this documentation pass does not validate, alter or deploy those edits.
 
 **Source support is not deployed support.** A build, ACK, framebuffer or driver
 counter is not proof of physical light, sound, Ethernet, radio stability or an
-installed client. The master acceptance gate remains [issue #2](https://github.com/atomicdeploy/PakarController/issues/2).
+installed client. The master acceptance gate remains [issue #2](https://github.com/atomicdeploy/BoardController/issues/2).
 
 ## 1. Topology and ownership
 
@@ -63,7 +63,7 @@ electrical sensor proving a buzzer is fitted or heard.
 | `services/remote-panel/` | Node MQTT-to-HTTP/WS remote board-control relay |
 | `services/client-management/` | Separate Node/SQLite app distribution, data-only presentation updates and enrolled client-management service |
 | `deployment/` | Scoped broker/service deployment configuration |
-| `tools/`, `pakar.cmd`, `pakar.sh` | Guarded builds, dependency pins, staging, publication, update/recovery and evidence checks |
+| `tools/`, `board.cmd`, `board.sh` | Guarded builds, dependency pins, staging, publication, update/recovery and evidence checks |
 | `tests/`, component test directories | Host doubles, actual transport loopbacks, protocol/renderer/ownership and UI regressions; not physical certification |
 | `docs/` | Contracts, hardware plans, historical execution receipts, donor ledger and open acceptance |
 
@@ -74,16 +74,16 @@ one-owner and receipt boundaries rather than duplicate handlers.
 
 ## 3. Exactly one board role per firmware
 
-`BoardCore::GameRole` selects `PAKAR_GAME_MODE=1|2`; any other value fails
+`BoardCore::GameRole` selects `BOARD_GAME_MODE=1|2`; any other value fails
 compilation. The canonical wrapper exposes `-GameMode table-selection|first-wins`.
 Both processors in a pair must use the same role. This is **not** a runtime
 chooser between several baked games. Effects and diagnostics are presentation
-services. Snake is currently compiled out by `PAKAR_SNAKE_ENABLED=0`.
+services. Snake is currently compiled out by `BOARD_SNAKE_ENABLED=0`.
 
 | Role | LED capacity | Behavior |
 |---|---|---|
-| Table selection / Pakar Table | 80 groups × 6 pixels = 480 | Persistent white/red/off assignments, atomic batches/imports, red-to-white lock, mapping/names, effects/streaming/diagnostics |
-| First wins / Pakar Keys | 9 boxes × 2 groups × 12 pixels = 216 | AVR selects a winner; each box has illumination and indicator groups; persistent enabled-box mask and idle/win/lose RGB palette |
+| Table selection / Board Table | 80 groups × 6 pixels = 480 | Persistent white/red/off assignments, atomic batches/imports, red-to-white lock, mapping/names, effects/streaming/diagnostics |
+| First wins / Board Keys | 9 boxes × 2 groups × 12 pixels = 216 | AVR selects a winner; each box has illumination and indicator groups; persistent enabled-box mask and idle/win/lose RGB palette |
 
 First-wins settings are in `KeyGameSettings.h` and `/keys.json`.
 `POST /api/game/settings` saves the enabled mask/palette and reports AVR
@@ -131,7 +131,7 @@ The S3 WS queue has eight bounded 4096-byte message slots allocated explicitly
 in PSRAM; allocation failure is a real unavailable service, not permission to
 consume the internal OTA/network heap silently.
 
-`LedGrid` composes a complete frame, then `PakarS3::LedOutput` sends it through
+`LedGrid` composes a complete frame, then `BoardS3::LedOutput` sends it through
 a capacity-one latest-frame mailbox. The worker is pinned to core 1, while Wi-Fi
 normally runs on core 0. Complete obsolete frames may be coalesced; in-flight
 wire buffers must remain immutable. Flash activity acquires the LED flash-pause

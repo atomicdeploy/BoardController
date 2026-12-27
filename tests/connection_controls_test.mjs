@@ -13,7 +13,7 @@ function slice(source, start, end) {
   return source.split(start)[1].split(end)[0];
 }
 function check({ controls, shell, worker }) {
-  const toolbar = slice(shell, 'egui::Panel::top("pakar-workspace-toolbar")', 'self.open_panels.clear();');
+  const toolbar = slice(shell, 'egui::Panel::top("board-workspace-toolbar")', 'self.open_panels.clear();');
   assert.equal(toolbar.match(/ui::connection_controls::draw\(/g)?.length, 1, 'Exactly one connection control');
   assert.ok(!/connection_controls::(?:websocket|usb)\(/.test(toolbar), 'No independent transport controls');
   assert.ok(!/Transport::Both|Automatic ·|ReconnectWebSocket|ReconnectUsb/.test(controls + toolbar), 'No implicit dual/fallback method');

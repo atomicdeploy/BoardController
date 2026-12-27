@@ -1,5 +1,5 @@
 //! Preserve the actual PU FirmwareTransfer GET/HEAD/Range/ETag contract and
-//! Pakar's existing guarded updater/AVR coordinator, rather than a second flasher.
+//! Board's existing guarded updater/AVR coordinator, rather than a second flasher.
 use super::*;
 
 pub(super) const MAX_IMAGE_BODY: usize = 4 * 1024 * 1024 + 65536;
@@ -121,9 +121,9 @@ pub(super) fn open<'a>(shared: &'a Shared, request: &Request) -> Result<Response
             },
         ))
         .header(
-            "X-Pakar-Route",
+            "X-Board-Route",
             trace(
-                request.headers.get("x-pakar-route").map(String::as_str),
+                request.headers.get("x-board-route").map(String::as_str),
                 &shared.settings.instance_id,
             )?,
         );
@@ -132,8 +132,8 @@ pub(super) fn open<'a>(shared: &'a Shared, request: &Request) -> Result<Response
         "range",
         "if-none-match",
         "if-match",
-        "x-pakar-firmware-size",
-        "x-pakar-firmware-md5",
+        "x-board-firmware-size",
+        "x-board-firmware-md5",
     ] {
         if let Some(value) = request.headers.get(key) {
             upstream = upstream.header(key, value);
@@ -318,7 +318,7 @@ mod tests {
                 // Request parser has a larger limit only for known uploads.
                 let r = read_request(&mut s).unwrap();
                 assert_eq!(r.body, expected);
-                assert_eq!(r.headers.get("x-pakar-board").unwrap(), "fixture-board");
+                assert_eq!(r.headers.get("x-board-board").unwrap(), "fixture-board");
                 if method == "GET" && path == "/firmware/download" {
                     assert_eq!(r.headers.get("range").unwrap(), "bytes=0-3");
                 }
@@ -354,8 +354,8 @@ mod tests {
             );
             r.headers.insert("range".into(), "bytes=0-3".into());
             r.headers
-                .insert("x-pakar-board".into(), "fixture-board".into());
-            r.headers.insert("x-pakar-boot".into(), "a".repeat(32));
+                .insert("x-board-board".into(), "fixture-board".into());
+            r.headers.insert("x-board-boot".into(), "a".repeat(32));
             let opened = open(&shared, &r).unwrap();
             let output = TcpListener::bind("127.0.0.1:0").unwrap();
             let peer = output.local_addr().unwrap();
@@ -398,8 +398,8 @@ mod tests {
             let mut stale = request("POST", "/update");
             stale
                 .headers
-                .insert("x-pakar-board".into(), "fixture-board".into());
-            stale.headers.insert("x-pakar-boot".into(), "b".repeat(32));
+                .insert("x-board-board".into(), "fixture-board".into());
+            stale.headers.insert("x-board-boot".into(), "b".repeat(32));
             assert!(open(&shared, &stale).is_err());
             upstream.set_nonblocking(true).unwrap();
             assert_eq!(

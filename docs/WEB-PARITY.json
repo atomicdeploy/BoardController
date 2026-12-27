@@ -3,7 +3,7 @@
   "canonical_source": "web/index.html",
   "package_profiles": ["full", "onboard"],
   "authoritative_reuse_ledger": "docs/file-comparison-evidence.json",
-  "tracking_issue": "https://github.com/atomicdeploy/PakarController/issues/3",
+  "tracking_issue": "https://github.com/atomicdeploy/BoardController/issues/3",
   "existing_features_to_preserve": [
     {"feature":"Contextual board identity and individually acknowledged capabilities","source":"web/index.html","anchors":["renderContext","renderApplicationIdentity"]},
     {"feature":"Semantic cell selection, canonical ranges, keyboard and marquee selection, physical mapping, per-pixel views and order editing","source":"web/index.html","anchors":["parseSelectionQuery","paintSelection","reorderCell","renderCellPixels"]},

@@ -23,7 +23,7 @@ struct Previous {
 } __attribute__((packed));
 }
 int main() {
-  using namespace PakarConfiguration;
+  using namespace BoardConfiguration;
   Journal queue;Journal::Event change;
   assert(!queue.peek(change));queue.saved(Network);queue.saved(Identity);queue.saved(Network);
   queue.applied(Network);queue.failed(Ethernet);
@@ -115,7 +115,7 @@ int main() {
     fs::FS transientFs;NetworkConfigStore transient;assert(transient.begin(transientFs));
     assert(transient.setStation("Saved WiFi","saved-passphrase",true));assert(transient.save());
     const auto preserved=transientFs.files.at("/network.bin")->bytes;
-    assert(transient.beginTemporaryStation("keycontroller","pakarcontroller",peerBssid));
+    assert(transient.beginTemporaryStation("keycontroller","boardcontroller",peerBssid));
     assert(transient.temporaryStationActive()&&WiFi.modeValue==WIFI_STA&&!WiFi.autoReconnect);
     assert(String(transient.stationSsid())=="Saved WiFi"); // Durable record stays unchanged.
     const auto begins=WiFi.begins;transient.service(999999);assert(WiFi.begins==begins);
@@ -124,7 +124,7 @@ int main() {
     WiFi.connection=WL_CONNECTED;assert(transient.temporaryStationReady("keycontroller",peerBssid));
     assert(!transient.temporaryStationReady("different",peerBssid));WiFi.bssidValue[5]^=1;
     assert(!transient.temporaryStationReady("keycontroller",peerBssid));WiFi.bssidValue[5]^=1;
-    assert(transient.restoreSavedNetwork("ledcontroller","pakarcontroller"));
+    assert(transient.restoreSavedNetwork("ledcontroller","boardcontroller"));
     assert(!transient.temporaryStationActive()&&WiFi.ssidValue=="Saved WiFi"&&WiFi.passwordValue=="saved-passphrase");
     assert(transientFs.files.at("/network.bin")->bytes==preserved);
     assert(transient.setStation("New profile","new-passphrase",true));
@@ -133,7 +133,7 @@ int main() {
     WiFi.connection=0;
     assert(loaded.configure("ledboard","fixture-ap-passphrase"));
   }
-  assert(WiFi.sleepCalls>=2 && WiFi.sleepEnabled==(PAKAR_S3_WIFI_MODEM_SLEEP!=0));
+  assert(WiFi.sleepCalls>=2 && WiFi.sleepEnabled==(BOARD_S3_WIFI_MODEM_SLEEP!=0));
   assert(WiFi.nameAtStart=="ledboard" && WiFi.STA.name=="ledboard" && WiFi.AP.name=="ledboard");
   const char *longName="a-long-configured-hostname-with-no-random-suffix";
   assert(loaded.configure(longName,"fixture-ap-passphrase"));

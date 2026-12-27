@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 
-namespace PakarShell {
+namespace BoardShell {
 // Adapted PU850 LocalLib/RemoteCommand.cpp listener lifecycle, datagram receive
 // and reply. No broadcast, truncated command dispatch, global shell session or
 // unconditional success. This explicitly opt-in surface is PUBLIC READ-ONLY.

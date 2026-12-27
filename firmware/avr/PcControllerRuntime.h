@@ -60,7 +60,7 @@ class PcControllerRuntime : public ControllerEventSink {
   void gameOwner(bool enabled,uint16_t epoch=1);
   uint16_t gameEpoch()const{return gameEpoch_;}
   bool gameOwnerActive()const{return gameOwned_;}
-#if PAKAR_PC_RF
+#if BOARD_PC_RF
   void radioReceived(uint32_t code, uint8_t bits, uint8_t protocol, uint16_t pulse) {
     eventCodec_.rfReceived(code, bits, protocol, pulse, 0xFF);
   }
@@ -92,10 +92,10 @@ class PcControllerRuntime : public ControllerEventSink {
   struct PendingResult { uint8_t opcode; uint8_t error; };
   PcControllerHardware &hardware_;
   BoardSettingsStore settings_;
-#if PAKAR_PC_MACROS
+#if BOARD_PC_MACROS
   ControllerCore::MacroRing ring_{};
 #endif
-#if PAKAR_PC_AUTOMATIONS
+#if BOARD_PC_AUTOMATIONS
   AutomationExecutor executor_{boardAutomations, automationAction, this};
 #endif
   PendingEvent events_[8] = {};

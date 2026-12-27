@@ -585,9 +585,9 @@ class _OutputPanelState extends State<OutputPanel> {
         ? null
         : LedBackendState.fromStatus(status.json);
     final (title, icon) = switch (id) {
-      'scene' => (firstWins ? 'Boxes' : 'Scene', PakarIcons.gridFour),
-      'output' => ('LED output', PakarIcons.gauge),
-      _ => ('Pixel diagnostics', PakarIcons.circuitry),
+      'scene' => (firstWins ? 'Boxes' : 'Scene', BoardIcons.gridFour),
+      'output' => ('LED output', BoardIcons.gauge),
+      _ => ('Pixel diagnostics', BoardIcons.circuitry),
     };
     return WorkspaceSection(
       key: ValueKey('output-card-$id'),
@@ -651,7 +651,7 @@ class _OutputPanelState extends State<OutputPanel> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.icon(
-                icon: const Icon(PakarIcons.arrowCounterClockwise),
+                icon: const Icon(BoardIcons.arrowCounterClockwise),
                 label: const Text('Reset to white'),
                 onPressed: () => gameCommand(),
               ),
@@ -719,7 +719,7 @@ class _OutputPanelState extends State<OutputPanel> {
                         : null,
                   ),
                 OutlinedButton.icon(
-                  icon: const Icon(PakarIcons.broadcast),
+                  icon: const Icon(BoardIcons.broadcast),
                   onPressed: ledsReady && status?.ledOutputEnabled == true
                       ? () => send('/api/effect', {'value': 'rainbow'})
                       : null,
@@ -790,7 +790,7 @@ class _OutputPanelState extends State<OutputPanel> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.tonalIcon(
-              icon: const Icon(PakarIcons.circuitry),
+              icon: const Icon(BoardIcons.circuitry),
               label: const Text('Open pixel diagnostics'),
               onPressed:
                   ready &&
@@ -842,7 +842,7 @@ class _OutputPanelState extends State<OutputPanel> {
           buildDefaultDragHandles: false,
           header: WorkspaceHeader(
             title: game ? 'Game' : 'Output',
-            icon: game ? PakarIcons.play : PakarIcons.gauge,
+            icon: game ? BoardIcons.play : BoardIcons.gauge,
             actions: [
               if (!game)
                 FilterChip(

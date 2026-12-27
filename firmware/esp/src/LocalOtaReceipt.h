@@ -139,7 +139,7 @@ template <class Filesystem> class LocalOtaReceipt {
     return !text[32];
   }
   static void fields(JsonDocument &d, const Record &r) {
-    d["magic"] = "PakarLocalOTA";
+    d["magic"] = "BoardLocalOTA";
     d["id"] = r.id; d["state"] = static_cast<uint8_t>(r.state);
     d["source_boot"] = r.sourceBoot; d["bytes"] = r.bytes; d["md5"] = r.md5;
     d["installed_boot"] = r.installedBoot; d["observed_bytes"] = r.observedBytes;
@@ -172,7 +172,7 @@ template <class Filesystem> class LocalOtaReceipt {
     for (size_t i = 0; i < size; ++i) if (!bytes[i]) return false;
     JsonDocument d;
     if (deserializeJson(d, bytes, size) || !d.is<JsonObject>() ||
-        !d["magic"].is<const char *>() || strcmp(d["magic"], "PakarLocalOTA") ||
+        !d["magic"].is<const char *>() || strcmp(d["magic"], "BoardLocalOTA") ||
         !d["id"].is<uint32_t>() || !d["id"].as<uint32_t>() ||
         !d["state"].is<uint8_t>() || !d["bytes"].is<uint32_t>() ||
         d["bytes"].as<uint32_t>() < 16 || d["bytes"].as<uint32_t>() > 16UL*1024UL*1024UL ||

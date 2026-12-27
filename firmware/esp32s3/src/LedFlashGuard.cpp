@@ -30,54 +30,54 @@ bool IRAM_ATTR canPause() {
       xTaskGetSchedulerState() != taskSCHEDULER_SUSPENDED;
 }
 }
-bool IRAM_ATTR PakarS3::acquireTaskLedFlashPause() {
+bool IRAM_ATTR BoardS3::acquireTaskLedFlashPause() {
   return canPause() && acquireLedFlashPause();
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_partition_write(
     const esp_partition_t *partition, size_t offset, const void *source, size_t bytes) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_partition_write(partition,offset,source,bytes);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_partition_write_raw(
     const esp_partition_t *partition, size_t offset, const void *source, size_t bytes) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_partition_write_raw(partition,offset,source,bytes);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_partition_erase_range(
     const esp_partition_t *partition, size_t offset, size_t bytes) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_partition_erase_range(partition,offset,bytes);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_partition_read(
     const esp_partition_t *partition, size_t offset, void *destination, size_t bytes) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_partition_read(partition,offset,destination,bytes);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_partition_read_raw(
     const esp_partition_t *partition, size_t offset, void *destination, size_t bytes) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_partition_read_raw(partition,offset,destination,bytes);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }
 
 extern "C" esp_err_t IRAM_ATTR __wrap_esp_image_verify(
     esp_image_load_mode_t mode, const esp_partition_pos_t *position, esp_image_metadata_t *metadata) {
-  if (!PakarS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
+  if (!BoardS3::acquireTaskLedFlashPause()) return ESP_ERR_TIMEOUT;
   const esp_err_t result=__real_esp_image_verify(mode,position,metadata);
-  PakarS3::releaseLedFlashPause();
+  BoardS3::releaseLedFlashPause();
   return result;
 }

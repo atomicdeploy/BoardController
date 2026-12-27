@@ -1,4 +1,4 @@
-function Assert-PakarWindowsGuiExecutable([string]$Executable) {
+function Assert-BoardWindowsGuiExecutable([string]$Executable) {
     # Check the artifact, not merely the Rust attribute or build logs. Both
     # PE32 and PE32+ put Subsystem at offset 68 in the optional header.
     $stream = [IO.File]::OpenRead($Executable)
@@ -16,11 +16,11 @@ function Assert-PakarWindowsGuiExecutable([string]$Executable) {
         $stream.Position = $pe + 24
         if ($reader.ReadUInt16() -notin @(0x10b, 0x20b)) { throw 'Unsupported PE optional header.' }
         $stream.Position = $pe + 24 + 68
-        if ($reader.ReadUInt16() -ne 2) { throw 'PakarController must use the Windows GUI subsystem, not a console.' }
+        if ($reader.ReadUInt16() -ne 2) { throw 'BoardController must use the Windows GUI subsystem, not a console.' }
     } finally { $reader.Dispose(); $stream.Dispose() }
     $version = (Get-Item -LiteralPath $Executable).VersionInfo
     foreach ($property in @('FileDescription', 'ProductName', 'CompanyName', 'InternalName')) {
-        if ($version.$property -cne 'PakarController') { throw "Unexpected native application identity: $property" }
+        if ($version.$property -cne 'BoardController') { throw "Unexpected native application identity: $property" }
     }
 }
 

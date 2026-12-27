@@ -285,12 +285,12 @@ mod lifecycle_launch_tests {
     #[test]
     fn esp_update_launch_requires_a_separate_explicit_confirmation() {
         assert_eq!(
-            parsed(&["--update-esp", "C:\\firmware\\pakar.bin"]),
-            serde_json::json!({"command":"update_esp","path":"C:\\firmware\\pakar.bin","confirmed":false})
+            parsed(&["--update-esp", "C:\\firmware\\board.bin"]),
+            serde_json::json!({"command":"update_esp","path":"C:\\firmware\\board.bin","confirmed":false})
         );
         assert_eq!(
-            parsed(&["--update-esp", "C:\\firmware\\pakar.bin", "--confirm"]),
-            serde_json::json!({"command":"update_esp","path":"C:\\firmware\\pakar.bin","confirmed":true})
+            parsed(&["--update-esp", "C:\\firmware\\board.bin", "--confirm"]),
+            serde_json::json!({"command":"update_esp","path":"C:\\firmware\\board.bin","confirmed":true})
         );
         assert_eq!(parsed(&["--update-esp", "--confirm"])["path"], "");
     }
@@ -449,7 +449,7 @@ mod table_geometry_tests {
         }
     }
 }
-impl PakarControllerApp {
+impl BoardControllerApp {
     pub fn receive_configuration(&mut self, path: &str, value: serde_json::Value) {
         if path == pixel_groups::PATH {
             self.pixel_groups.pending = None;
@@ -807,7 +807,7 @@ impl PakarControllerApp {
         ctx.request_repaint();
     }
     pub fn notify(&self, title: &str, message: &str, severity: messaging::Severity) {
-        self.notify_id("pakar.command", title, message, severity);
+        self.notify_id("board.command", title, message, severity);
     }
     pub fn observe_winner(&mut self, status: &crate::DeviceStatus) {
         let state = status.capabilities.as_ref().map(|c| {
@@ -822,7 +822,7 @@ impl PakarControllerApp {
             let message = format!("Box {winner} wins");
             self.record_event("Winner", &message);
             self.notify_id(
-                &format!("pakar.winner.{winner}.{round}"),
+                &format!("board.winner.{winner}.{round}"),
                 "Round winner",
                 &message,
                 messaging::Severity::Success,
@@ -833,7 +833,7 @@ impl PakarControllerApp {
         // Toast expiry is not error recovery. Only a matching successful
         // operation clears its error; unrelated successes cannot hide it.
         if severity == messaging::Severity::Error
-            || (id == "pakar.connection" && severity == messaging::Severity::Warning)
+            || (id == "board.connection" && severity == messaging::Severity::Warning)
         {
             self.workspace.errors.borrow_mut().insert(id.into());
         } else if severity == messaging::Severity::Success {
@@ -859,7 +859,7 @@ impl PakarControllerApp {
         severity: messaging::Severity,
     ) {
         if severity == messaging::Severity::Error
-            || (id == "pakar.connection" && severity == messaging::Severity::Warning)
+            || (id == "board.connection" && severity == messaging::Severity::Warning)
         {
             self.workspace.errors.borrow_mut().insert(id.into());
         } else if severity == messaging::Severity::Success {
@@ -883,7 +883,7 @@ impl PakarControllerApp {
         }
     }
     pub fn notification_test(&self) {
-        self.notify_id("pakar.notification-test", "Notification test", "This is an in-app toast and a native Windows notification request. OS visibility is reported separately in Preferences and --app-status.", messaging::Severity::Info);
+        self.notify_id("board.notification-test", "Notification test", "This is an in-app toast and a native Windows notification request. OS visibility is reported separately in Preferences and --app-status.", messaging::Severity::Info);
     }
     pub fn record_event(&mut self, kind: &str, message: &str) {
         self.event_log.record(kind, message);
@@ -1155,12 +1155,12 @@ impl PakarControllerApp {
         let title = self
             .presentation_context()
             .map(|c| c.title())
-            .unwrap_or_else(|| "PakarController · No board connected".into());
+            .unwrap_or_else(|| "BoardController · No board connected".into());
         let app_name = self
             .presentation_context()
             .and_then(|p| p.application())
             .map(|a| a.name.clone())
-            .unwrap_or_else(|| "PakarController".into());
+            .unwrap_or_else(|| "BoardController".into());
         if let Some(icon) = crate::branding::sync_peer(ctx, self.presentation_context()) {
             #[cfg(windows)]
             if let Some(desktop) = &self.windows_desktop {
@@ -1279,7 +1279,7 @@ impl PakarControllerApp {
         let snapshot = self.live_status().cloned();
         let fullscreen = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
         if let Ok(mut value) = self.control.snapshot.lock() {
-            *value = serde_json::json!({"application":self.peer_context().and_then(|p|p.application()).map(|a|a.name.as_str()).unwrap_or("PakarController"),"client_application":"PakarController","app_title":self.peer_context().map(|p|p.title()),"version":env!("CARGO_PKG_VERSION"),"configured_endpoint":self.base,"process_id":std::process::id(),"ready":true,"single_instance":self.config.single_instance,"panels":self.dock.iter_all_tabs().map(|(_,p)|p.name()).collect::<Vec<_>>(),"preferences_open":self.preferences.is_some(),"mapping_open":self.show_mapping,"workspaces_open":self.show_workspaces,"about_open":self.show_about,"device_online":snapshot.is_some(),"websocket_live":self.websocket_live,"serial_live":self.serial_live,"cell_search":ui::cell_search::format_selection(&self.table.selection.ids),"cell_search_draft":self.cell_search,"selected_cells":self.table.selection.cells(),"highlighted_cells":self.table.selection.cells(),"search_matches":self.table.selection.cells(),"selected_cell":self.selected_cell});
+            *value = serde_json::json!({"application":self.peer_context().and_then(|p|p.application()).map(|a|a.name.as_str()).unwrap_or("BoardController"),"client_application":"BoardController","app_title":self.peer_context().map(|p|p.title()),"version":env!("CARGO_PKG_VERSION"),"configured_endpoint":self.base,"process_id":std::process::id(),"ready":true,"single_instance":self.config.single_instance,"panels":self.dock.iter_all_tabs().map(|(_,p)|p.name()).collect::<Vec<_>>(),"preferences_open":self.preferences.is_some(),"mapping_open":self.show_mapping,"workspaces_open":self.show_workspaces,"about_open":self.show_about,"device_online":snapshot.is_some(),"websocket_live":self.websocket_live,"serial_live":self.serial_live,"cell_search":ui::cell_search::format_selection(&self.table.selection.ids),"cell_search_draft":self.cell_search,"selected_cells":self.table.selection.cells(),"highlighted_cells":self.table.selection.cells(),"search_matches":self.table.selection.cells(),"selected_cell":self.selected_cell});
             value["device_settings"] = serde_json::json!({"open": self.device_settings.open, "page": self.device_settings.page, "network_loaded": self.device_settings.network.is_some(), "cloud_loaded": self.device_settings.cloud.is_some(), "write_pending": self.device_settings.pending.is_some(), "maintenance_pending": self.device_settings.maintenance_pending.is_some()});
             value["workspace"] = self.workspace.layout.status();
             value["connection"] = serde_json::json!({
@@ -1370,7 +1370,7 @@ impl PakarControllerApp {
             && !self.streaming
             && !self.sampling;
         if self.config.single_instance
-            && std::env::var_os("PAKAR_SCREENSHOT_PATH").is_none()
+            && std::env::var_os("BOARD_SCREENSHOT_PATH").is_none()
             && crate::client_management::tick(&self.config.client_management, &ctx, can_update)
         {
             self.dispatch(Command::Quit, &ctx);
@@ -1421,7 +1421,7 @@ impl PakarControllerApp {
             }
         }
         let shortcuts = self.config.application_shortcuts.clone();
-        egui::Panel::top("pakar-menu").show(ui, |ui| {
+        egui::Panel::top("board-menu").show(ui, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 menu::top_menu_button(ui, crate::ui::i18n::text("File"), |ui| {
                     if ui
@@ -1594,7 +1594,7 @@ impl PakarControllerApp {
                         ui.close();
                         if let Some(path) = rfd::FileDialog::new()
                             .add_filter("PNG image", &["png"])
-                            .set_file_name("PakarController.png")
+                            .set_file_name("BoardController.png")
                             .save_file()
                         {
                             if let Err(error) = self.capture.request(path.to_string_lossy().into())
@@ -1610,7 +1610,7 @@ impl PakarControllerApp {
                             self.peer_context()
                                 .and_then(|p| p.application())
                                 .map(|a| a.name.as_str())
-                                .unwrap_or("PakarController")
+                                .unwrap_or("BoardController")
                         ))
                         .clicked()
                     {
@@ -1637,7 +1637,7 @@ impl PakarControllerApp {
                         egui::RichText::new(
                             self.peer_context()
                                 .map(|c| c.title())
-                                .unwrap_or_else(|| "PakarController".into()),
+                                .unwrap_or_else(|| "BoardController".into()),
                         )
                         .strong(),
                     );
@@ -1652,7 +1652,7 @@ impl PakarControllerApp {
         let s = snapshot.clone().unwrap_or_default();
         let firmware_progress = self.firmware_observation().filter(|p| p.active);
         if let Some(progress) = &firmware_progress {
-            egui::Panel::top("pakar-update-progress").show(ui, |ui| {
+            egui::Panel::top("board-update-progress").show(ui, |ui| {
                 crate::firmware_progress::draw(ui, progress);
                 if ui.small_button("Firmware details…").clicked() {
                     self.device_settings.open = true;
@@ -1719,7 +1719,7 @@ impl PakarControllerApp {
             }
         }
         let mut connection_actions = Vec::new();
-        egui::Panel::top("pakar-workspace-toolbar")
+        egui::Panel::top("board-workspace-toolbar")
             .frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(12, 8)))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -1902,7 +1902,7 @@ impl PakarControllerApp {
                     if self.open_panels == vec![Panel::Events] {
                         ui.add_space((ui.available_height() - 200.0).max(0.0));
                     }
-                    let tab_rects_id = egui::Id::new("pakar-workspace-tab-button-rects");
+                    let tab_rects_id = egui::Id::new("board-workspace-tab-button-rects");
                     ctx.data_mut(|data| data.insert_temp(tab_rects_id, Vec::<egui::Rect>::new()));
                     let mut dock =
                         std::mem::replace(&mut self.dock, egui_dock::DockState::new(vec![]));
@@ -1913,7 +1913,7 @@ impl PakarControllerApp {
                     egui_dock::DockArea::new(&mut dock)
                         .style(style)
                         .show_leaf_collapse_buttons(true)
-                        .show_inside(ui, &mut layout::PakarTabViewer { app: self });
+                        .show_inside(ui, &mut layout::BoardTabViewer { app: self });
                     self.dock = dock;
                     layout::paint_dock_disclosure_icons(ui, &self.dock, tab_bar_height);
                     // Adapted from Pealayer app.rs: empty header popup excludes real tab hit rects.
@@ -1935,11 +1935,11 @@ impl PakarControllerApp {
                         && ctx.input(|i| i.pointer.button_clicked(egui::PointerButton::Secondary));
                     let anchor = ui.interact(
                         ui.max_rect(),
-                        egui::Id::new("pakar-empty-header-anchor"),
+                        egui::Id::new("board-empty-header-anchor"),
                         egui::Sense::hover(),
                     );
                     egui::Popup::menu(&anchor)
-                        .id(egui::Id::new("pakar-empty-header-popup"))
+                        .id(egui::Id::new("board-empty-header-popup"))
                         .at_pointer_fixed()
                         .open_memory(open.then_some(egui::SetOpenCommand::Bool(true)))
                         .show(|ui| {
@@ -2058,7 +2058,7 @@ impl PakarControllerApp {
         self.sync_cell_selection_search();
         let snapshot = self.live_status().cloned();
         ui.horizontal(|ui| {
-            ui.heading(crate::ui::i18n::text("Pakar table"));
+            ui.heading(crate::ui::i18n::text("Board table"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if let Some(s) = &snapshot {
                     ui.label(
@@ -3937,7 +3937,7 @@ impl PakarControllerApp {
                 {
                     ui.colored_label(
                         ui.visuals().warn_fg_color,
-                        "Default login: admin / pakarcontroller. Change it here.",
+                        "Default login: admin / boardcontroller. Change it here.",
                     );
                 }
                 if self.access_enabled {
@@ -4419,9 +4419,9 @@ impl PakarControllerApp {
             let name = app
                 .as_ref()
                 .map(|a| a.name.as_str())
-                .unwrap_or("PakarController");
-            egui::Window::new(format!("{}  About {name}",icons::INFO)).id(egui::Id::new("about-pakar")).open(&mut open).default_size([520.0,300.0]).collapsible(false).frame(dialog::opaque_window_frame_from_context(ctx)).show(ctx,|ui|{
-                ui.horizontal(|ui|{crate::branding::peer_logo(ui,48.0,app.as_ref());ui.vertical(|ui|{ui.heading(name);if let Some(app)=&app {ui.label(&app.title);ui.label(egui::RichText::new(&app.id).weak());}ui.label(format!("PakarController client {}",env!("CARGO_PKG_VERSION")));});});ui.add_space(16.0);
+                .unwrap_or("BoardController");
+            egui::Window::new(format!("{}  About {name}",icons::INFO)).id(egui::Id::new("about-board")).open(&mut open).default_size([520.0,300.0]).collapsible(false).frame(dialog::opaque_window_frame_from_context(ctx)).show(ctx,|ui|{
+                ui.horizontal(|ui|{crate::branding::peer_logo(ui,48.0,app.as_ref());ui.vertical(|ui|{ui.heading(name);if let Some(app)=&app {ui.label(&app.title);ui.label(egui::RichText::new(&app.id).weak());}ui.label(format!("BoardController client {}",env!("CARGO_PKG_VERSION")));});});ui.add_space(16.0);
                 dialog::section(ui,icons::APP_WINDOW,"Application foundation",|ui|{ui.label(crate::ui::i18n::text("Built from Pealayer’s desktop workspace, dialog controls, icon and color pickers, themes, fonts, notifications, and native instance ownership."));ui.label(crate::ui::i18n::text("MIT License · Pealayer © 2026 ToghrolTP"));ui.hyperlink_to("Pealayer source","https://github.com/ToghrolTP/pealayer");});ui.add_space(12.0);
                 dialog::action_row(ui,false,|ui|{if dialog::action_button(ui,icons::X,"Close").clicked(){self.show_about=false;}});
             });

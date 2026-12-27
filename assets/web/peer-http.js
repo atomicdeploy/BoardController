@@ -1,7 +1,7 @@
 // Adapted from RayanLamp webui/src/api.ts: APIError, Headers, same-origin
 // no-store requests, AbortController deadline and finally cleanup. No 401 replay.
 // Board/session admission follows PCController internal/link/session.go; the
-// boot identity itself comes from Pakar's server, never a hostname/build stamp.
+// boot identity itself comes from Board's server, never a hostname/build stamp.
 class PeerAPIError extends Error {
   constructor(message, status = 0, code = '') {
     super(message); this.name = 'PeerAPIError'; this.status = status; if (code) this.code = code;
@@ -9,7 +9,7 @@ class PeerAPIError extends Error {
 }
 // Build identity belongs to this shipped client, never to the board it reads.
 // Generators replace this one literal from interfaces/client-release.json.
-const PAKAR_WEB_BUILD = {"application":"pakarcontroller-web","version":"0.2.8","build":15,"minimum_board":"0.2.8","maximum_board":null,"enforcePeerVersions":true};
+const BOARD_WEB_BUILD = {"application":"boardcontroller-web","version":"0.2.8","build":15,"minimum_board":"0.2.8","maximum_board":null,"enforcePeerVersions":true};
 function peerSemver(value) {
   if(typeof value!=='string'||value.length>63)return null;
   const m=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(value);
@@ -35,23 +35,23 @@ function peerVersionAllowed(value,minimum,maximum) {
   const lower=peerVersionCompare(value,minimum);
   return lower!==null&&lower>=0&&(maximum==null||(peerVersionCompare(value,maximum)!==null&&peerVersionCompare(value,maximum)<0));
 }
-let pakarBrowserIdentity;
+let boardBrowserIdentity;
 function browserPeerIdentity() {
-  if(pakarBrowserIdentity)return pakarBrowserIdentity;
-  let id;try{id=globalThis.sessionStorage?.getItem('pakar-peer-session')}catch{}
+  if(boardBrowserIdentity)return boardBrowserIdentity;
+  let id;try{id=globalThis.sessionStorage?.getItem('board-peer-session')}catch{}
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id??'')){
     const bytes=new Uint8Array(16);
     if(!globalThis.crypto?.getRandomValues)throw new PeerAPIError('Secure session identity is unavailable.',0,'client_identity_unavailable');
     globalThis.crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
     const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');id=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
-    try{globalThis.sessionStorage?.setItem('pakar-peer-session',id)}catch{}
+    try{globalThis.sessionStorage?.setItem('board-peer-session',id)}catch{}
   }
-  return pakarBrowserIdentity=Object.freeze({...PAKAR_WEB_BUILD,id});
+  return boardBrowserIdentity=Object.freeze({...BOARD_WEB_BUILD,id});
 }
 function createPeerHttp({fetcher = (...args) => fetch(...args), now = () => Date.now(),
   setTimer = setTimeout, clearTimer = clearTimeout, changed = () => {},
   clientIdentity = browserPeerIdentity,
-  enforceVersions = globalThis.PAKAR_ENFORCE_PEER_VERSIONS ?? PAKAR_WEB_BUILD.enforcePeerVersions} = {}) {
+  enforceVersions = globalThis.BOARD_ENFORCE_PEER_VERSIONS ?? BOARD_WEB_BUILD.enforcePeerVersions} = {}) {
   let owner = null, generation = 0, observed = 0, versionError = null, serverIdentity = null;
   function acceptVersion(s) {
     serverIdentity={...serverIdentity,application:typeof s?.application==='string'?s.application:typeof s?.application?.id==='string'?s.application.id:null,
@@ -59,7 +59,7 @@ function createPeerHttp({fetcher = (...args) => fetch(...args), now = () => Date
       board_id:typeof s?.board_id==='string'?s.board_id:null,boot_id:typeof s?.boot_id==='string'?s.boot_id:null};
     if(enforceVersions===false){versionError=null;return;}
     const policy=s?.compatibility,client=clientIdentity();
-    if(!peerVersionAllowed(s?.version,PAKAR_WEB_BUILD.minimum_board,PAKAR_WEB_BUILD.maximum_board)||
+    if(!peerVersionAllowed(s?.version,BOARD_WEB_BUILD.minimum_board,BOARD_WEB_BUILD.maximum_board)||
       (policy?.enforced!==false&&policy?.minimum_app!==undefined&&!peerVersionAllowed(client.version,policy.minimum_app,policy.maximum_app))) {
       versionError=new PeerAPIError('Unsupported board or application version. Update the incompatible peer before connecting.',426,'unsupported_peer_version');
       revoke();throw versionError;
@@ -117,11 +117,11 @@ function createPeerHttp({fetcher = (...args) => fetch(...args), now = () => Date
       headers.delete('User-Agent');
       const client=clientIdentity();
       // Browsers own User-Agent; do not forge it or copy a board's version.
-      headers.set('X-Pakar-Client',client.application);headers.set('X-Pakar-Version',client.version);
-      headers.set('X-Pakar-Client-Id',client.id);headers.set('X-Pakar-Build',String(client.build));
-      if (peer) {headers.set('X-Pakar-Board', peer.board); headers.set('X-Pakar-Boot', peer.boot);}
+      headers.set('X-Board-Client',client.application);headers.set('X-Board-Version',client.version);
+      headers.set('X-Board-Client-Id',client.id);headers.set('X-Board-Build',String(client.build));
+      if (peer) {headers.set('X-Board-Board', peer.board); headers.set('X-Board-Boot', peer.boot);}
       const response = await fetcher(path, {...init, method, headers, credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: controller.signal});
-      const responseHeaders={};for(const key of ['Server','X-Pakar-Application','X-Pakar-Version','X-Pakar-Build','X-Pakar-Board','X-Pakar-Boot','X-Pakar-Board-Version','X-Pakar-Min-App-Version','X-Pakar-Version-Check']){
+      const responseHeaders={};for(const key of ['Server','X-Board-Application','X-Board-Version','X-Board-Build','X-Board-Board','X-Board-Boot','X-Board-Board-Version','X-Board-Min-App-Version','X-Board-Version-Check']){
         const value=response.headers?.get(key);if(value)responseHeaders[key]=value.slice(0,160);
       }
       const text = await response.text();

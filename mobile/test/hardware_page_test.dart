@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pakarcontroller/main.dart';
-import 'package:pakarcontroller/models.dart';
-import 'package:pakarcontroller/panel_inventory.dart';
+import 'package:boardcontroller/main.dart';
+import 'package:boardcontroller/models.dart';
+import 'package:boardcontroller/panel_inventory.dart';
 
 import 'peer_fixture.dart';
 import 'widget_test.dart' show TestApi;
@@ -65,7 +65,7 @@ void main() {
     'A capability-only board can open Hardware without network telemetry',
     (tester) async {
       await tester.pumpWidget(
-        PakarControllerApp(
+        BoardControllerApp(
           api: TestApi(
             snapshot: peerFixture(features: ['identity'], kind: 'controller'),
           ),

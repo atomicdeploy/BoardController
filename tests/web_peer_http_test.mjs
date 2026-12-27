@@ -16,8 +16,8 @@ let client=c.factory({now:()=>time,changed:()=>changes++,fetcher:async(path,init
 client.observe(current);const peer=client.pin();
 await client.request('/api/cell',{method:'POST',peer,body:'id=1'});
 assert.deepEqual(calls.map(c=>c.path),['/api/status','/api/cell']);
-assert.equal(calls[1].init.headers.get('X-Pakar-Board'),original.board_id);
-assert.equal(calls[1].init.headers.get('X-Pakar-Boot'),original.boot_id);
+assert.equal(calls[1].init.headers.get('X-Board-Board'),original.board_id);
+assert.equal(calls[1].init.headers.get('X-Board-Boot'),original.boot_id);
 assert.equal(calls[1].init.credentials,'same-origin');assert.equal(calls[1].init.cache,'no-store');
 assert.equal(calls[1].init.redirect,'error','307/308 must not automatically replay a write or transfer its body/headers');
 assert.equal(calls[1].init.headers.get('Content-Type'),null,'FormData boundary is left to fetch');

@@ -11,7 +11,7 @@
 #include <string>
 #include <type_traits>
 #define F(x) x
-#define APP_NAME "PakarController"
+#define APP_NAME "BoardController"
 #define HEX 16
 using std::min;
 static uint32_t now=100;uint32_t millis(){return now;}
@@ -69,10 +69,10 @@ struct {unsigned scan(){return kNoError;}unsigned reconnect(){return kNoError;}}
 /*__SESSION__*/
 /*__COMMANDS__*/
 void shellTuiDraw(DeviceShellSession& s,bool){++tuiDraws;s.print("TUI frame\r\n");}
-struct ShellTuiSnapshot {PakarShell::ShellTui::Snapshot view;explicit ShellTuiSnapshot(DeviceShellSession& s){view.columns=s.parser.columns();view.lines=s.parser.rows();}};
+struct ShellTuiSnapshot {BoardShell::ShellTui::Snapshot view;explicit ShellTuiSnapshot(DeviceShellSession& s){view.columns=s.parser.columns();view.lines=s.parser.rows();}};
 /*__TUI_INPUT__*/
 void inputDeviceShell(DeviceShellSession& s,uint8_t c){if(s.tui.active())shellTuiInput(s,c,false);}
-namespace PakarS3 {
+namespace BoardS3 {
 struct SshTransport {
  enum Kind:uint8_t {Open,Input,Resize,Output,Close,FileRead,FileWrite,Sftp,Exec,InputEnd};
  struct Packet {uint32_t token=9,revision=7;uint16_t width=120,height=40;uint8_t kind=Exec,size=0;bool pty=false;uint8_t bytes[128]{};};
@@ -89,13 +89,13 @@ struct SshTransport {
 // those members without changing the production extraction.
 struct AccessFacade {bool ready(){return accessConfig.ready();}uint32_t securityRevision(){return accessConfig.securityRevision();}const char* username(){return "admin";}const char* password(){return "not-printed";}} accessFacade;
 std::unique_ptr<DeviceShellSession> sshShell;uint32_t sshShellToken=0;uint16_t sshAnnouncedPort=0;
-PakarS3::SshTransport deviceSsh;void startDiscovery(){}
+BoardS3::SshTransport deviceSsh;void startDiscovery(){}
 #define accessConfig accessFacade
 /*__SSH_LOOP__*/
 #undef accessConfig
 static void run(const char* command,bool pty=false){
  sshShell.reset();deviceSsh={};dispatched=tuiDraws=0;busy=blocked=false;commandAccepted=true;accessConfig.revision=7;accessConfig.available=true;
- PakarS3::SshTransport::Packet p;p.pty=pty;p.size=strlen(command);memcpy(p.bytes,command,p.size);deviceSsh.packets.push_back(p);serviceSshShell();
+ BoardS3::SshTransport::Packet p;p.pty=pty;p.size=strlen(command);memcpy(p.bytes,command,p.size);deviceSsh.packets.push_back(p);serviceSshShell();
  for(unsigned i=0;i<80&&deviceSsh.exit<0&&sshShell&&!sshShell->tui.active();++i)serviceSshShell();
 }
 int main(){
@@ -107,15 +107,15 @@ int main(){
  serviceSshShell();assert(deviceSsh.wire.empty()&&deviceSsh.exit<0&&sshShell->output=="held output\r\n");
  blocked=false;serviceSshShell();assert(deviceSsh.wire=="held output\r\n"&&deviceSsh.exit==0);
  run("tui",true);assert(sshShell->tui.active()&&tuiDraws==1&&deviceSsh.exit<0&&sshShell->parser.columns()==120);
- PakarS3::SshTransport::Packet p;p.kind=PakarS3::SshTransport::Resize;p.width=100;p.height=30;deviceSsh.packets.push_back(p);serviceSshShell();assert(sshShell->parser.columns()==100&&tuiDraws>=2);
- const auto frames=tuiDraws;p.kind=PakarS3::SshTransport::InputEnd;deviceSsh.packets.push_back(p);
- p.kind=PakarS3::SshTransport::Resize;deviceSsh.packets.push_back(p);serviceSshShell();for(unsigned i=0;i<10&&deviceSsh.exit<0;++i)serviceSshShell();assert(deviceSsh.exit==0&&tuiDraws==frames&&deviceSsh.wire.find("\x1b[?1049l")!=std::string::npos);
+ BoardS3::SshTransport::Packet p;p.kind=BoardS3::SshTransport::Resize;p.width=100;p.height=30;deviceSsh.packets.push_back(p);serviceSshShell();assert(sshShell->parser.columns()==100&&tuiDraws>=2);
+ const auto frames=tuiDraws;p.kind=BoardS3::SshTransport::InputEnd;deviceSsh.packets.push_back(p);
+ p.kind=BoardS3::SshTransport::Resize;deviceSsh.packets.push_back(p);serviceSshShell();for(unsigned i=0;i<10&&deviceSsh.exit<0;++i)serviceSshShell();assert(deviceSsh.exit==0&&tuiDraws==frames&&deviceSsh.wire.find("\x1b[?1049l")!=std::string::npos);
  run("edit",true);assert(sshShell->tui.active()&&tuiDraws==1);
  shellTuiInput(*sshShell,27,false);shellTuiInput(*sshShell,0,true);assert(!sshShell->tui.active()&&sshShell->closing);
  const auto before=deviceSsh.wire;serviceSshShell();for(unsigned i=0;i<10&&deviceSsh.exit<0;++i)serviceSshShell();assert(deviceSsh.exit==0&&deviceSsh.wire.size()>=before.size()&&deviceSsh.wire.find("\x1b[?1049l")!=std::string::npos);
  // Actual dispatcher: errors become nonzero; queries remain available during
  // maintenance; rejected commands are neither reinterpreted nor replayed.
- auto& s=*sshShell;s.tui=PakarShell::ShellTui{};s.commandOnly=true;s.terminal=false;s.closing=false;s.color=false;s.output.clear();busy=true;
+ auto& s=*sshShell;s.tui=BoardShell::ShellTui{};s.commandOnly=true;s.terminal=false;s.closing=false;s.color=false;s.output.clear();busy=true;
  executeDeviceShell(s,"beep 440 100");assert(s.exitStatus==1&&!dispatched);
  executeDeviceShell(s,"status");assert(s.exitStatus==0&&!dispatched);
  busy=false;commandAccepted=false;s.output.clear();executeDeviceShell(s,"beep 440 100");assert(s.exitStatus==1&&dispatched==1);

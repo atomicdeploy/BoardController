@@ -46,8 +46,8 @@ export function scriptPath(name,repository=root) {
   return candidate;
 }
 export function help(command) {
-  if(command&&commands[command])return `PakarController · ${command}\n${commands[command][1]}\n\nGNU --kebab-case and native -PowerShell options reach the same reviewed wrapper.\nExample: pakar firmware --target esp32s3 --plan\nFull help: pwsh -NoProfile -Command "Get-Help '${resolve(root,'tools',commands[command][0])}' -Full"\n`;
-  return `PakarController · tools\n\nUsage: pakar <command> [options]\n\n${Object.entries(commands).map(([name,entry])=>`  ${name.padEnd(14)}${entry[1]}`).join('\n')}\n  build         Firmware; also accepts build.sh positional arguments\n  quality       Required repository checks; no deployment\n  test NAME     Run a test-* wrapper with explicit scope\n  dependencies  Check/plan or explicitly update dependency pins\n  artifacts     Firmware sizes/checksums and CI summary\n  doctor        Offline tool/version inventory; no installation/device contact\n  scripts       List all PowerShell utilities\n  run NAME      Run a listed utility with its original safety guards\n\nGlobal flags before command: --json, --quiet, --no-color\nUse --help or COMMAND --help. No default clean, debug build, install or flash.\nExamples:\n  pakar firmware --target esp32s3 --plan\n  pakar desktop --mode Check --plan\n  pakar mobile --mode ApkPreview --build-only --plan\n  pakar update --origin http://ledboard.local\n  pakar dependencies --check\n`;
+  if(command&&commands[command])return `BoardController · ${command}\n${commands[command][1]}\n\nGNU --kebab-case and native -PowerShell options reach the same reviewed wrapper.\nExample: board firmware --target esp32s3 --plan\nFull help: pwsh -NoProfile -Command "Get-Help '${resolve(root,'tools',commands[command][0])}' -Full"\n`;
+  return `BoardController · tools\n\nUsage: board <command> [options]\n\n${Object.entries(commands).map(([name,entry])=>`  ${name.padEnd(14)}${entry[1]}`).join('\n')}\n  build         Firmware; also accepts build.sh positional arguments\n  quality       Required repository checks; no deployment\n  test NAME     Run a test-* wrapper with explicit scope\n  dependencies  Check/plan or explicitly update dependency pins\n  artifacts     Firmware sizes/checksums and CI summary\n  doctor        Offline tool/version inventory; no installation/device contact\n  scripts       List all PowerShell utilities\n  run NAME      Run a listed utility with its original safety guards\n\nGlobal flags before command: --json, --quiet, --no-color\nUse --help or COMMAND --help. No default clean, debug build, install or flash.\nExamples:\n  board firmware --target esp32s3 --plan\n  board desktop --mode Check --plan\n  board mobile --mode ApkPreview --build-only --plan\n  board update --origin http://ledboard.local\n  board dependencies --check\n`;
 }
 export function doctor({env=process.env,probe=spawnSync}={}) {
   const specs=[['node',['--version']],['pwsh',['-NoProfile','-Command','$PSVersionTable.PSVersion.ToString()']],['git',['--version']],['arduino-cli',['version']],['cargo',['--version']],['adb',['version']]];
@@ -64,7 +64,7 @@ export async function main(argv=process.argv.slice(2),{env=process.env,runner=ru
     const [major,minor]=process.versions.node.split('.').map(Number);
     if(major<20||(major===20&&minor<19))throw new ToolError('Node.js20.19 or newer required',3);
     const command=args.shift();
-    if(!command||['--help','-h','help'].includes(command)||args.includes('--help')||args.includes('-h')){const text=help(command);out.write(json?JSON.stringify({tool:'PakarController',help:text})+'\n':text);return 0;}
+    if(!command||['--help','-h','help'].includes(command)||args.includes('--help')||args.includes('-h')){const text=help(command);out.write(json?JSON.stringify({tool:'BoardController',help:text})+'\n':text);return 0;}
     if(command==='scripts'){const scripts=readdirSync(resolve(root,'tools')).filter(name=>name.endsWith('.ps1')).map(name=>name.slice(0,-4)).sort();out.write(json?JSON.stringify({scripts})+'\n':scripts.join('\n')+'\n');return 0;}
     if(command==='doctor'){const result=doctor({env:childEnv});if(json)out.write(JSON.stringify(result)+'\n');else{logger.info('Offline tool inventory · no installation/device contact');for(const tool of result.tools)(tool.available?logger.success:logger.warn)(`${tool.name}: ${tool.detail}`);}return 0;}
     let file,childArgs;
@@ -73,11 +73,11 @@ export async function main(argv=process.argv.slice(2),{env=process.env,runner=ru
     }else{
       let name;
       if(command==='run'||command==='test'){name=args.shift();if(command==='test')name='test-'+(name??'');}
-      else if(command==='build')name='build-firmware';else if(commands[command])name=commands[command][0].slice(0,-4);else throw new ToolError('Unknown command. Run pakar --help');
+      else if(command==='build')name='build-firmware';else if(commands[command])name=commands[command][0].slice(0,-4);else throw new ToolError('Unknown command. Run board --help');
       if(process.platform!=='win32'&&['capture-window-windows','stage-desktop','package-probe-windows'].includes(name))throw new ToolError('This utility requires Windows; no cross-platform operation is claimed',3);
       file='pwsh';childArgs=['-NoProfile','-File',scriptPath(name),...(command==='build'?legacyBuildArguments(args):portableArguments(args))];
     }
-    logger.step(`PakarController · ${command}`);
+    logger.step(`BoardController · ${command}`);
     const result=await runner(file,childArgs,{cwd:root,env:childEnv,logger,json});
     (result.exit_code===0?logger.result:logger.error)(`${command} ${result.exit_code===0?'completed':'failed'} in ${(result.elapsed_ms/1000).toFixed(2)}s`,result);return result.exit_code;
   }catch(error){logger.error(error.message,{exit_code:error.exitCode??1});return error.exitCode??1;}

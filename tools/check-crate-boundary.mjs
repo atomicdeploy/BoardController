@@ -1,6 +1,6 @@
 // Adapted from Pealayer scripts/check-crate-boundary.mjs, donor SHA-256
 // da9b469ac596e6eb1999e4d499742a51ebf289335285549569116c1124963e38.
-// Pakar currently has one binary. Enforce the shared-library checks automatically
+// Board currently has one binary. Enforce the shared-library checks automatically
 // if lib.rs is introduced, instead of silently omitting this useful donor tool.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -15,7 +15,7 @@ export function checkCrateBoundary({library, binary, build}) {
     const shared = new Set(modules(library));
     assert.deepEqual(entryModules.filter(name => shared.has(name)), [],
       'The binary must reuse library modules, not compile a second set of contracts and process globals');
-    assert.match(binary, /pakarcontroller::/, 'The executable must delegate to the authoritative library');
+    assert.match(binary, /boardcontroller::/, 'The executable must delegate to the authoritative library');
     assert.equal(entryModules.length, 0, 'The executable must remain a thin entry point');
   }
   assert.doesNotMatch(build, /println!\([^\n]*rustc-link-arg-bin[^\n]*\)[\s\S]{0,100}resource\.lib/,

@@ -73,7 +73,7 @@ independent live probe now receives a TM1637 ACK on these pins. Connect module
 GND to the shared ground and power its VCC from the same 3.3 V test rail.
 
 The ISP path remains isolated on D11-D13 and has completed an integrated
-32-KiB write plus byte verification while the full PakarController ESP
+32-KiB write plus byte verification while the full BoardController ESP
 application remained installed.
 
 ## Current bench wiring chart

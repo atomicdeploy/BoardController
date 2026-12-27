@@ -1,13 +1,14 @@
-# PakarController guides
+# BoardController guides
 
 One firmware/API contract, one canonical Web UI, and contextual Rust and Flutter
 clients. Start with the guide for your task; production acceptance remains in
-[issue #2](https://github.com/atomicdeploy/PakarController/issues/2).
+[issue #2](https://github.com/atomicdeploy/BoardController/issues/2).
 
 ## Operate and recover
 
 | Task | Guide |
 |---|---|
+| Keep an existing installation and its settings | [BoardController upgrade](INSTALLATION-IDENTITY.md) |
 | Identify the board and wire it safely | [Hardware](HARDWARE.md), [verification](HARDWARE-VERIFICATION.md) |
 | Connect, authenticate or recover access | [Access](ACCESS.md), [host Wi-Fi](HOST-WIFI.md), [peer identity](PEER-IDENTITY.md) |
 | Configure cells and their states | [Cell assignments](CELL-ASSIGNMENTS.md) |
@@ -38,7 +39,7 @@ or whole device backups into public issues.
 
 | Symptom | Safe first check |
 |---|---|
-| Missing tool or compiler | Run `pakar doctor`; use the existing SDK location and locked wrapper. Do not clean caches or reinstall everything. |
+| Missing tool or compiler | Run `board doctor`; use the existing SDK location and locked wrapper. Do not clean caches or reinstall everything. |
 | Build-storage guard refuses a build | Inspect `tools/storage-hygiene.ps1` read-only output and the [storage policy](BUILD-STORAGE.md). Release caches and rollback are protected. |
 | Cannot find the board | Check the client network/USB selection and host Wi-Fi. A discovered name is not an authenticated/current connection. |
 | Firmware update response is lost | Inspect the board's running identity and maintenance job first. Do not blindly repeat an ambiguous upload. |

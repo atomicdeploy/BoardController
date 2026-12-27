@@ -2,26 +2,26 @@
 
 [🧭 Clickable architecture and data-flow diagrams](docs/SYSTEM-MAPS.md)
 
-<img src="docs/assets/app-icon.png" alt="PakarController" width="112" height="112" />
+<img src="docs/assets/app-icon.png" alt="BoardController" width="112" height="112" />
 
-# PakarController
+# BoardController
 
 ### Connected boards. One contextual control workspace.
 
-[![Build · Test · Release](https://github.com/atomicdeploy/PakarController/actions/workflows/build.yml/badge.svg)](https://github.com/atomicdeploy/PakarController/actions/workflows/build.yml)
-[![CodeQL](https://github.com/atomicdeploy/PakarController/actions/workflows/codeql.yml/badge.svg)](https://github.com/atomicdeploy/PakarController/actions/workflows/codeql.yml)
+[![Build · Test · Release](https://github.com/atomicdeploy/BoardController/actions/workflows/build.yml/badge.svg)](https://github.com/atomicdeploy/BoardController/actions/workflows/build.yml)
+[![CodeQL](https://github.com/atomicdeploy/BoardController/actions/workflows/codeql.yml/badge.svg)](https://github.com/atomicdeploy/BoardController/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![Rust · egui](https://img.shields.io/badge/Desktop-Rust%20%7C%20egui-f59e0b?logo=rust)](desktop)
 [![ESP + AVR](https://img.shields.io/badge/Firmware-ESP32--S3%20%2B%20ATmega328P-06b6d4)](firmware)
 [![Android preview](https://img.shields.io/badge/Android-preview-8b5cf6?logo=android)](mobile/README.md)
 
-[Overview](#overview) · [Get started](#get-started) · [Architecture](#architecture) · [Build](#build) · [Guides](docs/README.md) · [Roadmap](https://github.com/atomicdeploy/PakarController/issues/2)
+[Overview](#overview) · [Get started](#get-started) · [Architecture](#architecture) · [Build](#build) · [Guides](docs/README.md) · [Roadmap](https://github.com/atomicdeploy/BoardController/issues/2)
 
 </div>
 
 > [!IMPORTANT]
 > This is an actively developed controller, not a certified production release.
-> Current production acceptance is tracked in [issue #2](https://github.com/atomicdeploy/PakarController/issues/2).
+> Current production acceptance is tracked in [issue #2](https://github.com/atomicdeploy/BoardController/issues/2).
 > Build artifacts, source tests and screenshots are not proof of physical-board acceptance.
 
 ## Overview
@@ -44,17 +44,20 @@ See [board roles, lock semantics and assignment APIs](docs/CELL-ASSIGNMENTS.md).
 
 ## Get started
 
+**Upgrading an existing installation?** Follow the [in-place upgrade guide](docs/INSTALLATION-IDENTITY.md)
+before building. A fresh Android package has a different private data directory.
+
 | Your task | Start here |
 |---|---|
 | Control a provisioned board | Open its configured hostname in a browser, or select it in the Rust/Android Devices view. Check the returned board identity before issuing commands. |
 | Connect by USB, without Wi-Fi | Select **USB** and its actual enumerated port in the desktop app. Only one upstream connection is active; sharing is a separate opt-in. |
 | Join a board's access point | Use **Host Wi-Fi** in the client. OS approval and network credentials are separate from API authentication. [Platform behavior](docs/HOST-WIFI.md). |
-| Build on a new workstation | Run `pakar.cmd doctor` (or `bash pakar.sh doctor`), then follow [Build](#build). Default plans do not flash or install anything. |
-| Develop or hand off work | Use the [documentation hub](docs/README.md), [contribution guide](CONTRIBUTING.md), and [current GitHub PRs](https://github.com/atomicdeploy/PakarController/pulls). |
+| Build on a new workstation | Run `board.cmd doctor` (or `bash board.sh doctor`), then follow [Build](#build). Default plans do not flash or install anything. |
+| Develop or hand off work | Use the [documentation hub](docs/README.md), [contribution guide](CONTRIBUTING.md), and [current GitHub PRs](https://github.com/atomicdeploy/BoardController/pulls). |
 
 ### Downloads and verification
 
-Engineering packages are attached to successful [Build workflow runs](https://github.com/atomicdeploy/PakarController/actions/workflows/build.yml).
+Engineering packages are attached to successful [Build workflow runs](https://github.com/atomicdeploy/BoardController/actions/workflows/build.yml).
 Select the intended commit, not just the newest timestamp. Firmware, Windows and
 Android outputs are separate artifacts; release packaging adds SHA-256 manifests
 and provenance. A successful build is not a deployment or a stable-release claim.
@@ -132,9 +135,9 @@ Web UI/API/WebSocket, ESP OTA and AVR ISP in the same firmware.
 
 Version 0.2.7 adds [pinned remote two-board updates and full operational telemetry](docs/REMOTE-MAINTENANCE.md).
 The [50-route PU850 mapping](docs/PU850-ROUTE-PARITY.md) records exact adaptations and exclusions.
-Physical and publisher acceptance remain open in [issue #7](https://github.com/atomicdeploy/PakarController/issues/7); no production deployment is implied by a passing build.
+Physical and publisher acceptance remain open in [issue #7](https://github.com/atomicdeploy/BoardController/issues/7); no production deployment is implied by a passing build.
 
-PakarController is a two-controller game platform built from the reusable parts of
+BoardController is a two-controller game platform built from the reusable parts of
 AtomicDeploy's earlier PuzzleBoard, 40LED, Puzzles, pu850-esp, PCController,
 and Pealayer work.
 
@@ -180,10 +183,10 @@ refresh. Monitor/region selection and live frame-rate acceptance remain open.
 Use the current main checkout and existing SDK installations:
 
 ```powershell
-git clone https://github.com/atomicdeploy/PakarController.git
-cd PakarController
-.\pakar.cmd doctor
-.\pakar.cmd all                         # plan only, no SDK compilation
+git clone https://github.com/atomicdeploy/BoardController.git
+cd BoardController
+.\board.cmd doctor
+.\board.cmd all                         # plan only, no SDK compilation
 ```
 
 Windows and Bash entrypoints share one dispatcher, staged output, validated
@@ -193,14 +196,14 @@ The central [firmware pins](tools/firmware-dependencies.json) are unchanged by
 builds; installation and dependency updates are explicit:
 
 ```powershell
-.\pakar.cmd dependencies --plan
-.\pakar.cmd firmware --target esp32s3 --plan
-.\pakar.cmd firmware --target esp32s3 --link-mode buffered --s3-flash-mb 16 --s3-psram opi --s3-led-gpio --s3-led-rmt-dma
-.\pakar.cmd desktop --mode Check --plan
-.\pakar.cmd mobile --mode ApkPreview --build-only --plan
+.\board.cmd dependencies --plan
+.\board.cmd firmware --target esp32s3 --plan
+.\board.cmd firmware --target esp32s3 --link-mode buffered --s3-flash-mb 16 --s3-psram opi --s3-led-gpio --s3-led-rmt-dma
+.\board.cmd desktop --mode Check --plan
+.\board.cmd mobile --mode ApkPreview --build-only --plan
 ```
 
-Linux/macOS use `bash pakar.sh` with the same options. Legacy `build.cmd` and
+Linux/macOS use `bash board.sh` with the same options. Legacy `build.cmd` and
 `bash build.sh polling` / `bash build.sh busy-wire` remain aliases; tests are
 explicit rather than hidden build side effects. CI builds polling/busy-wire/buffered
 AVR profiles and buffered S3; deployed peers need compatible build
@@ -211,7 +214,7 @@ The S3 example explicitly includes both runtime LED backends. Omitting both
 inclusion flags intentionally builds no matrix driver; saved selection still
 determines which included backend runs. Check the board's actual flash/PSRAM profile.
 
-Run `.\pakar.cmd test protocol` for COBS/CRC bounds/corruption fixtures.
+Run `.\board.cmd test protocol` for COBS/CRC bounds/corruption fixtures.
 The [script tooling reference](docs/SCRIPT-TOOLING.md) covers common help,
 JSON/quiet output, proxy support, dependency maintenance, artifact checksums,
 automatic update plans, platform limits and exact PU850 source imports.
@@ -241,13 +244,13 @@ stage and capture wrappers enforce hash-bound reviewed-slice gates automatically
 pending mappings remain visible and are not accepted exclusions.
 
 The same executable provides scriptable CLI and interactive TUI surfaces. Set
-`PAKAR_ENDPOINT`, and optionally `PAKAR_USER` / `PAKAR_PASSWORD`, then use:
+`BOARD_ENDPOINT`, and optionally `BOARD_USER` / `BOARD_PASSWORD`, then use:
 
 ```powershell
-PakarController.exe --status
-PakarController.exe --command cell 17 red fade
-PakarController.exe --command effect rainbow
-PakarController.exe --tui
+BoardController.exe --status
+BoardController.exe --command cell 17 red fade
+BoardController.exe --command effect rainbow
+BoardController.exe --tui
 ```
 
 Logical IDs retain their 10×8 indexing, but the current visual table has 20
@@ -296,8 +299,8 @@ does not certify that a current GitHub run passed or a device was updated.
 | [Bluetooth LE](docs/BLUETOOTH.md) | S3 offline Android control, identity, settings and transport limits |
 | [Client updates & monitoring](docs/CLIENT-MANAGEMENT.md) | Configurable release endpoint, enrollment, telemetry and safe cleanup |
 | [Architecture](docs/ARCHITECTURE.md) | Board responsibilities |
-| [Source comparison](https://github.com/atomicdeploy/PakarController/issues/3) | File-by-file reuse and justified omissions |
-| [Production checklist](https://github.com/atomicdeploy/PakarController/issues/2) | Open acceptance and delivery work |
+| [Source comparison](https://github.com/atomicdeploy/BoardController/issues/3) | File-by-file reuse and justified omissions |
+| [Production checklist](https://github.com/atomicdeploy/BoardController/issues/2) | Open acceptance and delivery work |
 | [Repository governance](docs/REPOSITORY-GOVERNANCE.md) | Labels, settings, CI/CD and release policy |
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code or wiring. Report

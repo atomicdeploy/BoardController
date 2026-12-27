@@ -75,7 +75,7 @@ export function collectBuild(directory,policy,baseline=null){
   return {kind:'build-resources',source_sha:manifest.source_sha,source_dirty:manifest.source_dirty,scope:'Existing artifact bytes; AVR static RAM excludes stack and runtime heap. Not live board usage.',boards,...compareBudgets(boards,baseline,policy)};
 }
 export function liveResources(t,{origin,observedAt=new Date().toISOString(),elapsedMs=0}={}){
-  if(t.type!=='telemetry'||t.product!=='PakarController'||typeof t.board_id!=='string'||!t.board_id||typeof t.boot_id!=='string'||!t.boot_id)throw Error('Missing telemetry board/boot identity');
+  if(t.type!=='telemetry'||t.product!=='BoardController'||typeof t.board_id!=='string'||!t.board_id||typeof t.boot_id!=='string'||!t.boot_id)throw Error('Missing telemetry board/boot identity');
   const e=t.esp??{},a=t.avr??{},f=e.filesystem??{};
   const recent=a.online===true&&a.telemetry_recent===true;
   return {kind:'live-resources',origin,observed_at:observedAt,request_duration_ms:elapsedMs,status:'observed',stale_after_ms:15000,
@@ -93,7 +93,7 @@ export function observationStatus(report,now=Date.now()){
 }
 export async function fetchResources(origin,request=deviceRequest,environment=process.env){
   const url=deviceOrigin(origin),start=Date.now();
-  const user=environment.PAKAR_RESOURCE_USERNAME,password=environment.PAKAR_RESOURCE_PASSWORD;
+  const user=environment.BOARD_RESOURCE_USERNAME,password=environment.BOARD_RESOURCE_PASSWORD;
   if((user===undefined)!==(password===undefined))throw Error('Set both resource credentials or neither');
   const response=await request(url,'/api/telemetry',{headers:user===undefined?{}:{Authorization:'Basic '+Buffer.from(user+':'+password).toString('base64')}});
   if(response.status!==200)throw Error('Telemetry HTTP '+response.status);

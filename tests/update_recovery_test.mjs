@@ -22,7 +22,7 @@ for(const scenario of ['success','no-recovery','wrong-board','unsupported-new-bo
       version:rebooted&&scenario!=='unsupported-new-boot'?toolRelease.version:old.version});
     if(path==='/api/auth')return value({enabled:false});
     if(path==='/')return {...value(null),body:Buffer.from('<html>actual owner fixture</html>')};
-    if(path==='/update/info')return value({product:'PakarController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:0x330000,upload:'/update'});
+    if(path==='/update/info')return value({product:'BoardController',framework:'ESPAsyncWebServer',model:'esp32s3',ota_capacity_bytes:0x330000,upload:'/update'});
     if(path==='/api/firmware/remote')return value({job_id:21,boot_id:boot,targets:1,phase:'failed',busy:false,cancellable:false,
       received_bytes:scenario==='partial-transfer'?1:0,expected_bytes:0,manifest_sha256:scenario==='wrong-manifest'?'2'.repeat(64):sha,
       error:'Download TLS allocation failed',esp:{size:0,sha256:'',version:''}});
@@ -48,7 +48,7 @@ const large=Buffer.alloc(70000,42);large[0]=0xe9;large[1]=1;large.writeUInt16LE(
 const server=createServer(async(req,res)=>{
   const chunks=[];for await(const chunk of req)chunks.push(chunk);const body=Buffer.concat(chunks);
   assert.equal(body.length,Number(req.headers['content-length']));assert(body.includes(large));
-  assert.equal(req.headers['x-pakar-firmware-md5'],imageIdentity(large).md5);
+  assert.equal(req.headers['x-board-firmware-md5'],imageIdentity(large).md5);
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{"updated":true,"rebooting":true}');
 });
 server.listen(0,'127.0.0.1');await once(server,'listening');

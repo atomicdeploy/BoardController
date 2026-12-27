@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pakarcontroller/api.dart';
-import 'package:pakarcontroller/cell_assignments.dart';
-import 'package:pakarcontroller/command_readback.dart';
-import 'package:pakarcontroller/models.dart';
+import 'package:boardcontroller/api.dart';
+import 'package:boardcontroller/cell_assignments.dart';
+import 'package:boardcontroller/command_readback.dart';
+import 'package:boardcontroller/models.dart';
 
 import 'peer_fixture.dart';
 
@@ -101,12 +101,12 @@ class AssignmentServer {
     });
   }
 
-  PakarApi api({bool fallback = false}) => PakarApi(
+  BoardApi api({bool fallback = false}) => BoardApi(
     baseUrl: 'http://127.0.0.1:${server.port}',
     commandHttpFallback: fallback,
   );
 
-  Future<StreamSubscription<DeviceStatus>> live(PakarApi api) async {
+  Future<StreamSubscription<DeviceStatus>> live(BoardApi api) async {
     await api.status();
     final ready = Completer<void>();
     final subscription = api.liveStatus().listen((_) {

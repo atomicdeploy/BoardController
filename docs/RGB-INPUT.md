@@ -1,10 +1,10 @@
 # External RGB input
 
-PakarController's native **Streaming → External RGB** panel receives complete
+BoardController's native **Streaming → External RGB** panel receives complete
 lighting frames and forwards them through its existing authenticated, selected
 board WebSocket. It does not install a replacement firmware or open the AVR port.
 The receiver and SignalRGB plugin are adapted from actual PCController sources;
-the Rust implementation uses Pakar's own frame encoder and connection lease.
+the Rust implementation uses Board's own frame encoder and connection lease.
 
 ## Use
 
@@ -51,7 +51,7 @@ This host adapter currently targets the 480-pixel table, not the 216-pixel first
 
 Add an LED Strip device using the Keyboard Visualizer protocol and UDP destination
 `127.0.0.1:65506`, with 480 LEDs (or 80 in logical mode). Select `openrgb` in
-PakarController. If both PCController and PakarController run on the same machine,
+BoardController. If both PCController and BoardController run on the same machine,
 give their listeners different ports; a bind conflict is an error, not takeover.
 
 For serial senders, enable **Serial bridge** and use the receiving end of an
@@ -63,10 +63,10 @@ point a virtual-input setting at an unrelated physical device.
 
 ## SignalRGB
 
-Copy `integrations/SignalRGB/PakarController.js` into the SignalRGB user plugin
+Copy `integrations/SignalRGB/BoardController.js` into the SignalRGB user plugin
 directory (`Documents/WhirlwindFX/Plugins`). Edit its `target` endpoint and pixel
 count to match this listener, restart SignalRGB, then explicitly start the DDP
-input in PakarController and enable the plugin's **Stream RGB** control.
+input in BoardController and enable the plugin's **Stream RGB** control.
 Default is 480 physical pixels at `127.0.0.1:4048`; set `pixels: 80` for logical
 cells. Registration is an explicitly configured endpoint, not discovery or a
 claim that the board is online. The plugin is an integration candidate awaiting

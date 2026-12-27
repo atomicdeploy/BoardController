@@ -6,7 +6,7 @@
 #include <string>
 #include <iostream>
 int main(){
-  using namespace PakarShell;
+  using namespace BoardShell;
   std::string output;
   auto write=[&](const uint8_t* p,size_t n){output.append(reinterpret_cast<const char*>(p),n);};
   for(size_t i=0;i<commandCount;++i){

@@ -34,7 +34,7 @@ checked file selects `PROGRAM_MAZE`.
 | `ToghrolTP/pealayer` local canonical | `005d6596e1c10b7251e652232e01f1763a1784a9` | eframe/egui application structure, themes, controller client and factual-state UI conventions; mpv/media engine excluded |
 
 The PCController and Pealayer source repositories were left unchanged.
-Hardware modules are copied into PakarController under PCController's MIT
+Hardware modules are copied into BoardController under PCController's MIT
 option, while game-specific integration stays isolated here and numeric framing
 remains compatible with the shared PCController protocol family.
 
