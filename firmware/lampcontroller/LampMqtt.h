@@ -84,6 +84,19 @@ inline bool privateTestAddress(const char *text, size_t length) {
       (bytes[0] == 192 && bytes[1] == 168) ||
       (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31));
 }
+
+// The isolated profile must not depend on WAN time or DNS. MQTT commands
+// still require a valid clock for their expiration checks.
+inline const char *isolatedTimeServer() {
+  static constexpr char broker[] = LAMP_MQTT_HOST;
+#ifdef BOARD_NTP_SERVER
+  static constexpr char server[] = BOARD_NTP_SERVER;
+  if (!privateTestAddress(server, sizeof(server)-1)) return nullptr;
+#else
+  const char *server = broker;
+#endif
+  return privateTestAddress(broker, sizeof(broker)-1) ? server : nullptr;
+}
 #endif
 
 inline uint32_t epoch() {
@@ -200,8 +213,7 @@ inline void lampMqttBegin(const char *boardId, const char *bootId) {
       !client.setBufferSize(768)) return;
   if (!tls.setSSLVersion(BR_TLS12, BR_TLS12)) return;
 #if BOARD_INSECURE_MQTT_NO_VERIFY
-  static constexpr char testAddress[] = LAMP_MQTT_HOST;
-  if (!privateTestAddress(testAddress, sizeof(testAddress)-1)) return;
+  if (!isolatedTimeServer()) return;
   tls.setInsecure();
 #else
   static BearSSL::X509List trust(caPem);

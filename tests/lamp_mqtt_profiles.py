@@ -24,6 +24,8 @@ with TemporaryDirectory() as work:
         ("LAN only", [disabled, lan]),
         ("verified TLS", []),
         ("isolated loopback configuration", [isolated]),
+        ("isolated private NTP server", [isolated, "TEST_PRIVATE_CLOCK"]),
+        ("isolated public time server refused", [isolated, "TEST_PUBLIC_CLOCK"]),
         ("public destination refused", [isolated, "TEST_PUBLIC_HOST"]),
     ]:
         subprocess.run(compiler + ["-D"+flag for flag in flags], check=True)

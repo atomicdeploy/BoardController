@@ -25,7 +25,7 @@ Provision `FW_OTA_BEARER_TOKEN` in the ignored `firmware/lampcontroller/~secrets
 |---|---|
 | `--lan-only` | No native broker or public NTP requests. Local discovery and the external HTTP gateway still work. |
 | Neither flag | Network time enabled. If provisioned, the native broker uses TLS 1.2 with trust-anchor and hostname verification. |
-| `--no-mqtt-verify` | Explicit isolated test. TLS remains enabled. Certificate validation is skipped for a private or loopback IPv4 literal only. Requires native broker provisioning. Use test credentials. |
+| `--no-mqtt-verify` | Explicit isolated test. TLS remains enabled. Certificate validation is skipped for a private or loopback IPv4 literal only. Uses NTP on the broker IP unless a private `BOARD_NTP_SERVER` is set. Requires native broker provisioning. Use test credentials. |
 
 The two flags conflict. They apply to the standalone ESP8266 role. LAN-only is an application policy. Enforce egress isolation separately at the router. See [MQTT admission and provisioning](LAMP-MQTT.md). The external gateway and native client need distinct command topics. Existing gateway users can keep the smaller LAN image. Native TLS requires adequate free heap and a synchronized clock. A compiled image alone cannot establish that the board has negotiated a TLS session.
 

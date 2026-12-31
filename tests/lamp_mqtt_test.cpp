@@ -22,6 +22,11 @@ int main() {
 #define LAMP_MQTT_USER "fixture"
 #define LAMP_MQTT_PASSWORD "synthetic-only"
 #define LAMP_MQTT_TOPIC "fixture/lamps"
+#ifdef TEST_PRIVATE_CLOCK
+#define BOARD_NTP_SERVER "192.168.10.1"
+#elif defined(TEST_PUBLIC_CLOCK)
+#define BOARD_NTP_SERVER "pool.ntp.org"
+#endif
 #if !BOARD_INSECURE_MQTT_NO_VERIFY && !defined(TEST_MISSING_CA)
 #define LAMP_MQTT_CA_PEM "stub-ca"
 #endif
@@ -63,11 +68,16 @@ int main() {
     assert(!LampMqtt::privateTestAddress(ip, strlen(ip)));
   constexpr char extra[] = "10.1.1.1\0more";
   assert(!LampMqtt::privateTestAddress(extra, sizeof(extra)-1));
-#ifdef TEST_PUBLIC_HOST
+#if defined(TEST_PUBLIC_HOST) || defined(TEST_PUBLIC_CLOCK)
+  assert(!LampMqtt::isolatedTimeServer());
   lampMqttBegin("board", boot);
   lampMqttService();
   assert(!LampMqtt::tls.insecure && !mqtt.connectAttempts && !lampMqttConnected());
   return 0;
+#elif defined(TEST_PRIVATE_CLOCK)
+  assert(!strcmp(LampMqtt::isolatedTimeServer(), BOARD_NTP_SERVER));
+#else
+  assert(!strcmp(LampMqtt::isolatedTimeServer(), LAMP_MQTT_HOST));
 #endif
 #endif
   lampMqttBegin("board", "invalid");

@@ -230,7 +230,13 @@ void controllerBegin() {
     snprintf(boardId,sizeof(boardId),"lamp-%08lx",static_cast<unsigned long>(ESP.getChipId()));
     for (unsigned i=0;i<4;i++) snprintf(bootId+i*8,9,"%08lx",static_cast<unsigned long>(os_random()));
 #if !BOARD_LAN_ONLY
+#if BOARD_INSECURE_MQTT_NO_VERIFY
+    if (const char *server = LampMqtt::isolatedTimeServer()) configTime(0,0,server);
+#elif defined(BOARD_NTP_SERVER)
+    configTime(0,0,BOARD_NTP_SERVER);
+#else
     configTime(0,0,"pool.ntp.org","time.cloudflare.com");
+#endif
 #endif
     lampMqttBegin(boardId,bootId);
     server->on("/api/status",HTTP_GET,sendLampList);

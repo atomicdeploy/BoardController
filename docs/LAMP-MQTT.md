@@ -11,6 +11,7 @@ Use the ignored `firmware/lampcontroller/~secrets.h`. Define the settings before
 | `LAMP_MQTT_ENABLED` | `1` for the private build |
 | `BOARD_LAN_ONLY` | Board CLI `--lan-only` prohibits native MQTT at compile time |
 | `BOARD_INSECURE_MQTT_NO_VERIFY` | Defaults to `0`. The isolated bench profile requires Board CLI `--no-mqtt-verify` and a private or loopback IPv4 literal. |
+| `BOARD_NTP_SERVER` | Optional quoted time server. For an isolated broker test, use a private IPv4 address such as a LAN router serving NTP. The default for that test is the broker IP. Public servers and hostnames are refused in the isolated profile. |
 | `LAMP_MQTT_HOST` | Quoted broker DNS hostname matching its certificate |
 | `LAMP_MQTT_PORT` | TLS port, defaults to 8883 |
 | `LAMP_MQTT_CA_PEM` | Quoted multiline PEM trust anchor with newline escapes |
