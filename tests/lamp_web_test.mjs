@@ -1,20 +1,29 @@
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 import { portableGzip } from '../tools/portable-gzip.mjs';
 import { generate, page, unpack, policy, art, limit } from '../tools/lamp-web/generate.mjs';
 
 const file = new URL('../firmware/lampcontroller/LampWeb.h',import.meta.url);
-const before = statSync(file).mtimeMs;
+const fd = openSync(file, 'r');
+let before, header;
+try {
+  before = fstatSync(fd);
+  header = readFileSync(fd,'utf8');
+} finally {
+  closeSync(fd);
+}
 const bytes=unpack();
 assert.equal(generate(true),bytes.length);
-assert.equal(statSync(file).mtimeMs,before,'Verification must not rewrite flash assets');
+const after = statSync(file);
+assert.equal(after.ino,before.ino,'Verification must not replace flash assets');
+assert.equal(after.mtimeMs,before.mtimeMs,'Verification must not rewrite flash assets');
 const source = page();
 assert.deepEqual(gunzipSync(bytes),Buffer.from(source));
 assert.deepEqual(bytes,portableGzip(Buffer.from(source)));
 assert(bytes.length<=limit);
-assert(readFileSync(file,'utf8').includes(policy(source)));
+assert(header.includes(policy(source)));
 assert(!policy(source).includes('unsafe-inline'));
 assert(!/BOARD_ICON|STUDIO_(LIGHT|DARK)|LAMP_(ON|OFF)|\.innerHTML/.test(source));
 for(const state of ['on','off'])assert(source.includes(JSON.stringify(art(state).trim())));
