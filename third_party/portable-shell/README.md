@@ -2,19 +2,20 @@
 
 ## Canonical components (current integration)
 
-PortableShell commit `6d07087f1ad5bffe76dd68903bbb7f6705a78448` now owns the
+PortableShell commit `79b083432ebd58db8afb51b8b1bb8d8961b342d5` now owns the
 shared C Telnet/terminal primitives, C event editor, thin C++ callback facade
-and optional snapshot/action device view. The exact ten component files are compiled
+and optional snapshot/action device view. The exact component files are compiled
 from `firmware/esp/src/portable-shell/`; `source.json` binds their upstream paths,
 commit and SHA-256. CI rejects drift. Do not patch that slice independently:
 change atomicdeploy/portable-shell first, then review and update this pin.
 
+The lamp refresh includes the shared border and semantic style headers and the centered dialog table renderer.
 This pin includes the Ardush AVR/STM32 integration: configurable prompt and
 suggestion storage, optional shift/subtract decimal formatting and a contextual
 Unicode navigation footer. Board keeps its existing capacities and native
 formatting default. The new in-place tokenizer and asynchronous cursor probe
 remain available upstream; they are not copied into Board without a call site.
-`tools/test-shell.ps1` and the 27-entry source/hash gate pass for this update.
+`tools/test-shell.ps1` and the 29-entry source/hash gate pass for this update.
 Actual firmware CI and device acceptance remain separate gates.
 
 `TelnetShell.h`, `ShellTui.h` and the Terminal binding in `PortableShellCore.h`
@@ -32,7 +33,7 @@ The event interface preserves the existing authenticated dispatcher. CPU type do
 
 The comparison and reusable integration guide is upstream `BOARD-INTEGRATION.md`.
 The 17 older entries below remain historical source evidence, not another live
-implementation. Ten current component entries bring the authoritative ledger
+implementation. The current component entries bring the authoritative ledger
 to 27 files. Their original Git history is preserved; nothing is silently retired.
 
 Exact donor: https://github.com/atomicdeploy/portable-shell/tree/67c5dcb8a63f4055cbdaf02e9ff271c53b46410d

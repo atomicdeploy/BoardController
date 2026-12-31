@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n');
 const source=JSON.parse(read('third_party/portable-shell/source.json'));
 assert.equal(source.revision,'67c5dcb8a63f4055cbdaf02e9ff271c53b46410d');
-assert.equal(source.files.length,27);
+assert.equal(source.files.length,29);
+assert.equal(source.component_revision,'79b083432ebd58db8afb51b8b1bb8d8961b342d5');
 const ledger=JSON.parse(read('docs/file-comparison-evidence.json')).files.filter(f=>f.origin==='portable-shell');
-assert.equal(ledger.length,27);
+assert.equal(ledger.length,29);
 for(const file of source.files){
   const entry=ledger.find(e=>e.path===file.path);
   assert.equal(entry?.sha256,file.sha256);assert.equal(entry.source_read,'complete');
@@ -22,7 +23,7 @@ const service=read('firmware/esp/src/ShellService.h');
 for(const text of ['BoardShell::findCommand(verb.c_str())','verb=command->canonical',
   'BoardShell::renderHelp(','BoardShell::toneCommand(args.c_str(),tone)','d["command"]="buzzer"','if(!s.authenticated)return;',
   's.editor.complete(start,shellPropertyCount'])assert.ok(service.includes(text),text);
-console.log('All 27 pinned portable-shell files accounted for; live integration wiring checked.');
+console.log('All 29 pinned portable-shell files accounted for; live integration wiring checked.');
 
 assert.match(source.component_revision,/^[0-9a-f]{40}$/);
 for(const file of source.files.filter(f=>f.revision))assert.equal(file.revision,source.component_revision);
