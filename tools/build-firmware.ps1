@@ -8,6 +8,9 @@ param(
     [ValidateSet('table-selection','first-wins','lampcontroller')] [string] $GameMode = 'table-selection',
     [switch] $LanOnly,
     [switch] $NoMqttVerify,
+    [ValidateSet('off','optional','on')] [string] $AuthMode = 'optional',
+    [ValidateSet('cookie','memory','session','local')] [string] $TokenStorage = 'local',
+    [ValidateRange(1,4)] [int] $Slots = 4,
     [ValidateRange(1, 511)] [int] $InitialKeyMask = 511,
     [ValidateSet('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle')]
     [string[]] $KeyMiniGames = @('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle'),
@@ -230,6 +233,9 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         $flags += " -I$($projectRoot.Replace('\','/'))"
         if ($lampMode) {
             $flags = "-I$($projectRoot.Replace('\','/')) -DBOARD_LAMP_STANDALONE=1"
+            $authIndex = @('off','optional','on').IndexOf($AuthMode.ToLowerInvariant())
+            $storageIndex = @('cookie','memory','session','local').IndexOf($TokenStorage.ToLowerInvariant())
+            $flags += " -DBOARD_AUTH_MODE=$authIndex -DBOARD_TOKEN_STORAGE=$storageIndex -DBOARD_OUTPUT_SLOTS=$Slots"
             if ($LanOnly) { $flags += ' -DBOARD_LAN_ONLY=1' }
             if ($NoMqttVerify) { $flags += ' -DBOARD_INSECURE_MQTT_NO_VERIFY=1' }
             'esp8266:esp8266:generic:xtal=80,vt=flash,exception=disabled,stacksmash=disabled,ssl=all,mmu=4816H,non32xfer=fast,ResetMethod=nodemcu,CrystalFreq=26,FlashFreq=40,FlashMode=qio,eesz=1M64,led=2,sdk=nonosdk_190703,ip=lm2f,dbg=Disabled,lvl=None____,wipe=none,baud=115200'

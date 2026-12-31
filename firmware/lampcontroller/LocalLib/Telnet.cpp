@@ -173,6 +173,43 @@ struct Peer {
         static_cast<Peer *>(context)->closing = true;
     }
 
+#if defined(BOARD_LAMPCONTROLLER) && BOARD_AUTH_MODE
+    int8_t account=LampAccounts::guest;
+    uint16_t generation=0;
+    char loginName[33]{}, entry[65]{};
+    uint8_t used=0;
+    bool enteringPassword=false,skipLF=false;
+    void readLogin(uint8_t c) {
+        if(skipLF && (c=='\n' || c==0)){skipLF=false;return;}
+        skipLF=c=='\r';
+        if(c==8 || c==127) {
+            if(used){entry[--used]=0;String_ToShell(shell,"\b \b");}
+        } else if(c=='\r' || c=='\n') {
+            if(!enteringPassword) {
+                if(used>32){closing=true;return;}
+                strcpy(loginName,entry);enteringPassword=true;
+                String_ToShell(shell,"\r\nPassword: ");
+            } else {
+                auto& directory=LampAccess::directory;
+                account=*loginName ? directory.password(loginName,entry):directory.lookup(entry,millis());
+                if(account<0) {String_ToShell(shell,"\r\nSign-in failed\r\n");closing=true;}
+                else {directory.issue(account,millis(),[](){return os_random();});welcome();}
+            }
+            memset(entry,0,sizeof(entry));used=0;
+        } else if(c>=32 && c<127 && used<64) {
+            entry[used++]=c;
+            const uint8_t echo=enteringPassword ? '*':c;
+            append(&echo,1);
+        }
+    }
+#endif
+    void input(U8 ch) {
+#if defined(BOARD_LAMPCONTROLLER) && BOARD_AUTH_MODE
+        if (account==LampAccounts::absent) {readLogin(ch);return;}
+        if (!LampAccess::validSocket(account,generation,true)){closing=true;return;}
+#endif
+        ShellService(shell,ch);
+    }
     void begin(WiFiClient &client) {
         socket = client;
         socket.setNoDelay(true);
@@ -180,6 +217,17 @@ struct Peer {
         lastRead = millis();
         ShellInitialize(shell, ShellTransport_Telnet, writeShell, closeShell, this);
         parser.greet([this](const U8 *p, size_t n){ append(p,n); });
+#if defined(BOARD_LAMPCONTROLLER) && BOARD_AUTH_MODE
+        generation=LampAccess::directory.generation;
+        if(LampAccess::directory.enabled()) {
+            account=LampAccounts::absent;
+            String_ToShell(shell,"Username: ");
+            return;
+        }
+#endif
+        welcome();
+    }
+    void welcome() {
         ShellClearScreen(shell);
         String_ToShell(shell, ansi.setFG(ANSI_BRIGHT_GREEN).c_str());
         const String welcome = "Welcome " + socket.remoteIP().toString() + " to " + WiFi.hostname() + "!";
@@ -189,6 +237,9 @@ struct Peer {
     }
 
     bool service() {
+#if defined(BOARD_LAMPCONTROLLER) && BOARD_AUTH_MODE
+        if(account!=LampAccounts::absent && !LampAccess::validSocket(account,generation)) return false;
+#endif
         const U32 now = millis();
         if (!socket.connected() || fault || U32(now-lastRead) >= idleLimit ||
             (queued && U32(now-lastDrain) >= stallLimit)) return false;
@@ -205,7 +256,7 @@ struct Peer {
             const U16 columns = parser.columns(), rows = parser.rows();
             parser.feed(static_cast<U8>(byte),
                 [this](const U8 *p,size_t n){ append(p,n); },
-                [this](U8 ch){ ShellService(shell,ch); });
+                [this](U8 ch){ input(ch); });
             if (columns != parser.columns() || rows != parser.rows())
                 ShellResize(shell,parser.columns(),parser.rows());
         }
@@ -247,6 +298,9 @@ static void acceptOne() {
 
 void TelnetBroadcastLine(const char *line) {
     for (auto *peer : LampTelnet::peers) {
+#if defined(BOARD_LAMPCONTROLLER) && BOARD_AUTH_MODE
+        if (peer && !LampAccess::validSocket(peer->account,peer->generation)) continue;
+#endif
         if (peer && !peer->closing && !peer->fault)
             ShellWriteEventLine(peer->shell,line);
     }

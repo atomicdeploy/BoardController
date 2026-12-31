@@ -14,7 +14,7 @@ def run(*cmd):
     subprocess.run(cmd, cwd=root, check=True)
 
 with tempfile.TemporaryDirectory() as output:
-    for source in ("lamp_catalog","lamp_format","lamp_web","lamp_cue","lamp_shell_test"):
+    for source in ("lamp_accounts","lamp_access","lamp_catalog","lamp_format","lamp_web","lamp_cue","lamp_shell_test"):
         print("Checking",source,flush=True)
         exe=Path(output)/(source+(".exe" if os.name=="nt" else ""))
         run(os.getenv("CXX","g++"),"-std=c++17","-Wall","-Wextra","-Werror",

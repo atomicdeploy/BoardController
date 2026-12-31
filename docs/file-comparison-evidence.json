@@ -2761,7 +2761,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -2808,7 +2808,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -3365,7 +3365,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         },
         {
@@ -3479,7 +3479,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -3526,7 +3526,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -4413,7 +4413,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -4758,7 +4758,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -4970,7 +4970,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5015,7 +5015,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5509,7 +5509,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5555,7 +5555,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5696,7 +5696,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5823,7 +5823,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -5972,7 +5972,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -6060,7 +6060,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -6137,7 +6137,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
           "anchor": "export async function main("
         },
         {
@@ -10321,7 +10321,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -10372,7 +10372,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -11574,7 +11574,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "Node.js20.19",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
         }
       ],
       "omissions": [
@@ -11836,7 +11836,7 @@
         {
           "path": "tools/build-firmware.ps1",
           "anchor": "esp32:esp32:esp32s3:CDCOnBoot",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc"
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b"
         }
       ],
       "omissions": [
@@ -11956,7 +11956,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
         },
         {
           "path": "tools/script-runtime.ps1",
@@ -12768,7 +12768,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
         },
         {
           "path": "tools/build-all.ps1",
@@ -13051,7 +13051,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
         },
         {
           "path": "tools/script-console.mjs",
@@ -13133,7 +13133,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
+          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
         },
         {
           "path": "board.sh",
@@ -14251,7 +14251,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -14302,7 +14302,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -17245,7 +17245,7 @@
       "targets": [
         {
           "path": "docs/API-POLICY.md",
-          "sha256": "65d58857ad02b9a1e9208d8470d7faebf3e941d4829a797c478584fbb0575fdf",
+          "sha256": "95136a7d62efc0a721eeb55565a7d809afea4a8c7cb06c8ca56abf0066a98db3",
           "anchor": "# One living API contract"
         },
         {
@@ -24948,7 +24948,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -25290,7 +25290,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
+          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
           "anchor": "CellChaseOnBoot"
         },
         {

@@ -9,6 +9,8 @@
  * Device role             : UPnP BinaryLight and local lamp
  ************************************************************/
 
+// Keep the initial JSON allocation below one TCP segment on the ESP8266.
+#define ARDUINOJSON_POOL_CAPACITY 32
 #include <ArduinoJson.h>
 #include "ASA0002E.h"
 
@@ -39,6 +41,7 @@ String lampSerial;
 #include "LocalLib/Telnet.h"
 
 // The original sketch keeps local sources outside Arduino's src directory.
+#include "LampAccess.h"
 #include "LocalLib/Shell.cpp"
 #include "LocalLib/Telnet.cpp"
 #include "LocalLib/AsyncWebServer.cpp"
@@ -435,29 +438,33 @@ void WiFi_Setup() {
 	WiFi.setAutoConnect(stationEnabled);
 }
 
+#include "LampRoutes.h"
 #include "LampController.h"
 #include "LampWeb.h"
+#include "LampResources.h"
+#include "LampPreferences.h"
 
 
 void registerLampRoutes() {
-    server->on("/api/buzzer",HTTP_GET | HTTP_POST,[](AsyncWebServerRequest* request) {
+    server->on(AsyncURIMatcher::exact("/api/buzzer"),HTTP_GET | HTTP_POST,[](AsyncWebServerRequest* request) {
         if (!LampApi::supported(request)) return;
         if (request->method()==HTTP_POST) {
             LampApi::Fields fields(request);
             if (!fields.parse({"enabled"})) return;
             const String value=fields.get("enabled");
             if (value!="0" && value!="1") {fields.invalid();return;}
-            if (Update.isRunning() || AsyncOTA.rebootRequired() || !configureBuzzer(value=="1")) {
+            if (LampAccess::networkTrial || Update.isRunning() || AsyncOTA.rebootRequired() || !configureBuzzer(value=="1")) {
                 LampApi::error(request,409,"settings unavailable");
                 return;
             }
         }
+        if(request->method()==HTTP_POST) Lamps::dirty=true;
         const auto type=LampApi::format(request);
         LampApi::reply(request,200,type==LampFormat::Text ? (buzzerEnabled() ? "ON":"OFF")
             : (buzzerEnabled() ? "{\"enabled\":true}":"{\"enabled\":false}"),type);
     },nullptr,LampApi::receive);
 	server->on(
-		"/beep",
+		AsyncURIMatcher::exact("/beep"),
 		HTTP_GET | HTTP_POST,
 		[](AsyncWebServerRequest *request) {
 			if (!LampApi::supported(request,LampFormat::Text)) return;
@@ -474,7 +481,7 @@ void registerLampRoutes() {
 	);
 
 	server->on(
-		"/message/send",
+		AsyncURIMatcher::exact("/message/send"),
 		HTTP_POST,
 		[](AsyncWebServerRequest *request) {
 			if (!LampApi::supported(request,LampFormat::Text)) return;
@@ -509,7 +516,7 @@ void registerLampRoutes() {
     for (const char* command: {"on","off","toggle","get"}) {
         const bool read=!strcmp(command,"get");
         const String path=String("/lamp/")+command;
-        server->on(path.c_str(),read ? WebRequestMethodComposite(HTTP_GET) : HTTP_GET | HTTP_POST,
+        server->on(AsyncURIMatcher::exact(path),read ? WebRequestMethodComposite(HTTP_GET) : HTTP_GET | HTTP_POST,
             [command,read](AsyncWebServerRequest* request) {
                 if (!LampApi::supported(request,LampFormat::Text)) return;
                 dispatchLamp(1,command);
@@ -519,271 +526,250 @@ void registerLampRoutes() {
 }
 
 void registerNetworkRoutes() {
-	server->on(
-		"/wifi/signal",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			const S8 rssi = wifi_station_get_rssi();
-			String quality = "Invalid";
+    static const LampRoutes::Entry entries[] = {
+        {"/wifi/signal", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                const S8 rssi = wifi_station_get_rssi();
+                String quality = "Invalid";
 
-			if (rssi != 31) {
-				if (rssi <= -110) quality = "No signal";
-				else if (rssi <= -80) quality = "Bad";
-				else if (rssi <= -70) quality = "Low";
-				else if (rssi <= -60) quality = "Normal";
-				else if (rssi <= -50) quality = "Good";
-				else quality = "Excellent";
-			}
+                if (rssi != 31) {
+                    if (rssi <= -110) quality = "No signal";
+                    else if (rssi <= -80) quality = "Bad";
+                    else if (rssi <= -70) quality = "Low";
+                    else if (rssi <= -60) quality = "Normal";
+                    else if (rssi <= -50) quality = "Good";
+                    else quality = "Excellent";
+                }
 
-			LampApi::diagnostic(request,
-				String(rssi) + "\n" + quality
-			);
-		}
-	);
+                LampApi::diagnostic(request,
+                    String(rssi) + "\n" + quality
+                );
+            }},
 
-	server->on(
-		"/wifi/country",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			wifi_country_t country = {};
-			wifi_get_country(&country);
-			country.cc[2] = Null_;
-			const String countryCode = isprint(country.cc[0])
-				? String(country.cc)
-				: String("(unknown)");
-			LampApi::diagnostic(request,
-				"country: " + countryCode + "\n"
-			);
-		}
-	);
+        {"/wifi/country", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                wifi_country_t country = {};
+                wifi_get_country(&country);
+                country.cc[2] = Null_;
+                const String countryCode = isprint(country.cc[0])
+                    ? String(country.cc)
+                    : String("(unknown)");
+                LampApi::diagnostic(request,
+                    "country: " + countryCode + "\n"
+                );
+            }},
 
-	server->on(
-		"/wifi/status",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			LampApi::diagnostic(request,
-				"ap status: " + String(getAPStatus()) + "\n" +
-				"st status: " + String(getStationStatus()) + "\n"
-			);
-		}
-	);
+        {"/wifi/status", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                LampApi::diagnostic(request,
+                    "ap status: " + String(getAPStatus()) + "\n" +
+                    "st status: " + String(getStationStatus()) + "\n"
+                );
+            }},
 
-	server->on(
-		"/config/ap",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			struct softap_config config = {};
-			struct ip_info ip = {};
-			const bool success =
-				wifi_softap_get_config(&config) &&
-				wifi_get_ip_info(SOFTAP_IF, &ip);
+        {"/config/ap", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                struct softap_config config = {};
+                struct ip_info ip = {};
+                const bool success =
+                    wifi_softap_get_config(&config) &&
+                    wifi_get_ip_info(SOFTAP_IF, &ip);
 
-			if (!success) {
-				request->send(500, "text/plain", "fail");
-				return;
-			}
+                if (!success) {
+                    request->send(500, "text/plain", "fail");
+                    return;
+                }
 
-			const size_t ssidLength =
-				config.ssid_len <= sizeof(config.ssid)
-					? config.ssid_len
-					: sizeof(config.ssid);
-			const String ssid = stringFromFixedText(
-				config.ssid,
-				sizeof(config.ssid),
-				ssidLength
-			);
+                const size_t ssidLength =
+                    config.ssid_len <= sizeof(config.ssid)
+                        ? config.ssid_len
+                        : sizeof(config.ssid);
+                const String ssid = stringFromFixedText(
+                    config.ssid,
+                    sizeof(config.ssid),
+                    ssidLength
+                );
 #if FW_EXPOSE_WIFI_CREDENTIALS
-			const String password = stringFromFixedText(
-				config.password,
-				sizeof(config.password)
-			);
+                const String password = stringFromFixedText(
+                    config.password,
+                    sizeof(config.password)
+                );
 #endif
-			LampApi::diagnostic(request,
-				"ssid: " + ssid + "\n" +
+                LampApi::diagnostic(request,
+                    "ssid: " + ssid + "\n" +
 #if FW_EXPOSE_WIFI_CREDENTIALS
-				"pass: " + password + "\n" +
+                    "pass: " + password + "\n" +
 #else
-				"pass: (redacted)\n" +
+                    "pass: (redacted)\n" +
 #endif
-				"ip: " + IPAddress(ip.ip.addr).toString() + "\n" +
-				"netmask: " + IPAddress(ip.netmask.addr).toString() + "\n"
-			);
-		}
-	);
+                    "ip: " + IPAddress(ip.ip.addr).toString() + "\n" +
+                    "netmask: " + IPAddress(ip.netmask.addr).toString() + "\n"
+                );
+            }},
 
-	server->on(
-		"/config/st",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			struct station_config config = {};
-			struct ip_info ip = {};
-			const bool success =
-				wifi_station_get_config(&config) &&
-				wifi_get_ip_info(STATION_IF, &ip);
+        {"/config/st", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                struct station_config config = {};
+                struct ip_info ip = {};
+                const bool success =
+                    wifi_station_get_config(&config) &&
+                    wifi_get_ip_info(STATION_IF, &ip);
 
-			if (!success) {
-				request->send(500, "text/plain", "fail");
-				return;
-			}
+                if (!success) {
+                    request->send(500, "text/plain", "fail");
+                    return;
+                }
 
-			const String ssid = stringFromFixedText(
-				config.ssid,
-				sizeof(config.ssid)
-			);
+                const String ssid = stringFromFixedText(
+                    config.ssid,
+                    sizeof(config.ssid)
+                );
 #if FW_EXPOSE_WIFI_CREDENTIALS
-			const String password = stringFromFixedText(
-				config.password,
-				sizeof(config.password)
-			);
+                const String password = stringFromFixedText(
+                    config.password,
+                    sizeof(config.password)
+                );
 #endif
-			const ip_addr_t dns1 = *dns_getserver(0);
-			const ip_addr_t dns2 = *dns_getserver(1);
-			LampApi::diagnostic(request,
-				"ssid: " + ssid + "\n" +
+                const ip_addr_t dns1 = *dns_getserver(0);
+                const ip_addr_t dns2 = *dns_getserver(1);
+                LampApi::diagnostic(request,
+                    "ssid: " + ssid + "\n" +
 #if FW_EXPOSE_WIFI_CREDENTIALS
-				"pass: " + password + "\n" +
+                    "pass: " + password + "\n" +
 #else
-				"pass: (redacted)\n" +
+                    "pass: (redacted)\n" +
 #endif
-				"dhcp: " +
-					String(
-						wifi_station_dhcpc_status() == DHCP_STARTED
-							? "enabled"
-							: "disabled"
-					) +
-					"\n" +
-				"ip: " + IPAddress(ip.ip.addr).toString() + "\n" +
-				"netmask: " + IPAddress(ip.netmask.addr).toString() + "\n" +
-				"gw: " + IPAddress(ip.gw.addr).toString() + "\n" +
-				"dns: " + IPAddress(dns1).toString() + ", " +
-					IPAddress(dns2).toString() + "\n"
-			);
-		}
-	);
+                    "dhcp: " +
+                        String(
+                            wifi_station_dhcpc_status() == DHCP_STARTED
+                                ? "enabled"
+                                : "disabled"
+                        ) +
+                        "\n" +
+                    "ip: " + IPAddress(ip.ip.addr).toString() + "\n" +
+                    "netmask: " + IPAddress(ip.netmask.addr).toString() + "\n" +
+                    "gw: " + IPAddress(ip.gw.addr).toString() + "\n" +
+                    "dns: " + IPAddress(dns1).toString() + ", " +
+                        IPAddress(dns2).toString() + "\n"
+                );
+            }},
 
-	server->on(
-		"/hostname/check",
-		HTTP_GET | HTTP_POST,
-		[](AsyncWebServerRequest *request) {
-			if (!request->hasArg(F("value"))) {
-				request->send(400, "text/plain", "missing `value` argument");
-				return;
-			}
+        {"/hostname/check", HTTP_GET | HTTP_POST,
+            [](AsyncWebServerRequest *request) {
+                if (!request->hasArg(F("value"))) {
+                    request->send(400, "text/plain", "missing `value` argument");
+                    return;
+                }
 
-			const String value = request->arg(F("value"));
-			if (!isValidHostName(value.c_str())) {
-				request->send(400, "text/plain", "invalid hostname provided");
-				return;
-			}
+                const String value = request->arg(F("value"));
+                if (!isValidHostName(value.c_str())) {
+                    request->send(400, "text/plain", "invalid hostname provided");
+                    return;
+                }
 
-			IPAddress address;
-			#if BOARD_LAN_ONLY
-            if (value.indexOf('.')>=0 && !value.endsWith(".local") && !value.endsWith(".lan")) {
-                request->send(403,"text/plain","LAN-only build");
-                return;
-            }
+                IPAddress address;
+                #if BOARD_LAN_ONLY
+                if (value.indexOf('.')>=0 && !value.endsWith(".local") && !value.endsWith(".lan")) {
+                    request->send(403,"text/plain","LAN-only build");
+                    return;
+                }
 #endif
-            if (!WiFi.hostByName(value.c_str(), address)) {
-				request->send(404, "text/plain", "hostname not found");
-				return;
-			}
+                if (!WiFi.hostByName(value.c_str(), address)) {
+                    request->send(404, "text/plain", "hostname not found");
+                    return;
+                }
 
-			LampApi::diagnostic(request,address.toString());
-		}
-	);
+                LampApi::diagnostic(request,address.toString());
+            }},
+    };
+    server->addHandler(new LampRoutes(entries));
 }
 
 void registerDiagnosticRoutes() {
-	server->on(
-		"/update/info",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			String response;
-			response.reserve(256);
-			response += "{\"product\":\"" FW_PRODUCT_ID "\",";
-			response += "\"mode\":\"" LAMP_MODE "\",";
-			response += "\"name\":\"" FW_PRODUCT_NAME "\",";
-			response += "\"model\":\"" FW_PRODUCT_MODEL_NAME "\",";
-			response += "\"hash\":\"" + String(ESP.getSketchMD5()) + "\",";
-			response += "\"size\":" + String(ESP.getSketchSize()) + ",";
-			response += "\"free\":" + String(ESP.getFreeSketchSpace()) + ",";
+    static const LampRoutes::Entry entries[] = {
+        {"/update/info", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                String response;
+                response.reserve(256);
+                response += "{\"product\":\"" FW_PRODUCT_ID "\",";
+                response += "\"mode\":\"" LAMP_MODE "\",";
+                response += "\"name\":\"" FW_PRODUCT_NAME "\",";
+                response += "\"model\":\"" FW_PRODUCT_MODEL_NAME "\",";
+                response += "\"hash\":\"" + String(ESP.getSketchMD5()) + "\",";
+                response += "\"size\":" + String(ESP.getSketchSize()) + ",";
+                response += "\"free\":" + String(ESP.getFreeSketchSpace()) + ",";
 #if FW_ENABLE_FIRMWARE_DOWNLOAD
-			response += "\"download\":\"/firmware/download\",";
+                response += "\"download\":\"/firmware/download\",";
 #else
-			response += "\"download\":null,";
+                response += "\"download\":null,";
 #endif
-			response += "\"date\":\"" __DATE__ " " __TIME__ "\"}";
-			if (!LampApi::supported(request)) return;
-            if (LampApi::format(request)==LampFormat::Text) {
-                LampApi::reply(request,200,String(FW_PRODUCT_NAME " / " LAMP_MODE "\nhash: ")+ESP.getSketchMD5()+
-                    "\nsize: "+ESP.getSketchSize()+"\nfree: "+ESP.getFreeSketchSpace()+"\n",LampFormat::Text);
-            } else LampApi::reply(request,200,response,LampFormat::Json);
-		}
-	);
+                response += "\"date\":\"" __DATE__ " " __TIME__ "\"}";
+                if (!LampApi::supported(request)) return;
+                if (LampApi::format(request)==LampFormat::Text) {
+                    LampApi::reply(request,200,String(FW_PRODUCT_NAME " / " LAMP_MODE "\nhash: ")+ESP.getSketchMD5()+
+                        "\nsize: "+ESP.getSketchSize()+"\nfree: "+ESP.getFreeSketchSpace()+"\n",LampFormat::Text);
+                } else LampApi::reply(request,200,response,LampFormat::Json);
+            }},
 
-	server->on(
-		"/debug/info",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			LampApi::diagnostic(request,
-				"uptime: " + getFormattedUptime(millis() / 1000) + "\n" +
-				"reset: " + ESP.getResetInfo() + "\n" +
-				"heap free: " + String(ESP.getFreeHeap()) + "\n" +
-				"websocket clients: " + String(ws.count()) + "\n"
-			);
-		}
-	);
+        {"/debug/info", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                LampApi::diagnostic(request,
+                    "uptime: " + getFormattedUptime(millis() / 1000) + "\n" +
+                    "reset: " + ESP.getResetInfo() + "\n" +
+                    "heap free: " + String(ESP.getFreeHeap()) + "\n" +
+                    "websocket clients: " + String(ws.count()) + "\n"
+                );
+            }},
 
-	server->on(
-		"/info",
-		HTTP_GET,
-		[](AsyncWebServerRequest *request) {
-			LampApi::diagnostic(request,
-				"product: " FW_PRODUCT_ID "\n"
-				"product name: " FW_PRODUCT_NAME "\n"
-				"model: " FW_PRODUCT_MODEL_NAME "\n"
-				"serial: " + getDeviceSerialNumber() + "\n" +
-				"hostname: " + String(WiFi.hostname()) + "\n" +
-				"lamp: " + String(relayState == HIGH ? "ON" : "OFF") + "\n" +
-				"wifi version: " + String(ESP.getFullVersion()) +
-					"/WebServer:" ASYNCWEBSERVER_VERSION + "\n" +
-				"esp chip id: " + String(ESP.getChipId(), HEX) + "\n" +
-				"flash chip id: " + String(ESP.getFlashChipId(), HEX) + "\n" +
-				"firmware hash: " + String(ESP.getSketchMD5()) +
-					(firmwareIsValid ? "" : " (CORRUPTED!)") + "\n" +
-				"st mac: " + WiFi.macAddress() + "\n" +
-				"ap mac: " + WiFi.softAPmacAddress() + "\n" +
-				"client ip: " + request->client()->remoteIP().toString() + "\n" +
-				"flash size: " + humanReadableBytes(ESP.getFlashChipSize()) +
-					(ESP.getFlashChipSize() == ESP.getFlashChipRealSize()
-						? ""
-						: " (real: " +
-							humanReadableBytes(ESP.getFlashChipRealSize()) +
-							")") +
-					"\n" +
-				"program usage: " +
-					String(
-						(ESP.getSketchSize() * 100) /
-						(ESP.getSketchSize() + ESP.getFreeSketchSpace())
-					) +
-					"%\n" +
-				"settings hash: " + String(flashSettings.crc32, HEX) +
-					(settingsError == 0
-						? ""
-						: ", status: " + String(settingsError)) +
-					"\n" +
-				"heap free: " + String(ESP.getFreeHeap()) + "\n" +
-				"heap largest block: " +
-					String(ESP.getMaxFreeBlockSize()) + "\n" +
-				"heap fragmentation: " +
-					String(ESP.getHeapFragmentation()) + "%\n" +
-				"reset reason: " + ESP.getResetReason() + "\n" +
-				"reset info: " + ESP.getResetInfo() + "\n" +
-				"build: " __DATE__ " " __TIME__ "\n" +
-				"uptime: " + getFormattedUptime(millis() / 1000) + "\n"
-			);
-		}
-	);
+        {"/info", HTTP_GET,
+            [](AsyncWebServerRequest *request) {
+                LampApi::diagnostic(request,
+                    "product: " FW_PRODUCT_ID "\n"
+                    "product name: " FW_PRODUCT_NAME "\n"
+                    "model: " FW_PRODUCT_MODEL_NAME "\n"
+                    "serial: " + getDeviceSerialNumber() + "\n" +
+                    "hostname: " + String(WiFi.hostname()) + "\n" +
+                    "lamp: " + String(relayState == HIGH ? "ON" : "OFF") + "\n" +
+                    "wifi version: " + String(ESP.getFullVersion()) +
+                        "/WebServer:" ASYNCWEBSERVER_VERSION + "\n" +
+                    "esp chip id: " + String(ESP.getChipId(), HEX) + "\n" +
+                    "flash chip id: " + String(ESP.getFlashChipId(), HEX) + "\n" +
+                    "firmware hash: " + String(ESP.getSketchMD5()) +
+                        (firmwareIsValid ? "" : " (CORRUPTED!)") + "\n" +
+                    "st mac: " + WiFi.macAddress() + "\n" +
+                    "ap mac: " + WiFi.softAPmacAddress() + "\n" +
+                    "client ip: " + request->client()->remoteIP().toString() + "\n" +
+                    "flash size: " + humanReadableBytes(ESP.getFlashChipSize()) +
+                        (ESP.getFlashChipSize() == ESP.getFlashChipRealSize()
+                            ? ""
+                            : " (real: " +
+                                humanReadableBytes(ESP.getFlashChipRealSize()) +
+                                ")") +
+                        "\n" +
+                    "program usage: " +
+                        String(
+                            (ESP.getSketchSize() * 100) /
+                            (ESP.getSketchSize() + ESP.getFreeSketchSpace())
+                        ) +
+                        "%\n" +
+                    "settings hash: " + String(flashSettings.crc32, HEX) +
+                        (settingsError == 0
+                            ? ""
+                            : ", status: " + String(settingsError)) +
+                        "\n" +
+                    "heap free: " + String(ESP.getFreeHeap()) + "\n" +
+                    "heap largest block: " +
+                        String(ESP.getMaxFreeBlockSize()) + "\n" +
+                    "heap fragmentation: " +
+                        String(ESP.getHeapFragmentation()) + "%\n" +
+                    "reset reason: " + ESP.getResetReason() + "\n" +
+                    "reset info: " + ESP.getResetInfo() + "\n" +
+                    "build: " __DATE__ " " __TIME__ "\n" +
+                    "uptime: " + getFormattedUptime(millis() / 1000) + "\n"
+                );
+            }},
+    };
+    server->addHandler(new LampRoutes(entries));
 }
 
 void setup() {
@@ -806,6 +792,7 @@ void setup() {
 
 	delete server;
 	server = new AsyncWebServer(HTTP_Port);
+    LampAccess::install();
 
 	MDNS.begin(WiFi.hostname().c_str());
 	NBNS.begin(WiFi.hostname().c_str());
@@ -821,6 +808,7 @@ void setup() {
 	initWebSocket();
     lampSerial=getDeviceSerialNumber();
     controllerBegin();
+    LampPreferences::install();
 
 	registerLampRoutes();
 	registerNetworkRoutes();
@@ -844,6 +832,7 @@ void setup() {
 	);
 
 	server->onNotFound([](AsyncWebServerRequest *request) {
+        if(request->method()==HTTP_GET && LampResources::serve(request))return;
 		if (request->method() == HTTP_OPTIONS) {
 			request->send(204);
 			return;
@@ -864,7 +853,7 @@ void setup() {
 		"Content-Length, Content-Range, Content-MD5, Digest, ETag, "
 			"X-Firmware-MD5, X-Firmware-Size, X-Product-ID"
 	);
-	DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
+
 	DefaultHeaders::Instance().addHeader("Cache-Control", "no-cache");
 	DefaultHeaders::Instance().addHeader("Server", FW_HTTP_SERVER_NAME);
 
@@ -1085,6 +1074,7 @@ void loop() {
 
 	if (updateIdle) {
 #ifdef BOARD_LAMPCONTROLLER
+        LampPreferences::service();
         controllerService();
         lampDiscovery.service(flashSettings.hostname, lampSerial.c_str());
 #endif
@@ -1093,7 +1083,8 @@ void loop() {
 		UPnPBinaryLight_Service();
 	}
 
-	Telnet_Service();
+    if (LampAccess::telnet()) Telnet_Service();
+    else if (LampTelnet::listening) Telnet_End();
 	SerialShell_Service();
 	ws.cleanupClients();
 

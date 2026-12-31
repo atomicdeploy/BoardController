@@ -119,8 +119,17 @@ class Socket {
 }
 function fakeRequest(options,callback){
   const req=new EventEmitter();
+  const chunks=[];
+  req.write=chunk=>{
+    assert(chunk.length<=1024);
+    chunks.push(chunk);
+    queueMicrotask(()=>req.emit('drain'));
+    return false;
+  };
+  req.destroy=error=>req.emit('error',error);
   req.end=body=>queueMicrotask(()=>{
     try {
+      if(body)body=Buffer.concat([...chunks,body]);
       const {path,headers,method}=options;
       const d=device;
       d.calls.push(method+' '+path);
@@ -128,23 +137,25 @@ function fakeRequest(options,callback){
       assert.equal(options.agent,false);
       assert.equal(headers.Host,'rayanlamp.local');
       const protectedPath=path==='/update'||path==='/firmware/download';
-      assert.equal(headers.Authorization,protectedPath?'Bearer '+key:undefined);
+      const present=protectedPath && !d.keyless && !(d.migrate && d.uploads);
+      assert.equal(headers.Authorization,present?'Bearer '+key:undefined);
       let value,status=200;
       const after=d.uploads>0;
       const mode=after?d.image.mode:(d.beforeMode||'lampcontroller');
       const hash=after&&!d.stale?d.image.raw_md5:d.before;
       if(path==='/info'){
         value='esp chip id: '+d.chip+'\nhostname: '+d.hostname+'\nfirmware hash: '+hash+
-          (d.corrupted?' (CORRUPTED!)':'')+'\nsettings hash: '+(after&&d.changed?'42':d.settings)+'\n';
+          (d.corrupted?' (CORRUPTED!)':'')+'\nsettings hash: '+(after&&d.changed?'42':d.settings)+'\n'+
+          (d.lowHeap?'heap free: 6944\n':'');
       }else if(path==='/update/info'){
         value=JSON.stringify({mode,product:d.product,hash,free:d.free,size:8192});
       }else if(path==='/api/lamps'){
-        const lamps=Array.from({length:mode==='lampcontroller'?4:1},(_,i)=>({
+        const lamps=Array.from({length:mode==='lampcontroller'?(d.one?1:4):1},(_,i)=>({
           id:i+1,name:'Test '+i,pin:[5,12,13,14][i],active_low:false,
           enabled:i===0||!!d.expanded,state:'OFF'
         }));
         d.alter?.(lamps);
-        value=JSON.stringify({mode,lamps,storage_ready:!d.noStorage});
+        value=JSON.stringify({mode,slots:d.one?1:undefined,lamps,storage_ready:!d.noStorage});
       }else if(method==='HEAD'&&path==='/firmware/download'){
         status=d.headStatus||200;value='';
       }else if(method==='GET'&&path==='/firmware/download'){
@@ -154,7 +165,7 @@ function fakeRequest(options,callback){
         assert.equal(++d.uploads,1);
         verifyBody(d.image,{headers,body});
         for(const item of ['update:start','update:1%','update:21%','update:100%','update:end','rebooting'])
-          d.socket.fire(item);
+          d.socket?.fire(item);
         if(d.disconnected)throw Error('Simulated transport interruption');
         value=d.ack??'ok!';
       }else assert.fail('Unexpected offline request');
@@ -271,6 +282,13 @@ try{
   assert.deepEqual(device.calls,['GET /info','GET /update/info','GET /api/lamps','HEAD /firmware/download',
     'POST /update','GET /info','GET /update/info','GET /api/lamps','GET /firmware/download']);
 
+  const guest=readPackage(fixture('guest','lampcontroller',{token:'/api/auth/info'}).file);
+  await simulate({keyless:true,one:true},null,1,guest,{...proof,token:null});
+  await simulate({keyless:true,one:true,lowHeap:true},null,1,guest,{...proof,token:null});
+  assert(!device.socket);
+  assert.equal(device.calls.filter(p=>p==='GET /api/lamps').length,3);
+  await simulate({migrate:true},null,1,guest,{...proof,migrate:true});
+  await simulate({},/Legacy credential/,0,guest,{...proof,token:null,migrate:true});
   const large=readPackage(fixture('full','lampcontroller',{length:720896,entropy:350000}).file);
   assert(large.compressed_size+8192>large.headroom);
   await simulate({},/ENOENT/,0,large);

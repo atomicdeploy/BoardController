@@ -9,6 +9,8 @@ constexpr size_t WS_INPUT_SLOT_COUNT = 8;
 struct WebSocketInputState {
 	bool used = false;
 	bool authorized = false;
+    int8_t principal = -1;
+    uint16_t generation = 0;
 	bool rejected = false;
 	uint32_t clientId = 0;
 	String text;
@@ -64,7 +66,10 @@ void handleWebSocketMessage(
 		return;
 	}
 
-	if (info->num == 0 && info->index == 0) {
+	if (!LampAccess::validSocket(state->principal,state->generation,true)) {
+        client->close(); return;
+    }
+    if (info->num == 0 && info->index == 0) {
 		state->text = "";
 		state->rejected = false;
 	}
@@ -109,8 +114,10 @@ void onEvent(
 		case WS_EVT_CONNECT: {
 			auto *state = findInputState(client->id(), true);
 			if (!state) { client->close(); break; }
-			state->authorized = arg && FirmwareTransferHasAuthorization(
-				static_cast<AsyncWebServerRequest*>(arg));
+			state->principal = arg ? LampAccess::authorizeSocket(static_cast<AsyncWebServerRequest*>(arg)) : -1;
+            state->generation=LampAccess::directory.generation;
+            state->authorized=LampAccess::validSocket(state->principal,state->generation);
+            if(!state->authorized){client->close();break;}
 			client->text("server:" FW_WEBSOCKET_SERVER_ID "_OK");
 			client->text(relayState == HIGH ? "ON" : "OFF");
 			client->ping();

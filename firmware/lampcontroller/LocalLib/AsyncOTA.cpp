@@ -85,14 +85,14 @@ void AsyncOtaClass::begin(AsyncWebServer *server) {
 
 	/*
 	// on GET request
-	_server->on("/update", HTTP_GET, [&](AsyncWebServerRequest *request){
+	_server->on(AsyncURIMatcher::exact("/update"), HTTP_GET, [&](AsyncWebServerRequest *request){
 		AsyncWebServerResponse *response = request->beginResponse_P(200, "text/html", UPDATE_HTML, UPDATE_HTML_SIZE);
 		response->addHeader("Content-Encoding", "gzip");
 		request->send(response);
 	});
 	*/
 
-	_server->on("/update", HTTP_POST,
+	_server->on(AsyncURIMatcher::exact("/update"), HTTP_POST,
 
 	// on POST request
 	[&](AsyncWebServerRequest *request) {
@@ -136,6 +136,7 @@ void AsyncOtaClass::begin(AsyncWebServer *server) {
 		if (!FirmwareTransferHasAuthorization(request)) {
 			if (!index) {
 				request->setAttribute(OTA_AUTH_REJECTED, true);
+                request->setAttribute("lamp.denied", true);
 				request->setAttribute(OTA_RESPONSE_SENT, true);
 				FirmwareTransferAuthorize(request);
 			}
@@ -148,7 +149,7 @@ void AsyncOtaClass::begin(AsyncWebServer *server) {
 
 		// Start of the request
 		if (!index) {
-			if (request->getAttribute(OTA_COMPLETE, false) || _rebootRequired) {
+			if (LampAccess::networkTrial || request->getAttribute(OTA_COMPLETE, false) || _rebootRequired) {
                 sendOTAError(request, 409, "upload already finalized");
                 return;
             }

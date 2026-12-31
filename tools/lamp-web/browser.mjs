@@ -1,256 +1,142 @@
-// Drives only the isolated lamp.invalid fixture. No physical lamps, accounts or networks.
+// Real browser, loopback-only synthetic controller. No device requests.
 import { createRequire } from 'node:module';
 import { strict as assert } from 'node:assert';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
-import { art, unpack, policy, generate } from './generate.mjs';
+import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
+import { resolve,join } from 'node:path';
+import { createServer } from 'node:http';
+import { page,policy,generate } from './generate.mjs';
 
 generate(true);
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const html = gunzipSync(unpack()).toString();
-const origin='http://lamp.invalid';
-const secret='synthetic'.repeat(5);
-const proof=process.argv[2] ? resolve(process.argv[2]) : '';
-if (proof) mkdirSync(proof,{recursive:true});
-const browser=await chromium.launch({
-  executablePath:process.env.CHROME || undefined, headless:true,
-  args:['--disable-background-networking','--disable-sync','--no-default-browser-check','--no-first-run']
+const require=createRequire(import.meta.url);
+const { chromium }=require('playwright');
+const html=page(), output=process.argv[2] && resolve(process.argv[2]);
+if(output)mkdirSync(output,{recursive:true});
+const before=process.argv[3] && readFileSync(process.argv[3],'utf8');
+const read=f=>readFileSync(new URL(f,import.meta.url));
+const fixture=()=>({mode:'lampcontroller',product:'rayanlamp',name:'Rayan Lamp',hostname:'RayanLamp',model:'RayanLamp',firmware:'3.0.0',
+  board_id:'lamp-1234abcd',boot_id:'b'.repeat(32),revision:2,slots:1,buzzer:true,telnet:true,storage_ready:true,
+  lamps:[{id:1,name:'Main',pin:5,state:'OFF',enabled:true,active_low:false}]});
+let old=false,auth=false,data,login=false;
+const fake='x'.repeat(32);
+const server=createServer(async (req,res)=>{
+  const path=req.url.split('?')[0];
+  const send=(type,body,code=200)=>{res.writeHead(code,{'Content-Type':type});res.end(body)};
+  const json=(d,status)=>send('application/json',JSON.stringify(d),status);
+  if(path==='/'){
+    if(!old)res.setHeader('content-security-policy',policy(html));
+    return send('text/html; charset=utf-8',old?before:html);
+  }
+  if(path==='/api/auth/info')return json({enabled:auth,available:true,authenticated:login,storage:'local'});
+  if(path==='/api/status')return json(old?{...data,...{mqtt_enabled:false,mqtt_connected:false,time_synced:false},lamps:[...data.lamps,...[2,3,4].map(id=>({id,name:'Lamp '+id,pin:id+10,state:'OFF',enabled:false,active_low:false}))]}:data);
+  if(path==='/api/settings')return json({hostname:'RayanLamp',mode:1,ssid:'Studio',ap_ssid:'Desk',address:'192.0.2.10',gateway:'192.0.2.1',ap_clients:0,rssi:-55,uptime:6300,heap:9900,staging:480000,hash:'0'.repeat(32),telnet:true,websockets:1,terminals:[]});
+  if(path==='/api/auth')return json({enabled:false,users:[],owner:true});
+  if(path==='/api/network/scan')return json({running:false,items:[{name:'Studio',channel:6,rssi:-55}]});
+  if(path==='/api/network/discover')return json({running:false,items:[{name:'Test receiver',address:'192.0.2.20'}]});
+  const assets={'/sw.js':['text/javascript','sw.js'],'/offline':['text/html; charset=utf-8','offline.html'],'/manifest.webmanifest':['application/manifest+json','manifest.webmanifest'],'/favicon.svg':['image/svg+xml','lamp.svg'],'/icon-192.png':['image/png','icon-192.png'],'/icon-512.png':['image/png','icon-512.png']};
+  if(Object.hasOwn(assets,path))return send(assets[path][0],read(assets[path][1]));
+  let text='';for await(const chunk of req)text+=chunk;
+  if(path==='/login'){
+    const form=new URLSearchParams(text);
+    login=form.get('password')==='sample-only'||form.get('token')===fake;
+    return json(login?{token:fake}:{},login?200:401);
+  }
+  if(path==='/logout'){login=false;return json({})}
+  if(path==='/api/lamps/control'){
+    const f=JSON.parse(text);
+    if(f.boot_id!==data.boot_id || f.revision!==data.revision)return json({},409);
+    data.lamps[0].state=f.action.toUpperCase();return json(data);
+  }
+  if(path==='/api/buzzer'){data.buzzer=JSON.parse(text).enabled;return json({enabled:data.buzzer})}
+  return json({},404);
 });
-const groups=[];
-function snapshot(){
-  return {
-    mode:'lampcontroller',name:'Rayan Lamp',product:'rayanlamp',model:'RayanLamp',hostname:'rayanlamp.local',
-    board_id:'lamp-1234abcd',boot_id:'b'.repeat(32),firmware:'3.0.0-test',revision:4,
-    buzzer:true,storage_ready:true,mqtt_enabled:true,mqtt_connected:true,time_synced:true,
-    lamps:['Reading','Desk','Window','Lamp 4'].map((name,i)=>({
-      id:i+1,name,pin:[5,12,13,14][i],enabled:i!==3,active_low:false,state:i===1||i===3?'OFF':'ON'
-    }))
-  };
-}
-async function run(size,width,height,theme,scale=1){
-  const key=size+'-'+theme, old=[], frames=[], errors=[], writes=[];
-  const data=snapshot();
-  const context=await browser.newContext({viewport:{width,height},colorScheme:theme,deviceScaleFactor:scale,offline:true,serviceWorkers:'block'});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,args:['--disable-background-networking','--disable-sync','--no-default-browser-check']});
+const errors=[];
+async function run(size,width,height,theme){
+  const key=size+'-'+theme;
+  data=fixture();login=auth=false;
+  const context=await browser.newContext({viewport:{width,height},colorScheme:theme,deviceScaleFactor:1,hasTouch:size==='phone'});
   await context.addInitScript(()=>{
-    const ids=new Set(),set=window.setInterval,clear=window.clearInterval;
-    window.setInterval=(cb,ms,...args)=>{
-      const id=set(cb,ms,...args);
-      if(ms===7000)ids.add(id);
-      return id;
+    window.WebSocket=class {
+      constructor(){window.currentWS=this;setTimeout(()=>this.onopen?.(),30)}
+      send(m){}
+      close(){}
     };
-    window.clearInterval=id=>{ids.delete(id);clear(id)};
-    window.pollCount=()=>ids.size;
   });
-  const page=await context.newPage();
-  page.setDefaultTimeout(4000);
-  page.on('pageerror',e=>errors.push(String(e)));
-  const $=sel=>page.locator(sel);
-  let before='on',conflict=false,invalid=false,offline=false,postPending=false;
-  const sockets=[];
-  page.on('websocket',ws=>sockets.push(ws.url()));
-  async function route(r){
-    const req=r.request(), url=new URL(req.url()), path=url.pathname;
-    assert.equal(url.origin,origin);
-    assert.equal(url.search,'');
-    assert.equal(req.headers().cookie,undefined);
-    if(path==='/'){
-      if(before)return r.fulfill({contentType:'text/plain; charset=utf-8',body:art(before)+'\n'});
-      return r.fulfill({contentType:'text/html; charset=utf-8',headers:{'Content-Security-Policy':policy(html)},body:html});
+  const tab=async()=>{
+    const p=await context.newPage();
+    p.setDefaultTimeout(4800);
+    p.on('pageerror',e=>errors.push(String(e)));
+    p.on('console',msg=>{if(/content security policy/i.test(msg.text()))errors.push(msg.text())});
+    await p.goto(origin);return p;
+  };
+  const p=await (async()=>{
+    old=!!before;
+    if(old){
+      const p=await tab();await p.waitForTimeout(500);
+      if(output)await p.screenshot({path:join(output,key+'-before.png')});
+      data.lamps[0].state='ON';await p.reload();await p.waitForTimeout(500);
+      if(output)await p.screenshot({path:join(output,key+'-before-on.png')});
+      data.lamps[0].state='OFF';
+      await p.close();old=false;
     }
-    const reply=(value,status=200)=>r.fulfill({status,contentType:'application/json',body:JSON.stringify(value)});
-    assert.equal(req.headers().accept,'application/json');
-    if(path==='/api/status'){
-      assert(!postPending, 'Overlapping poll and command');
-      assert.equal(req.method(),'GET');
-      assert.equal(req.headers().authorization,undefined);
-      if(offline)return r.abort();
-      return reply(invalid?{...data,board_id:'unknown'}:data);
-    }
-    assert.equal(req.method(),'POST');
-    assert.match(req.headers()['content-type'],/^application\/x-www-form-urlencoded/);
-    const payload=new URLSearchParams(req.postData());
-    assert(!req.postData().includes(secret));
-    const param=Object.fromEntries(payload);
-    if(req.headers().authorization!=='Bearer '+secret)return reply({},401);
-    writes.push(path);
-    if(path==='/api/buzzer'){
-      assert.deepEqual([...payload.keys()],['enabled']);
-      data.buzzer=param.enabled==='1';
-      return reply({enabled:data.buzzer});
-    }
-    assert.equal(data.board_id,param.board_id);
-    assert.equal(data.boot_id,param.boot_id);
-    assert.equal(String(data.revision),param.revision);
-    if(conflict){conflict=false; data.revision++;return reply({},409)}
-    const item=data.lamps[Number(param.id)-1];
-    if(path==='/api/lamps/control'){
-      assert.equal(payload.size,5);
-      assert(['get','on','off'].includes(param.action));
-      assert(item.enabled);
-      if(param.action!=='get')item.state=param.action.toUpperCase();
-    }else{
-      assert.equal(path,'/api/lamps/config');
-      assert.equal(payload.size,8);
-      Object.assign(item,{name:param.name,pin:Number(param.pin),enabled:param.enabled==='1',active_low:param.active_low==='1'});
-      data.revision++;
-    }
-    return reply(data);
+    return tab();
+  })();
+  async function capture(name){
+    await p.waitForTimeout(570);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+key+' '+name);
+    if(output)await p.screenshot({path:join(output,key+'-'+name+'.png')});
   }
-  await page.route('**/*',async r=>{
-    const post=r.request().method()==='POST';
-    if(post)postPending=true;
-    try{await route(r)}
-    catch(e){errors.push(e.message);await r.abort()}
-    finally{if(post)postPending=false}
-  });
-  async function shot(id){
-    if(!proof||scale!==1)return;
-    await page.mouse.move(1,1);
-    const buf=await page.screenshot({type:'png',animations:'disabled',scale:'css'});
-    assert(buf.length>2400);
-    writeFileSync(join(proof,key+'-'+id+'.png'),buf);
-    return 'data:image/png;base64,'+buf.toString('base64');
+  const visible=async()=>await p.locator('body').innerText();
+  await p.waitForSelector('#link[data-status=online]');
+  assert(!/Unlock|Public|Secured|Private|Protected|Diagnostics|Lamp 2|MQTT/.test(await visible()));
+  await capture('off');
+  await p.click('#art');await p.waitForSelector('[data-on=yes]');await capture('on');
+  await p.click('#power');await p.waitForSelector('[data-on=no]');
+  await p.evaluate(()=>window.currentWS.onmessage({data:'ON'}));await p.waitForSelector('[data-on=yes]');
+  await p.evaluate(()=>window.currentWS.onmessage({data:'OFF'}));await p.waitForSelector('[data-on=no]');
+  await p.click('#quick .row:first-child');await p.waitForSelector('#quick [aria-checked=false]');
+  const open=name=>p.evaluate(n=>openPage(n),name);
+  await p.click('header [aria-label=Settings]');await capture('settings');
+  for(const name of ['info','network','wifi','ap','scan','discover','accounts','connections','services','commands','sound','firmware','appearance']){
+    await open(name);
+    assert(!/MQTT|Unlock|Diagnostics|Public|Secured|Private|Protected/.test(await visible()));
+    assert(await p.locator('#error').isHidden(),name+' error');
+    if(['appearance','network','info'].includes(name))await capture(name);
   }
-  async function capture(caption){
-    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth ||
-      [...document.querySelectorAll('dialog[open]')].some(element=>element.scrollWidth>element.clientWidth));
-    assert(!overflow,key+': horizontal overflow');
-    frames.push({caption,old:data.lamps[0].state==='ON'?0:1,src:await shot(frames.length)});
-  }
-  async function unlock(){
-    if(!await $('dialog').isVisible())await $('#access').click();
-    await $('#token').fill(secret);
-    await $('#auth button').click();
-    await page.waitForFunction(()=>document.querySelector('#lockText').textContent==='Lock');
-    assert.equal(await $('#token').inputValue(),'');
-  }
-  async function settle(){
-    await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
-  }
-  try{
-    if(proof&&scale===1)for(before of ['on','off']){
-      await page.goto(origin);
-      old.push(await shot(before));
-    }
-    before='';
-    await page.goto(origin);
-    await page.waitForFunction(()=>document.querySelector('#link').textContent==='Online');
-    assert.equal(await $('#summary').textContent(),'2 of 3 on');
-    assert.deepEqual(await page.evaluate(()=>{
-      const counts=[window.pollCount()];
-      for(const value of [true,false]){
-        Object.defineProperty(document,'hidden',{value,configurable:true});
-        document.dispatchEvent(new Event('visibilitychange'));
-        counts.push(window.pollCount());
-      }
-      delete document.hidden;
-      return counts;
-    }),[1,0,1]);
-    await settle();
-    assert.equal(await $('html').getAttribute('data-theme'),theme);
-    await capture('Live status');
-    const card=$('.power').first();
-    const geometry=()=>card.evaluate(button=>[button,button.querySelector('bdi')].map(e=>{
-      const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
-    }));
-    const first=await geometry();
-    await card.hover();assert.deepEqual(await geometry(),first);
-    await page.mouse.down();assert.deepEqual(await geometry(),first);
-    await page.mouse.up();
-    assert.equal(writes.length,0);
-    await capture('Unlock controls');
-    await $('#token').fill('x'.repeat(32));
-    await $('#auth button').click();
-    await page.getByText(/Token rejected/).waitFor();
-    assert.equal(await $('#token').inputValue(),'');
-    await unlock();
-    assert.equal(writes.length,1);
-    await card.click();await settle();
-    assert.equal(data.lamps[0].state,'OFF');
-    await $('#sound').click();await settle();
-    assert.equal(data.buzzer,false);
-    await capture('Lamp off · buzzer muted');
-    await $('.edit').nth(2).click();
-    assert(await $('#pin').isDisabled());
-    await $('#dismiss').click();
-    await $('.edit').first().click();
-    assert(!await $('#wiring').isVisible());
-    await page.keyboard.press('Escape');
-    await $('.edit').last().click();
-    await $('#label').fill('Kitchen');
-    await $('#enabled').selectOption('1');
-    await $('#low').selectOption('1');
-    await capture('Configure channel 4');
-    await $('#pin').selectOption('12');
-    assert(await $('#edit button').isDisabled());
-    await $('#pin').selectOption('14');
-    await $('#label').fill('س'.repeat(17));
-    assert(await $('#edit button').isDisabled());
-    await $('#label').fill('Kitchen');
-    await $('#edit button').click();await settle();
-    assert.equal(data.lamps[3].name,'Kitchen');
-    assert(data.lamps[3].enabled&&data.lamps[3].active_low);
-    await $('.power').last().click();await settle();
-    assert.equal(data.lamps[3].state,'ON');
-    assert(await $('#sound').getAttribute('aria-checked')==='false');
-    await capture('Updated lamps');
-    await $('#device').click();
-    assert.equal(await $('pre').textContent(),art('off').trim());
-    await capture('Diagnostics');
-    await page.keyboard.press('Escape');
-    await $('#theme').selectOption(theme==='light'?'dark':'light');
-    assert.notEqual(await $('html').getAttribute('data-theme'),theme);
-    await $('#theme').selectOption('system');
-    assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['board-appearance']);
-    assert(!JSON.stringify(await context.storageState()).includes(secret));
-    const count=writes.length;
-    conflict=true;
-    await card.click();await settle();
-    assert.equal(data.lamps[0].state,'OFF');
-    assert.equal(writes.length,count+1);
-    await $('.edit').nth(1).click();
-    data.revision++;
-    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-    await settle();
-    assert(await $('#edit button').isDisabled());
-    await page.keyboard.press('Escape');
-    data.boot_id='c'.repeat(32);
-    const previous=writes.length;
-    await card.click();await settle();
-    assert.equal(writes.length,previous,'No bearer sent when the board changed before a write');
-    assert.equal(await $('#lockText').textContent(),'Unlock');
-    invalid=true;
-    await $('#refresh').click();await settle();
-    assert(await $('#access').isDisabled());
-    invalid=false;
-    data.lamps[1].name='<img src=x onerror=alert(1)>';
-    await $('#refresh').click();await settle();
-    assert.equal(await $('bdi').nth(1).textContent(),data.lamps[1].name);
-    assert.equal(await $('#lamps img').count(),0);
-    offline=true;
-    await $('#refresh').click();await settle();
-    assert.equal(await $('#link').textContent(),'Offline');
-    assert(await card.isDisabled());
-    assert.deepEqual(sockets,[]);
-    assert.equal(errors.length,0);
-    console.log('PASS',key,scale+'x');
-    if(scale===1)groups.push({size,theme,old,frames});
-  }catch(e){console.error(errors,await $('#link').textContent({timeout:200}).catch(()=>''));throw e}
-  finally{await context.close()}
+  const peer=await tab();await peer.waitForSelector('#link[data-status=online]');
+  await p.click('[data-accent=blue]');
+  await peer.waitForSelector('html[data-accent=blue]',{state:'attached'});
+  await peer.close();await p.keyboard.press('Escape');
+  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+  await context.setOffline(true);await p.reload();await p.waitForSelector('h1');
+  assert.match(await visible(),/offline/i);
+  await context.setOffline(false);auth=true;await p.reload();
+  await p.waitForSelector('#sheet[open] [autocomplete=username]');
+  await p.fill('[autocomplete=username]','owner');await p.fill('[autocomplete=current-password]','sample-only');
+  await p.click('#sheet .primary');await p.waitForSelector('#link[data-status=online]');
+  assert(await p.evaluate(()=>localStorage.getItem('BoardSession')?.length===32));
+  await open('settings');await p.getByText('Sign out',{exact:true}).click();
+  await p.waitForSelector('#sheet[open] [autocomplete=username]');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('BoardSession')),null);
+  await context.close();console.log('PASS',key,'views, socket events, tab sync, service worker, login and logout');
 }
 try{
-  for(const [size,w,h] of [['Desktop',1152,780],['Phone',390,844]]){
-    for(const theme of ['light','dark'])await run(size,w,h,theme);
+  for(const theme of ['light','dark']){
+    await run('desktop',1280,840,theme);
+    await run('phone',390,844,theme);
   }
-  for(const theme of ['light','dark'])await run('Narrow',320,680,theme,1.25);
-}finally{await browser.close()}
-
-if(proof){
-  const template=readFileSync(new URL('comparison.html.in',import.meta.url),'utf8');
-  const proofPage=template.replace('SCREENSHOTS',JSON.stringify(groups));
-  assert(Buffer.byteLength(proofPage)<3_000_000);
-  assert(!proofPage.includes(secret));
-  writeFileSync(join(proof,'comparison-lamp-web.html'),proofPage);
-}
+  assert.deepEqual(errors,[]);
+  if(before && output){
+    const groups=[];
+    for(const size of ['Desktop','Phone'])for(const theme of ['light','dark']){
+      const key=size.toLowerCase()+'-'+theme;
+      const src=name=>'data:image/png;base64,'+readFileSync(join(output,key+'-'+name+'.png')).toString('base64');
+      groups.push({size,theme,old:[src('before-on'),src('before')],frames:
+        ['off','on','settings','network','appearance','info'].map(name=>({old:name==='on'?0:1,caption:name[0].toUpperCase()+name.slice(1),src:src(name)}))});
+    }
+    const proof=read('comparison.html.in').toString().replace('SCREENSHOTS',()=>JSON.stringify(groups));
+    writeFileSync(join(output,'comparison-lamp-web.html'),proof);
+  }
+}finally{await browser.close();server.closeAllConnections();server.close()}

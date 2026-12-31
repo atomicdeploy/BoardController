@@ -169,7 +169,7 @@ static const char *lampShellCloud() {
 #endif
 }
 
-static bool lampShellBusy() { return Update.isRunning() || AsyncOTA.rebootRequired(); }
+static bool lampShellBusy() { return LampAccess::networkTrial || Update.isRunning() || AsyncOTA.rebootRequired(); }
 static bool lampShellRoom(size_t size) {
     // Telnet's bounded output queue uses the second heap. Keep a DRAM
     // reserve for the Wi-Fi stack, request parsing and ordinary line editors.

@@ -30,7 +30,7 @@ try {
         await Promise.all(images.map(image=>image.decode()));
         return images.map(image=>[image.naturalWidth,image.naturalHeight]);
       });
-      const expected=n<2?[1152,780]:[390,844];
+      const expected=n<2?[1280,840]:[390,844];
       assert.deepEqual(bounds,[expected,expected]);
     }
   }

@@ -24,7 +24,12 @@
 #endif
 #endif
 
+#if defined(ESP8266)
+// Leave a second segment available for simultaneous shell and WebSocket traffic.
+#define ASYNC_RESPONCE_BUFF_SIZE CONFIG_LWIP_TCP_MSS
+#else
 #define ASYNC_RESPONCE_BUFF_SIZE CONFIG_LWIP_TCP_MSS * 2
+#endif
 // It is possible to restore these defines, but one can use _min and _max instead. Or std::min, std::max.
 
 class AsyncBasicResponse : public AsyncWebServerResponse {

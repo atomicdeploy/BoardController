@@ -1,4 +1,7 @@
 #pragma once
+#ifndef BOARD_OUTPUT_SLOTS
+#define BOARD_OUTPUT_SLOTS 4
+#endif
 #include "LampShell.h"
 
 void ShellSend(ShellSession &s, const uint8_t *p, size_t n) {
@@ -201,7 +204,13 @@ struct LampShellView {
         snapshot.columns=s.width;
         snapshot.lines=s.height;
         snapshot.unicode=s.unicode;
-        snapshot.terminalSettings=snapshot.cloudSettings=snapshot.clockSettings=true;
+        snapshot.terminalSettings=true;
+#if defined(BOARD_LAMPCONTROLLER)
+        snapshot.cloudSettings=bool(LAMP_MQTT_ENABLED);
+        snapshot.clockSettings=!BOARD_LAN_ONLY;
+#else
+        snapshot.cloudSettings=snapshot.clockSettings=true;
+#endif
         const bool write=s.local() && !lampShellBusy();
         if (view.page()==View::Network) {
             static const char *const modes[]={"0","1","2","3"};
@@ -234,7 +243,11 @@ struct LampShellView {
             static const char *const pins[]={"12","13","14"};
             uint8_t pin=0;
             bool enabled=false, low=false, state=false;
-            choices(add("Channel","channel",ids[s.channel-1],true,View::Choice,"Lamp"),ids);
+            if (BOARD_OUTPUT_SLOTS>1) {
+                auto& field=add("Channel","channel",ids[s.channel-1],true,View::Choice,"Lamp");
+                choices(field,ids);
+                field.choiceCount=BOARD_OUTPUT_SLOTS;
+            }
             if (!lampShellRead(s.channel,name,sizeof(name),pin,enabled,low,state)) return;
             const bool expansion=write && s.channel>1 && !state;
             add("Power","power",onOffLabel(state),enabled && (write || s.channel==1) && !lampShellBusy(),View::Toggle,"Lamp");
@@ -260,7 +273,7 @@ struct LampShellView {
         const int flag=parseBit(v);
         bool ok=false, staged=false;
         if (displayOption(s,key,v)) { styles(s); ok=true; }
-        else if (eq(key,"channel") && v[0]>='1' && v[0]<='4' && !v[1]) { s.channel=v[0]-'0'; ok=true; }
+        else if (eq(key,"channel") && v[0]>='1' && v[0]<='0'+BOARD_OUTPUT_SLOTS && !v[1]) { s.channel=v[0]-'0'; ok=true; }
         else if (eq(key,"power") && flag>=0) ok=operate(s,s.channel,onOffLabel(flag),revision);
         else if (eq(key,"tabs") && flag>=0) { view.setTabsInsideTable(flag); ok=true; }
         else if (eq(key,"titles") && flag>=0) { view.setSectionBorderTitles(flag); ok=true; }
@@ -422,10 +435,10 @@ void ShellExecutePrompt(ShellSession &s) {
     } else if (eq(command,"help") || eq(command,"?")) help(s);
     else if (eq(command,"history")) s.editor.printHistory(Writer{s});
     else if (eq(command,"art")) lampShellArt(s);
-    else if (eq(command,"lamps")) { for (uint8_t id=1;id<=4;++id) channelLine(s,id); }
+    else if (eq(command,"lamps")) { for (uint8_t id=1;id<=BOARD_OUTPUT_SLOTS;++id) channelLine(s,id); }
     else if (eq(command,"lamp")) {
         char *op=split(args), *value=split(op);
-        if (!args[0] || args[1] || args[0]<'1' || args[0]>'4') { answer(false); return; }
+        if (!args[0] || args[1] || args[0]<'1' || args[0]>'0'+BOARD_OUTPUT_SLOTS) { answer(false); return; }
         uint8_t id=args[0]-'0';
         if (!*op || eq(op,"get")) channelLine(s,id);
         else if (*value) answer(editChannel(s,id,s.observedRevision,op,value));

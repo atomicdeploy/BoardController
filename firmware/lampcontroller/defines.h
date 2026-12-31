@@ -24,6 +24,12 @@
 #endif
 
 #include "ProductConfig.h"
+#ifndef LAMP_MQTT_ENABLED
+#define LAMP_MQTT_ENABLED 0
+#endif
+#ifndef BOARD_LAN_ONLY
+#define BOARD_LAN_ONLY 0
+#endif
 
 using C8 = char;
 using U8 = uint8_t;

@@ -84,3 +84,9 @@ generation. Record local/CI/build/device evidence separately.
 
 Deploy both firmware peers and clients as a coordinated update. Installing only
 a new client against old firmware is not an accepted migration strategy.
+
+## Lamp controller sessions
+
+The [lampcontroller role](LAMPCONTROLLER.md) ships with sign-in off. Existing role policies remain independent. Do not add a separate maintenance identity or require a key prompt. When the operator enables sign-in, reuse BoardSession and Authorization for every HTTP and WebSocket path, including settings and image transfers. Basic verifies the same username and password used at login. The returned session token is usable by a machine or browser. A static key belongs to one account and uses the same lookup as a dynamic session. Do not put credentials in the URL or in access logs.
+
+Applications request the capabilities of the running board before presenting settings. Omit absent capabilities and unconfigured channels from the dashboard. Use versionless routes, omit access indicators when sign-in is off, and offer username and password first when enabled. The browser storage policy is an explicit build choice. Keep the lamp's live configuration unchanged during account tests.

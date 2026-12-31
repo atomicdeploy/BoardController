@@ -5,8 +5,8 @@
 <title>Rayan Lamp · BoardController browser comparison</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light dark;--bg:#edf1f5;--paper:#fff;--line:#c8d2de;--ink:#17202b;--muted:#546273;--accent:#117643;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1016;--paper:#11161e;--line:#3a4656;--ink:#eef2f7;--muted:#a2aebe;--accent:#38d27a;--on:#082615}}
+:root{color-scheme:light dark;--bg:#edf1f5;--paper:#fff;--line:#c8d2de;--ink:#17202b;--muted:#546273;--accent:#965612;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1016;--paper:#11161e;--line:#3a4656;--ink:#eef2f7;--muted:#a2aebe;--accent:#ffc273;--on:#281707}}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;max-width:1700px;margin:auto;padding:clamp(16px,3vw,48px)}
 p{color:var(--muted);max-width:80ch;margin:12px 0}
 h1{font-size:clamp(26px,3vw,42px);line-height:1.15;letter-spacing:-.05em;margin:.2em 0}
@@ -26,13 +26,13 @@ img{display:block;width:100%;margin:auto}
 @media(max-width:780px){main{grid-template-columns:1fr}#play{margin-left:0}}
 </style>
 <header>
- <div><small>AtomicDeploy · BoardController</small><h1>Rayan Lamp</h1></div>
+<h1>Rayan Lamp · One light</h1>
  <nav id="view" aria-label="Viewport and color scheme"></nav>
 </header>
-<p>The original page draws the primary lamp as text. The new page adds control of four channels, relay settings and diagnostics. Terminal clients still receive the original on and off artwork.</p>
+<p>One physical lamp, two interfaces. Both sides use the same synthetic lamp state, viewport and theme. The settings views on the right replace controls that the previous dashboard lacked.</p>
 <div id="states" aria-label="State"></div>
 <main>
- <figure><figcaption id="before"></figcaption><img id="old" alt="Previous plain text lamp page"></figure>
+ <figure><figcaption id="before"></figcaption><img id="old" alt="Previous four-slot controller"></figure>
  <figure><figcaption id="after"></figcaption><img id="fresh"></figure>
 </main>
 <p id="source"></p>
@@ -53,7 +53,7 @@ function paint(){
   $('old').src=old[frame.old];
   $('fresh').src=frame.src;
   $('fresh').alt='Rayan Lamp · '+frame.caption;
-  $('source').textContent=size+' · '+(phone?'390 × 844':'1152 × 780')+' · '+theme+' · Offline Chromium renderings of the original response and the embedded page. All devices, readings, authentication and relay responses are simulated.';
+  $('source').textContent=size+' · '+(phone?'390 × 844':'1280 × 840')+' · '+theme+' · Synthetic data in Chromium. The network names and readings are examples.';
 }
 function button(parent,label,fn){
   const el=document.createElement('button');

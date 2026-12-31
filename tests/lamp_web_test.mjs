@@ -27,16 +27,20 @@ assert(header.includes(policy(source)));
 assert(!policy(source).includes('unsafe-inline'));
 assert(!/BOARD_ICON|STUDIO_(LIGHT|DARK)|LAMP_(ON|OFF)|\.innerHTML/.test(source));
 for(const state of ['on','off'])assert(source.includes(JSON.stringify(art(state).trim())));
-assert(!/<(?:img|link|script)[^>]+(?:src|href)="(?!data:)/i.test(source));
+assert(!/<(?:img|link|script)[^>]+(?:src|href)="(?!data:|\/(?!\/))/i.test(source));
 
-const functions=source.slice(source.indexOf('const fence='),source.indexOf('function notice('));
-const {valid,validName,same}=runInNewContext(functions+'\n({valid,validName,same})',{bytes:new TextEncoder()});
+const functions=source.slice(source.indexOf('const fence='),source.indexOf('function setOnline('));
+const {valid,validName,same}=runInNewContext(functions+'\n({valid,validName,same})',{TextEncoder});
 const status={
   mode:'lampcontroller',product:'rayanlamp',board_id:'lamp-1234abcd',boot_id:'a'.repeat(32),
   revision:0,buzzer:false,storage_ready:true,
   lamps:[5,12,13,14].map((pin,i)=>({name:'Lamp '+(i+1),pin,id:i+1,state:'OFF',enabled:i===0,active_low:false}))
 };
 assert(valid(status));
+assert(valid({...status,slots:1,lamps:status.lamps.slice(0,1)}));
+assert(!valid({...status,slots:1}));
+assert(!/Unlock|Diagnostics|Keep in memory|>Public<|>Protected</i.test(source));
+assert(source.includes('BroadcastChannel') && source.includes('navigator.serviceWorker.register'));
 assert(same(status,{...status,revision:0,optional:'future'}));
 for(const field of [{board_id:'lamp-12345678'},{boot_id:'b'.repeat(32)},{revision:1}])
   assert(!same(status,{...status,...field}));
@@ -51,3 +55,9 @@ for(const field of [{pin:12},{enabled:false},{active_low:true},{state:1},{id:2}]
 assert(validName('س'.repeat(16)));
 for(const name of ['',' Desk','Lamp ','a\nb','x'.repeat(33),'س'.repeat(17)])assert(!validName(name));
 console.log('PASS lampcontroller flash asset, identity, primary relay and UTF-8 limits');
+
+const routes=readFileSync(new URL('../firmware/lampcontroller/LampPreferences.h',import.meta.url),'utf8');
+for(const path of ['/api/network','/api/network/scan','/api/network/discover'])
+  assert(routes.includes('{"'+path+'", '),path+' must not absorb child routes');
+const router=readFileSync(new URL('../firmware/lampcontroller/LampRoutes.h',import.meta.url),'utf8');
+assert(router.includes('r->url() == route.path') && router.includes('route.methods.matches(r->method())'));

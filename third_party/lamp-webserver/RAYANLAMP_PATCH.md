@@ -15,3 +15,7 @@ ESPASYNCWEBSERVER_HAS_GENA_METHODS. The same HTTP listener serves control and
 eventing, leaving the other ESP8266 listening slot available to Telnet.
 After updating upstream run tests/test_upnp_methods.py and the on-device
 subscription, renewal, notification and cancellation checks.
+
+The ESP8266 response scratch buffer is one TCP segment. Each concurrent
+response previously reserved two segments and could starve a simultaneous
+WebSocket send. Other targets keep their upstream buffer size.

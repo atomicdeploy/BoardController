@@ -30,7 +30,7 @@ Every inventoried path, source revision/hash, target/proof file and line, omitte
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `15e208f1026c9c6bcc144d842cf4d2df0bd32b9aea5b169f486dc03fe45eafd5`.
 
-- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete Timer donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections match the Puzzles profile and are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed Puzzle_WithTimer.ino, COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: The combined build selects its role/target and the currently inventoried device explicitly; retaining a retired Timer sketch name or stale host COM/programmer assumption could build or write the wrong target.
 - Omitted/replaced code: `editor-owned build output`. Disposition: **replaced**. Reason: The guarded wrapper owns one canonical low-write output/cache layout instead of allowing an editor extension to create an untracked duplicate build tree.
@@ -43,7 +43,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 Timer donor lines through EOF and confirmed byte identity with the reviewed Puzzles snapshot. AVR/Arduino language ownership and compile-profile intent are retained by portable editor associations and the actual MiniCore compile command.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/library paths and copied avr-g++ predefined macros`. Disposition: **replaced**. Reason: Generated host/version paths and compiler-owned macros go stale and can misdescribe the selected MCU. The canonical build resolves the installed pinned toolchain and supplies the real FQBN/options.
 - Omitted/replaced code: `gcc-x64 IntelliSense mode and USBCON define for ATmega328P`. Disposition: **replaced**. Reason: Those generated values do not describe the AVR target ABI and can falsely advertise USB capability; real compiler invocation remains authoritative.
@@ -236,7 +236,7 @@ Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte 
 
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `afe04b5cd7cda37b9650dcbc0937f1d6a7f8f831c7f105ac4e2c84bdf9e687bf`.
 
-- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Retained: Read the complete batch file. Download-before-program and explicit ATmega328P/UART bootloader intent are retained in the guarded firmware build/update pipeline.
 - Omitted/replaced code: `unauthenticated curl localhost:800 and delete-old-before-content-verification`. Disposition: **replaced**. Reason: The update owner requires peer identity, admission, expected image metadata, verified backup and hash/readback instead of accepting any HTTP body or deleting rollback first.
@@ -266,7 +266,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot`. Original-byte SHA-256:
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `674d0df0aec5c7448b8c27a47b03951d2a40ee8c5a295bd62b7ca50aa85ea1f4`.
 
-- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: Production discovery and explicit deployment select the currently inventoried device; committing a stale host COM number or assuming a programmer would risk writing the wrong board.
 - Omitted/replaced code: `sketch/output fields owned by the retired Arduino VS Code extension`. Disposition: **replaced**. Reason: The guarded build wrapper owns the target sketch, shared cache and low-write output layout for AVR and ESP profiles rather than allowing an editor extension to create an untracked build directory.
@@ -279,7 +279,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 donor lines through EOF. The useful AVR/Arduino C and C++ language ownership and compile-profile intent are retained by editor associations plus the actual MiniCore compile command.
 - Omitted/replaced code: `absolute C:\Users\David Arduino15 compiler/core/library include paths`. Disposition: **replaced**. Reason: These generated host/version paths are not portable source configuration and go stale whenever Arduino packages move. The build wrapper resolves the installed pinned toolchain and passes the real FQBN/options to arduino-cli.
 - Omitted/replaced code: `hundreds of copied avr-g++ predefined macros including USBCON`. Disposition: **replaced**. Reason: Compiler-owned predefined macros must come from the selected AVR compiler invocation; committing a generated snapshot can lie to IntelliSense about the active MCU and USB capability.
@@ -1851,7 +1851,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:42 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:45 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -1938,7 +1938,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:42 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:45 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -2405,7 +2405,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `5e5607d54af43ead28eddb747e48b6e2450dd45ef7c47202203c4f5cfc8991ab`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:379 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:385 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -2420,7 +2420,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `2ec873e7f23b56a6997a0c83de1e258ae2ce9b75cf1eb7cf08b40da5aaa68090`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:379 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:385 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -2452,7 +2452,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `4d8ff85c9c44092100d4f349f20eb5493d1516d064dd03d0f6b8d1010e7b6795`.
 
-- Target: `docs/API-POLICY.md:1 [UTF8-LF sha256=65d58857ad02b9a1e9208d8470d7faebf3e941d4829a797c478584fbb0575fdf; anchor=# One living API contract]`.
+- Target: `docs/API-POLICY.md:1 [UTF8-LF sha256=95136a7d62efc0a721eeb55565a7d809afea4a8c7cb06c8ca56abf0066a98db3; anchor=# One living API contract]`.
 - Target: `tools/check-living-contract.mjs:7 [UTF8-LF sha256=df6a277b408be399d0a5e1cd44f3a9742a9e170fe93ab81031aa5f15f6e04337; anchor=export function violations]`.
 - Target: `desktop/src/capabilities.rs:213 [UTF8-LF sha256=8fa5e4036f954986ef5df0c8debc1eab13c32916cdfac043a8f20a99820d14a2; anchor=pub fn known(]`.
 - Retained: Actual living unversioned contract policy, additive optional data, stable feature IDs and strict critical identity/auth/routing/replay/deadline/integrity rejection applied across firmware and all clients.
@@ -5162,7 +5162,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `a2361ded706871a3f67f25ef572cb73cdf025e98c838185fb1346f589f4b4f72`.
 
 - Target: `build.cmd:3 [UTF8-LF sha256=61cce5987055a0d0f14ea533390a97a76762c6acb4f848d2800a29ed8ac6484c; anchor=board.cmd]`.
-- Target: `tools/board.mjs:37 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export function legacyBuildArguments]`.
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
 - Target: `board.cmd:8 [UTF8-LF sha256=729a27f6e988a5ae74a86f15b10f325fff6ad6d06cc04ccb7e8a1ba0a4e973f7; anchor=tools\board.mjs]`.
 - Retained: Retain actual PU argument/help/preflight/build-stage semantics behind a small Windows launcher. Firmware mode/target validation and diagnostics now share tools/board.mjs with Bash instead of maintaining a second compiler implementation.
@@ -5177,7 +5177,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `56af585e0239c59a74c5ba580b00195c2131f96cdf88394e8c93e3824d4d48f8`.
 
 - Target: `build.sh:5 [UTF8-LF sha256=f1c7a9b46b3b30e541a6bad4ab3287ece3f86c8724878bb591bee990c20647f2; anchor=board.sh]`.
-- Target: `tools/board.mjs:37 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export function legacyBuildArguments]`.
 - Target: `board.sh:8 [UTF8-LF sha256=0c89b7b983ae66d71a40eb01aa6dd88ba04587b05cacd68b88e487c443c93b6e; anchor=exec node tools/board.mjs]`.
 - Target: `tools/resource-report.mjs:55 [UTF8-LF sha256=6dc89b85a8f6d47189d488d17c3814d985b9b828d4019531dc4e327b0deab780; anchor=export function collectBuild]`.
 - Retained: Retain PU mode/target preflight and explicit build stages through the same portable dispatcher and guarded compiler wrapper. Artifact size/hash and optional gzip reporting live in firmware-report.mjs instead of shell parsing.
@@ -5909,7 +5909,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `54df8b54e56a589f85b981f15996813e447fc14245ea8048c5f87cfd1f3fdf51`.
 
 - Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327; anchor="platforms"]`.
-- Target: `tools/build-firmware.ps1:227 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
+- Target: `tools/build-firmware.ps1:230 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
 - Retained: Read complete donor board profile/platform/library locks. Retain exact ESP8266 core/ArduinoJson/ESP Async TCP pins where applicable, preserve existing reviewed Board dependency pins, and keep actual S3/AVR FQBN/flags in the canonical wrapper.
 - Omitted/replaced code: `PU-specific board/profile and separate dependency/config write paths`. Disposition: **replaced**. Reason: Reuse applicable exact versions/official registries in one reviewed pin owner. Preserve operator config and Board hardware flags; no silent downgrade, duplicate Arduino_JSON API, unsupported library additions or automatic SDK initialization.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -5962,7 +5962,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `441ecba0c01223a1b91679cb531fccb37bb339b1938f196524489afdc53fa5b2`.
 
 - Target: `tools/script-runtime.ps1:12 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Invoke-BoardNative]`.
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export const commands]`.
 - Target: `tools/build-all.ps1:6 [UTF8-LF sha256=273a637c6bc169a1762cb53c19a4403280dd83c8f5a2213658fe758c391cf997; anchor=$taskSelected=[Collections.Generic.HashSet[string]]]`.
 - Retained: Import actual case-insensitive HashSet selection, Write-Step, Assert-Executable, Invoke-Native, scoped working directory and elapsed result. Typed hashtable splatting selects Firmware/Desktop/Mobile, defaults to plans and stops on failure.
 - Omitted/replaced code: `Forced cleans/no-cache recompiles, PU profile/name, timestamp/personal build headers and audible failure side effects`. Disposition: **replaced**. Reason: Use existing controller board/link flags and generated-file checks, stable warm output/cache paths and quiet explicit actions. Do not wear SSDs, alter identity or start devices as an implicit build action.
@@ -6082,7 +6082,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c1f4bc597c546c6003edc4075e77681c9dac51ab500e9e71bdefdb50c7e6cc74`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Main every help/selftest/upload/download/watch/cancel/exception/finally branch plus FirstEnvironment
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6117,7 +6117,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `270b70fc066996277eeedcd5bb7a4f9eb2fc8278027a1711c4d615a921ea68ac`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Every SDK/output/target-framework/using/nullability/identity/version/warning/debug/determinism field
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6127,7 +6127,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `34506a7f51ff0c6bd62509b9322a8f6178971ba2e67b3953829ae9835f600977`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Complete format/VS/project/GUID/Debug/Release/AnyCPU and solution properties
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6152,7 +6152,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `dd61d42256dfa14782a6495794508fe240c7c57135316c4fa6332fbf0168234e`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: All enums/records/options/defaults/parse branches, URL/header/time/value validators, help/derived URL and ParseResult factories
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6341,7 +6341,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c6d5b649d1ff9ceb7469a7dad0f1020e6fb0e085fed9b94dda438660f5c451b6`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: enableVirtualTerminal/isCharacterDevice call
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6351,7 +6351,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `fb558b089a87dd62ba560db249402d424428c45f50c1286c656de4b8f8a9b440`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: VT flag/kernel32 procedures; complete enableVirtualTerminal GetConsoleMode/SetConsoleMode flow
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6362,7 +6362,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c33bfe1e8ebfabbf03db06a96ced7e08045599cbc1bda7592b04cdd5a3942fc7`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6392,7 +6392,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `0a7dadd87990be9f31ff22f3c056e96f8210540cd2bf1c637c84bbc756f63ed8`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: module path and go1.22; no third-party dependencies
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6402,7 +6402,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c3efa93383cc376123f500e279bc16686d611229141157162e750b44813cf79e`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests/all HTTP branches
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6414,7 +6414,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `d44049897ca5c86fb3748c42f1871a9f066ae2f665951393b2502250249f7229`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6467,7 +6467,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `ed25ba3b659d148914bc58ef87cf5fa5d63cb68966ce26b3d40108965888fd91`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests plus writeWatchBuild/rewriteWatchBuild and each file/sentinel branch
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6507,7 +6507,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `8d20a728050e85d69d3291c04beb0002056384782a795dc954b4fe8fe3355237`.
 
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
-- Target: `tools/board.mjs:70 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=Node.js20.19]`.
+- Target: `tools/board.mjs:70 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=Node.js20.19]`.
 - Retained: Read exact chalk/chokidar/readdirp locked graph. Shared console implements required logger/color/terminal sanitation with Node standard libraries; no new node_modules or lockfile is needed for currently implemented one-shot commands.
 - Omitted/replaced code: `New chalk/chokidar/readdirp npm installation for one-shot tools`. Disposition: **replaced**. Reason: Currently required console/argv behavior uses Node standard libraries and no file watcher is advertised. Preserve zero additional npm tree; advanced watcher parity remains explicit.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -6532,7 +6532,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `02d192de780df4199c722c8b314aabdb68a67f1a4cf8790f83f687f5e3ae7985`.
 
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export const commands]`.
 - Target: `tools/script-runtime.ps1:8 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Assert-BoardExecutable]`.
 - Retained: Map actual uploader/build/CLI usage to the shared Board command reference and tools. Clearly separate raw S3/JSON verification from ASA gzip/ok!, plans from execution and current one-shot support from pending advanced transfer modes.
 - Omitted/replaced code: `ASA gzip/two-record manifest, legacy plain-info fallback and exact ok! reply; verification bypass`. Disposition: **replaced**. Reason: Current Board S3 uses raw application validation and structured JSON/update endpoints with board/boot fences. Mandatory auth-off/new-boot/full-SHA checks must not be weakened to preserve an incompatible donor wire protocol.
@@ -6616,7 +6616,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `fa26772dc3f07e02815543e65fe5d90de6415c5b0803aa0e4416aeb8a63b0b31`.
 
-- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. External 16 MHz operation, UART bootloader, EEPROM retention and 2.7 V brownout protection remain explicit in the canonical AVR build owner.
 - Omitted/replaced code: `MightyCore ATmega32 board/pinout`. Disposition: **replaced**. Reason: The fitted controller is ATmega328P. MiniCore modelP is the reviewed target; copying this editor profile would compile for the wrong MCU and memory/pin map.
 - Omitted/replaced code: `fixed COM1 and USBasp programmer`. Disposition: **replaced**. Reason: COM1 is commonly the ASUS built-in port. Backup-first deployment inventories and pins the newly enumerated device/programmer instead of risking a stale fixed target.
@@ -6629,7 +6629,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `ca7d6699a966afa9e1132a4a83359978fa9ace81d2bee295662fa5ba0bd8ca53`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 536 donor lines through EOF. Arduino/AVR C++ source association and target compile-profile intent are retained by portable workspace associations and the actual arduino-cli invocation.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/include paths and tool version`. Disposition: **replaced**. Reason: Generated per-user paths become stale when packages move. The wrapper resolves the installed toolchain and selected FQBN at build time.
 - Omitted/replaced code: `ATmega32/USBCON and hundreds of copied compiler predefined macros`. Disposition: **replaced**. Reason: The selected compiler must define its real ATmega328P ABI and capabilities; a committed ATmega32 snapshot would make IntelliSense contradict the production build.

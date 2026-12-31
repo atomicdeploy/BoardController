@@ -101,14 +101,7 @@
 #define FW_ENABLE_FULL_FLASH_DOWNLOAD 0
 #endif
 
-/*
- * A bearer token of at least 32 characters enables maintenance routes. Empty
- * builds disable updates and downloads. Define the device token
- * in the ignored ~secrets.h file without committing or logging the token.
- */
-#ifndef FW_OTA_BEARER_TOKEN
-#define FW_OTA_BEARER_TOKEN ""
-#endif
+
 
 /*
  * Network diagnostics should report topology without disclosing saved Wi-Fi
