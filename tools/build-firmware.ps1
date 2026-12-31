@@ -232,7 +232,7 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         if ($projectRoot -match '\s') { throw 'Shared-source include root requires a whitespace-free checkout path.' }
         $flags += " -I$($projectRoot.Replace('\','/'))"
         if ($lampMode) {
-            $flags = "-I$($projectRoot.Replace('\','/')) -DBOARD_LAMP_STANDALONE=1"
+            $flags = "-I$($projectRoot.Replace('\','/')) -DBOARD_LAMP_STANDALONE=1 -DASYNC_RESPONCE_BUFF_SIZE=CONFIG_LWIP_TCP_MSS"
             $authIndex = @('off','optional','on').IndexOf($AuthMode.ToLowerInvariant())
             $storageIndex = @('cookie','memory','session','local').IndexOf($TokenStorage.ToLowerInvariant())
             $flags += " -DBOARD_AUTH_MODE=$authIndex -DBOARD_TOKEN_STORAGE=$storageIndex -DBOARD_OUTPUT_SLOTS=$Slots"
@@ -269,7 +269,19 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         '--build-path', $cache, '--output-dir', $output,
         (Join-Path $projectRoot "firmware/$sketch"))
     if ($lampMode) {
-        $arguments += @('--library', (Join-Path $projectRoot 'third_party/lamp-webserver'))
+        $module = 'external/ESPAsyncWebServer'
+        $serverLibrary = Join-Path $projectRoot $module
+        if (!$Plan) {
+            if (!(Test-Path -LiteralPath (Join-Path $serverLibrary '.git'))) {
+                & git -C $projectRoot submodule update --init --depth 1 -- $module
+                if ($LASTEXITCODE) { throw 'Cannot initialize the ESPAsyncWebServer submodule.' }
+            }
+            & git -C $projectRoot diff --quiet --ignore-submodules=none -- $module
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $serverLibrary 'src/AsyncUpnpMethods.h'))) {
+                throw 'Check the ESPAsyncWebServer submodule for local changes and the pinned commit.'
+            }
+        }
+        $arguments += @('--library', $serverLibrary)
         # Reserve 16 KiB for the redundant catalog without changing the radio,
         # EEPROM or program addresses. The SDK updater uses _FS_start as its end.
         $arguments += @('--build-property', 'compiler.c.elf.extra_flags=-Wl,--defsym,_FS_start=0x402f7000,--defsym,_SPIFFS_start=0x402f7000')

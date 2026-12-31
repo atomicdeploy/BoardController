@@ -4,6 +4,15 @@ Use the standalone `lampcontroller` role for the original lamp. The network prod
 
 ## Build and update
 
+The build uses [AtomicDeploy/ESPAsyncWebServer](https://github.com/atomicdeploy/ESPAsyncWebServer)
+at the exact commit recorded by the Git submodule in `external/ESPAsyncWebServer`.
+Use Git and clone with `--recurse-submodules` for offline builds. A normal first
+build initializes the dependency if missing. After a branch or pin change,
+inspect local changes and run `git submodule update --init -- external/ESPAsyncWebServer`.
+Avoid `--remote` because it bypasses the selected revision. For direct Arduino
+profile builds and host tests, initialize the submodule first. Run
+`python3 -B tests/test_upnp_methods.py` to check the shared parser and adapters.
+
 Use the repository wrapper. It checks the shared contract and binds the dedicated storage boundary. The Arduino profile alone does not set the required linker flags. From the repository root on Windows run
 
 ```powershell
@@ -13,7 +22,7 @@ Use the repository wrapper. It checks the shared contract and binds the dedicate
 .\board.cmd lamp-upload --recovery-directory C:\Protected\Lamp --expected-hash <running-md5> --run
 ```
 
-On Linux use `node tools/board.mjs` with the same build arguments. Use Node 22.4 or newer for live WebSocket progress, PowerShell 7.2+, Arduino CLI, ESP8266 3.1.2 and the libraries in the lamp sketch profile. The wrapper selects the patched ESP Async WebServer 3.12.1. Standard builds use incremental compilation. Supply `--clean` for a fresh build. Supply `--plan` to see the invocation. `NO_COLOR`, redirected logs and a dumb terminal select plain output.
+On Linux use `node tools/board.mjs` with the same build arguments. Use Node 22.4 or newer for live WebSocket progress, PowerShell 7.2+, Arduino CLI, ESP8266 3.1.2 and the libraries in the lamp sketch profile. The standalone target selects the shared HTTP server and reserves one TCP segment per response. Other controllers retain their existing library and buffer settings. Standard builds use incremental compilation. Supply `--clean` for a fresh build. Supply `--plan` to see the invocation. `NO_COLOR`, redirected logs and a dumb terminal select plain output.
 
 The upload command checks the package offline unless you add the expected hash, recovery directory and explicit write switch. It verifies the original device, current application, lamp state and space. After a single multipart request it verifies the complete running sketch by SHA-256. If acknowledgements are lost, inspect the device before another attempt. The one-time migration from the earlier maintenance build accepts `--migrate-legacy` with its existing sealed record. The replacement must omit that secret. Subsequent keyless updates omit this option.
 

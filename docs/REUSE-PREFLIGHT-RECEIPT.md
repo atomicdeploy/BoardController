@@ -12656,3 +12656,21 @@ The final complete Orbit package is119396 bytes, gzip/preview equal, both script
 compile. Fresh browser snapshots verify readable dialog colors and actual focus.
 The isolated preview helper rereads edited modules on navigation; it has no board
 endpoint, mutations or forwarding. These are UI fixture results, not installation.
+
+## Shared UPnP server for the standalone ESP8266
+
+Reviewed the PU850-ESP donor inventory, both former HTTP library trees, their
+method adapter fixtures and the build-storage, network and firmware mappings.
+The standalone profile now selects the AtomicDeploy ESPAsyncWebServer submodule.
+The server owns the method table, parser, formatter and platform adapter tests.
+The firmware still owns the event URL, subscription policy and UDP discovery.
+The board build keeps its one-segment response buffer through a compile property.
+Existing non-lamp profiles retain their locked dependencies.
+
+Host checks compared both former implementations with the shared server.
+The method and HTTP version probes agreed. With in-flight tracking enabled,
+the original response writer sent one of eight bytes on a short final write,
+zero of 24 after two rejected header writes and 16 of 24 after a rejected
+terminator. The shared writer returned the exact 8, 24 and 24 bytes. These
+results use extracted production methods with simulated TCP writes. Device
+acceptance after the library update remains separate from compilation.

@@ -2761,7 +2761,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -2808,7 +2808,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -3365,7 +3365,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         },
         {
@@ -3479,7 +3479,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -3526,7 +3526,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -10321,7 +10321,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -10372,7 +10372,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -11836,7 +11836,7 @@
         {
           "path": "tools/build-firmware.ps1",
           "anchor": "esp32:esp32:esp32s3:CDCOnBoot",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b"
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898"
         }
       ],
       "omissions": [
@@ -12159,7 +12159,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "node tests/script_tooling_test.mjs",
-          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
+          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
         }
       ],
       "omissions": [
@@ -12579,7 +12579,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🧰 Scripts · ${{ matrix.os }}\"",
-          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
+          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
         },
         {
           "path": ".github/actionlint.yaml",
@@ -12972,7 +12972,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🔧 ESP32-S3 + AVR\"",
-          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
+          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
         },
         {
           "path": "tools/firmware-report.mjs",
@@ -14251,7 +14251,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -14302,7 +14302,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -18556,7 +18556,7 @@
       "targets": [
         {
           "path": ".github/workflows/build.yml",
-          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0",
+          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438",
           "anchor": "name: \"🚀 Build · Test · Release\""
         },
         {
@@ -24948,7 +24948,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -25290,7 +25290,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "cf8bebd9ab2d1e4336cd1838648237bb5a8527feb1490940fa1d10a5bc8cc41b",
+          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
           "anchor": "CellChaseOnBoot"
         },
         {

@@ -11,5 +11,5 @@ profiles:
       - ESP Async TCP (2.0.0)
       - ArduinoJson (7.4.3)
       - PubSubClient (2.8.0)
-      - dir: ../../third_party/lamp-webserver
+      - dir: ../../external/ESPAsyncWebServer
       - dir: ../../libraries/BoardCore
