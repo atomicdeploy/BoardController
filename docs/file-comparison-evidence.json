@@ -408,14 +408,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -443,14 +443,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -483,14 +483,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -523,14 +523,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -558,7 +558,7 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         },
         {
           "path": "firmware/esp/src/PortableShellCore.h",
@@ -570,7 +570,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [],
@@ -597,14 +597,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -632,14 +632,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -667,14 +667,14 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -721,7 +721,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -755,7 +755,7 @@
         {
           "path": "third_party/portable-shell/README.md",
           "anchor": "# Portable Shell source integration",
-          "sha256": "9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c"
+          "sha256": "a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4"
         },
         {
           "path": "tools/telnet-shell.mjs",
@@ -767,7 +767,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         },
         {
           "path": "tests/telnet_client_test.mjs",
@@ -813,7 +813,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         },
         {
           "path": "tests/telnet_client_test.mjs",
@@ -868,7 +868,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -915,7 +915,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         },
         {
           "path": "tests/telnet_client_test.mjs",
@@ -963,7 +963,7 @@
         {
           "path": "firmware/esp/src/portable-shell/portable_device_view.hpp",
           "anchor": "class DeviceView",
-          "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f"
+          "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612"
         },
         {
           "path": "firmware/esp/src/ShellLabels.h",
@@ -985,7 +985,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         },
         {
           "path": "tests/shell_tone_dispatch_test.mjs",
@@ -1037,7 +1037,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         },
         {
           "path": "tests/telnet_client_test.mjs",
@@ -1092,7 +1092,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -1126,7 +1126,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "proof": [
@@ -1138,7 +1138,7 @@
         {
           "path": "tests/portable_shell_source_test.mjs",
           "anchor": "const source=",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f"
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd"
         }
       ],
       "omissions": [
@@ -2761,7 +2761,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -2808,7 +2808,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -3329,7 +3329,7 @@
       "targets": [
         {
           "path": "firmware/esp/src/portable-shell/portable_device_view.hpp",
-          "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f",
+          "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612",
           "anchor": "class DeviceView"
         }
       ],
@@ -3365,7 +3365,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         },
         {
@@ -3479,7 +3479,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -3526,7 +3526,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -4413,7 +4413,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -4758,7 +4758,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -4970,7 +4970,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5015,7 +5015,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5509,7 +5509,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5555,7 +5555,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5696,7 +5696,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5823,7 +5823,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -5972,7 +5972,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -6060,7 +6060,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -6137,7 +6137,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b",
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65",
           "anchor": "export async function main("
         },
         {
@@ -10321,7 +10321,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -10372,7 +10372,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -11574,7 +11574,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "Node.js20.19",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b"
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
         }
       ],
       "omissions": [
@@ -11771,7 +11771,7 @@
         {
           "path": "tools/firmware-dependencies.json",
           "anchor": "\"platforms\"",
-          "sha256": "95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1"
+          "sha256": "e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327"
         },
         {
           "path": "tools/firmware-dependencies.mjs",
@@ -11831,12 +11831,12 @@
         {
           "path": "tools/firmware-dependencies.json",
           "anchor": "\"platforms\"",
-          "sha256": "95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1"
+          "sha256": "e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327"
         },
         {
           "path": "tools/build-firmware.ps1",
           "anchor": "esp32:esp32:esp32s3:CDCOnBoot",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8"
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc"
         }
       ],
       "omissions": [
@@ -11956,7 +11956,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b"
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
         },
         {
           "path": "tools/script-runtime.ps1",
@@ -12159,7 +12159,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "node tests/script_tooling_test.mjs",
-          "sha256": "43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b"
+          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
         }
       ],
       "omissions": [
@@ -12579,7 +12579,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🧰 Scripts · ${{ matrix.os }}\"",
-          "sha256": "43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b"
+          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
         },
         {
           "path": ".github/actionlint.yaml",
@@ -12768,7 +12768,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b"
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
         },
         {
           "path": "tools/build-all.ps1",
@@ -12972,7 +12972,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🔧 ESP32-S3 + AVR\"",
-          "sha256": "43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b"
+          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0"
         },
         {
           "path": "tools/firmware-report.mjs",
@@ -13051,7 +13051,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b"
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
         },
         {
           "path": "tools/script-console.mjs",
@@ -13133,7 +13133,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b"
+          "sha256": "fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65"
         },
         {
           "path": "board.sh",
@@ -13218,7 +13218,7 @@
         {
           "path": "tools/firmware-dependencies.json",
           "anchor": "\"platforms\"",
-          "sha256": "95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1"
+          "sha256": "e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327"
         },
         {
           "path": "upgrade.sh",
@@ -14251,7 +14251,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -14302,7 +14302,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -15729,7 +15729,7 @@
         },
         {
           "path": "firmware/esp/src/MndpService.h",
-          "sha256": "73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9",
+          "sha256": "f48e6842f16722416d99ce1678a6698df631532cc25c6e31ed5d13364257ccd8",
           "anchor": "class MndpService"
         },
         {
@@ -15818,7 +15818,7 @@
         },
         {
           "path": "firmware/esp/src/MndpService.h",
-          "sha256": "73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9",
+          "sha256": "f48e6842f16722416d99ce1678a6698df631532cc25c6e31ed5d13364257ccd8",
           "anchor": "class MndpService"
         },
         {
@@ -16721,7 +16721,7 @@
         },
         {
           "path": "firmware/esp/src/portable-shell/portable_device_table.hpp",
-          "sha256": "bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a",
+          "sha256": "a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed",
           "anchor": "// Separate logical rows from section headings without heap storage."
         }
       ],
@@ -18513,7 +18513,7 @@
       "targets": [
         {
           "path": "README.md",
-          "sha256": "5539619152659e02d58a0a843e51186a18dff5d0eaa0f7b6e745085731ff935e",
+          "sha256": "ec2dd97fdec8215a5c5ed26d5f0a756b0bafeb5129cf4241304694856ea906f1",
           "anchor": "Connected boards. One contextual control workspace."
         },
         {
@@ -18556,7 +18556,7 @@
       "targets": [
         {
           "path": ".github/workflows/build.yml",
-          "sha256": "43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b",
+          "sha256": "664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0",
           "anchor": "name: \"🚀 Build · Test · Release\""
         },
         {
@@ -22388,7 +22388,7 @@
       "targets": [
         {
           "path": "firmware/esp/src/portable-shell/portable_device_view.hpp",
-          "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f",
+          "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612",
           "anchor": "class DeviceView"
         },
         {
@@ -22456,7 +22456,7 @@
         },
         {
           "path": "firmware/esp/src/portable-shell/portable_device_view.hpp",
-          "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f",
+          "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612",
           "anchor": "class DeviceView"
         },
         {
@@ -24948,7 +24948,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -25290,7 +25290,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8",
+          "sha256": "00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -26846,7 +26846,7 @@
       "targets": [
         {
           "path": "README.md",
-          "sha256": "5539619152659e02d58a0a843e51186a18dff5d0eaa0f7b6e745085731ff935e",
+          "sha256": "ec2dd97fdec8215a5c5ed26d5f0a756b0bafeb5129cf4241304694856ea906f1",
           "anchor": "## Get started"
         },
         {
@@ -26882,11 +26882,11 @@
       "origin": "portable-shell",
       "path": "include/portable_terminal.h",
       "sha256": "0fa0bf12b6dcab508360b70e004fec813d4ecbc087371581b83564bb14c2859d",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
@@ -26898,7 +26898,7 @@
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -26916,11 +26916,11 @@
       "origin": "portable-shell",
       "path": "include/portable_editor.h",
       "sha256": "67aeede39e80a81909063b304f11fbf60e526e25a8718d257bf6e867b5f90f8b",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
@@ -26932,7 +26932,7 @@
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -26950,11 +26950,11 @@
       "origin": "portable-shell",
       "path": "include/portable_shell_editor.hpp",
       "sha256": "1289e6667828d637042de29b31941427d8a9f222c3a7c967fd751f3b0c7ba7c3",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
@@ -26966,7 +26966,7 @@
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -26983,24 +26983,24 @@
     {
       "origin": "portable-shell",
       "path": "include/portable_device_view.hpp",
-      "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
           "path": "firmware/esp/src/portable-shell/portable_device_view.hpp",
-          "sha256": "76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f",
+          "sha256": "fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612",
           "anchor": "#ifndef"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -27017,24 +27017,24 @@
     {
       "origin": "portable-shell",
       "path": "include/portable_style.h",
-      "sha256": "34fa1fdc0768d09809429037d77f68e81d84d6d00f1c84a57feeccaa130f2538",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "sha256": "50a05455b2bef675676cd41bae3e3db6bb6d86bd6186f98e621245f84b732c10",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
           "path": "firmware/esp/src/portable-shell/portable_style.h",
-          "sha256": "34fa1fdc0768d09809429037d77f68e81d84d6d00f1c84a57feeccaa130f2538",
+          "sha256": "50a05455b2bef675676cd41bae3e3db6bb6d86bd6186f98e621245f84b732c10",
           "anchor": "#ifndef"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -27051,24 +27051,24 @@
     {
       "origin": "portable-shell",
       "path": "include/portable_device_table.hpp",
-      "sha256": "bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "sha256": "a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "targets": [
         {
           "path": "firmware/esp/src/portable-shell/portable_device_table.hpp",
-          "sha256": "bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a",
+          "sha256": "a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed",
           "anchor": "tableCapacity"
         }
       ],
       "proof": [
         {
           "path": "tests/portable_shell_source_test.mjs",
-          "sha256": "5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f",
+          "sha256": "93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd",
           "anchor": "Consumer must use canonical components"
         },
         {
@@ -27165,11 +27165,11 @@
       "proof": [],
       "omissions": [],
       "sha256": "48350a03fd496aaf50bf47149f8a099d7d07de9175024ef43a917e0a7cf53f1d",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "remaining": [
         "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
@@ -27188,11 +27188,11 @@
       "proof": [],
       "omissions": [],
       "sha256": "adf67d72d371b0e15fb1be3c64dfdea5155840b55a23a987be5807437fed9be0",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "remaining": [
         "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
@@ -27211,11 +27211,11 @@
       "proof": [],
       "omissions": [],
       "sha256": "568c68488cc8821e694b2ba576f138dc4d0d6f8f9970e83b99188b7727014256",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "remaining": [
         "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
@@ -27234,11 +27234,11 @@
       "proof": [],
       "omissions": [],
       "sha256": "c99adab79c8edccef66ed940e981da6bf1362f40ece6149242a92d6cda220340",
-      "source_revision": "6d07087f1ad5bffe76dd68903bbb7f6705a78448",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
       "source_read": "complete",
       "verdict": "equivalent-file",
       "preserved": [
-        "Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork."
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
       ],
       "remaining": [
         "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
@@ -28002,6 +28002,52 @@
         }
       ],
       "remaining": []
+    },
+    {
+      "origin": "portable-shell",
+      "path": "include/portable_border.h",
+      "targets": [
+        {
+          "path": "firmware/esp/src/portable-shell/portable_border.h",
+          "sha256": "940ce06385d3be459ea74a9d94dd3838c06012f1333bec7053b97a3953493a61",
+          "anchor": "#ifndef"
+        }
+      ],
+      "proof": [],
+      "omissions": [],
+      "sha256": "940ce06385d3be459ea74a9d94dd3838c06012f1333bec7053b97a3953493a61",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
+      "source_read": "complete",
+      "verdict": "equivalent-file",
+      "preserved": [
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
+      ],
+      "remaining": [
+        "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
+      ]
+    },
+    {
+      "origin": "portable-shell",
+      "path": "include/portable_semantic.h",
+      "targets": [
+        {
+          "path": "firmware/esp/src/portable-shell/portable_semantic.h",
+          "sha256": "04328b12c701f623b5d69aebeb8d2aea0b4e31180200b38f63c5c3b929a0fe31",
+          "anchor": "#ifndef"
+        }
+      ],
+      "proof": [],
+      "omissions": [],
+      "sha256": "04328b12c701f623b5d69aebeb8d2aea0b4e31180200b38f63c5c3b929a0fe31",
+      "source_revision": "79b083432ebd58db8afb51b8b1bb8d8961b342d5",
+      "source_read": "complete",
+      "verdict": "equivalent-file",
+      "preserved": [
+        "Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions."
+      ],
+      "remaining": [
+        "Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration."
+      ]
     }
   ]
 }

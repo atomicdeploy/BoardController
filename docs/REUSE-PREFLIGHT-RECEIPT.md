@@ -1,5 +1,25 @@
 # Donor-first preflight receipt
 
+## Rayan Lamp standalone controller
+
+The firmware-hardware, build-storage, network-cloud and donor-audit lookups
+led to PU850 ESP main at 4311040, its lamp downstream at d826c0f, the
+RayanLamp protocol and web controls at b5847a0, and PortableShell at 79b0834.
+The original lamp source tip 0023e03 remains reachable from the lamp branch.
+Reused the actual OTA manifest and multipart contract, SwitchPower, event
+subscription parser, Telnet transport, credential redaction and EEPROM layout.
+The Board HTTP adapter supplies bounded JSON parsing and the existing
+BoardCore peer and command guards fence the new control paths.
+
+Reviewed the 12 PortableShell component headers, including the new border
+and semantic definitions, and the shared MNDP packet builder. The ledger
+retains separate dispositions for the 17 historical snapshots. See issue
+#29 for the shared component pin. The OTA space failure led to verifying
+the SDK updater's end address against the link map and retaining a smaller
+return image for the native broker profiles. See [the lamp guide](LAMPCONTROLLER.md)
+for test scope and remaining physical work. The pending donor rows for
+other products remain open.
+
 ## BoardController rename, issue 65
 
 The shared registry comes from PCController commit db0823ce. Its protected-base

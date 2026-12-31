@@ -4,7 +4,7 @@ Whole-repository superiority is **not established**. This report exposes retaine
 
 Routing: 1524 paths have no specialist capability match. They remain visible through `consult-reuse.ps1 -Concern donor-audit` and issue #3; lack of a keyword match is NOT an exclusion. Every CSV row includes capability routing and owning issue links.
 
-Inventory: 5075 files; 469 complete source-file comparisons; 4606 pending comparisons; 335 compared files with known parity gaps. Header/implementation pairs can describe the same gap. Missing sparse files remain pending.
+Inventory: 5077 files; 471 complete source-file comparisons; 4606 pending comparisons; 335 compared files with known parity gaps. Header/implementation pairs can describe the same gap. Missing sparse files remain pending.
 
 Every inventoried path, source revision/hash, target/proof file and line, omitted code, disposition and concrete reason is in `file-comparison.csv`. Hash-bound manual decisions are in `file-comparison-evidence.json`. Donor SHA-256 values bind original bytes; target/proof SHA-256 values bind UTF-8 without BOM with LF newlines. Anchors are recomputed into exact line numbers. Test-code presence is not test execution; execution receipts are in `FILE-COMPARISON-RECEIPTS.md`.
 
@@ -19,7 +19,7 @@ Every inventoried path, source revision/hash, target/proof file and line, omitte
 | Orbit | 157 | 13 | 6 | 138 | 10 |
 | PCController | 1525 | 127 | 0 | 1398 | 115 |
 | Pealayer | 723 | 67 | 0 | 656 | 53 |
-| portable-shell | 27 | 27 | 0 | 0 | 0 |
+| portable-shell | 29 | 29 | 0 | 0 | 0 |
 | PU850-ESP | 109 | 109 | 0 | 0 | 96 |
 | PuzzleBoard | 22 | 22 | 0 | 0 | 1 |
 | RayanLamp | 2433 | 29 | 0 | 2404 | 19 |
@@ -30,7 +30,7 @@ Every inventoried path, source revision/hash, target/proof file and line, omitte
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `15e208f1026c9c6bcc144d842cf4d2df0bd32b9aea5b169f486dc03fe45eafd5`.
 
-- Target: `tools/build-firmware.ps1:197 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete Timer donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections match the Puzzles profile and are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed Puzzle_WithTimer.ino, COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: The combined build selects its role/target and the currently inventoried device explicitly; retaining a retired Timer sketch name or stale host COM/programmer assumption could build or write the wrong target.
 - Omitted/replaced code: `editor-owned build output`. Disposition: **replaced**. Reason: The guarded wrapper owns one canonical low-write output/cache layout instead of allowing an editor extension to create an untracked duplicate build tree.
@@ -43,7 +43,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:244 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 Timer donor lines through EOF and confirmed byte identity with the reviewed Puzzles snapshot. AVR/Arduino language ownership and compile-profile intent are retained by portable editor associations and the actual MiniCore compile command.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/library paths and copied avr-g++ predefined macros`. Disposition: **replaced**. Reason: Generated host/version paths and compiler-owned macros go stale and can misdescribe the selected MCU. The canonical build resolves the installed pinned toolchain and supplies the real FQBN/options.
 - Omitted/replaced code: `gcc-x64 IntelliSense mode and USBCON define for ATmega328P`. Disposition: **replaced**. Reason: Those generated values do not describe the AVR target ABI and can falsely advertise USB capability; real compiler invocation remains authoritative.
@@ -225,7 +225,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot`. Original-byte SHA-256:
 
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `1fd6ae8518b9de9ca62b4f94391c5615056409ace250755e5dc185ba090ceb15`.
 
-- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:65 [UTF8-LF sha256=76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f; anchor=class DeviceView]`.
+- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:66 [UTF8-LF sha256=fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612; anchor=class DeviceView]`.
 - Retained: Read the entire loose snippet. VT100 clear/home, bounded row rendering, task inspection intent and interactive command editing are retained by the structured shell TUI rather than pasted into production AVR loop code.
 - Omitted/replaced code: `top-level task('x')/cancel/add statements and private TaskItem memory dump`. Disposition: **replaced**. Reason: The loose text is not a compilable owner and reaches private scheduler internals. The shell exposes bounded public properties/actions without arbitrary callback addresses or unsafe pasted globals.
 - Test-code evidence: `tests/shell_tui_test.cpp:33 [UTF8-LF sha256=35191c5e5bdd2234acde147d9e66df07f7e3bd938b179e46855fcb7e09d61e52; anchor=assert(output.size()<=PS_DEVICE_VIEW_FRAME_BYTES)]`.
@@ -236,7 +236,7 @@ Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte 
 
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `afe04b5cd7cda37b9650dcbc0937f1d6a7f8f831c7f105ac4e2c84bdf9e687bf`.
 
-- Target: `tools/build-firmware.ps1:197 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Retained: Read the complete batch file. Download-before-program and explicit ATmega328P/UART bootloader intent are retained in the guarded firmware build/update pipeline.
 - Omitted/replaced code: `unauthenticated curl localhost:800 and delete-old-before-content-verification`. Disposition: **replaced**. Reason: The update owner requires peer identity, admission, expected image metadata, verified backup and hash/readback instead of accepting any HTTP body or deleting rollback first.
@@ -266,7 +266,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot`. Original-byte SHA-256:
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `674d0df0aec5c7448b8c27a47b03951d2a40ee8c5a295bd62b7ca50aa85ea1f4`.
 
-- Target: `tools/build-firmware.ps1:197 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: Production discovery and explicit deployment select the currently inventoried device; committing a stale host COM number or assuming a programmer would risk writing the wrong board.
 - Omitted/replaced code: `sketch/output fields owned by the retired Arduino VS Code extension`. Disposition: **replaced**. Reason: The guarded build wrapper owns the target sketch, shared cache and low-write output layout for AVR and ESP profiles rather than allowing an editor extension to create an untracked build directory.
@@ -279,7 +279,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:244 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 donor lines through EOF. The useful AVR/Arduino C and C++ language ownership and compile-profile intent are retained by editor associations plus the actual MiniCore compile command.
 - Omitted/replaced code: `absolute C:\Users\David Arduino15 compiler/core/library include paths`. Disposition: **replaced**. Reason: These generated host/version paths are not portable source configuration and go stale whenever Arduino packages move. The build wrapper resolves the installed pinned toolchain and passes the real FQBN/options to arduino-cli.
 - Omitted/replaced code: `hundreds of copied avr-g++ predefined macros including USBCON`. Disposition: **replaced**. Reason: Compiler-owned predefined macros must come from the selected AVR compiler invocation; committing a generated snapshot can lie to IntelliSense about the active MCU and USB capability.
@@ -1851,7 +1851,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:40 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:42 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -1938,7 +1938,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:40 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:42 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -2392,7 +2392,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `862dd06b91efdfbc09f4d895e305ecec71d84637a7bf7d4d95d907bcd3b83566`.
 
-- Target: `README.md:45 [UTF8-LF sha256=5539619152659e02d58a0a843e51186a18dff5d0eaa0f7b6e745085731ff935e; anchor=## Get started]`.
+- Target: `README.md:47 [UTF8-LF sha256=ec2dd97fdec8215a5c5ed26d5f0a756b0bafeb5129cf4241304694856ea906f1; anchor=## Get started]`.
 - Target: `docs/README.md:7 [UTF8-LF sha256=a57ceeed8d15a3ddd34238ad788b273d10a72d0dd8916bb51ae8e05e89e84eb1; anchor=## Operate and recover]`.
 - Retained: Task-oriented quick start, distinct surfaces, engineering-download provenance, maintained guide hub and truthful source/physical verification boundary adapted to actual Board contracts.
 - Omitted/replaced code: `PCController hardware map, media/seat operations, Go/C ABI examples`. Disposition: **not-applicable**. Reason: Different product hardware/runtime; copying would misdirect wiring or invent Board commands.
@@ -2405,7 +2405,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `5e5607d54af43ead28eddb747e48b6e2450dd45ef7c47202203c4f5cfc8991ab`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:337 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:379 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -2420,7 +2420,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `2ec873e7f23b56a6997a0c83de1e258ae2ce9b75cf1eb7cf08b40da5aaa68090`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:337 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:379 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -3168,7 +3168,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `ecd399e2bf7718f3eb7b62e49f9dd884c0fb179e3d907bd15b238c01d31501e3`.
 
 - Target: `desktop/src/terminal_ui.rs:478 [UTF8-LF sha256=a58638126a7659c533e26b0bbf3bf77495a7363dd849f3a0262dff02b0eb282a; anchor=fn window(total: usize, visible: usize, cursor: usize)]`.
-- Target: `firmware/esp/src/portable-shell/portable_device_table.hpp:443 [UTF8-LF sha256=bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a; anchor=// Separate logical rows from section headings without heap storage.]`.
+- Target: `firmware/esp/src/portable-shell/portable_device_table.hpp:479 [UTF8-LF sha256=a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed; anchor=// Separate logical rows from section headings without heap storage.]`.
 - Retained: Actual tableWindow cursor-centred viewport arithmetic is adapted and exhaustively tested across total/visible/cursor cases. Reuses native logical selection/navigation and Unicode column clipping.
 - Retained: 2026-10-29: also adapt logical control-row versus section-line mapping into the canonical shared event view. Contiguous categories render once as section headings, selection counts only settings, and viewport follows the selected logical row. This closes the grouping portion of the historical omission below; mouse mapping, complete tone semantics and richer specialized editors remain open.
 - Omitted/replaced code: `Donor gocui DataTable groups/control-tone rendering, visibleLine mouse mapping and richer table columns`. Disposition: **pending**. Reason: Only the viewport math is currently integrated; gocui APIs require crossterm adaptation, while generic groups/tones/mouse and richer settings/mapping editors remain pending. No full donor table parity is claimed.
@@ -3424,7 +3424,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `f0e89e0de18e5d705401d56a1a9bb86ab58b97785ed47a29b21c47315c3d8187`.
 
-- Target: `.github/workflows/build.yml:2 [UTF8-LF sha256=43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b; anchor=name: "🚀 Build · Test · Release"]`.
+- Target: `.github/workflows/build.yml:2 [UTF8-LF sha256=664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0; anchor=name: "🚀 Build · Test · Release"]`.
 - Target: `tools/build-desktop.ps1:49 [UTF8-LF sha256=71f727cb5a48e9651c2cf1e14ffb8225bdb9703b196947383d1ac269a3c363f2; anchor=--test-threads=1]`.
 - Target: `tools/ci-checks.mjs:283 [UTF8-LF sha256=be44b46ceb2de4cf3bae90fb1b760019f8e0f9f9e0c8098f092c848ba11e07d1; anchor=export function runChecks]`.
 - Target: `tools/prepare-release.mjs:19 [UTF8-LF sha256=fe51f95a40972b4ab8e004730f0849ccaf8d0010ce0a701318ee02fd0ebbecee; anchor=export function firmwareManifest]`.
@@ -3546,7 +3546,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **scoped-improvement**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `4e78a6c486bfc7d78adc6d34552bddfd67c89997edb8d2bae0b46e70c705dcb6`.
 
-- Target: `README.md:9 [UTF8-LF sha256=5539619152659e02d58a0a843e51186a18dff5d0eaa0f7b6e745085731ff935e; anchor=Connected boards. One contextual control workspace.]`.
+- Target: `README.md:11 [UTF8-LF sha256=ec2dd97fdec8215a5c5ed26d5f0a756b0bafeb5129cf4241304694856ea906f1; anchor=Connected boards. One contextual control workspace.]`.
 - Target: `tools/generate-readme-artwork.mjs:1 [UTF8-LF sha256=83ac3f09a45dace80865eda69d7f69cb22a3af8042edf69a3ae12cf8022c6580; anchor=README uses the same bytes]`.
 - Retained: Pealayer's actual centered logo/title/tagline, badge row, visual preview, section navigation, architecture, build, docs, contribution and license structure adapted to Board.
 - Omitted/replaced code: `Media engine, NLE cue/timeline walkthroughs, playback APIs/shortcuts and libmpv installation sections`. Disposition: **not-applicable**. Reason: These describe Pealayer media business/runtime rather than controller board control. README links actual controller APIs, wiring and release/acceptance instead; no mpv is linked.
@@ -4635,30 +4635,30 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8`.
 
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Inspected Git mode 120000 and target '.' at the pinned revision; accounted for without creating a recursive reference.
 - Omitted/replaced code: `CodeQL root symlink to '.'`. Disposition: **not-applicable**. Reason: Environment-specific analysis marker is not shell code; recreating it would introduce self-referential source traversal.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `.gitignore`
 
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `b7abe7efbbcb839e230ceb828522604b59f4faaf7b28b697aecb4c9df9f77fe0`.
 
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Build/editor artifact exclusions retained in the exact reference snapshot; Board keeps its existing repository ignore policy.
 - Omitted/replaced code: `Global wildcard ignores`. Disposition: **replaced**. Reason: Applying *.exe, *.a and IDE exclusions repo-wide would hide tracked recovery/test assets and existing project policies.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `CHANGELOG.md`
 
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `7dd7e6e515634cc0c81ff1b1528ad5f0e5c29631417c427d50916a0de132224f`.
 
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Read complete historical claims; retained verbatim as donor history, not imported as Board release certification.
 - Omitted/replaced code: `Complete/security/performance claims`. Disposition: **replaced**. Reason: Source inspection shows placeholders and allocation in history/parser; an old claim of zero alerts cannot establish current safety.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `DOCUMENTATION.md`
@@ -4666,10 +4666,10 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `eafe52b90f65b56c32fedbc846463be5c4472994eb2584d3d260c64bbc2f4e35`.
 
 - Target: `firmware/esp/src/ShellProperties.h:12 [UTF8-LF sha256=e3f5835f08f9d01dc7dcf1c3f4d48a3d2a539956acd3c9cf00e9d26920ed19cb; anchor=struct ShellProperty]`.
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Read all API/parameter/transport guidance; retained source documentation with corrected integration guidance.
 - Omitted/replaced code: `Raw-pointer parameter binding and advertised editable TUI`. Disposition: **replaced**. Reason: Board validates durable settings through owner APIs and has a genuinely interactive staged TUI; no second unsafe parameter owner.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `examples/arduino_example.ino`
@@ -4680,7 +4680,7 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 - Target: `firmware/esp/src/TelnetShell.h:8 [UTF8-LF sha256=af0c9b28e07c80eb43cb2a939ae1b5044aa9a3060e81727e037feb6e25b28772; anchor=class LineEditor]`.
 - Retained: Read complete sample callback/loop pattern. Existing loop-fed editor uses caller-owned output and bounded byte budgets.
 - Omitted/replaced code: `Direct GPIO sample commands, while(!Serial), analogRead(0) loop`. Disposition: **replaced**. Reason: Arbitrary LED/pin access conflicts with board pin ownership; startup/loop work must not block UART/game scheduling.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `examples/linux_example.c`
@@ -4688,12 +4688,12 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `543e25c4d9c5a99ed9b7d225f33d984f05f5efd61e2bd43e68be75eec22aebf1`.
 
 - Target: `tools/device-shell.ps1:2 [UTF8-LF sha256=2128bf7f211e76d6974063805f711e1202c21ffde7b60f4349efa8c3a4555760; anchor=param(]`.
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Target: `tools/telnet-shell.mjs:49 [UTF8-LF sha256=e1e713574d248279dcc4434553fa994e501dc35b557598d62a7b709142331d11; anchor=export function connectShell]`.
 - Retained: Read complete termios raw-mode sample and parameter setup; existing host shell tool retained.
 - Retained: Completed the host-side TCP/stdin path with hostname resolution, incremental Telnet negotiation, backpressure, bounded batch deadlines, hidden interactive authentication, terminal cleanup and no command replay. Actual loopback tests cover success/rejection/auth-required/timeout and interactive disconnect. Existing framed USB and board-side Telnet/TUI remain the real owners.
 - Omitted/replaced code: `POSIX-only sample, stop-as-reboot and fake all-operational status`. Disposition: **replaced**. Reason: Use the existing device client/owned USB transport rather than a disconnected demo process or false status. Runtime behavior cannot be fabricated.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Test-code evidence: `tests/telnet_client_test.mjs:19 [UTF8-LF sha256=182f344828e36ec6960848769fa58fa63371e2fee168fa77338ad00c6e51a367; anchor=async function session]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4706,7 +4706,7 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 - Retained: Read entire skeleton; preserved as reference, not wired into production.
 - Retained: Completed the host-side TCP/stdin path with hostname resolution, incremental Telnet negotiation, backpressure, bounded batch deadlines, hidden interactive authentication, terminal cleanup and no command replay. Actual loopback tests cover success/rejection/auth-required/timeout and interactive disconnect. Existing framed USB and board-side Telnet/TUI remain the real owners.
 - Omitted/replaced code: `Printed server banner and unimplemented bind/accept/session loop`. Disposition: **replaced**. Reason: Board already has actual bounded multi-session Telnet admission, authentication and network lifecycle.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Test-code evidence: `tests/telnet_client_test.mjs:19 [UTF8-LF sha256=182f344828e36ec6960848769fa58fa63371e2fee168fa77338ad00c6e51a367; anchor=async function session]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4715,62 +4715,80 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `d024ffc22f99a7c9f50fa68bbaf02b0e722d68b0edaf39512454643e6f1986e2`.
 
 - Target: `firmware/esp/src/ShellService.h:197 [UTF8-LF sha256=229e818bb86bd467fad7dffdb916525685cc663f3464612f1523efb5e369f7e7; anchor=void executeDeviceShell]`.
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Read each asserted requirement and reconciled against actual donor code rather than trusting completion checkmarks.
 - Omitted/replaced code: `Thread-safe variable and full editor completeness claims`. Disposition: **replaced**. Reason: No synchronization exists for raw pointers; editor only prints and waits. Existing loop ownership and staged TUI retained.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
+
+### portable-shell: `include/portable_border.h`
+
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `940ce06385d3be459ea74a9d94dd3838c06012f1333bec7053b97a3953493a61`.
+
+- Target: `firmware/esp/src/portable-shell/portable_border.h:1 [UTF8-LF sha256=940ce06385d3be459ea74a9d94dd3838c06012f1333bec7053b97a3953493a61; anchor=#ifndef]`.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
+- No production-code omission claimed for this reviewed file.
+- Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_device_table.hpp`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed`.
 
-- Target: `firmware/esp/src/portable-shell/portable_device_table.hpp:6 [UTF8-LF sha256=bc5297b095a2fb4ab48375ac3374dfa478232e3716c1837aeaf65ad9cfb9132a; anchor=tableCapacity]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Target: `firmware/esp/src/portable-shell/portable_device_table.hpp:6 [UTF8-LF sha256=a1613b85d5838f1e89c8aa20f67326e1c5055816aa32d6ca547899f48f39a7ed; anchor=tableCapacity]`.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_device_view.hpp`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612`.
 
-- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:2 [UTF8-LF sha256=76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:2 [UTF8-LF sha256=fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612; anchor=#ifndef]`.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_editor.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `67aeede39e80a81909063b304f11fbf60e526e25a8718d257bf6e867b5f90f8b`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `67aeede39e80a81909063b304f11fbf60e526e25a8718d257bf6e867b5f90f8b`.
 
 - Target: `firmware/esp/src/portable-shell/portable_editor.h:1 [UTF8-LF sha256=67aeede39e80a81909063b304f11fbf60e526e25a8718d257bf6e867b5f90f8b; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_meter.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `48350a03fd496aaf50bf47149f8a099d7d07de9175024ef43a917e0a7cf53f1d`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `48350a03fd496aaf50bf47149f8a099d7d07de9175024ef43a917e0a7cf53f1d`.
 
 - Target: `firmware/esp/src/portable-shell/portable_meter.h:1 [UTF8-LF sha256=48350a03fd496aaf50bf47149f8a099d7d07de9175024ef43a917e0a7cf53f1d; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
+- No production-code omission claimed for this reviewed file.
+- Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
+
+### portable-shell: `include/portable_semantic.h`
+
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `04328b12c701f623b5d69aebeb8d2aea0b4e31180200b38f63c5c3b929a0fe31`.
+
+- Target: `firmware/esp/src/portable-shell/portable_semantic.h:1 [UTF8-LF sha256=04328b12c701f623b5d69aebeb8d2aea0b4e31180200b38f63c5c3b929a0fe31; anchor=#ifndef]`.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_shell_editor.hpp`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `1289e6667828d637042de29b31941427d8a9f222c3a7c967fd751f3b0c7ba7c3`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `1289e6667828d637042de29b31941427d8a9f222c3a7c967fd751f3b0c7ba7c3`.
 
 - Target: `firmware/esp/src/portable-shell/portable_shell_editor.hpp:1 [UTF8-LF sha256=1289e6667828d637042de29b31941427d8a9f222c3a7c967fd751f3b0c7ba7c3; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
@@ -4784,56 +4802,56 @@ Verdict: **scoped-improvement**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46
 - Retained: Adapted PSCommand name/help model and portable callback output into immutable command catalogue/Terminal; independent session state remains in LineEditor.
 - Omitted/replaced code: `Heap-linked arbitrary register/unregister, Arduino bool/HIGH/LOW macros, raw mutable parameter pointers`. Disposition: **replaced**. Reason: Build-time immutable descriptors prevent dangling name/callback ownership and duplicate registrations; C++ types remain intact; settings go through validation.
 - Test-code evidence: `tests/portable_shell_test.cpp:8 [UTF8-LF sha256=ffe1a46e7b3e97632f75b269d0303d992f47320a9b06a7a22840c9e2c782bc8b; anchor=int main()]`.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Scoped advantage: Actual command/VT100 integration preserves bounded authenticated owners and adds tested, non-executing command/property completion instead of a Tab bell placeholder. Device TUI adds Unicode frame bytes, bounded NAWS/TTYPE-aware layout, session terminal preferences and role-gated game actions/settings. Full Unicode entry, grapheme/RTL layout, CHARSET negotiation, advanced presentation override editing and live acceptance remain issue #29 work.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `include/portable_style.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `34fa1fdc0768d09809429037d77f68e81d84d6d00f1c84a57feeccaa130f2538`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `50a05455b2bef675676cd41bae3e3db6bb6d86bd6186f98e621245f84b732c10`.
 
-- Target: `firmware/esp/src/portable-shell/portable_style.h:1 [UTF8-LF sha256=34fa1fdc0768d09809429037d77f68e81d84d6d00f1c84a57feeccaa130f2538; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Target: `firmware/esp/src/portable-shell/portable_style.h:1 [UTF8-LF sha256=50a05455b2bef675676cd41bae3e3db6bb6d86bd6186f98e621245f84b732c10; anchor=#ifndef]`.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_table_policy.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `c99adab79c8edccef66ed940e981da6bf1362f40ece6149242a92d6cda220340`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `c99adab79c8edccef66ed940e981da6bf1362f40ece6149242a92d6cda220340`.
 
 - Target: `firmware/esp/src/portable-shell/portable_table_policy.h:1 [UTF8-LF sha256=c99adab79c8edccef66ed940e981da6bf1362f40ece6149242a92d6cda220340; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_terminal.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `0fa0bf12b6dcab508360b70e004fec813d4ecbc087371581b83564bb14c2859d`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `0fa0bf12b6dcab508360b70e004fec813d4ecbc087371581b83564bb14c2859d`.
 
 - Target: `firmware/esp/src/portable-shell/portable_terminal.h:1 [UTF8-LF sha256=0fa0bf12b6dcab508360b70e004fec813d4ecbc087371581b83564bb14c2859d; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:33 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=Consumer must use canonical components]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:34 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=Consumer must use canonical components]`.
 - Test-code evidence: `tests/shell_workspace_test.cpp:138 [UTF8-LF sha256=ea47f99a2ab078dcbdccf56dbd0b9df9f98f06b090d5f739786be4471e2a48fa; anchor=Actual workspace binding]`.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_undo.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `adf67d72d371b0e15fb1be3c64dfdea5155840b55a23a987be5807437fed9be0`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `adf67d72d371b0e15fb1be3c64dfdea5155840b55a23a987be5807437fed9be0`.
 
 - Target: `firmware/esp/src/portable-shell/portable_undo.h:1 [UTF8-LF sha256=adf67d72d371b0e15fb1be3c64dfdea5155840b55a23a987be5807437fed9be0; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
 ### portable-shell: `include/portable_util.h`
 
-Verdict: **equivalent-file**. Revision: `6d07087f1ad5bffe76dd68903bbb7f6705a78448`. Original-byte SHA-256: `568c68488cc8821e694b2ba576f138dc4d0d6f8f9970e83b99188b7727014256`.
+Verdict: **equivalent-file**. Revision: `79b083432ebd58db8afb51b8b1bb8d8961b342d5`. Original-byte SHA-256: `568c68488cc8821e694b2ba576f138dc4d0d6f8f9970e83b99188b7727014256`.
 
 - Target: `firmware/esp/src/portable-shell/portable_util.h:1 [UTF8-LF sha256=568c68488cc8821e694b2ba576f138dc4d0d6f8f9970e83b99188b7727014256; anchor=#ifndef]`.
-- Retained: Exact canonical component refresh at 6d07087f1ad5bffe76dd68903bbb7f6705a78448. Reviewed upstream changes and required utility/undo/meter/selection-policy dependencies. Preserve consumer authentication, command dispatch and hardware callbacks; one canonical renderer replaces the old reduced fork.
+- Retained: Matches the pinned upstream component byte for byte. The shared editor, border and semantic styles, dialog selection and table rendering stay separate from the device command permissions.
 - No production-code omission claimed for this reviewed file.
 - Remaining: Issue #29: firmware compilation and live USB/Telnet/board acceptance remain pending. Full-session F7/history expansion/hex editor are not part of this standalone header component integration.
 
@@ -4847,7 +4865,7 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 - Retained: Read callback/context contracts; preserved per-session transport-independent output and existing explicit USB ownership.
 - Retained: Completed the host-side TCP/stdin path with hostname resolution, incremental Telnet negotiation, backpressure, bounded batch deadlines, hidden interactive authentication, terminal cleanup and no command replay. Actual loopback tests cover success/rejection/auth-required/timeout and interactive disconnect. Existing framed USB and board-side Telnet/TUI remain the real owners.
 - Omitted/replaced code: `New PSSocketContext/PSUdpContext/PSSerialContext and undefined stdio initializer`. Disposition: **replaced**. Reason: Existing WiFiClient/SerialChannel owners already provide the real transports with authentication and replay fencing; no duplicate socket or serial owner.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Test-code evidence: `tests/telnet_client_test.mjs:19 [UTF8-LF sha256=182f344828e36ec6960848769fa58fa63371e2fee168fa77338ad00c6e51a367; anchor=async function session]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4855,11 +4873,11 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `b00e51aca5e080d2fcb8734e9a4779dc917e8df2f38730cca2e82e4ad08184aa`.
 
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Target: `firmware/esp/src/PortableShellCore.h:17 [UTF8-LF sha256=ad90f71de4d1bdd1a5abdd4f793f1bde4f679b7f54214eee77a30519185a4533; anchor=struct Command]`.
 - Retained: MIT copyright and complete license retained with original source; derived header points to this notice.
 - No production-code omission claimed for this reviewed file.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `Makefile`
@@ -4867,20 +4885,20 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `e9d0814b7f08de2a7f53d004192a60cb329652e7b745bdee379144373cb26f4f`.
 
 - Target: `tools/test-shell.ps1:8 [UTF8-LF sha256=545900af96a38410a96d639c9357a602b9d796e8ef9f4d142a219db33014f2aa; anchor=foreach($taskName]`.
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Read full targets and retained upstream build recipe as reference. Tests integrated into the existing guarded native runner.
 - Omitted/replaced code: `Separate donor make clean/install/uninstall and -g profile`. Disposition: **replaced**. Reason: No second build cache or uncontrolled system installation; existing cross-platform canonical low-write test/build wrappers remain authoritative.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `README.md`
 
 Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `f7228b81aa68c7553cd67100da5c77abe97a8e1ad086e756cdb79c1783cfdcd2`.
 
-- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=9eda845000ba87728c1de402dd9fd8dfe29a9e7123b5df18b97701214ee6ae2c; anchor=# Portable Shell source integration]`.
+- Target: `third_party/portable-shell/README.md:1 [UTF8-LF sha256=a85bdd05eb4cd289121503e7aed11a1192a43eb62927b7da705a2a5af3da42c4; anchor=# Portable Shell source integration]`.
 - Retained: Read entire requested branch README, including API examples and completed plan. Useful capabilities mapped to actual compiled owners.
 - Omitted/replaced code: `Production-ready/comprehensive claims and example server instructions`. Disposition: **replaced**. Reason: Examples and tests do not implement promised transport/editor behaviors; integration guide records inspected limitations explicitly.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
 ### portable-shell: `src/portable_shell.c`
@@ -4890,13 +4908,13 @@ Verdict: **scoped-improvement**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46
 - Target: `firmware/esp/src/PortableShellCore.h:17 [UTF8-LF sha256=ad90f71de4d1bdd1a5abdd4f793f1bde4f679b7f54214eee77a30519185a4533; anchor=struct Command]`.
 - Target: `firmware/esp/src/TelnetShell.h:8 [UTF8-LF sha256=af0c9b28e07c80eb43cb2a939ae1b5044aa9a3060e81727e037feb6e25b28772; anchor=class LineEditor]`.
 - Target: `firmware/esp/src/ShellService.h:197 [UTF8-LF sha256=229e818bb86bd467fad7dffdb916525685cc663f3464612f1523efb5e369f7e7; anchor=void executeDeviceShell]`.
-- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:65 [UTF8-LF sha256=76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f; anchor=class DeviceView]`.
+- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:66 [UTF8-LF sha256=fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612; anchor=class DeviceView]`.
 - Target: `firmware/esp/src/ShellLabels.h:5 [UTF8-LF sha256=18ffb4e72c941d3758f415e0947a50e3a2257977a0b01fdce249b80bac5cd3a2; anchor=inline const char* propertyLabel]`.
 - Target: `firmware/esp/src/ShellToneCommand.h:8 [UTF8-LF sha256=0fea13627d153f5dafc8aa2a8205b9de782aecf846984902550a36aa62085d56; anchor=inline bool toneCommand]`.
 - Retained: Adapted strcmp command lookup and name/help metadata into the compiled catalogue; expanded Tab placeholder into safe completion plus descriptor-only muted suggestions accepted by Right/End, role-filtered grouped/wrapped Usage and a real validated finite beep route. TUI labels are presentation names, not changed API keys.
 - Omitted/replaced code: `ps_create/destroy/run, heap history, strtok argv, synchronous escape reads, raw-pointer atoi/atof setters, blocking edit loop`. Disposition: **replaced**. Reason: Existing fixed/scrubbed history, incremental parser, output backpressure, property validation and staged TUI prevent allocation failures, secret retention, truncated execution and blocking LED/UART work.
 - Test-code evidence: `tests/portable_shell_test.cpp:8 [UTF8-LF sha256=ffe1a46e7b3e97632f75b269d0303d992f47320a9b06a7a22840c9e2c782bc8b; anchor=int main()]`.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Test-code evidence: `tests/shell_tone_dispatch_test.mjs:49 [UTF8-LF sha256=60bc1be3377bdd7729f1fa3b12eb79b2b342674c542d19d2f386449bcdedb23b; anchor=Actual beep-to-buzzer-to-AVR branch]`.
 - Scoped advantage: Actual command/VT100 integration preserves bounded authenticated owners and adds tested, non-executing command/property completion instead of a Tab bell placeholder.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
@@ -4911,7 +4929,7 @@ Verdict: **equivalent-behavior**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b4
 - Retained: Read all TCP/UDP/serial implementation; preserved original for review. Existing actual nonblocking Telnet and encapsulated USB remain single transport owners.
 - Retained: Completed the host-side TCP/stdin path with hostname resolution, incremental Telnet negotiation, backpressure, bounded batch deadlines, hidden interactive authentication, terminal cleanup and no command replay. Actual loopback tests cover success/rejection/auth-required/timeout and interactive disconnect. Existing framed USB and board-side Telnet/TUI remain the real owners.
 - Omitted/replaced code: `Blocking IPv4-only connect/recv, single partial send, unconnected UDP replies, serial init=-1 and no-op close`. Disposition: **replaced**. Reason: Avoid loop stalls, dropped output, invalid UDP destinations and fake serial support; hostname-first discovery and binary recovery are already shared project facilities.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Test-code evidence: `tests/telnet_client_test.mjs:19 [UTF8-LF sha256=182f344828e36ec6960848769fa58fa63371e2fee168fa77338ad00c6e51a367; anchor=async function session]`.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4925,7 +4943,7 @@ Verdict: **scoped-improvement**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46
 - Retained: Adapted actual ANSI clear/line/cursor/color/reset formatting into bounded callback emitters and used them by the live LineEditor and clear command.
 - Omitted/replaced code: `Unbounded signed cursor/color formatting and unused standalone cursor-home/right wrappers`. Disposition: **replaced**. Reason: Validate coordinate/SGR ranges; existing editor retains echo-free password handling, plain-terminal behavior and movement semantics without duplicated control owners.
 - Test-code evidence: `tests/portable_shell_test.cpp:8 [UTF8-LF sha256=ffe1a46e7b3e97632f75b269d0303d992f47320a9b06a7a22840c9e2c782bc8b; anchor=int main()]`.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Scoped advantage: Actual command/VT100 integration preserves bounded authenticated owners and adds tested, non-executing command/property completion instead of a Tab bell placeholder.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4934,11 +4952,11 @@ Verdict: **scoped-improvement**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46
 Verdict: **scoped-improvement**. Revision: `67c5dcb8a63f4055cbdaf02e9ff271c53b46410d`. Original-byte SHA-256: `f26c767cd4ab7471a586b3b1500f9a613cc0ce00ac3f0ad23733e0c04af526eb`.
 
 - Target: `tests/portable_shell_test.cpp:8 [UTF8-LF sha256=ffe1a46e7b3e97632f75b269d0303d992f47320a9b06a7a22840c9e2c782bc8b; anchor=int main()]`.
-- Target: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Target: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Retained: Read all eight donor test scenarios; retained original tests and adapted independent-context, built-in, command-lookup, line-edit and VT100 output assertions into production-header fixtures.
 - Omitted/replaced code: `Mock no-crash checks as completeness evidence`. Disposition: **replaced**. Reason: New tests assert exact bytes, safe aliases, bounds, password isolation, ambiguous/property completion and fragmented escape handling, alongside existing history/TUI/USB/lease tests.
 - Test-code evidence: `tests/portable_shell_test.cpp:8 [UTF8-LF sha256=ffe1a46e7b3e97632f75b269d0303d992f47320a9b06a7a22840c9e2c782bc8b; anchor=int main()]`.
-- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=5470354e6c920b89b91abfbc4286a216d2da6f0746cca224d4cd301894cbfd2f; anchor=const source=]`.
+- Test-code evidence: `tests/portable_shell_source_test.mjs:5 [UTF8-LF sha256=93c567df03ab53dbebfcf8468e35ac699a6a38c7908938ce0f5d820901d3fdfd; anchor=const source=]`.
 - Scoped advantage: Actual command/VT100 integration preserves bounded authenticated owners and adds tested, non-executing command/property completion instead of a Tab bell placeholder.
 - Remaining: Issue #29: source/fixture acceptance only; no production flash or live USB/Telnet session acceptance in this integration task.
 
@@ -4968,7 +4986,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `49d608184ca52242cc845026d05384081669eec57007733f43ede09539c79cb6`.
 
-- Target: `.github/workflows/build.yml:108 [UTF8-LF sha256=43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b; anchor=name: "🔧 ESP32-S3 + AVR"]`.
+- Target: `.github/workflows/build.yml:108 [UTF8-LF sha256=664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0; anchor=name: "🔧 ESP32-S3 + AVR"]`.
 - Target: `tools/firmware-report.mjs:70 [UTF8-LF sha256=f7d8967c591404561e27d14c08439e5364d76523c044be5871da0edd57b3c876; anchor=export function artifactMarkdown]`.
 - Retained: Adapt actual artifact size/checksum/download summary and staged build workflow mechanisms into existing Pealayer-derived build.yml plus firmware-report.mjs. Retain separate matched firmware outputs and draft-release provenance; no external progress image or rewritten timestamp header.
 - Omitted/replaced code: `Unconditional latest-success/first-binary auto-flash and donor-specific test/product packaging`. Disposition: **replaced**. Reason: Use exact successful main source/run/artifact identity and existing Board jobs. Automatic writes require an explicitly authorized runner/environment and repository opt-in.
@@ -4981,7 +4999,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `06b31df1731e5ab45fb0f1c714f95c46470cf1006f6c50150dc9a461d95a52d0`.
 
-- Target: `.github/workflows/build.yml:76 [UTF8-LF sha256=43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b; anchor=name: "🧰 Scripts · ${{ matrix.os }}"]`.
+- Target: `.github/workflows/build.yml:76 [UTF8-LF sha256=664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0; anchor=name: "🧰 Scripts · ${{ matrix.os }}"]`.
 - Target: `.github/actionlint.yaml:3 [UTF8-LF sha256=763269ed1504d4d9f9af3a66d11b9a0c8d08976eaa54b98268e0df473383cf46; anchor=board-deploy]`.
 - Retained: Adapt actual tooling verification intent into Windows/Linux/macOS fixture/plan matrix before product jobs. Use one Node/PowerShell owner with explicit Windows-only utility boundaries; no donor-client build/test execution is falsely certified.
 - Omitted/replaced code: `Unconditional latest-success/first-binary auto-flash and donor-specific test/product packaging`. Disposition: **replaced**. Reason: Use exact successful main source/run/artifact identity and existing Board jobs. Automatic writes require an explicitly authorized runner/environment and repository opt-in.
@@ -5030,7 +5048,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `862e8979a82f1ecf8226b1762e72c265b15bb126275db3fabb8563c7473e6320`.
 
-- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1; anchor="platforms"]`.
+- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327; anchor="platforms"]`.
 - Target: `tools/firmware-dependencies.mjs:34 [UTF8-LF sha256=eee557edb0c9d7b2c140f6a6480937bd2fa7ea3c6a0eabd7200a62fc7d5ca423; anchor=export function installationPlan]`.
 - Retained: Retain official ESP8266 registry URL and extend it in one central pin file for ESP32-S3/MiniCore. Explicit install adds only missing configured registry URLs, never initializes/replaces operator SDK configuration.
 - Omitted/replaced code: `PU-specific board/profile and separate dependency/config write paths`. Disposition: **replaced**. Reason: Reuse applicable exact versions/official registries in one reviewed pin owner. Preserve operator config and Board hardware flags; no silent downgrade, duplicate Arduino_JSON API, unsupported library additions or automatic SDK initialization.
@@ -5144,7 +5162,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `a2361ded706871a3f67f25ef572cb73cdf025e98c838185fb1346f589f4b4f72`.
 
 - Target: `build.cmd:3 [UTF8-LF sha256=61cce5987055a0d0f14ea533390a97a76762c6acb4f848d2800a29ed8ac6484c; anchor=board.cmd]`.
-- Target: `tools/board.mjs:35 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export function legacyBuildArguments]`.
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
 - Target: `board.cmd:8 [UTF8-LF sha256=729a27f6e988a5ae74a86f15b10f325fff6ad6d06cc04ccb7e8a1ba0a4e973f7; anchor=tools\board.mjs]`.
 - Retained: Retain actual PU argument/help/preflight/build-stage semantics behind a small Windows launcher. Firmware mode/target validation and diagnostics now share tools/board.mjs with Bash instead of maintaining a second compiler implementation.
@@ -5159,7 +5177,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `56af585e0239c59a74c5ba580b00195c2131f96cdf88394e8c93e3824d4d48f8`.
 
 - Target: `build.sh:5 [UTF8-LF sha256=f1c7a9b46b3b30e541a6bad4ab3287ece3f86c8724878bb591bee990c20647f2; anchor=board.sh]`.
-- Target: `tools/board.mjs:35 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export function legacyBuildArguments]`.
 - Target: `board.sh:8 [UTF8-LF sha256=0c89b7b983ae66d71a40eb01aa6dd88ba04587b05cacd68b88e487c443c93b6e; anchor=exec node tools/board.mjs]`.
 - Target: `tools/resource-report.mjs:55 [UTF8-LF sha256=6dc89b85a8f6d47189d488d17c3814d985b9b828d4019531dc4e327b0deab780; anchor=export function collectBuild]`.
 - Retained: Retain PU mode/target preflight and explicit build stages through the same portable dispatcher and guarded compiler wrapper. Artifact size/hash and optional gzip reporting live in firmware-report.mjs instead of shell parsing.
@@ -5474,7 +5492,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `33a7389ec2e1b5c3d75bf88f06d8397f2bf4ba008298ecd4610ddfaccc6e4eb3`.
 
 - Target: `firmware/esp/src/Mndp.h:21 [UTF8-LF sha256=6cdd7d2bd974ab1a4d76d3c39ab47f1315c8ec8300193c6f73f346eeed04b4e9; anchor=class Packet]`.
-- Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9; anchor=class MndpService]`.
+- Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=f48e6842f16722416d99ce1678a6698df631532cc25c6e31ed5d13364257ccd8; anchor=class MndpService]`.
 - Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=DiscoveredDevice? parseMndp]`.
 - Target: `firmware/esp32s3/src/DiscoveryInterfacePolicy.h:12 [UTF8-LF sha256=9344ece2bef1d8a6b7616ef5554b26b305aff24506e44fcc80d4d39ef40367d8; anchor=struct DiscoveryInterfaces]`.
 - Target: `firmware/esp/src/ConfigurationChanges.h:24 [UTF8-LF sha256=07410946da9284a188e9112926e61b8d804ab07ebc732a63be415f84f4497342; anchor=class Journal]`.
@@ -5497,7 +5515,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `d61e3e316c4a21f5c8f8fd7f6879008e68a1af4adc32b3459a9857b26d0bb03f`.
 
 - Target: `firmware/esp/src/Mndp.h:21 [UTF8-LF sha256=6cdd7d2bd974ab1a4d76d3c39ab47f1315c8ec8300193c6f73f346eeed04b4e9; anchor=class Packet]`.
-- Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=73b5eb2f9d1fdc7cd693983330a557c24e37c60f4bf276b8d9b9ec0df39798f9; anchor=class MndpService]`.
+- Target: `firmware/esp/src/MndpService.h:17 [UTF8-LF sha256=f48e6842f16722416d99ce1678a6698df631532cc25c6e31ed5d13364257ccd8; anchor=class MndpService]`.
 - Target: `mobile/lib/discovery.dart:384 [UTF8-LF sha256=cb56fed64062403cd03402946861bd3818184b25bf3e925b02380a783050775b; anchor=DiscoveredDevice? parseMndp]`.
 - Retained: Fully read header/implementation. Actual port 5678/group 224.0.0.88 and big-endian TLV type/length layout adapted into bounded packets; MAC, hostname, firmware version, platform, board, uptime, stable board ID and IPv4 metadata retained.
 - Retained: Integrated station lifecycle starts/stops MNDP alongside existing discovery, announces at 30 seconds and accepts only a rate-limited four-zero-byte query. Android scans/decodes defensive bounded TLVs without sending credentials. Packet overflow prevents any partial advertisement.
@@ -5890,8 +5908,8 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `54df8b54e56a589f85b981f15996813e447fc14245ea8048c5f87cfd1f3fdf51`.
 
-- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1; anchor="platforms"]`.
-- Target: `tools/build-firmware.ps1:217 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
+- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327; anchor="platforms"]`.
+- Target: `tools/build-firmware.ps1:227 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
 - Retained: Read complete donor board profile/platform/library locks. Retain exact ESP8266 core/ArduinoJson/ESP Async TCP pins where applicable, preserve existing reviewed Board dependency pins, and keep actual S3/AVR FQBN/flags in the canonical wrapper.
 - Omitted/replaced code: `PU-specific board/profile and separate dependency/config write paths`. Disposition: **replaced**. Reason: Reuse applicable exact versions/official registries in one reviewed pin owner. Preserve operator config and Board hardware flags; no silent downgrade, duplicate Arduino_JSON API, unsupported library additions or automatic SDK initialization.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -5944,7 +5962,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `441ecba0c01223a1b91679cb531fccb37bb339b1938f196524489afdc53fa5b2`.
 
 - Target: `tools/script-runtime.ps1:12 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Invoke-BoardNative]`.
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export const commands]`.
 - Target: `tools/build-all.ps1:6 [UTF8-LF sha256=273a637c6bc169a1762cb53c19a4403280dd83c8f5a2213658fe758c391cf997; anchor=$taskSelected=[Collections.Generic.HashSet[string]]]`.
 - Retained: Import actual case-insensitive HashSet selection, Write-Step, Assert-Executable, Invoke-Native, scoped working directory and elapsed result. Typed hashtable splatting selects Firmware/Desktop/Mobile, defaults to plans and stops on failure.
 - Omitted/replaced code: `Forced cleans/no-cache recompiles, PU profile/name, timestamp/personal build headers and audible failure side effects`. Disposition: **replaced**. Reason: Use existing controller board/link flags and generated-file checks, stable warm output/cache paths and quiet explicit actions. Do not wear SSDs, alter identity or start devices as an implicit build action.
@@ -6064,7 +6082,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c1f4bc597c546c6003edc4075e77681c9dac51ab500e9e71bdefdb50c7e6cc74`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Main every help/selftest/upload/download/watch/cancel/exception/finally branch plus FirstEnvironment
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6099,7 +6117,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `270b70fc066996277eeedcd5bb7a4f9eb2fc8278027a1711c4d615a921ea68ac`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Every SDK/output/target-framework/using/nullability/identity/version/warning/debug/determinism field
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6109,7 +6127,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `34506a7f51ff0c6bd62509b9322a8f6178971ba2e67b3953829ae9835f600977`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Complete format/VS/project/GUID/Debug/Release/AnyCPU and solution properties
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6134,7 +6152,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `dd61d42256dfa14782a6495794508fe240c7c57135316c4fa6332fbf0168234e`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: All enums/records/options/defaults/parse branches, URL/header/time/value validators, help/derived URL and ParseResult factories
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6323,7 +6341,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c6d5b649d1ff9ceb7469a7dad0f1020e6fb0e085fed9b94dda438660f5c451b6`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: enableVirtualTerminal/isCharacterDevice call
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6333,7 +6351,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `fb558b089a87dd62ba560db249402d424428c45f50c1286c656de4b8f8a9b440`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: VT flag/kernel32 procedures; complete enableVirtualTerminal GetConsoleMode/SetConsoleMode flow
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6344,7 +6362,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c33bfe1e8ebfabbf03db06a96ced7e08045599cbc1bda7592b04cdd5a3942fc7`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6374,7 +6392,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `0a7dadd87990be9f31ff22f3c056e96f8210540cd2bf1c637c84bbc756f63ed8`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: module path and go1.22; no third-party dependencies
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6384,7 +6402,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c3efa93383cc376123f500e279bc16686d611229141157162e750b44813cf79e`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests/all HTTP branches
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6396,7 +6414,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `d44049897ca5c86fb3748c42f1871a9f066ae2f665951393b2502250249f7229`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6449,7 +6467,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `ed25ba3b659d148914bc58ef87cf5fa5d63cb68966ce26b3d40108965888fd91`.
 
-- Target: `tools/board.mjs:59 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests plus writeWatchBuild/rewriteWatchBuild and each file/sentinel branch
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6489,7 +6507,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `8d20a728050e85d69d3291c04beb0002056384782a795dc954b4fe8fe3355237`.
 
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
-- Target: `tools/board.mjs:65 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=Node.js20.19]`.
+- Target: `tools/board.mjs:70 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=Node.js20.19]`.
 - Retained: Read exact chalk/chokidar/readdirp locked graph. Shared console implements required logger/color/terminal sanitation with Node standard libraries; no new node_modules or lockfile is needed for currently implemented one-shot commands.
 - Omitted/replaced code: `New chalk/chokidar/readdirp npm installation for one-shot tools`. Disposition: **replaced**. Reason: Currently required console/argv behavior uses Node standard libraries and no file watcher is advertised. Preserve zero additional npm tree; advanced watcher parity remains explicit.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -6502,7 +6520,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `60754d1116254eeac6b10e626c2e2b4506e60ad3ecd0296ce59645d63858e540`.
 
 - Target: `tools/script-console.mjs:5 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export const EXIT]`.
-- Target: `.github/workflows/build.yml:92 [UTF8-LF sha256=43ffd905c4239b890ea3a07a46f023ab46151b4956235febeb220efc9919928b; anchor=node tests/script_tooling_test.mjs]`.
+- Target: `.github/workflows/build.yml:92 [UTF8-LF sha256=664f7ed6166ad7d244695f0f99d01c9313404c2f7b4fe7c942a6957355668dc0; anchor=node tests/script_tooling_test.mjs]`.
 - Retained: Retain explicit Node20.19 minimum and direct Node entrypoints, tests and help without an additional npm install. Shared logger/CLI use Node standard libraries; unavailable watch mode is recorded as a gap.
 - Omitted/replaced code: `New chalk/chokidar/readdirp npm installation for one-shot tools`. Disposition: **replaced**. Reason: Currently required console/argv behavior uses Node standard libraries and no file watcher is advertised. Preserve zero additional npm tree; advanced watcher parity remains explicit.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -6514,7 +6532,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `02d192de780df4199c722c8b314aabdb68a67f1a4cf8790f83f687f5e3ae7985`.
 
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=d5aaee3b8b66524ae66abb6bac1d0eda496a02d03e4309c6bfecc6fb6054a07b; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=fd7f59ce906a4d9a638fca68b94dd4abc16844b9bfa68b10058df93036932d65; anchor=export const commands]`.
 - Target: `tools/script-runtime.ps1:8 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Assert-BoardExecutable]`.
 - Retained: Map actual uploader/build/CLI usage to the shared Board command reference and tools. Clearly separate raw S3/JSON verification from ASA gzip/ok!, plans from execution and current one-shot support from pending advanced transfer modes.
 - Omitted/replaced code: `ASA gzip/two-record manifest, legacy plain-info fallback and exact ok! reply; verification bypass`. Disposition: **replaced**. Reason: Current Board S3 uses raw application validation and structured JSON/update endpoints with board/boot fences. Mandatory auth-off/new-boot/full-SHA checks must not be weakened to preserve an incompatible donor wire protocol.
@@ -6584,7 +6602,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `2e1870cb90db3459eb4abb2e991605409621021fb33b5e61cb38efc82e30d75b`.
 
 - Target: `tools/firmware-dependencies.mjs:62 [UTF8-LF sha256=eee557edb0c9d7b2c140f6a6480937bd2fa7ea3c6a0eabd7200a62fc7d5ca423; anchor=export async function checkDependencies]`.
-- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=95a5da284e415b35c47d8f4e9048381ec41c3e181261c437ec91b9cdcf1090c1; anchor="platforms"]`.
+- Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327; anchor="platforms"]`.
 - Target: `upgrade.sh:4 [UTF8-LF sha256=6db74bb6af6894ab49a8af07554e3bfc17b5ddff753389c416b03bd0ee242ae1; anchor=dependencies "$@"]`.
 - Target: `upgrade.cmd:3 [UTF8-LF sha256=aefee8d88120b87c0e8b5ba2ada17256bb2f8694dde3317f50f5d8051044c977; anchor=dependencies]`.
 - Retained: Adapt exact-name registry indexing, check/apply operation and one cached index into firmware-dependencies.mjs. Improve lexical version selection to numeric stable comparison, retain pinned-ahead versions, detect concurrent edits and install only explicitly locked versions.
@@ -6598,7 +6616,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `fa26772dc3f07e02815543e65fe5d90de6415c5b0803aa0e4416aeb8a63b0b31`.
 
-- Target: `tools/build-firmware.ps1:197 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:207 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. External 16 MHz operation, UART bootloader, EEPROM retention and 2.7 V brownout protection remain explicit in the canonical AVR build owner.
 - Omitted/replaced code: `MightyCore ATmega32 board/pinout`. Disposition: **replaced**. Reason: The fitted controller is ATmega328P. MiniCore modelP is the reviewed target; copying this editor profile would compile for the wrong MCU and memory/pin map.
 - Omitted/replaced code: `fixed COM1 and USBasp programmer`. Disposition: **replaced**. Reason: COM1 is commonly the ASUS built-in port. Backup-first deployment inventories and pins the newly enumerated device/programmer instead of risking a stale fixed target.
@@ -6611,7 +6629,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `ca7d6699a966afa9e1132a4a83359978fa9ace81d2bee295662fa5ba0bd8ca53`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:244 [UTF8-LF sha256=27d46811a33840b9650fd57a16f7a81a4532db2f500805200474c2d7121817d8; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:261 [UTF8-LF sha256=00c99bff80f32d30580c43f43fc4c138c6c646ad4dbedc7ac4808a4e743e80dc; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 536 donor lines through EOF. Arduino/AVR C++ source association and target compile-profile intent are retained by portable workspace associations and the actual arduino-cli invocation.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/include paths and tool version`. Disposition: **replaced**. Reason: Generated per-user paths become stale when packages move. The wrapper resolves the installed toolchain and selected FQBN at build time.
 - Omitted/replaced code: `ATmega32/USBCON and hundreds of copied compiler predefined macros`. Disposition: **replaced**. Reason: The selected compiler must define its real ATmega328P ABI and capabilities; a committed ATmega32 snapshot would make IntelliSense contradict the production build.
@@ -6952,7 +6970,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 
 Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `3a3b4f13d0c839664edc2b15bb4418254463ff4d36016cb798a799016ef2890a`.
 
-- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:65 [UTF8-LF sha256=76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f; anchor=class DeviceView]`.
+- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:66 [UTF8-LF sha256=fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612; anchor=class DeviceView]`.
 - Target: `firmware/esp/src/ShellTuiBinding.h:3 [UTF8-LF sha256=e4cce87716051ed2ae8c9cd55c201cc89cf18726be3ee7aaf800b71fcee486cb; anchor=struct ShellTuiSnapshot]`.
 - Retained: formIsFiltering focused-field key ownership is adapted to a pure ShellTui editing state: printable input/Tab cannot invoke workspace shortcuts while a draft is active; Esc/Ctrl-C cancel without applying.
 - Retained: Readonly fields cannot emit Set, unchanged Enter is not a write, CR-LF submits once, and a draft is cancelled if its key/editable/secret authority changes. Observed refreshes do not repaint or replace an active draft.
@@ -7020,7 +7038,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 
 - Target: `firmware/esp/src/ShellWire.h:31 [UTF8-LF sha256=4da2c3c6b2da3d53908653c9df0f766a1ede079a911e395cbcb85e007866edbc; anchor=class OutputWindow]`.
 - Target: `firmware/esp/src/portable-shell/portable_terminal.h:262 [UTF8-LF sha256=0fa0bf12b6dcab508360b70e004fec813d4ecbc087371581b83564bb14c2859d; anchor=static inline size_t ps_terminal_text]`.
-- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:65 [UTF8-LF sha256=76ca9afdc76037974bc1939c0e898c8b7e7266d70142e804509d86eb5bb1c90f; anchor=class DeviceView]`.
+- Target: `firmware/esp/src/portable-shell/portable_device_view.hpp:66 [UTF8-LF sha256=fbd6423aa2ec4e947778a2982decddad8347acc986586e00f9c55f48e0705612; anchor=class DeviceView]`.
 - Target: `firmware/esp/src/ShellService.h:401 [UTF8-LF sha256=229e818bb86bd467fad7dffdb916525685cc663f3464612f1523efb5e369f7e7; anchor=void closeDeviceShells()]`.
 - Target: `tools/device-shell.ps1:25 [UTF8-LF sha256=2128bf7f211e76d6974063805f711e1202c21ffde7b60f4349efa8c3a4555760; anchor=Exactly once; uncertain input is NEVER replayed.]`.
 - Retained: Session-fenced immutable input/output ownership is adapted into SerialChannel/OutputWindow and the host terminal tool: explicit Open/token, no uncertain input replay, nonwrapping sequences, output ACK before consumption and explicit close.

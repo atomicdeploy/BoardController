@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayan Lamp · BoardController browser comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#edf1f5;--paper:#fff;--line:#c8d2de;--ink:#17202b;--muted:#546273;--accent:#117643;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1016;--paper:#11161e;--line:#3a4656;--ink:#eef2f7;--muted:#a2aebe;--accent:#38d27a;--on:#082615}}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;max-width:1700px;margin:auto;padding:clamp(16px,3vw,48px)}
+p{color:var(--muted);max-width:80ch;margin:12px 0}
+h1{font-size:clamp(26px,3vw,42px);line-height:1.15;letter-spacing:-.05em;margin:.2em 0}
+small{font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.13em}
+nav,header,#states{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}
+#states{margin:20px 0}
+button{color:inherit;background:var(--paper);font:inherit;font-weight:600;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer}
+button[aria-pressed=true]{color:var(--on);background:var(--accent);border-color:transparent}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#play{margin-left:auto;min-width:80px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+figcaption{font-weight:650;padding:14px 18px;border-bottom:1px solid var(--line)}
+img{display:block;width:100%;margin:auto}
+.phone img{max-width:390px}
+@media(max-width:780px){main{grid-template-columns:1fr}#play{margin-left:0}}
+</style>
+<header>
+ <div><small>AtomicDeploy · BoardController</small><h1>Rayan Lamp</h1></div>
+ <nav id="view" aria-label="Viewport and color scheme"></nav>
+</header>
+<p>The original page draws the primary lamp as text. The new page adds control of four channels, relay settings and diagnostics. Terminal clients still receive the original on and off artwork.</p>
+<div id="states" aria-label="State"></div>
+<main>
+ <figure><figcaption id="before"></figcaption><img id="old" alt="Previous plain text lamp page"></figure>
+ <figure><figcaption id="after"></figcaption><img id="fresh"></figure>
+</main>
+<p id="source"></p>
+<script>
+const groups=SCREENSHOTS;
+const $=s=>document.getElementById(s);
+let group=0,index=0,timer;
+function choose(id,n){
+  [...$(id).querySelectorAll('button:not(#play)')].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)));
+}
+function paint(){
+  const {size,theme,old,frames}=groups[group], frame=frames[index], phone=size==='Phone';
+  choose('view',group);
+  choose('states',index);
+  document.querySelector('main').className=phone?'phone':'';
+  $('before').textContent='Before · Main lamp '+(frame.old?'off':'on');
+  $('after').textContent='After · '+frame.caption;
+  $('old').src=old[frame.old];
+  $('fresh').src=frame.src;
+  $('fresh').alt='Rayan Lamp · '+frame.caption;
+  $('source').textContent=size+' · '+(phone?'390 × 844':'1152 × 780')+' · '+theme+' · Offline Chromium renderings of the original response and the embedded page. All devices, readings, authentication and relay responses are simulated.';
+}
+function button(parent,label,fn){
+  const el=document.createElement('button');
+  el.textContent=label;
+  el.onclick=fn;
+  $(parent).append(el);
+  return el;
+}
+groups.forEach(({size,theme},i)=>button('view',size+' · '+theme,()=>{group=i;paint()}));
+groups[0].frames.forEach(({caption},i)=>button('states',caption,()=>{index=i;play(false);paint()}));
+const toggle=button('states','Play',()=>play(!timer));
+toggle.id='play';
+function play(active){
+  clearInterval(timer);timer=null;
+  if(active)timer=setInterval(()=>{index=(index+1)%groups[group].frames.length;paint()},3100);
+  toggle.textContent=active?'Pause':'Play';
+}
+paint();
+play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+</script>
+</html>

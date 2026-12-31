@@ -9,6 +9,8 @@ import {createLogger,runChild,ToolError} from './script-console.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const commands=Object.freeze({
   all:['build-all.ps1','Plan selected components; --run executes, --release packages'],
+  'lamp-upload':['lamp-upload.ps1','Check the lamp package or stream one confirmed OTA update'],
+  lamp:['lamp.ps1','Plan lamp actions, inspect rollback or explicitly contact a lamp'],
   firmware:['build-firmware.ps1','Compile selected boards; never flash'],
   desktop:['build-desktop.ps1','Check/test/build native client in its warm cache'],
   mobile:['build-mobile.ps1','Analyze/test/build Android preview'],
@@ -46,6 +48,9 @@ export function scriptPath(name,repository=root) {
   return candidate;
 }
 export function help(command) {
+  if(command==='lamp-upload')return 'board lamp-upload [--image FILE] [--recovery-directory DIR --expected-hash MD5 --run]\nChecks the local manifest offline. --run uses Windows DPAPI and contacts only the backed-up lamp. Requires Node 22.4+.\n';
+  if(command==='firmware')return 'board firmware --target esp8266 --game-mode lampcontroller [--lan-only | --no-mqtt-verify] [--plan]\n--lan-only omits native MQTT and external time. The insecure test switch requires an isolated MQTT fixture. Default TLS validates the broker. No deployment.\nOther profiles: board firmware --target esp32s3 --plan\n';
+  if(command==="lamp")return "BoardController · lamp\n\nboard lamp --action Status               Plan only\nboard lamp --action Status --run         Read the current state\nboard lamp --action CheckRestore --recovery-directory PATH\n";
   if(command&&commands[command])return `BoardController · ${command}\n${commands[command][1]}\n\nGNU --kebab-case and native -PowerShell options reach the same reviewed wrapper.\nExample: board firmware --target esp32s3 --plan\nFull help: pwsh -NoProfile -Command "Get-Help '${resolve(root,'tools',commands[command][0])}' -Full"\n`;
   return `BoardController · tools\n\nUsage: board <command> [options]\n\n${Object.entries(commands).map(([name,entry])=>`  ${name.padEnd(14)}${entry[1]}`).join('\n')}\n  build         Firmware; also accepts build.sh positional arguments\n  quality       Required repository checks; no deployment\n  test NAME     Run a test-* wrapper with explicit scope\n  dependencies  Check/plan or explicitly update dependency pins\n  artifacts     Firmware sizes/checksums and CI summary\n  doctor        Offline tool/version inventory; no installation/device contact\n  scripts       List all PowerShell utilities\n  run NAME      Run a listed utility with its original safety guards\n\nGlobal flags before command: --json, --quiet, --no-color\nUse --help or COMMAND --help. No default clean, debug build, install or flash.\nExamples:\n  board firmware --target esp32s3 --plan\n  board desktop --mode Check --plan\n  board mobile --mode ApkPreview --build-only --plan\n  board update --origin http://ledboard.local\n  board dependencies --check\n`;
 }

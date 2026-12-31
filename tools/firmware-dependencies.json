@@ -13,6 +13,8 @@
     {"name":"PubSubClient","version":"2.8.0"},
     {"name":"ArduinoJson","version":"7.4.3"},
     {"name":"ESP Async WebServer","version":"3.12.1"},
+    {"name":"ESP_EEPROM","version":"2.2.1"},
+    {"name":"ESP Telnet","version":"2.3.0"},
     {"name":"ESP Async TCP","version":"2.0.0"},
     {"name":"Async TCP","version":"3.5.0"}
   ]

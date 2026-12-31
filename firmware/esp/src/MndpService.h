@@ -16,6 +16,8 @@
 
 class MndpService {
  public:
+  MndpService(const char *platform=nullptr,const char *model="BoardController")
+    : platform_(platform),model_(model) {}
   void stop() {
     udp_.stop();running_=false;
 #if defined(ESP32)
@@ -60,6 +62,8 @@ class MndpService {
     }
   }
  private:
+  const char *const platform_;
+  const char *const model_;
   void send(const char *hostname,const char *boardId,const IPAddress &target,uint16_t port,bool multicast,bool forceAp=false) {
 #if defined(ESP32)
     (void)forceAp;
@@ -79,13 +83,13 @@ class MndpService {
     uint8_t mac[6];if(station)WiFi.macAddress(mac);else WiFi.softAPmacAddress(mac);packet.tlv(1,mac,6);
     packet.text(5,hostname);packet.text(7,BoardCore::BuildInfo::kVersion);
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
-    packet.text(8,"ESP32-S3");
+    packet.text(8,platform_ ? platform_ : "ESP32-S3");
 #elif defined(ESP32)
-    packet.text(8,"ESP32");
+    packet.text(8,platform_ ? platform_ : "ESP32");
 #else
-    packet.text(8,"ESP8266");
+    packet.text(8,platform_ ? platform_ : "ESP8266");
 #endif
-    packet.text(12,"BoardController");
+    packet.text(12,model_);
     packet.text(11,boardId);packet.text(16,station ? "station" : "access-point");
     const uint32_t seconds=millis()/1000;
     const uint8_t uptime[4]={static_cast<uint8_t>(seconds),static_cast<uint8_t>(seconds>>8),
@@ -126,11 +130,11 @@ class MndpService {
     packet.tlv(1,interface.mac,6); packet.text(5,hostname);
     packet.text(7,BoardCore::BuildInfo::kVersion);
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
-    packet.text(8,"ESP32-S3");
+    packet.text(8,platform_ ? platform_ : "ESP32-S3");
 #else
-    packet.text(8,"ESP32");
+    packet.text(8,platform_ ? platform_ : "ESP32");
 #endif
-    packet.text(12,"BoardController");packet.text(11,boardId);packet.text(16,interface.kind);
+    packet.text(12,model_);packet.text(11,boardId);packet.text(16,interface.kind);
     const uint32_t seconds=millis()/1000;
     const uint8_t uptime[4]={static_cast<uint8_t>(seconds),static_cast<uint8_t>(seconds>>8),
       static_cast<uint8_t>(seconds>>16),static_cast<uint8_t>(seconds>>24)};

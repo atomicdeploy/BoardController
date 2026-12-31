@@ -1,0 +1,288 @@
+#pragma once
+#include <ArduinoJson.h>
+#include <BuildInfo.h>
+#include <PeerFence.h>
+#include <time.h>
+#include "LampCatalog.h"
+#include "LampApi.h"
+#include "LampMqtt.h"
+#define LAMP_MODE "lampcontroller"
+
+namespace Lamps {
+using LampCatalog::Record;
+using LampCatalog::Entry;
+static Record current = LampCatalog::defaults();
+static bool states[LampCatalog::count]{};
+static char boardId[24]{},bootId[33]{};
+static uint32_t lastWrite;
+static int8_t activeSlot = -1;
+static bool dirty = false;
+
+// Only the dedicated 16 KiB reservation is addressable. This role never
+// mounts or formats a filesystem and keeps the existing 0xfb000 EEPROM.
+bool layoutOK() {
+    return FS_PHYS_ADDR == 0xf7000 && FS_PHYS_SIZE == 0x4000 &&
+           uint32_t(EEPROM_start) == 0x402fb000;
+}
+uint32_t slotAddress(unsigned slot) { return FS_PHYS_ADDR + slot*4096; }
+uint32_t checksum(const Record& r) {
+    return calculateCRC32(reinterpret_cast<const uint8_t*>(&r),offsetof(Record,checksum));
+}
+bool load(unsigned slot,Record& r) {
+    return slot < 2 && layoutOK() &&
+        ESP.flashRead(slotAddress(slot),reinterpret_cast<uint32_t*>(&r),sizeof(r)) &&
+        r.checksum==checksum(r) && LampCatalog::valid(r) && r.revision;
+}
+void drive(const Entry& lamp,bool on) {
+    digitalWrite(lamp.pin, on != bool(lamp.activeLow) ? HIGH : LOW);
+}
+void start(const Entry& lamp) {
+    drive(lamp,false);
+    pinMode(lamp.pin,OUTPUT);
+}
+void begin() {
+    Record saved;
+    for (unsigned i=0;i<2;++i) {
+        if (load(i,saved) && saved.revision>current.revision) {
+            activeSlot=i;
+            current=saved;
+        }
+    }
+    for (unsigned i=1;i<LampCatalog::count;++i)
+        if (current.lamps[i].enabled) start(current.lamps[i]);
+}
+bool save(Record next) {
+    if (!layoutOK() || Update.isRunning() || AsyncOTA.rebootRequired() ||
+        !LampCatalog::mayEdit(current,next,states)) return false;
+    if (!memcmp(current.lamps,next.lamps,sizeof(next.lamps))) return true;
+    if (lastWrite && millis()-lastWrite<1500) return false;
+    const unsigned slot=activeSlot==0 ? 1 : 0;
+    next.revision=current.revision+1;
+    next.checksum=checksum(next);
+    Record check;
+    lastWrite=millis();
+    if (!ESP.flashEraseSector(slotAddress(slot)/4096) ||
+        !ESP.flashWrite(slotAddress(slot),reinterpret_cast<uint32_t*>(&next),sizeof(next)) ||
+        !load(slot,check) || memcmp(&next,&check,sizeof(next))) return false;
+    // Editing a name never pulses a relay. Rewiring requires an OFF channel.
+    for (unsigned i=1;i<LampCatalog::count;++i) {
+        const auto& a=current.lamps[i];
+        const auto& b=next.lamps[i];
+        if (a.pin==b.pin && a.enabled==b.enabled && a.activeLow==b.activeLow) continue;
+        if (a.enabled) { drive(a,false); pinMode(a.pin,INPUT); }
+        if (b.enabled) start(b);
+    }
+    current=next;
+    activeSlot=slot;
+    dirty=true;
+    return true;
+}
+bool state(unsigned index) { return index ? states[index] : relayState==HIGH; }
+bool digit(const String& id) { return id.length()==1 && id[0]>='1' && id[0]<='4'; }
+} // namespace Lamps
+
+uint32_t lampCatalogRevision() { return Lamps::current.revision; }
+
+String lampList() {
+    using namespace Lamps;
+    JsonDocument doc;
+    doc["mode"]=LAMP_MODE;
+    doc["product"]=FW_PRODUCT_ID;
+    doc["name"]=FW_PRODUCT_NAME;
+    doc["model"]=FW_PRODUCT_MODEL_NAME;
+    doc["hostname"]=flashSettings.hostname;
+    doc["board_id"]=boardId;
+    doc["boot_id"]=bootId;
+    doc["firmware"]=BoardCore::BuildInfo::kVersion;
+    doc["revision"]=current.revision;
+    doc["buzzer"]=buzzerEnabled();
+    doc["storage_ready"]=layoutOK();
+    doc["lan_only"]=bool(BOARD_LAN_ONLY);
+    doc["mqtt_tls"]=!LAMP_MQTT_ENABLED ? "disabled" : BOARD_INSECURE_MQTT_NO_VERIFY ? "unverified" : "verified";
+    doc["mqtt_enabled"]=bool(LAMP_MQTT_ENABLED);
+    doc["mqtt_connected"]=lampMqttConnected();
+    doc["time_synced"]=time(nullptr)>1700000000;
+    auto list=doc["lamps"].to<JsonArray>();
+    for (unsigned i=0;i<LampCatalog::count;++i) {
+        const auto& lamp=current.lamps[i];
+        auto item=list.add<JsonObject>();
+        item["id"]=i+1;
+        item["enabled"]=bool(lamp.enabled);
+        item["pin"]=lamp.pin;
+        item["active_low"]=bool(lamp.activeLow);
+        item["name"]=lamp.name;
+        item["state"]=state(i) ? "ON" : "OFF";
+    }
+    String out;
+    if (doc.overflowed() || !out.reserve(measureJson(doc)+1)) return String();
+    serializeJson(doc,out);
+    return out;
+}
+
+bool dispatchLamp(uint8_t id,const char* action) {
+    using namespace Lamps;
+    if (!id || id>LampCatalog::count || !current.lamps[id-1].enabled) return false;
+    const unsigned i=id-1;
+    bool next=false;
+    if (!LampCatalog::action(state(i),action,next)) return false;
+    if (state(i)==next) return true;
+    if (i==0) setLampState(next);
+    else {
+        states[i]=next;
+        drive(current.lamps[i],next);
+        if (buzzerEnabled()) lampCue.queue(next ? LampCue::Kind::On : LampCue::Kind::Off,millis());
+    }
+    dirty=true;
+    return true;
+}
+
+bool controllerSocket(AsyncWebSocketClient* client,char* command) {
+    if (!strcmp(command,"lamps")) { client->text(lampList()); return true; }
+    if (strncmp(command,"lamp:",5)) return false;
+    const auto *session=findInputState(client->id(),false);
+    if (!session || !session->authorized) {
+        client->text("error:unauthorized");
+        return true;
+    }
+    // The pinned WebSocket session already identifies this boot. Require the
+    // observed catalog revision so queued commands cannot hit a rewired relay.
+    char* revision=strrchr(command,':');
+    char expected[11];
+    snprintf(expected,sizeof(expected),"%lu",static_cast<unsigned long>(Lamps::current.revision));
+    if (strlen(command)<10 || command[6]!=':' || revision<=command+7 ||
+        command[5]<'1' || command[5]>'4' || strcmp(revision+1,expected)) {
+        client->text("error:invalid-lamp");
+        return true;
+    }
+    *revision=0;
+    if (!dispatchLamp(command[5]-'0',command+7))
+        client->text("error:invalid-lamp");
+    else client->text(lampList());
+    return true;
+}
+
+bool lampShellRead(uint8_t id,char* name,size_t capacity,uint8_t& pin,bool& enabled,bool& activeLow,bool& on) {
+    if (!id || id>LampCatalog::count || !name || !capacity) return false;
+    const auto& e=Lamps::current.lamps[id-1];
+    if (strlen(e.name)>=capacity) return false;
+    strcpy(name,e.name);
+    pin=e.pin;
+    enabled=e.enabled;
+    activeLow=e.activeLow;
+    on=Lamps::state(id-1);
+    return true;
+}
+bool lampShellEdit(uint8_t id,uint32_t expectedRevision,const char* field,const char* value) {
+    if (!field || !value || !id || id>LampCatalog::count || expectedRevision!=Lamps::current.revision) return false;
+    auto next=Lamps::current;
+    auto& e=next.lamps[id-1];
+    if (!strcmp(field,"name") && LampCatalog::validName(value)) {
+        memset(e.name,0,sizeof(e.name));
+        strcpy(e.name,value);
+    } else if (!strcmp(field,"pin") && (!strcmp(value,"5") || !strcmp(value,"12") ||
+               !strcmp(value,"13") || !strcmp(value,"14"))) e.pin=atoi(value);
+    else if (!strcmp(value,"1") || !strcmp(value,"0")) {
+        if (!strcmp(field,"enabled")) e.enabled=value[0]=='1';
+        else if (!strcmp(field,"active_low")) e.activeLow=value[0]=='1';
+        else return false;
+    } else return false;
+    return Lamps::save(next);
+}
+
+void sendLampList(AsyncWebServerRequest* request) {
+    using namespace Lamps;
+    if (!LampApi::supported(request)) return;
+    if (LampApi::format(request)==LampFormat::Json) {
+        const String body=lampList();
+        if (!body.length()) {request->send(503);return;}
+        LampApi::reply(request,200,body,LampFormat::Json);
+        return;
+    }
+    String out;
+    if (!out.reserve(640)) {request->send(503);return;}
+    out=FW_PRODUCT_NAME " / " LAMP_MODE "\nhostname: ";
+    out+=flashSettings.hostname;
+    out+="\nboard_id: "; out+=boardId; out+="\nboot_id: "; out+=bootId;
+    out+="\nrevision: "; out+=current.revision;
+    out+="\nbuzzer: "; out+=buzzerEnabled() ? "on" : "off";
+    out+="\nmqtt: "; out+=lampMqttConnected() ? "connected" : LAMP_MQTT_ENABLED ? "offline":"disabled";
+    out+="\n";
+    for (unsigned i=0;i<LampCatalog::count;i++) {
+        const auto& e=current.lamps[i];
+        out+=i+1; out+="  "; out+=e.name; out+="  GPIO"; out+=String(e.pin);
+        out+=e.activeLow ? "  active-low  ":"  active-high  ";
+        out+=!e.enabled ? "disabled" : state(i) ? "ON":"OFF"; out+='\n';
+    }
+    LampApi::reply(request,200,out,LampFormat::Text);
+}
+
+bool currentLampTarget(const LampApi::Fields& fields) {
+    using namespace Lamps;
+    const String board=fields.get("board_id"), boot=fields.get("boot_id");
+    return board.length()==strlen(boardId) && boot.length()==strlen(bootId) &&
+        fields.get("revision")==String(current.revision) &&
+        BoardCore::PeerFence::accepts(boardId,bootId,board.c_str(),boot.c_str());
+}
+
+void controllerBegin() {
+    using namespace Lamps;
+    begin();
+    snprintf(boardId,sizeof(boardId),"lamp-%08lx",static_cast<unsigned long>(ESP.getChipId()));
+    for (unsigned i=0;i<4;i++) snprintf(bootId+i*8,9,"%08lx",static_cast<unsigned long>(os_random()));
+#if !BOARD_LAN_ONLY
+    configTime(0,0,"pool.ntp.org","time.cloudflare.com");
+#endif
+    lampMqttBegin(boardId,bootId);
+    server->on("/api/status",HTTP_GET,sendLampList);
+    server->on("/api/lamps",HTTP_GET,sendLampList);
+    server->on("/api/lamps/control",HTTP_POST,[](AsyncWebServerRequest* request){
+        LampApi::Fields fields(request);
+        if (!fields.parse({"id","action","revision","boot_id","board_id"})) return;
+        if (!currentLampTarget(fields)) {
+            LampApi::error(request,409,"refresh the lamp list");
+            return;
+        }
+        const String id=fields.get("id"), action=fields.get("action");
+        if (!digit(id) || !dispatchLamp(id[0]-'0',action.c_str())) {
+            LampApi::error(request,400,"invalid or disabled lamp");
+            return;
+        }
+        sendLampList(request);
+    },nullptr,LampApi::receive);
+    server->on("/api/lamps/config",HTTP_POST,[](AsyncWebServerRequest* request){
+        LampApi::Fields fields(request);
+        if (!fields.parse({"id","name","pin","enabled","active_low","revision","boot_id","board_id"})) return;
+        if (!currentLampTarget(fields)) {
+            LampApi::error(request,409,"refresh the lamp list");
+            return;
+        }
+        const String id=fields.get("id"), name=fields.get("name"), pin=fields.get("pin");
+        const String enabled=fields.get("enabled"), low=fields.get("active_low");
+        if (!digit(id) || name.length()>32 ||
+            (pin!="5" && pin!="12" && pin!="13" && pin!="14") ||
+            (enabled!="0" && enabled!="1") || (low!="0" && low!="1")) {
+            LampApi::error(request,400,"invalid configuration");
+            return;
+        }
+        Record next=current;
+        auto& e=next.lamps[id[0]-'1'];
+        memset(&e,0,sizeof(e));
+        name.toCharArray(e.name,sizeof(e.name));
+        e.pin=pin.toInt(); e.enabled=enabled=="1"; e.activeLow=low=="1";
+        if (!LampCatalog::valid(next)) { LampApi::error(request,400,"invalid pin, name or conflict"); return; }
+        if (!save(next)) { LampApi::error(request,409,"switch off before rewiring or check storage"); return; }
+        sendLampList(request);
+    },nullptr,LampApi::receive);
+}
+void controllerService() {
+    static int primary=LOW;
+    if (primary!=relayState) {
+        primary=relayState;
+        Lamps::dirty=true;
+    }
+    lampMqttService();
+    if (Lamps::dirty) {
+        Lamps::dirty=false;
+        if (ws.count()) ws.textAll("lamps:"+lampList());
+    }
+}

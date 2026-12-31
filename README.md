@@ -6,6 +6,8 @@
 
 # BoardController
 
+[Build and operate Rayan Lamp on ESP8266](docs/LAMPCONTROLLER.md) with the standalone `lampcontroller` mode.
+
 ### Connected boards. One contextual control workspace.
 
 [![Build · Test · Release](https://github.com/atomicdeploy/BoardController/actions/workflows/build.yml/badge.svg)](https://github.com/atomicdeploy/BoardController/actions/workflows/build.yml)
