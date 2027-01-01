@@ -17,8 +17,9 @@ export function art(state) {
   return text;
 }
 
-export function page() {
-  return read('index.html').replace('LAMP_CSS',()=>read('style.css')).replace('LAMP_SCRIPT',()=>read('app.js'))
+export function page(shape='generic_lamp') {
+  if(!['generic_lamp','desk_lamp'].includes(shape))throw Error('Unknown lamp artwork');
+  return read('index.html').replace('LAMP_ART',()=>read(shape+'.svg')).replace('LAMP_MARK',()=>read('lamp.svg')).replace('LAMP_CSS',()=>read('style.css')).replace('LAMP_SCRIPT',()=>read('app.js'))
     .replace('LAMP_ON', JSON.stringify(art('on').trim()))
     .replace('LAMP_OFF', JSON.stringify(art('off').trim()));
 }
@@ -48,6 +49,7 @@ function header(bytes, html) {
 const resources=here('../../firmware/lampcontroller/LampResources.h');
 function assets(html) {
   const files=[
+    ['/robots.txt','robots.txt','text/plain; charset=utf-8'],
     ['/manifest.webmanifest','manifest.webmanifest','application/manifest+json'],
     ['/favicon.svg','lamp.svg','image/svg+xml'],
     ['/icon-192.png','icon-192.png','image/png'],
@@ -78,8 +80,10 @@ export function generate(check=false) {
   const html = page();
   const old = generatedText(output);
   const bytes = portableGzip(Buffer.from(html));
-  const next = header(bytes,html);
-  const extra=assets(html);
+  const desk=page('desk_lamp');
+  const next='#pragma once\n#if !defined(BOARD_DESK_LAMP) || !BOARD_DESK_LAMP\n'+header(bytes,html)+
+    '\n#else\n'+header(portableGzip(Buffer.from(desk)),desk)+'\n#endif\n';
+  const extra=assets(html+desk);
   if (generatedText(resources)!==extra){
     if(check)throw Error('Regenerate LampResources.h with node tools/lamp-web/generate.mjs');
     writeFileSync(resources,extra);

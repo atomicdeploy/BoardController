@@ -9,16 +9,21 @@ const bus='BroadcastChannel' in window?new BroadcastChannel('rayan-lamp'):null;
 let prefs={},auth={},data,settings,route='',selected=1,revision=0,ws,retry,waiting,errors=0;
 let memory='',busy=false,connected=false,noticeTimer,authTimer,serial=0,navId=0;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+const themes=['system','light','dark'];
 function paint(){
-  try{prefs=JSON.parse(localStorage.getItem(prefsKey))||{}}catch{}
+  try{
+    const saved=JSON.parse(localStorage.getItem(prefsKey));
+    prefs=typeof saved==='number'?{theme:themes[saved&3],accent:accents[(saved>>2)&15],vibrate:!(saved&64)}:saved||{};
+  }catch{}
   const theme=prefs.theme==='light'||prefs.theme==='dark'?prefs.theme:colorScheme.matches?'dark':'light';
   document.documentElement.dataset.theme=theme;
   document.documentElement.dataset.accent=accents.includes(prefs.accent)?prefs.accent:'semantic';
-  document.querySelector('[name=theme-color]').content=theme==='dark'?'#10131a':'#f4f3f0';
+  document.querySelector('[name=theme-color]').content=theme==='dark'?'#0c1424':'#f9fafc';
 }
 function preference(name,value){
   prefs[name]=value;
-  try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
+  const flags=Math.max(0,themes.indexOf(prefs.theme))|(Math.max(0,accents.indexOf(prefs.accent))<<2)|(prefs.vibrate===false?64:0);
+  try{localStorage.setItem(prefsKey,String(flags))}catch{}
   paint();bus?.postMessage('appearance');drawQuick();
 }
 function haptic(){if(prefs.vibrate!==false)navigator.vibrate?.(16)}
@@ -34,7 +39,7 @@ function token(value){
   }catch{return memory}
 }
 function report(message){
-  const area=sheet.open?$('error'):$('toast');
+  const area=$('toast');
   area.textContent=message;area.hidden=false;
   clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>area.hidden=true,4200);
 }
@@ -81,14 +86,43 @@ function field(name,value='',type='text',limit=64){
   content.append(label);return v;
 }
 function select(name,values,value){
-  const label=node('label',name),v=node('select');
-  for(const [key,text] of Object.entries(values))v.append(new Option(text,key));
-  v.value=String(value);label.append(v);content.append(label);return v;
+  const wrap=node('div','','pick'),label=node('span',name),trigger=node('button','','trigger'),list=node('div','','options');
+  list.hidden=true;list.setAttribute('role','listbox');list.setAttribute('aria-label',name);
+  trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  trigger.value=String(value);
+  function paintChoice(){
+    trigger.textContent=values[trigger.value];trigger.setAttribute('aria-label',name+' · '+trigger.textContent);
+    trigger.append(icon('more'));
+    for(const b of list.children)b.setAttribute('aria-selected',b.value===trigger.value);
+  }
+  function toggle(open){
+    trigger.setAttribute('aria-expanded',open);list.hidden=!open;
+    if(open)list.querySelector('[aria-selected=true]')?.focus();
+  }
+  trigger.onclick=()=>toggle(list.hidden);
+  for(const [key,text] of Object.entries(values)){
+    const o=node('button',text);o.value=key;o.setAttribute('role','option');
+    o.onclick=()=>{trigger.value=key;paintChoice();toggle(false);trigger.focus();trigger.onchange?.()};
+    list.append(o);
+  }
+  wrap.onkeydown=e=>{
+    if(e.key==='Escape'&&!list.hidden){e.stopPropagation();toggle(false);trigger.focus()}
+    if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+      e.preventDefault();if(list.hidden){toggle(true);return}
+      const i=[...list.children].indexOf(document.activeElement);
+      list.children[Math.max(0,Math.min(list.children.length-1,e.key==='Home'?0:e.key==='End'?99:i+(e.key==='ArrowDown'?1:-1)))].focus();
+    }
+  };
+  wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))toggle(false)};
+  wrap.append(label,trigger,list);content.append(wrap);paintChoice();return trigger;
 }
 async function request(path,fields,asJSON=false,withAuth=true){
   const options={cache:'no-store',credentials:'same-origin',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(11000)};
   const key=auth.enabled && withAuth && token();
   if(key)options.headers.Authorization='Bearer '+key;
+  if(auth.enabled && !auth.authenticated && fields!==undefined && path!=='/login'){
+    await openPage('login');throw Error('Login to continue.');
+  }
   if(fields!==undefined){
     options.method='POST';
     if(asJSON){options.body=JSON.stringify(fields);options.headers['Content-Type']='application/json'}
@@ -119,9 +153,40 @@ function setOnline(ok){
   if(!ok){$('state').textContent='Waiting for the lamp';document.body.dataset.on='no'}
   drawQuick();
 }
+const finishes={standard:'#71879d',green:'#00b375',red:'#ed2344',blue:'#317afa',orange:'#ff7220',yellow:'#ffc525',magenta:'#cf31b8',cyan:'#00bcd7',white:'#f6f9ff'};
+function palette(title,choices,choice,change){
+  group(title);
+  const grid=node('div','','swatches');content.append(grid);
+  for(const name of choices){
+    const swatch=button('',()=>{
+      change(name);
+      for(const cell of grid.children)cell.setAttribute('aria-pressed',cell.dataset.accent===name);
+    },'',grid);
+    swatch.title=cap(name);swatch.setAttribute('aria-label',cap(name));swatch.dataset.accent=name;swatch.setAttribute('aria-pressed',name===choice);
+  }
+}
+function finish(svg,lamp,clone=false){
+  const key=lamp.body_color||'standard',metal=svg.querySelector('#base,#alloy');
+  if(!metal)return svg;
+  const color=finishes[key]||finishes.standard;
+  const stops=metal.querySelectorAll('stop');
+  stops.forEach((s,i)=>{
+    const tone=['white 54%','white 0%','#0d1535 40%','#0d1535 64%'][i];
+    s.setAttribute('stop-color','color-mix(in srgb,'+color+','+tone+')');
+  });
+  svg.querySelectorAll('[data-metal]').forEach(p=>p.setAttribute('stroke',color));
+  if(clone){
+    const id=metal.id;
+    metal.id=id+lamp.id;
+    for(const shape of svg.querySelectorAll('[fill="url(#'+id+')"]'))shape.setAttribute('fill','url(#'+metal.id+')');
+    for(const gradient of svg.querySelectorAll('[id]'))if(gradient!==metal)gradient.remove();
+  }
+  return svg;
+}
 function showState(){
   if(!data)return;
   const lamp=data.lamps[0],on=lamp.state==='ON';
+  finish($('art').querySelector('svg'),lamp);
   document.body.dataset.on=on?'yes':'no';
   $('state').textContent=on?'On':'Off';$('name').textContent=lamp.name;
   $('host').textContent=data.hostname.replace(/\.local$/i,'')+'.local';
@@ -130,12 +195,31 @@ function showState(){
     $(id).setAttribute('aria-label',(on?'Turn off ':'Turn on ')+lamp.name);
   }
   document.title='Rayan Lamp · '+(on?'On':'Off');
-  const favicon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#192034"/><path d="M4 16a12 11 0 0 1 24 0H4M15 16h2v8h6v2H9v-2h6z" fill="'+(on?'#ffc365':'#94a1ba')+'"/></svg>';
-  $('favicon').href='data:image/svg+xml,'+encodeURIComponent(favicon);
-  const extra=$('moreLamps');extra.replaceChildren();
-  const others=data.lamps.slice(1).filter(l=>l.enabled);
-  extra.hidden=!others.length;
-  for(const l of others)row(extra,'lamp',l.name,'',()=>control(l.id),l.state==='ON');
+  const favicon=document.querySelector('.brand .mark').cloneNode(true);
+  if(!on)favicon.querySelector('linearGradient').replaceChildren(...['#83bbff','#6351c4'].map((c,i)=>{
+    const stop=document.createElementNS(favicon.namespaceURI,'stop');stop.setAttribute('offset',i);stop.setAttribute('stop-color',c);return stop;
+  }));
+  $('favicon').href='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(favicon));
+  const mode=['Offline','Client','Access point','Client + AP'][data.wifi_mode]||'Wi-Fi';
+  $('signal').hidden=!data.wifi_mode;
+  $('signal').textContent=mode+' · '+(data.ssid||'Wi-Fi')+(data.wifi_mode&1?' · '+data.rssi+' dBm':'');
+  $('signal').prepend(icon('wifi'));
+  const tiles=$('tiles');tiles.replaceChildren();tiles.hidden=data.lamps.length<2;
+  document.querySelector('.stage').hidden=!tiles.hidden;
+  if(tiles.hidden)return;
+  for(const l of data.lamps){
+    const card=node('article','','tile');card.dataset.lit=l.state==='ON';
+    const edit=()=>{selected=l.id;openPage('lamp')};
+    if(!l.enabled){
+      card.classList.add('new');button('+ New',edit,'plain',card).setAttribute('aria-label','New lamp '+l.id);
+    }else{
+      const top=node('div','','topline'),t=button('',()=>control(l.id),'tilePower',card);
+      top.append(node('b',l.name));button('Edit',edit,'plain',top);card.prepend(top);
+      t.append(finish($('art').querySelector('svg').cloneNode(true),l,true),node('span',cap(l.state.toLowerCase())));
+      t.setAttribute('aria-pressed',l.state==='ON');t.setAttribute('aria-label','Switch '+l.name);
+    }
+    tiles.append(card);
+  }
 }
 function snapshot(d){
   if(!valid(d))throw Error('Unexpected lamp response.');
@@ -159,7 +243,15 @@ function connect(){
     try{
       const s=e.data;
       if(s==='ON'||s==='OFF'){if(data){data.lamps[0].state=s;showState();setOnline(true)}}
-      else if(s.startsWith('lamps:'))snapshot(JSON.parse(s.slice(6)));
+      else if(s.startsWith('lamps:')){
+        const next=JSON.parse(s.slice(6));
+        if(data && data.revision!==next.revision)report('Lamp configuration updated');
+        if(data && data.buzzer!==next.buzzer)report('Buzzer '+(next.buzzer?'enabled':'disabled'));
+        snapshot(next);
+      }else if(s.startsWith('signal:') && data){
+        data.rssi=Number(s.slice(7));showState();
+      }else if(s==='event:scan'||s==='event:discover')scanReady.get(s.slice(6))?.();
+      else if(s.startsWith('event:'))report(s==='event:network'?'Network settings updated':'Device settings updated');
       else if(s.startsWith('message:'))report(s.slice(8));
       else if(s.startsWith('update:'))report('Firmware · '+s.slice(7));
     }catch{later()}
@@ -175,19 +267,25 @@ async function start(){
     const policy=await request('/api/auth/info',undefined,false,false);
     if(mine!==serial)return;
     auth=policy;
+    $('loginBtn').hidden=!auth.enabled||!!auth.authenticated;
     if(auth.enabled && !auth.authenticated){
       const key=token();
       if(key){
         try{await request('/login',{token:key},false,false);auth.authenticated=true}
         catch{token('')}
       }
-      if(!auth.authenticated){disconnect();setOnline(false);openPage('login');return}
+      if(!auth.authenticated && ((auth.gate??3)&1)){disconnect();setOnline(false);openPage('login');return}
     }
     if(!auth.enabled)token('');
+    $('loginBtn').hidden=!auth.enabled||!!auth.authenticated;
     if(route==='login')sheet.close();
     if(mine!==serial)return;
     await refresh();
-    if(mine===serial)connect();
+    if(mine===serial){
+      connect();
+      const page=location.hash.slice(1);
+      if(!route && Object.hasOwn(titles,page) && !['login','editAccount'].includes(page))openPage(page,false);
+    }
   }catch(e){setOnline(false);later()}
 }
 async function control(id){
@@ -210,24 +308,60 @@ async function buzzer(){
 function drawQuick(){
   const a=$('quick'),b=$('device');a.replaceChildren();b.replaceChildren();
   row(a,'bell','Buzzer','Switch sounds',buzzer,!!data?.buzzer).disabled=!connected;
-  row(a,'paint','Appearance',cap(prefs.accent||'semantic')+' · '+cap(prefs.theme||'system'),()=>openPage('appearance'));
+  row(a,'gear','Settings','Device and preferences',()=>openPage('settings'));
   row(b,'wifi','Network','Wi-Fi and access point',()=>openPage('network')).disabled=!connected;
   row(b,'terminal','Commands','Lamp and device controls',()=>openPage('commands')).disabled=!connected;
   row(b,'info','Info','System and connections',()=>openPage('info')).disabled=!connected;
 }
-const titles={settings:'Settings',lamp:'Lamp',appearance:'Appearance',info:'Info',network:'Network',wifi:'Client Wi-Fi',ap:'Access point',scan:'Wi-Fi scan',discover:'Network scan',connections:'Connections',commands:'Commands',sound:'Sound & touch',accounts:'Accounts',login:'Sign in',firmware:'Firmware',artwork:'Artwork',editAccount:'Account',more:'Lamps',services:'Services'};
-const parent={wifi:'network',ap:'network',discover:'network',scan:'network',accounts:'settings',editAccount:'accounts',artwork:'info',lamp:'settings'};
+const titles={tcp:'TCP/IP',endpoint:'Endpoints',details:'Device report',settings:'Settings',lamp:'Lamp',appearance:'Appearance',info:'Info',network:'Network',wifi:'Client Wi-Fi',ap:'Access point',scan:'Wi-Fi scan',discover:'Network scan',connections:'Connections',commands:'Commands',sound:'Sound & touch',accounts:'Accounts',login:'Login',firmware:'Firmware',artwork:'Artwork',editAccount:'Account',more:'Lamps',services:'Services'};
+const parent={details:'info',tcp:'network',endpoint:'network',wifi:'network',ap:'network',discover:'network',scan:'network',accounts:'settings',editAccount:'accounts',artwork:'info',lamp:'settings'};
 let accountId=0,chosenSSID;
 function menu(page,symbol,sub=''){row(content,symbol,titles[page],sub,()=>openPage(page))}
-async function openPage(page){
+const scanReady=new Map();
+const pages=['settings','lamp','appearance','sound','network','services','connections','accounts','commands','firmware','info'];
+function navigate(page,push=true){
+  if(push && location.hash!=='#'+page)history.pushState(null,'',page?'#'+page:location.pathname);
+  sheet.hidden=!page;sheet.open=!!page;sheet.toggleAttribute('open',!!page);
+  $('dashboard').hidden=!!page;
+  window.scrollTo(0,0);
+}
+sheet.close=(push=true)=>{navigate('',push);sheet.onclose?.()};
+addEventListener('popstate',()=>{
+  if(auth.enabled&&!auth.authenticated&&((auth.gate??3)&1))return;
+  const page=location.hash.slice(1);if(Object.hasOwn(titles,page))openPage(page,false);else sheet.close(false);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape' && sheet.open && !$('close').hidden)sheet.close()});
+function scanComplete(page){
+  let timer;
+  const wait=new Promise(resolve=>{
+    const finish=()=>{clearTimeout(timer);scanReady.delete(page);resolve()};
+    timer=setTimeout(finish,11000);scanReady.set(page,finish);
+  });
+  return wait;
+}
+async function openPage(page,push=true){
+  if(page==='accounts'&&!auth.available)page='settings';
+  if(page==='login'&&!auth.enabled)return;
+  if(auth.enabled&&!auth.authenticated && page!=='login' && ((auth.gate??3)&1 || !['settings','appearance'].includes(page)))page='login';
   const here=++navId;
   route=page;
   $('heading').textContent=titles[page];
   $('back').hidden=page==='settings'||page==='login';$('error').hidden=true;$('close').hidden=page==='login';
   content.replaceChildren();sheet.scrollTop=0;
-  if(!sheet.open)sheet.showModal();
+  navigate(page,push);
+  $('back').hidden=page==='settings'||page==='login';$('close').hidden=page==='login'&&!!((auth.gate??3)&1);
+  const tabs=$('tabs');tabs.replaceChildren();tabs.hidden=page==='login';
+  sheet.classList.toggle('signin',page==='login');
+  for(const id of pages){
+    if(id==='accounts'&&!auth.available)continue;
+    const target=id==='lamp' && data?.lamps.length>1?'more':id;
+    const tab=button(titles[target],()=>openPage(target),'tab',tabs);
+    if(page===target || !pages.includes(page)&&parent[page]===target)tab.setAttribute('aria-current','page');
+  }
+  tabs.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
+  content.classList.remove('arrive');void content.offsetWidth;content.classList.add('arrive');
   try{
-    if(['info','network','wifi','ap','connections','services','firmware'].includes(page)){
+    if(['info','network','tcp','endpoint','wifi','ap','connections','services','firmware'].includes(page)){
       hint('Reading device…');
       settings=await request('/api/settings');if(navId!==here)return;content.replaceChildren();
     }
@@ -238,7 +372,7 @@ async function openPage(page){
       menu('sound','bell');menu('network','wifi');menu('services','tools');menu('connections','terminal');
       if(auth.available)menu('accounts','user');
       menu('commands','terminal');menu('firmware','power');menu('info','info');
-      if(auth.enabled)button('Sign out',async()=>{await request('/logout',{});token('');bus?.postMessage('session');start()});
+      if(auth.enabled && auth.authenticated)button('Sign out',async()=>{await request('/logout',{});token('');bus?.postMessage('session');start()});
     }
     if(page==='more'){
       for(const l of data.lamps)row(content,'lamp',l.enabled?l.name:'Configure output '+l.id,'GPIO '+l.pin,()=>{selected=l.id;openPage('lamp')});
@@ -246,6 +380,8 @@ async function openPage(page){
     if(page==='lamp'){
       const l=data.lamps[selected-1],before=fence(data);
       const name=field('Name',l.name,'text',32);
+      let body_color=l.body_color||'standard';
+      palette('Body color',Object.keys(finishes),body_color,value=>{body_color=value});
       const pin=l.id===1?null:select('GPIO',{12:12,13:13,14:14},l.pin);
       const enabled=l.id===1?null:field('Enabled',l.enabled,'checkbox');
       const low=l.id===1?null:field('Active low',l.active_low,'checkbox');
@@ -253,27 +389,21 @@ async function openPage(page){
       button('Save lamp',async()=>{
         if(!validName(name.value))throw Error('Choose a name up to 32 UTF-8 bytes.');
         if(!same(data,before))throw Error('Lamp changed. Reopen this page.');
-        snapshot(await request('/api/lamps/config',{...before,id:l.id,name:name.value,pin:pin?+pin.value:5,enabled:enabled?enabled.checked:true,active_low:low?low.checked:false},true));
+        snapshot(await request('/api/lamps/config',{...before,id:l.id,name:name.value,body_color,pin:pin?+pin.value:5,enabled:enabled?enabled.checked:true,active_low:low?low.checked:false},true));
         sheet.close();bus?.postMessage('refresh');report('Lamp saved');
       },'primary');
     }
     if(page==='appearance'){
       const theme=select('Theme',{system:'System',light:'Light',dark:'Dark'},prefs.theme||'system');
       theme.onchange=()=>preference('theme',theme.value);
-      group('Accent');const grid=node('div','','swatches');content.append(grid);
-      for(const a of accents){
-        const swatch=button(cap(a),()=>{
-          preference('accent',a);
-          for(const cell of grid.children)cell.setAttribute('aria-pressed',cell.dataset.accent===a);
-        },'',grid);
-        swatch.dataset.accent=a;swatch.setAttribute('aria-pressed',a===(prefs.accent||'semantic'));
-      }
+      palette('Accent',accents,prefs.accent||'semantic',value=>preference('accent',value));
       group('Feedback');row(content,'tools','Haptics','On supported devices',()=>{preference('vibrate',prefs.vibrate===false);haptic();openPage(page)},prefs.vibrate!==false);
     }
     if(page==='sound'){
       row(content,'bell','Buzzer','Switch and web calls',buzzer,data.buzzer);
       row(content,'tools','Haptics','On supported devices',()=>{preference('vibrate',prefs.vibrate===false);haptic();openPage(page)},prefs.vibrate!==false);
-      button('Play test sound',()=>request('/beep?count=1'));
+      const melody=select('Sound',{beep:'Single beep',up:'Switch on',down:'Switch off',startup:'Startup'},'beep');
+      button('Play test sound',async()=>{await action('sound',melody.value);report('Sound sent')});
     }
     if(page==='info'){
       line('Name',data.name);line('Model',data.model);line('Hostname',settings.hostname);
@@ -282,7 +412,29 @@ async function openPage(page){
       line('Address',settings.address);line('Gateway',settings.gateway);
       if('time_synced' in data)line('Clock sync',data.time_synced);
       if('mqtt_enabled' in data){line('MQTT',data.mqtt_enabled);if(data.mqtt_enabled)line('Broker',data.mqtt_connected?'Connected':'Offline')}
-      menu('artwork','lamp');menu('firmware','tools');
+      menu('details','info','Complete /info report');menu('artwork','lamp');menu('firmware','tools');
+    }
+    if(page==='details'){
+      const d=await request('/info');if(navId!==here)return;
+      for(const [key,value] of Object.entries(d))line(cap(key.replaceAll('_',' ')),value);
+    }
+    if(page==='tcp'){
+      const dhcp=field('Automatic address (DHCP)',settings.dhcp,'checkbox');
+      const fields={};for(const [k,v] of Object.entries({address:'IP address',gateway:'Gateway',mask:'Subnet mask',dns:'DNS server'}))
+        fields[k]=field(v,settings[k]||'','text',15);
+      const toggle=()=>Object.values(fields).forEach(f=>f.disabled=dhcp.checked);dhcp.onchange=toggle;toggle();
+      hint('Changing the address reconnects the lamp. Check your gateway and subnet first.');
+      button('Apply TCP/IP',async()=>{
+        if(!confirm('Reconnect with these settings?'))return;
+        await request('/api/network/tcp',{dhcp:+dhcp.checked,...Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f.value]))});
+        sheet.close();report('Reconnecting…');
+      },'primary');
+    }
+    if(page==='endpoint'){
+      line('HTTP',location.origin);line('Local name',settings.hostname+'.local');
+      line('WebSocket',location.origin.replace(/^http/,'ws')+'/ws');line('Telnet',settings.telnet?settings.address+':23':'Disabled');
+      line('Status','/api/status');line('Control','/lamp/on · /lamp/off');line('Firmware','/update');
+      menu('wifi','wifi','Edit hostname and Wi-Fi');
     }
     if(page==='artwork')content.append(node('pre',art[data.lamps[0].state]));
     if(page==='network'){
@@ -290,6 +442,7 @@ async function openPage(page){
       row(content,'wifi','Access point',settings.ap_ssid||'Set up',()=>openPage('ap'));
       line('Client',!!(settings.mode&1));line('Access point',!!(settings.mode&2));line('DHCP',settings.dhcp);
       line('IP address',settings.address);line('Gateway',settings.gateway);line('AP clients',settings.ap_clients);
+      menu('tcp','tools',settings.dhcp?'Automatic address':'Manual address');menu('endpoint','terminal');
       menu('scan','wifi','Nearby wireless networks');menu('discover','wifi','Devices advertising UPnP');
       button('Reconnect',async()=>{await action('reconnect');sheet.close();report('Reconnecting…')});
     }
@@ -313,8 +466,8 @@ async function openPage(page){
     }
     if(page==='scan'||page==='discover'){
       const lan=page==='discover',path='/api/network/'+page;
-      hint('Scanning…');let d=await request(path,{});
-      for(let i=0;i<16 && d.running && here===navId;i++){await new Promise(r=>setTimeout(r,750));if(here!==navId)return;d=await request(path)}
+      hint('Scanning…');const done=scanComplete(page);let d=await request(path,{});
+      if(d.running){await done;if(here!==navId)return;d=await request(path)}else scanReady.get(page)?.();
       if(here!==navId)return;content.replaceChildren();
       for(const n of d.items){
         if(lan)line(n.address,n.name||'UPnP device');
@@ -345,6 +498,8 @@ async function openPage(page){
         }else if(['buzzer on','buzzer off'].includes(cmd)){
           const value=await request('/api/buzzer',{enabled:cmd==='buzzer on'},true);result.textContent=value.enabled?'On':'Off';await refresh();
         }else if(/^beep ([1-9]|10)$/.test(cmd)){await request('/beep?count='+cmd.slice(5));result.textContent='Sent'}
+        else if(cmd==='info'||cmd==='/info'){const d=await request('/info');result.textContent=Object.entries(d).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join('\n')}
+        else if(cmd==='clear'||cmd==='cls')result.textContent='';
         else if(['get lamp','get hostname','lamps','status','buzzer','get firmware_hash','get uptime','get station_ssid','get ap_ssid'].includes(cmd)){
           await refresh();const s=await request('/api/settings');
           result.textContent=({'get lamp':data.lamps[0].state,'get hostname':s.hostname,'lamps':data.lamps.filter(l=>l.enabled).map(l=>l.name+' · '+l.state).join('\n'),
@@ -352,7 +507,7 @@ async function openPage(page){
         }else throw Error('Choose a command below.');
       };
       const go=button('Run',run,'primary');input.onkeydown=e=>{if(e.key==='Enter')go.click()};content.append(result);
-      const list=select('Available commands',Object.fromEntries(['get Lamp','set Lamp ON','set Lamp OFF','lamp 1 toggle','lamps','status','get Hostname','get Uptime','get Firmware_Hash','get Station_SSID','get AP_SSID','buzzer','buzzer on','buzzer off','beep 1'].map(x=>[x,x])),'get Lamp');
+      const list=select('Available commands',Object.fromEntries(['get Lamp','info','clear','set Lamp ON','set Lamp OFF','lamp 1 toggle','lamps','status','get Hostname','get Uptime','get Firmware_Hash','get Station_SSID','get AP_SSID','buzzer','buzzer on','buzzer off','beep 1'].map(x=>[x,x])),'get Lamp');
       list.onchange=()=>input.value=list.value;input.value=list.value;
       button('Save settings',async()=>{await action('save');result.textContent='Saved'});
       button('Restart lamp',async()=>{if(confirm('Restart the lamp?')){await action('restart');sheet.close()}},'secondary danger');
@@ -385,6 +540,8 @@ async function openPage(page){
           }else line(user.username,sub);
         }
         if(a.owner){
+          const gate=select('Require login for',{1:'Reading state',2:'Changing state',3:'Reading and changing'},a.gate||3);
+          button('Apply access',()=>account('scope',0,'','',gate.value));
           const free=[1,2].find(i=>!a.users.some(u=>u.id===i));
           if(free)button('Add account',()=>{accountId=free;openPage('editAccount')});
           button('Turn off sign-in',async()=>{if(confirm('Remove all accounts and sessions?'))await account('disable',0)},'secondary danger');

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { lampSummary } from '../tools/lamp-report.mjs';
+const image = {mode:'lampcontroller',raw:Buffer.alloc(4096),bytes:Buffer.alloc(1024),headroom:9216,raw_md5:'a'.repeat(32),compressed_md5:'b'.repeat(32)};
+const report=lampSummary(image);
+assert.match(report,/75\.0%/);
+assert.match(report,/✅/);
+assert.match(report,/0 B \|/);
+assert.equal(report.match(/[a-f0-9]{64}/g).length,2);
+assert.match(lampSummary({...image,headroom:image.headroom-1}),/⚠/);
+assert.throws(()=>lampSummary({...image,mode:'other'}),/standalone/);
+console.log('PASS lamp summary, reserve boundary, compression and integrity details');

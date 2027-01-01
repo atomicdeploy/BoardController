@@ -37,6 +37,7 @@ inline void routes() {
             doc["ready"]=true;
             doc["available"]=bool(BOARD_AUTH_MODE);
             doc["enabled"]=directory.enabled();
+            doc["gate"]=scope();
             if(directory.enabled()) {
                 int who=principal(r);
                 doc["authenticated"]=who>=0;
@@ -55,6 +56,7 @@ inline void routes() {
             else if(postFields(r,{"token"})) who=directory.lookup(r->arg("token").c_str(),millis());
             else if(!r->contentLength() && !r->params()) who=principal(r);
             else {LampApi::error(r,400,"invalid login fields");return;}
+            if(who<0)who=principal(r);
             if(who<0){LampApi::error(r,401,"check your sign-in details");return;}
             cookie(r,directory.issue(who,millis(),[](){return os_random();}));
         }},
@@ -66,6 +68,7 @@ inline void routes() {
         {"/api/auth", HTTP_GET,[](Request* r){
             JsonDocument doc;
             doc["enabled"]=directory.enabled();
+            doc["gate"]=scope();
             doc["owner"]=!directory.enabled() || principal(r)==0;
             auto list=doc["users"].to<JsonArray>();
             if(directory.enabled()) for(unsigned i=0;i<users;++i) {
@@ -92,7 +95,11 @@ inline void routes() {
             }
             Config next=directory.cfg;
             auto& user=next.accounts[i];
-            if(action=="disable" && directory.enabled()) {
+            if(action=="scope" && directory.enabled() && r->arg("key").length()==1 &&
+               r->arg("key")[0]>='1' && r->arg("key")[0]<='3') {
+                next.reserved=r->arg("key")[0]-'0';
+            } else if(action=="disable" && directory.enabled()) {
+                next.reserved=0;
                 next.enabled=0; memset(next.accounts,0,sizeof(next.accounts));
             } else if(action=="remove" && i && directory.enabled()) user=User{};
             else if(action=="save" && (directory.enabled() || !i)) {

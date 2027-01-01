@@ -5,7 +5,7 @@ embedded CSS and JavaScript. Text clients keep the lamp artwork and JSON
 clients can request the live catalog. The [firmware guide](../../docs/LAMPCONTROLLER.md)
 documents the routes, build profiles and settings.
 
-Build the installed lamp with `--lan-only --slots 1 --auth-mode optional`.
+Build the installed lamp with `--lan-only --slots 1 --artwork generic_lamp --auth-mode optional`.
 This profile has no account on first use. Settings → Accounts lets the owner
 choose a username and password if they decide to enable sign-in. All clients
 use the same BoardSession cookie or account credential. The browser's optional
@@ -53,3 +53,5 @@ The earlier Rayan Lamp visual design and theme behavior drew on
 `webui/src/theme.ts` at `b5847a0c86f9931a86048d418ff8ff5045f52b0a`
 under the [MIT license](LICENSE). The new lamp artwork, theme choices
 and companion icon assets are maintained in this directory.
+
+The alternate `--artwork desk_lamp` selects a desk icon at compile time. To preview it in the loopback browser tests, set `LAMP_ARTWORK=desk_lamp`. The catalog holds each physical finish, including the red Rayan Lamp. The accent is a browser preference. Test changes with the body in both states and the four-output profile.

@@ -1410,7 +1410,7 @@
         {
           "path": "assets/web/controller-copy.json",
           "anchor": "Rule preview",
-          "sha256": "4747155643acf7a6f6204a496d15e11c2905afaaa452522c93505290cb11a845"
+          "sha256": "c63b2d1dd0a22c8c036574655fd4fca1596bc727b024d7f149cc6bc01b5f055b"
         }
       ],
       "proof": [
@@ -1700,7 +1700,7 @@
         {
           "path": "assets/web/localization.js",
           "anchor": "function renderUiText(",
-          "sha256": "1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0"
+          "sha256": "dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526"
         }
       ],
       "proof": [
@@ -1756,7 +1756,7 @@
         {
           "path": "web/index.html",
           "anchor": "function renderAssignmentTools(",
-          "sha256": "a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a"
+          "sha256": "d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e"
         }
       ],
       "proof": [
@@ -1861,7 +1861,7 @@
         {
           "path": "assets/web/localization.js",
           "anchor": "function renderUiText(",
-          "sha256": "1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0"
+          "sha256": "dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526"
         }
       ],
       "proof": [
@@ -2761,7 +2761,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -2808,7 +2808,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -3365,7 +3365,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         },
         {
@@ -3479,7 +3479,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -3526,7 +3526,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -4413,7 +4413,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -4758,7 +4758,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -4970,7 +4970,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5015,7 +5015,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5509,7 +5509,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5555,7 +5555,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5696,7 +5696,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5823,7 +5823,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -5972,7 +5972,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -6060,7 +6060,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -6137,7 +6137,7 @@
       "targets": [
         {
           "path": "tools/board.mjs",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c",
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb",
           "anchor": "export async function main("
         },
         {
@@ -6348,7 +6348,7 @@
         },
         {
           "path": "firmware/esp/src/WebAccess.h",
-          "sha256": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
+          "sha256": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
           "anchor": "BoardCore::DiagnosticText::encodeHex(bytes"
         },
         {
@@ -9206,7 +9206,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function firmwareUpdateObservation(s)"
         }
       ],
@@ -10321,7 +10321,7 @@
       "targets": [
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "MiniCore:avr:328:bootloader=uart0"
         }
       ],
@@ -10372,7 +10372,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "'compile', '--jobs', \"$Jobs\", '--fqbn'"
         }
       ],
@@ -11574,7 +11574,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "Node.js20.19",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb"
         }
       ],
       "omissions": [
@@ -11836,7 +11836,7 @@
         {
           "path": "tools/build-firmware.ps1",
           "anchor": "esp32:esp32:esp32s3:CDCOnBoot",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898"
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593"
         }
       ],
       "omissions": [
@@ -11956,7 +11956,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb"
         },
         {
           "path": "tools/script-runtime.ps1",
@@ -12159,7 +12159,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "node tests/script_tooling_test.mjs",
-          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
+          "sha256": "582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515"
         }
       ],
       "omissions": [
@@ -12579,7 +12579,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🧰 Scripts · ${{ matrix.os }}\"",
-          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
+          "sha256": "582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515"
         },
         {
           "path": ".github/actionlint.yaml",
@@ -12768,7 +12768,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export const commands",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb"
         },
         {
           "path": "tools/build-all.ps1",
@@ -12972,7 +12972,7 @@
         {
           "path": ".github/workflows/build.yml",
           "anchor": "name: \"🔧 ESP32-S3 + AVR\"",
-          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438"
+          "sha256": "582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515"
         },
         {
           "path": "tools/firmware-report.mjs",
@@ -13051,7 +13051,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb"
         },
         {
           "path": "tools/script-console.mjs",
@@ -13133,7 +13133,7 @@
         {
           "path": "tools/board.mjs",
           "anchor": "export function legacyBuildArguments",
-          "sha256": "7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c"
+          "sha256": "df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb"
         },
         {
           "path": "board.sh",
@@ -13344,7 +13344,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function upgradeObservation(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "omissions": [
@@ -13469,7 +13469,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function lcdObservation(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [
@@ -13559,7 +13559,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function lcdObservation(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [
@@ -13649,7 +13649,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function lcdObservation(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [
@@ -13739,7 +13739,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function lcdObservation(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [
@@ -14051,7 +14051,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         },
         {
           "path": "desktop/src/ui/device_settings.rs",
@@ -14192,7 +14192,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [
@@ -14251,7 +14251,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -14302,7 +14302,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "'prepare-avr-image.mjs'"
         }
       ],
@@ -14356,7 +14356,7 @@
       "targets": [
         {
           "path": "firmware/esp/src/WebAccess.h",
-          "sha256": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
+          "sha256": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
           "anchor": "class WebAccess"
         },
         {
@@ -14371,7 +14371,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function presentDeviceAccess(info)"
         }
       ],
@@ -14433,7 +14433,7 @@
       "targets": [
         {
           "path": "firmware/esp/src/WebAccess.h",
-          "sha256": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
+          "sha256": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
           "anchor": "class WebAccess"
         },
         {
@@ -14448,7 +14448,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function presentDeviceAccess(info)"
         }
       ],
@@ -15270,7 +15270,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function statusRgbOutput"
         }
       ],
@@ -15404,7 +15404,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function acceptStatusRgb("
         }
       ],
@@ -15878,7 +15878,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function readStreamPolicy"
         }
       ],
@@ -16069,7 +16069,7 @@
         },
         {
           "path": "firmware/esp/src/WebAccess.h",
-          "sha256": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
+          "sha256": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
           "anchor": "bool peerAllowed("
         },
         {
@@ -17300,7 +17300,7 @@
         },
         {
           "path": "firmware/esp/src/WebAccess.h",
-          "sha256": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
+          "sha256": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
           "anchor": "ApiPolicy::numberedRoute"
         }
       ],
@@ -17346,7 +17346,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function connectWs()"
         }
       ],
@@ -17455,7 +17455,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "async function refreshAuthenticated(options={})"
         },
         {
@@ -17547,7 +17547,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function report(e,tone)"
         }
       ],
@@ -17719,7 +17719,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function connectWs()"
         }
       ],
@@ -17817,12 +17817,12 @@
       "targets": [
         {
           "path": "assets/web/localization.js",
-          "sha256": "1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0",
+          "sha256": "dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526",
           "anchor": "function startUiLocaleController()"
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function renderSelectionSummary()"
         }
       ],
@@ -17918,7 +17918,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "<script data-board-presentation>"
         }
       ],
@@ -18003,7 +18003,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "<script data-board-presentation>"
         }
       ],
@@ -18204,12 +18204,12 @@
         },
         {
           "path": "web/index.html",
-          "sha256": "a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a",
+          "sha256": "d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e",
           "anchor": "function renderLedBackendControl(anchor){"
         },
         {
           "path": "web/index.html",
-          "sha256": "a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a",
+          "sha256": "d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e",
           "anchor": "function waitForLedBackend("
         }
       ],
@@ -18411,7 +18411,7 @@
       "targets": [
         {
           "path": "assets/web/localization.js",
-          "sha256": "1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0",
+          "sha256": "dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526",
           "anchor": "function uiTr(text,values)"
         },
         {
@@ -18421,7 +18421,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "// BEGIN SHARED LOCALIZATION"
         }
       ],
@@ -18556,7 +18556,7 @@
       "targets": [
         {
           "path": ".github/workflows/build.yml",
-          "sha256": "1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438",
+          "sha256": "582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515",
           "anchor": "name: \"🚀 Build · Test · Release\""
         },
         {
@@ -18905,7 +18905,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function statusRgbOutput"
         },
         {
@@ -19104,7 +19104,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function peerAvailability("
         }
       ],
@@ -19294,7 +19294,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "omissions": [
@@ -19493,7 +19493,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "<!-- BEGIN SHARED BRAND HEADER -->"
         },
         {
@@ -19503,7 +19503,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "function renderApplicationIdentity"
         },
         {
@@ -19584,7 +19584,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "<!-- BEGIN SHARED BRAND FAVICON -->"
         },
         {
@@ -20367,7 +20367,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         },
         {
           "path": "firmware/avr/BootMelody.cpp",
@@ -20537,7 +20537,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         },
         {
           "path": "firmware/avr/BootMelody.cpp",
@@ -22694,7 +22694,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "// BEGIN SHARED APPEARANCE"
         }
       ],
@@ -22829,7 +22829,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "/* Fixed manager slots:"
         },
         {
@@ -23103,7 +23103,7 @@
         },
         {
           "path": "firmware/esp/src/WebUi.h",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
           "anchor": "id=\"uiHaptics\""
         }
       ],
@@ -23178,7 +23178,7 @@
         },
         {
           "path": "assets/web/localization.js",
-          "sha256": "1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0",
+          "sha256": "dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526",
           "anchor": "subscribeLocalePreferences(value=>"
         }
       ],
@@ -24075,7 +24075,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "async function boardSoundTransaction(",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         },
         {
           "path": "desktop/src/ui/device_settings.rs",
@@ -24948,7 +24948,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -25290,7 +25290,7 @@
         },
         {
           "path": "tools/build-firmware.ps1",
-          "sha256": "0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898",
+          "sha256": "de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593",
           "anchor": "CellChaseOnBoot"
         },
         {
@@ -25524,7 +25524,7 @@
         },
         {
           "path": "web/index.html",
-          "sha256": "a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a",
+          "sha256": "d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e",
           "anchor": "function workspaceDiagnosticDraft()"
         },
         {
@@ -25856,7 +25856,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function createWorkspaceStorage",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         },
         {
           "path": "assets/web/device-settings.js",
@@ -25923,7 +25923,7 @@
         {
           "path": "firmware/esp/src/WebUi.h",
           "anchor": "function workspaceSettingsRecord",
-          "sha256": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031"
+          "sha256": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a"
         }
       ],
       "proof": [

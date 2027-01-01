@@ -17,8 +17,23 @@ struct Record {
     uint32_t revision;
     Entry lamps[count];
     uint32_t checksum;
+    // Keep the entire original record readable by older firmware. Only
+    // use the finish when its second checksum covers this exact catalog.
+    uint8_t body[count];
+    uint32_t finishChecksum;
 };
-static_assert(sizeof(Record) == 156, "Keep catalog layout stable");
+static_assert(offsetof(Record,body)==156 && sizeof(Record)==164, "Stable catalog prefix");
+constexpr const char* finishes[]={"standard","green","red","blue","orange","yellow","magenta","cyan","white"};
+constexpr size_t finishCount=sizeof(finishes)/sizeof(*finishes);
+inline bool setBody(Record& r,unsigned index,const char* color) {
+    if (index>=count || !color) return false;
+    for (unsigned i=0;i<finishCount;++i) {
+        if (strcmp(color,finishes[i])) continue;
+        r.body[index]=i;
+        return true;
+    }
+    return false;
+}
 inline Record defaults() {
     Record r{};
     r.signature=magic;
@@ -52,7 +67,7 @@ inline bool valid(const Record& r) {
     uint32_t assigned=0;
     for (unsigned i=0;i<count;++i) {
         const auto& e=r.lamps[i];
-        if (!validName(e.name) || e.enabled>1 || e.activeLow>1) return false;
+        if (r.body[i]>=finishCount || !validName(e.name) || e.enabled>1 || e.activeLow>1) return false;
         // The primary channel always owns GPIO5. Never touch the flash bus,
         // boot straps, button, UART, or uncommissioned expansion outputs.
         if (i==0 && (e.pin!=5 || !e.enabled || e.activeLow)) return false;

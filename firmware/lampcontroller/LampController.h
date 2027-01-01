@@ -27,10 +27,15 @@ uint32_t slotAddress(unsigned slot) { return FS_PHYS_ADDR + slot*4096; }
 uint32_t checksum(const Record& r) {
     return calculateCRC32(reinterpret_cast<const uint8_t*>(&r),offsetof(Record,checksum));
 }
+uint32_t finishChecksum(const Record& r) {
+    return calculateCRC32(reinterpret_cast<const uint8_t*>(&r),offsetof(Record,finishChecksum));
+}
 bool load(unsigned slot,Record& r) {
-    return slot < 2 && layoutOK() &&
-        ESP.flashRead(slotAddress(slot),reinterpret_cast<uint32_t*>(&r),sizeof(r)) &&
-        r.checksum==checksum(r) && LampCatalog::valid(r) && r.revision;
+    if (slot>=2 || !layoutOK() ||
+        !ESP.flashRead(slotAddress(slot),reinterpret_cast<uint32_t*>(&r),sizeof(r)) ||
+        r.checksum!=checksum(r) || !r.revision) return false;
+    if (r.finishChecksum!=finishChecksum(r)) memset(r.body,0,sizeof(r.body));
+    return LampCatalog::valid(r);
 }
 void drive(const Entry& lamp,bool on) {
     digitalWrite(lamp.pin, on != bool(lamp.activeLow) ? HIGH : LOW);
@@ -53,11 +58,13 @@ void begin() {
 bool save(Record next) {
     if (!layoutOK() || Update.isRunning() || AsyncOTA.rebootRequired() ||
         !LampCatalog::mayEdit(current,next,states)) return false;
-    if (!memcmp(current.lamps,next.lamps,sizeof(next.lamps))) return true;
+    if (!memcmp(current.lamps,next.lamps,sizeof(next.lamps)) &&
+        !memcmp(current.body,next.body,sizeof(next.body))) return true;
     if (lastWrite && millis()-lastWrite<1500) return false;
     const unsigned slot=activeSlot==0 ? 1 : 0;
     next.revision=current.revision+1;
     next.checksum=checksum(next);
+    next.finishChecksum=finishChecksum(next);
     Record check;
     lastWrite=millis();
     if (!ESP.flashEraseSector(slotAddress(slot)/4096) ||
@@ -98,6 +105,9 @@ String lampList() {
     doc["storage_ready"]=layoutOK();
     doc["lan_only"]=bool(BOARD_LAN_ONLY);
     doc["slots"]=BOARD_OUTPUT_SLOTS;
+    doc["rssi"]=WiFi.RSSI();
+    doc["wifi_mode"]=int(flashSettings.net_flags&3);
+    doc["ssid"]=flashSettings.net_flags&1?flashSettings.sta_ssid:flashSettings.ap_ssid;
     doc["telnet"]=LampAccess::telnet();
 #if LAMP_MQTT_ENABLED
     doc["mqtt_tls"]=!LAMP_MQTT_ENABLED ? "disabled" : BOARD_INSECURE_MQTT_NO_VERIFY ? "unverified" : "verified";
@@ -116,6 +126,7 @@ String lampList() {
         item["pin"]=lamp.pin;
         item["active_low"]=bool(lamp.activeLow);
         item["name"]=lamp.name;
+        item["body_color"]=LampCatalog::finishes[current.body[i]];
         item["state"]=state(i) ? "ON" : "OFF";
     }
     String out;
@@ -181,6 +192,9 @@ bool lampShellEdit(uint8_t id,uint32_t expectedRevision,const char* field,const 
     if (!field || !value || !id || id>BOARD_OUTPUT_SLOTS || expectedRevision!=Lamps::current.revision) return false;
     auto next=Lamps::current;
     auto& e=next.lamps[id-1];
+    if (!strcmp(field,"body_color")) {
+        return LampCatalog::setBody(next,id-1,value) && Lamps::save(next);
+    }
     if (!strcmp(field,"name") && LampCatalog::validName(value)) {
         memset(e.name,0,sizeof(e.name));
         strcpy(e.name,value);
@@ -217,6 +231,7 @@ void sendLampList(AsyncWebServerRequest* request) {
     for (unsigned i=0;i<BOARD_OUTPUT_SLOTS;i++) {
         const auto& e=current.lamps[i];
         out+=i+1; out+="  "; out+=e.name; out+="  GPIO"; out+=String(e.pin);
+        out+="  "; out+=LampCatalog::finishes[current.body[i]];
         out+=e.activeLow ? "  active-low  ":"  active-high  ";
         out+=!e.enabled ? "disabled" : state(i) ? "ON":"OFF"; out+='\n';
     }
@@ -264,7 +279,7 @@ void controllerBegin() {
     },nullptr,LampApi::receive);
     server->on(AsyncURIMatcher::exact("/api/lamps/config"),HTTP_POST,[](AsyncWebServerRequest* request){
         LampApi::Fields fields(request);
-        if (!fields.parse({"id","name","pin","enabled","active_low","revision","boot_id","board_id"})) return;
+        if (!fields.parse({"id","name","pin","enabled","active_low","revision","boot_id","board_id"},"body_color")) return;
         if (!currentLampTarget(fields)) {
             LampApi::error(request,409,"refresh the lamp list");
             return;
@@ -278,6 +293,11 @@ void controllerBegin() {
             return;
         }
         Record next=current;
+        if (fields.has("body_color") &&
+            !LampCatalog::setBody(next,id[0]-'1',fields.get("body_color").c_str())) {
+            LampApi::error(request,400,"invalid body color");
+            return;
+        }
         auto& e=next.lamps[id[0]-'1'];
         memset(&e,0,sizeof(e));
         name.toCharArray(e.name,sizeof(e.name));
@@ -288,7 +308,13 @@ void controllerBegin() {
     },nullptr,LampApi::receive);
 }
 void controllerService() {
-    static int primary=LOW;
+    static int primary=LOW,signal=0;
+    static uint32_t sampled=0;
+    if(ws.count() && millis()-sampled>=5000 && ESP.getFreeHeap()>4000) {
+        sampled=millis();
+        int strength=WiFi.RSSI();
+        if(abs(signal-strength)>=3){signal=strength;ws.printfAll("signal:%d",strength);}
+    }
     if (primary!=relayState) {
         primary=relayState;
         Lamps::dirty=true;

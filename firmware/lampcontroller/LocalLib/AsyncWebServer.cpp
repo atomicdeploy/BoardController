@@ -88,8 +88,11 @@ void handleWebSocketMessage(
 	const bool frameComplete = info->index + length == info->len;
 	if (!info->final || !frameComplete) return;
 
-	if (state->rejected) {
-		client->text("error:command-too-long");
+	if(state->principal==LampAccounts::guest && LampAccess::directory.enabled() &&
+        state->text!="get" && state->text!="lamps") {
+        client->text("error:login-required");
+    } else if (state->rejected) {
+        client->text("error:command-too-long");
 	} else {
 		onWsReceivedCommand(
 			client,

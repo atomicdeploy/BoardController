@@ -23,42 +23,19 @@ LAMP_CSS
 <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0ZM12 12v9m-5 0h10m0-9v4"/></symbol>
 <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h2m4 0h12M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
 </svg>
-<header><div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-lamp"/></svg><h1>Rayan Lamp</h1></div>
-<nav><button class="round" data-page="info" aria-label="Info"><svg><use href="#i-info"/></svg></button><button class="round" data-page="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></nav></header>
-<main>
-<section class="stage">
-<div class="topline"><span id="link" role="status">Connecting</span><button class="plain" data-page="lamp" id="edit" aria-label="Edit lamp">Edit</button></div>
+<header><div class="brand">LAMP_MARK<h1>Rayan Lamp</h1></div>
+<nav><button id="loginBtn" class="plain" data-page="login" hidden>Login</button><button class="round" data-page="info" aria-label="Info"><svg><use href="#i-info"/></svg></button><button class="round" data-page="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></nav></header>
+<main id="dashboard">
+<div id="tiles" hidden></div><section class="stage">
+<div class="topline"><span id="link" role="status">Connecting</span><button id="signal" data-page="network" hidden></button><button class="plain" data-page="lamp" id="edit" aria-label="Edit lamp">Edit</button></div>
 <button id="art" type="button" disabled aria-label="Toggle lamp" aria-pressed="false">
-<svg class="lamp" viewBox="0 0 360 326" aria-hidden="true">
-<defs>
-<linearGradient id="shade" x2="1" y2=".24"><stop stop-color="#455065"/><stop offset=".22" stop-color="#a1aec4"/><stop offset=".37" stop-color="#77849c"/><stop offset=".8" stop-color="#394257"/><stop offset="1" stop-color="#242b3d"/></linearGradient>
-
-<linearGradient id="stem"><stop stop-color="#313849"/><stop offset=".3" stop-color="#e4e6ed"/><stop offset=".55" stop-color="#8f9aad"/><stop offset="1" stop-color="#262e43"/></linearGradient>
-<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#ffdc8a" stop-opacity=".58"/><stop offset="1" stop-color="#ffb24c" stop-opacity="0"/></linearGradient>
-<radialGradient id="halo"><stop stop-color="#ffdda0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb546" stop-opacity="0"/></radialGradient>
-<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></linearGradient>
-</defs>
-<ellipse cx="180" cy="282" rx="112" ry="15" fill="#121522" opacity=".14"/>
-<g class="light"><ellipse cx="180" cy="155" rx="179" ry="152" fill="url(#halo)"/><path d="M89 151h182l83 147H6z" fill="url(#mist)"/><ellipse cx="180" cy="276" rx="174" ry="31" fill="url(#halo)"/></g>
-<rect x="173" y="141" width="14" height="127" rx="6" fill="url(#stem)"/>
-<path d="M112 275Q112 260 155 258h50q43 2 43 17v4q-68 12-136 0Z" fill="url(#shade)"/>
-<path d="M113 275q67 8 134 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-<ellipse cx="180" cy="150" rx="100" ry="14" fill="#232839"/>
-<ellipse class="light" cx="180" cy="151" rx="98" ry="12" fill="#ffe49f"/>
-<circle cx="180" cy="151" r="24" fill="#909baa"/>
-<circle class="light" cx="180" cy="151" r="25" fill="#fffce1"/>
-<g class="cord"><path d="M245 154v57" stroke="#bfa678" stroke-width="2.7"/><rect x="240" y="205" width="10" height="18" rx="5" fill="#e1ae61"/></g>
-<path id="dome" d="M79 148C79 92 121 46 180 46s101 46 101 102q0 5-6 5H85q-6 0-6-5Z" fill="url(#shade)"/>
-
-<path d="M91 141q10-77 86-84-32 19-43 84Z" fill="url(#glass)"/>
-<path d="M82 149h196" stroke="#fff9dc" stroke-opacity=".41" stroke-width="2.4"/>
-</svg></button>
+LAMP_ART</button>
 <div class="control"><div><h2 id="name">Main</h2><p id="state" aria-live="polite">Waiting for the lamp</p></div><button id="power" aria-label="Power" aria-pressed="false" disabled><svg><use href="#i-power"/></svg></button></div>
 </section>
 <aside><div id="moreLamps" hidden></div><section class="panel"><h3>Quick controls</h3><div id="quick"></div></section><section class="panel"><h3>Device</h3><div id="device"></div></section></aside>
 </main>
-<footer><span id="host">RayanLamp.local</span><span>AtomicDeploy</span></footer>
-<dialog id="sheet" aria-labelledby="heading"><div class="bar"><button id="back" class="round" aria-label="Back"><svg><use href="#i-more"/></svg></button><h2 id="heading"></h2><button class="round" id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="content"></div><p role="alert" id="error" hidden></p></dialog>
+<section hidden id="sheet" aria-labelledby="heading"><nav id="tabs" aria-label="Settings"></nav><div id="detail"><div class="bar"><button id="back" class="round" aria-label="Back"><svg><use href="#i-more"/></svg></button><h2 id="heading"></h2><button class="round" id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="content"></div><p role="alert" id="error" hidden></p></div></section>
+<footer><span id="host">RayanLamp.local</span><span>BoardController</span></footer>
 <p id="toast" role="status" hidden></p>
 <script>
 LAMP_SCRIPT

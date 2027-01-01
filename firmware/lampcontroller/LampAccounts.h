@@ -39,7 +39,7 @@ inline bool validUser(const User& a) {
         (!*a.key || validKey(a.key));
 }
 inline bool valid(const Config& cfg) {
-    if (cfg.enabled>1 || cfg.telnet>1 || cfg.mqtt>1 || (cfg.enabled && !cfg.accounts[0].name[0])) return false;
+    if (cfg.reserved>3 || cfg.enabled>1 || cfg.telnet>1 || cfg.mqtt>1 || (cfg.enabled && !cfg.accounts[0].name[0])) return false;
     for (unsigned i=0;i<users;++i) {
         const auto& a=cfg.accounts[i];
         if (!*a.name) continue;

@@ -111,6 +111,10 @@ int main(){
         r.headers={{"Cookie","locale=en; BoardSession="+token+"; a=b"}};
         assert(server->status(r)==200 && principal(&r)==0);
         r.headers["Authorization"]="Bearer wrong";
+        assert(server->status(r)==200 && allowed(&r));
+        r.headers["Cookie"]="BoardSession=wrong; BoardSession="+token;
+        assert(principal(&r)==0);
+        r.headers.erase("Cookie");
         assert(server->status(r)==401 && !allowed(&r));
         r.headers={{"Authorization","Bearer "+token}};
         assert(server->status(r)==200 && principal(&r)==0);
@@ -121,6 +125,12 @@ int main(){
         now+=BoardCore::Access::Sessions::kIdleMs;
         assert(server->status(r)==(token==session?401:200));
     }
+    r.headers.clear();r.verb=HTTP_GET;
+    directory.cfg.reserved=2;r.path="/api/status";assert(server->status(r)==200);
+    r.path="/lamp/on";assert(server->status(r)==401);
+    directory.cfg.reserved=1;assert(server->status(r)==200);
+    r.path="/lamp/get";assert(server->status(r)==401);
+    r.path="/update";assert(server->status(r)==401);
     c.enabled=0; c.accounts[0]=User{};
     assert(save(c));
     directory=Directory{};begin();

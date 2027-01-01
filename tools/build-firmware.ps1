@@ -10,6 +10,8 @@ param(
     [switch] $NoMqttVerify,
     [ValidateSet('off','optional','on')] [string] $AuthMode = 'optional',
     [ValidateSet('cookie','memory','session','local')] [string] $TokenStorage = 'local',
+    [ValidateSet('desk_lamp','generic_lamp')] [string] $Artwork = 'generic_lamp',
+    [ValidateSet('read','write','both')] [string] $AuthScope = 'both',
     [ValidateRange(1,4)] [int] $Slots = 4,
     [ValidateRange(1, 511)] [int] $InitialKeyMask = 511,
     [ValidateSet('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle')]
@@ -235,11 +237,17 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
             $flags = "-I$($projectRoot.Replace('\','/')) -DBOARD_LAMP_STANDALONE=1 -DASYNC_RESPONCE_BUFF_SIZE=CONFIG_LWIP_TCP_MSS"
             $authIndex = @('off','optional','on').IndexOf($AuthMode.ToLowerInvariant())
             $storageIndex = @('cookie','memory','session','local').IndexOf($TokenStorage.ToLowerInvariant())
+            $desk = [int]($Artwork -eq 'desk_lamp')
+            $flags += " -DBOARD_DESK_LAMP=$desk"
             $flags += " -DBOARD_AUTH_MODE=$authIndex -DBOARD_TOKEN_STORAGE=$storageIndex -DBOARD_OUTPUT_SLOTS=$Slots"
             if ($LanOnly) { $flags += ' -DBOARD_LAN_ONLY=1' }
             if ($NoMqttVerify) { $flags += ' -DBOARD_INSECURE_MQTT_NO_VERIFY=1' }
             'esp8266:esp8266:generic:xtal=80,vt=flash,exception=disabled,stacksmash=disabled,ssl=all,mmu=4816H,non32xfer=fast,ResetMethod=nodemcu,CrystalFreq=26,FlashFreq=40,FlashMode=qio,eesz=1M64,led=2,sdk=nonosdk_190703,ip=lm2f,dbg=Disabled,lvl=None____,wipe=none,baud=115200'
         } else { 'esp8266:esp8266:nodemcuv2:eesz=4M2M' }
+    }
+    if ($Target -in @('esp8266','esp32s3')) {
+        $scopeIndex = @('','read','write','both').IndexOf($AuthScope.ToLowerInvariant())
+        $flags += " -DBOARD_AUTH_SCOPE=$scopeIndex"
     }
     # FQBN properties participate in every SDK/library compile. Keep incompatible
     # S3 hardware/USB profiles in separate warm caches so a 4 MB recovery build

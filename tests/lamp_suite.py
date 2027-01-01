@@ -27,5 +27,5 @@ if options.arduino_json:
 else:
     print("MQTT profiles skipped. Supply --arduino-json for the full suite.")
 run("node","tools/lamp-web/generate.mjs","--check")
-for test in ("tests/lamp_web_test.mjs","tests/lamp_upload_test.mjs","tools/test-lamp-cli.mjs"):
+for test in ("tests/lamp_web_test.mjs","tests/lamp_upload_test.mjs","tests/lamp_report_test.mjs","tools/test-lamp-cli.mjs"):
     run("node",test)

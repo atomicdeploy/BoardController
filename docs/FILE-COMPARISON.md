@@ -30,7 +30,7 @@ Every inventoried path, source revision/hash, target/proof file and line, omitte
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `15e208f1026c9c6bcc144d842cf4d2df0bd32b9aea5b169f486dc03fe45eafd5`.
 
-- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:212 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete Timer donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections match the Puzzles profile and are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed Puzzle_WithTimer.ino, COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: The combined build selects its role/target and the currently inventoried device explicitly; retaining a retired Timer sketch name or stale host COM/programmer assumption could build or write the wrong target.
 - Omitted/replaced code: `editor-owned build output`. Disposition: **replaced**. Reason: The guarded wrapper owns one canonical low-write output/cache layout instead of allowing an editor extension to create an untracked duplicate build tree.
@@ -43,7 +43,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:275 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 Timer donor lines through EOF and confirmed byte identity with the reviewed Puzzles snapshot. AVR/Arduino language ownership and compile-profile intent are retained by portable editor associations and the actual MiniCore compile command.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/library paths and copied avr-g++ predefined macros`. Disposition: **replaced**. Reason: Generated host/version paths and compiler-owned macros go stale and can misdescribe the selected MCU. The canonical build resolves the installed pinned toolchain and supplies the real FQBN/options.
 - Omitted/replaced code: `gcc-x64 IntelliSense mode and USBCON define for ATmega328P`. Disposition: **replaced**. Reason: Those generated values do not describe the AVR target ABI and can falsely advertise USB capability; real compiler invocation remains authoritative.
@@ -236,7 +236,7 @@ Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte 
 
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `afe04b5cd7cda37b9650dcbc0937f1d6a7f8f831c7f105ac4e2c84bdf9e687bf`.
 
-- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:212 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Retained: Read the complete batch file. Download-before-program and explicit ATmega328P/UART bootloader intent are retained in the guarded firmware build/update pipeline.
 - Omitted/replaced code: `unauthenticated curl localhost:800 and delete-old-before-content-verification`. Disposition: **replaced**. Reason: The update owner requires peer identity, admission, expected image metadata, verified backup and hash/readback instead of accepting any HTTP body or deleting rollback first.
@@ -266,7 +266,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot`. Original-byte SHA-256:
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `674d0df0aec5c7448b8c27a47b03951d2a40ee8c5a295bd62b7ca50aa85ea1f4`.
 
-- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:212 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. Its MiniCore ATmega328P board, UART0 Urboot, EEPROM keep, 115200 bootloader baud, modelP, 2.7 V BOD, size-LTO and external 16 MHz selections are retained by the canonical AVR build owner.
 - Omitted/replaced code: `fixed COM12 port and USBasp programmer`. Disposition: **replaced**. Reason: Production discovery and explicit deployment select the currently inventoried device; committing a stale host COM number or assuming a programmer would risk writing the wrong board.
 - Omitted/replaced code: `sketch/output fields owned by the retired Arduino VS Code extension`. Disposition: **replaced**. Reason: The guarded build wrapper owns the target sketch, shared cache and low-write output layout for AVR and ESP profiles rather than allowing an editor extension to create an untracked build directory.
@@ -279,7 +279,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `f94454e8edf978f7eb7d5ac1ed93c06186b35a03ac5e81b314855ba6a0551e9d`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:275 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 539 donor lines through EOF. The useful AVR/Arduino C and C++ language ownership and compile-profile intent are retained by editor associations plus the actual MiniCore compile command.
 - Omitted/replaced code: `absolute C:\Users\David Arduino15 compiler/core/library include paths`. Disposition: **replaced**. Reason: These generated host/version paths are not portable source configuration and go stale whenever Arduino packages move. The build wrapper resolves the installed pinned toolchain and passes the real FQBN/options to arduino-cli.
 - Omitted/replaced code: `hundreds of copied avr-g++ predefined macros including USBCON`. Disposition: **replaced**. Reason: Compiler-owned predefined macros must come from the selected AVR compiler invocation; committing a generated snapshot can lie to IntelliSense about the active MCU and USB capability.
@@ -1159,7 +1159,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp/src/AvrIsp.h:66 [UTF8-LF sha256=a7ec2215e19111a53c01bc502ce29d459a209280eebe1461f353390ce686643a; anchor=void report(]`.
 - Target: `mobile/lib/upgrade_observation.dart:3 [UTF8-LF sha256=8feabc680770f062a09ec3a5e7e72d1e9aad814335f630ddc00be3770790e8d7; anchor=class UpgradeObservation]`.
 - Target: `desktop/src/firmware_progress.rs:11 [UTF8-LF sha256=11188ec3c9bc7b89e76b94e5412f0e689fa656e5a636d4964136c2236aabbe31; anchor=pub struct Upgrade]`.
-- Target: `firmware/esp/src/WebUi.h:2786 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function upgradeObservation(]`.
+- Target: `firmware/esp/src/WebUi.h:2786 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function upgradeObservation(]`.
 - Retained: Complete canonical donor documentation read through EOF and original-byte SHA matched the inventory. Adapted the actual measured-stage/unknown-denominator/verified-completion/no-write-replay contract, not the donor's AVRDUDE parser: local HTTP raw file bytes, remote download stage bytes, coherent async-to-loop snapshots, finite AVR scheduled text leases and separate client reboot/readback verification.
 - Retained: Reread the complete canonical update-progress document for actual0.2.8 migration. Explicit exact-board maintenance admits only the older producer's update/backup observations, never ordinary controls; the new boot still passes the default release policy. Missing BOTH newer producer headers is confined to that selected recovery and retains same-address, whole MD5 and before/after board/boot checks. Failed manifest admission can preserve zero image metadata only with the exact pinned manifest/job/boot/target/zero bytes. Added backpressure-aware multipart chunks and explicit upload pacing; no automatic mutation retry. Real fixtures cover these boundaries. Actual HTTPS stage22/new boot/full running SHA and separate Internet control/WSS passed; final direct LAN WS interruption and the false completion_verified bit remain open, not fabricated success.
 - Retained: Local /update/info now uses boot-captured immutable image metadata rather than whole-image hashing on every progress poll. Status and WebSocket status/ping remain readable during local OTA; mutating commands remain inhibited. No authentication is enabled by the updater; it requires explicit auth-off readback before and after.
@@ -1204,7 +1204,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp/src/LcdManagement.h:3 [UTF8-LF sha256=eb800ee4c334b22504f37bd841bda58a7562052df2c7226ff19bc23a454e652d; anchor=String lcdStatusJson()]`.
 - Target: `desktop/src/display.rs:7 [UTF8-LF sha256=f95d7963e3af732deb8c3e77d9aa003ebd59d55754f787fab9e9d704e2bcd8fe; anchor=pub struct LcdObservation]`.
 - Target: `mobile/lib/peer_context.dart:303 [UTF8-LF sha256=17c1e6f2c2be09c8ba8631d792d010e6d610ea9f534612eef43b9da085cfac38; anchor=bool lcdObservationReady(]`.
-- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function lcdObservation(]`.
+- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function lcdObservation(]`.
 - Retained: Complete actual donor source read through EOF. Adapted common PCF8574 0x27/0x3F discovery, 4-bit HD44780 wake/control bytes,16x2 ASCII row normalization/padding, desired frame cache and backlight bit mapping into a transport-independent production class. S3 owns dedicated GPIO15/16 hardware I2C so the confirmed AVR A4/A5 TM1637 and ISP pins remain untouched.
 - Omitted/replaced code: `Blocking50ms/4.5ms initialization, ignored expander return values and cache validity after failed writes`. Disposition: **replaced**. Reason: Initialization is a paced loop-owned state machine. Every expander write must ACK; no full frame/available status until all initialization and both rows complete. NACK revokes readiness, bounded retry reinitializes/replays current desired text. Missing modules cannot become initialized merely because initialize() returned.
 - Omitted/replaced code: `Flash-string overload and LCD clear/backlight/generic bus controls on all client surfaces; host-owned LCD prompt/priority/offline policy`. Disposition: **pending**. Reason: This slice implements standalone physical discovery/init/default cell/update text, finite REST presentation and exact completed-frame previews. It does not claim the full donor host presenter, raw I2C bridge, every app editor or USB LCD mutation parity. CompactI2c remains available for a future explicit nonconflicting AVR wiring/build profile after flash/RAM review.
@@ -1226,7 +1226,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp/src/LcdManagement.h:3 [UTF8-LF sha256=eb800ee4c334b22504f37bd841bda58a7562052df2c7226ff19bc23a454e652d; anchor=String lcdStatusJson()]`.
 - Target: `desktop/src/display.rs:7 [UTF8-LF sha256=f95d7963e3af732deb8c3e77d9aa003ebd59d55754f787fab9e9d704e2bcd8fe; anchor=pub struct LcdObservation]`.
 - Target: `mobile/lib/peer_context.dart:303 [UTF8-LF sha256=17c1e6f2c2be09c8ba8631d792d010e6d610ea9f534612eef43b9da085cfac38; anchor=bool lcdObservationReady(]`.
-- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function lcdObservation(]`.
+- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function lcdObservation(]`.
 - Retained: Complete actual donor source read through EOF. Adapted common PCF8574 0x27/0x3F discovery, 4-bit HD44780 wake/control bytes,16x2 ASCII row normalization/padding, desired frame cache and backlight bit mapping into a transport-independent production class. S3 owns dedicated GPIO15/16 hardware I2C so the confirmed AVR A4/A5 TM1637 and ISP pins remain untouched.
 - Omitted/replaced code: `Blocking50ms/4.5ms initialization, ignored expander return values and cache validity after failed writes`. Disposition: **replaced**. Reason: Initialization is a paced loop-owned state machine. Every expander write must ACK; no full frame/available status until all initialization and both rows complete. NACK revokes readiness, bounded retry reinitializes/replays current desired text. Missing modules cannot become initialized merely because initialize() returned.
 - Omitted/replaced code: `Flash-string overload and LCD clear/backlight/generic bus controls on all client surfaces; host-owned LCD prompt/priority/offline policy`. Disposition: **pending**. Reason: This slice implements standalone physical discovery/init/default cell/update text, finite REST presentation and exact completed-frame previews. It does not claim the full donor host presenter, raw I2C bridge, every app editor or USB LCD mutation parity. CompactI2c remains available for a future explicit nonconflicting AVR wiring/build profile after flash/RAM review.
@@ -1332,7 +1332,7 @@ Verdict: **scoped-improvement**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Target: `firmware/avr/BootMelody.cpp:37 [UTF8-LF sha256=fad1505f9cedc196236fc782ae2ec71a3c9fb8784659a1955affdf9e44137247; anchor=case kCueAttention:]`.
 - Target: `libraries/BoardCore/src/AttentionCues.h:13 [UTF8-LF sha256=02693199ab57f58a0531f46d8afa05ccd46dbd4c28b8db50b55bf5e4d1cff7b6; anchor=class Upload]`.
 - Target: `tools/test-audio.ps1:18 [UTF8-LF sha256=22b7391d40a472562ae22600aa29e6ea7def3e383544102bb41a5102d2026bad; anchor=Audio ·]`.
@@ -1366,7 +1366,7 @@ Verdict: **scoped-improvement**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Target: `firmware/avr/BootMelody.cpp:37 [UTF8-LF sha256=fad1505f9cedc196236fc782ae2ec71a3c9fb8784659a1955affdf9e44137247; anchor=case kCueAttention:]`.
 - Retained: Timer1 OC1A PB1/D9 hardware output without audio ISR; ten-step nonblocking ring queue; silent pauses; begin/stop/mute and active telemetry.
 - Retained: PCController already uses Timer1 hardware toggling; that is reuse, not a Board invention.
@@ -1851,7 +1851,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:45 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:47 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -1938,7 +1938,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/LedWire.h:37 [UTF8-LF sha256=c2c9f3e88e009e844167ed6b53b8ee7e708ba23dabca78faa575e904110aaf7a; anchor=inline constexpr uint16_t zeroHigh=12]`.
 - Target: `firmware/esp/src/LedRenderAdmission.h:7 [UTF8-LF sha256=b711fd1a8d481db7572f67178190c376e02a286270be0b0031d8c19de024ec6a; anchor=inline bool uartWindowReady(]`.
 - Target: `firmware/esp/application.ino:1353 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=uint8_t defaultPhysicalCell]`.
-- Target: `tools/build-firmware.ps1:45 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=CellChaseOnBoot]`.
+- Target: `tools/build-firmware.ps1:47 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=CellChaseOnBoot]`.
 - Target: `firmware/esp32s3/src/LedOutput.h:13 [UTF8-LF sha256=f763a3f9c32f66071397f8a9eb86658a5b2c5e7eaa3c137a5a5bfda122084947; anchor=#if !defined(BOARD_S3_LED_GPIO_ENABLED)]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.h:16 [UTF8-LF sha256=99964cf9a8884163a4f6486cd14c5f6daf9ebd593f5ce97f7d6eaf6c7261ead1; anchor=class LedDmaSetupScope]`.
 - Target: `firmware/esp32s3/src/LedDmaGuard.cpp:68 [UTF8-LF sha256=413e79f360f23fb3c0dee07b98013d5d7554d1252ca4529e9138259d00846b24; anchor=newCacheSafeLedChannel]`.
@@ -2053,7 +2053,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp/src/LcdManagement.h:3 [UTF8-LF sha256=eb800ee4c334b22504f37bd841bda58a7562052df2c7226ff19bc23a454e652d; anchor=String lcdStatusJson()]`.
 - Target: `desktop/src/display.rs:7 [UTF8-LF sha256=f95d7963e3af732deb8c3e77d9aa003ebd59d55754f787fab9e9d704e2bcd8fe; anchor=pub struct LcdObservation]`.
 - Target: `mobile/lib/peer_context.dart:303 [UTF8-LF sha256=17c1e6f2c2be09c8ba8631d792d010e6d610ea9f534612eef43b9da085cfac38; anchor=bool lcdObservationReady(]`.
-- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function lcdObservation(]`.
+- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function lcdObservation(]`.
 - Retained: Complete actual donor source read through EOF. Preserved bounded transaction results, explicit master setup and timeout policy through the real S3 Wire1 adapter at100kHz/5ms transaction timeout. Transport interface isolates controller-specific registers instead of pretending AVR TWI can control an ESP32-S3 bus.
 - Omitted/replaced code: `AVR TWI register implementation, native AVR bridge receive buffer and host-proxied arbitrary I2C operations`. Disposition: **replaced**. Reason: The S3 uses actual native hardware I2C on separate pins, not the AVR connector already carrying non-I2C TM1637. A private adapter has no public arbitrary-bus mutation path. Copying AVR registers or enabling Wire on AVR A4/A5 would steal the display pins.
 - Omitted/replaced code: `Flash-string overload and LCD clear/backlight/generic bus controls on all client surfaces; host-owned LCD prompt/priority/offline policy`. Disposition: **pending**. Reason: This slice implements standalone physical discovery/init/default cell/update text, finite REST presentation and exact completed-frame previews. It does not claim the full donor host presenter, raw I2C bridge, every app editor or USB LCD mutation parity. CompactI2c remains available for a future explicit nonconflicting AVR wiring/build profile after flash/RAM review.
@@ -2075,7 +2075,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp/src/LcdManagement.h:3 [UTF8-LF sha256=eb800ee4c334b22504f37bd841bda58a7562052df2c7226ff19bc23a454e652d; anchor=String lcdStatusJson()]`.
 - Target: `desktop/src/display.rs:7 [UTF8-LF sha256=f95d7963e3af732deb8c3e77d9aa003ebd59d55754f787fab9e9d704e2bcd8fe; anchor=pub struct LcdObservation]`.
 - Target: `mobile/lib/peer_context.dart:303 [UTF8-LF sha256=17c1e6f2c2be09c8ba8631d792d010e6d610ea9f534612eef43b9da085cfac38; anchor=bool lcdObservationReady(]`.
-- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function lcdObservation(]`.
+- Target: `firmware/esp/src/WebUi.h:2612 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function lcdObservation(]`.
 - Retained: Complete actual donor source read through EOF. Preserved bounded transaction results, explicit master setup and timeout policy through the real S3 Wire1 adapter at100kHz/5ms transaction timeout. Transport interface isolates controller-specific registers instead of pretending AVR TWI can control an ESP32-S3 bus.
 - Omitted/replaced code: `AVR TWI register implementation, native AVR bridge receive buffer and host-proxied arbitrary I2C operations`. Disposition: **replaced**. Reason: The S3 uses actual native hardware I2C on separate pins, not the AVR connector already carrying non-I2C TM1637. A private adapter has no public arbitrary-bus mutation path. Copying AVR registers or enabling Wire on AVR A4/A5 would steal the display pins.
 - Omitted/replaced code: `Flash-string overload and LCD clear/backlight/generic bus controls on all client surfaces; host-owned LCD prompt/priority/offline policy`. Disposition: **pending**. Reason: This slice implements standalone physical discovery/init/default cell/update text, finite REST presentation and exact completed-frame previews. It does not claim the full donor host presenter, raw I2C bridge, every app editor or USB LCD mutation parity. CompactI2c remains available for a future explicit nonconflicting AVR wiring/build profile after flash/RAM review.
@@ -2199,7 +2199,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Target: `desktop/src/ui/device_settings.rs:55 [UTF8-LF sha256=e5741fdb78833bd3ab239c573e6f2a504dd982edf3945f2f8ade7af8752e8cfc; anchor=fn avr_page(]`.
 - Target: `desktop/src/device_settings.rs:652 [UTF8-LF sha256=3f1121dd33f343fb43fcefba63c5c05c1559e3831f0c7467ab6e88efafa44a21; anchor=pub fn finish_avr(]`.
 - Target: `firmware/esp/src/SceneStore.h:17 [UTF8-LF sha256=4877f4a54061ba25e69104055303781c84eb66f7f5eb49e3ec258370665a7bd2; anchor=template <class Filesystem> class SceneStore]`.
@@ -2260,7 +2260,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Target: `desktop/src/ui/device_settings.rs:55 [UTF8-LF sha256=e5741fdb78833bd3ab239c573e6f2a504dd982edf3945f2f8ade7af8752e8cfc; anchor=fn avr_page(]`.
 - Target: `desktop/src/device_settings.rs:652 [UTF8-LF sha256=3f1121dd33f343fb43fcefba63c5c05c1559e3831f0c7467ab6e88efafa44a21; anchor=pub fn finish_avr(]`.
 - Target: `libraries/BoardCore/src/PixelCorrections.h:12 [UTF8-LF sha256=2cffe251bb4f569b99cee3f3a6798f854c502cc983c57355e7947e40ce9f3c4d; anchor=bool enabled = true]`.
@@ -2294,7 +2294,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/StatusRgb.h:162 [UTF8-LF sha256=ff4d8346f446449748271a51f55be0f75728abaa6330f76c5069ed9ff824944c; anchor=bool service(uint32_t now, Writer writer)]`.
 - Target: `desktop/src/status_rgb.rs:29 [UTF8-LF sha256=3dbe61cf121e44b14fe047427fbe9d0b8e60735baa445ad3116310560631965e; anchor=pub fn observe(]`.
 - Target: `mobile/lib/status_rgb.dart:52 [UTF8-LF sha256=260bf123d5d1119c0109d1fb91cbfa5d21207dda3a27f15d9878fbc527fc21d4; anchor=class StatusRgbPreview]`.
-- Target: `firmware/esp/src/WebUi.h:2641 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function acceptStatusRgb(]`.
+- Target: `firmware/esp/src/WebUi.h:2641 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function acceptStatusRgb(]`.
 - Retained: Full header/implementation read through EOF. Actual absolute elapsed/period evaluation, idempotent state ownership and already-scaled rendered RGB reporting adapted into the S3's board-owned semantic engine. Added bounded 300ms eased state transitions, explicit pin safety and driver-accepted output revision; no independent client-side animation reconstruction.
 - Retained: Native/Web/mobile now merge compact observed RGB revisions only for the selected exact board/boot. Duplicate/older/foreign revisions cannot overwrite newer RGB, renew command/hardware freshness or replace cells/layout. Complete status snapshots retain only newer same-peer RGB; peer changes discard it. Selected transport capabilities gate settings with no silent Wi-Fi fallback, and writes require saved ACK plus exact persisted readback rather than a local preview.
 - Omitted/replaced code: `PwmController/EEPROM/StatusProfileAddress dependencies and sixteen-bit phase clock`. Disposition: **replaced**. Reason: Those target AVR RGB PWM wiring and EEPROM allocation, not the identified S3 addressable pixel. Existing S3 persisted configuration owns enable/brightness, writer acceptance owns reported output, and the 32-bit elapsed timer advances without per-loop phase drift.
@@ -2330,7 +2330,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `firmware/esp32s3/src/StatusRgb.h:242 [UTF8-LF sha256=ff4d8346f446449748271a51f55be0f75728abaa6330f76c5069ed9ff824944c; anchor=static uint8_t scale(]`.
 - Target: `desktop/src/status_rgb.rs:2 [UTF8-LF sha256=3dbe61cf121e44b14fe047427fbe9d0b8e60735baa445ad3116310560631965e; anchor=clients never synthesize]`.
 - Target: `mobile/lib/status_rgb.dart:9 [UTF8-LF sha256=260bf123d5d1119c0109d1fb91cbfa5d21207dda3a27f15d9878fbc527fc21d4; anchor=Color? statusRgbColor(]`.
-- Target: `firmware/esp/src/WebUi.h:2640 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function statusRgbOutput]`.
+- Target: `firmware/esp/src/WebUi.h:2640 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function statusRgbOutput]`.
 - Retained: Full original source read through EOF. Actual unsigned byte-exact scale(value, level) and interpolate(from, to, phase) arithmetic copied into the S3 semantic onboard-pixel engine, independent of the GPIO4 matrix.
 - Omitted/replaced code: `phaseDeadline distributing 64 phases in a modulo-16-bit AVR clock`. Disposition: **replaced**. Reason: S3 evaluates the present phase directly from uint32 elapsed milliseconds rather than scheduling 64 deadline steps. Late service does not slow the animation; native tests cover real production arithmetic and millis wrap, not optical output.
 - Test-code evidence: `tests/s3_status_rgb_test.cpp:69 [UTF8-LF sha256=93be6faba006408e609dd16d8722f28c202d9519337cf0eb319dbc22115bf5ba; anchor=Already-scaled output bytes]`.
@@ -2405,7 +2405,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `5e5607d54af43ead28eddb747e48b6e2450dd45ef7c47202203c4f5cfc8991ab`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:397 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:405 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -2420,7 +2420,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `2ec873e7f23b56a6997a0c83de1e258ae2ce9b75cf1eb7cf08b40da5aaa68090`.
 
 - Target: `tools/prepare-avr-image.mjs:65 [UTF8-LF sha256=0d4e2a5a87967031393a6079e07938c7612e6fbfcb0d38c9a2a3ae419e86d525; anchor=export function mergeUrboot(]`.
-- Target: `tools/build-firmware.ps1:397 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor='prepare-avr-image.mjs']`.
+- Target: `tools/build-firmware.ps1:405 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor='prepare-avr-image.mjs']`.
 - Retained: Read the complete donor builder and README. Adapted actual Intel HEX/checksum parsing, AVR jump decoding/encoding, wrapped reset RJMP, ELF __bad_interrupt unused-vector proof, metadata-selected application trampoline, erased-gap fill, full-flash binary/HEX round trip and exact source hash validation into the canonical AVR build. No chip, fuse, EEPROM or UART operation is performed by packaging.
 - Retained: Found and corrected Board stock merged image reset vector bypassing its included vector Urboot. Preserve stock MiniCore UART0 autobaud, reset-register r2, EEPROM and chip-erase features with a pinned 384-byte image; never silently substitute the donor custom 512-byte backend.
 - Omitted/replaced code: `u8.0.1 custom 512-byte backend, progress hook and TM1637 D13/PB5 CLK, D11/PB3 DIO implementation`. Disposition: **pending**. Reason: This board uses A5 CLK/A4 DIO and the stock 384-byte application ceiling. Do not deploy a wrong-pin backend or silently shrink available application space. Adapt the backend/pin profile and revalidate flash budget before any optional custom bootloader installation.
@@ -2469,7 +2469,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Retained: Reread complete donor source through EOF. Adapt MCU-owned persistent Silent bit independent of host/Windows notification audio, capability-acknowledged controls, explicit unknown/pending/verified states and full-record preservation. Native Preferences Board page uses existing PCController GET/SET/GET with real AVR ACK and persistent readback over the selected fenced HTTP or USB owner only; Web and Flutter Preferences use the same living contract. No unsupported buzzer is invented, no automatic uncertain mutation replay, and unchanged persisted flags skip EEPROM writes.
 - Omitted/replaced code: `Full board/host/both/none mirroring routes, runtime overrides, OS backend/executable resolution and watched app configuration`. Disposition: **pending**. Reason: Reuse the known/unknown/pending/verified board-setting ownership, not an unimplemented host audio backend. Actual host routing parity needs independent implementation and acoustic acceptance; this change must not mute Windows notifications by accident.
 - Test-code evidence: `tests/tone_player_test.cpp:46 [UTF8-LF sha256=d1d890f6ead81d22702eb685ae710935bc7c007af5f97236454b851a3f5adc42; anchor=const auto beforeMute]`.
@@ -2749,7 +2749,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 - Target: `desktop/src/firmware_progress.rs:211 [UTF8-LF sha256=11188ec3c9bc7b89e76b94e5412f0e689fa656e5a636d4964136c2236aabbe31; anchor=pub fn observed(]`.
 - Target: `mobile/lib/firmware_progress.dart:9 [UTF8-LF sha256=c384ea707aee45a2c6e8faa7bfdaadadfc3d8b3a0b92f46ddce4d085edded464; anchor=class FirmwareProgress]`.
-- Target: `firmware/esp/src/WebUi.h:2792 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function firmwareUpdateObservation(s)]`.
+- Target: `firmware/esp/src/WebUi.h:2792 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function firmwareUpdateObservation(s)]`.
 - Retained: Adapt actual explicit measured stage counters, indeterminate non-transfer stages, separate verification/completion and terminal state handling. Rust retains external board update/local OTA state in HTTP/WS/USB DTOs; Flutter consumes the existing status stream, and Web renders that same source. No transfer 100 percent is treated as completed flashing.
 - Retained: 2026-10-29: reread the complete current donor and tests. Redesign the actual Flutter progress consumer using the imported Workspace semantic icon/card/badge surfaces. Show exact stage-local bytes/percentage, distinguish Sending from Programming and explicit verified completion from pending recovery. Unmeasured verification/reboot remains indeterminate; no fabricated ETA or stage history. Add compact/wide, light/dark, RTL and large-text bounds fixtures; installed/device progress evidence remains a separate gate.
 - Omitted/replaced code: `Remaining donor mechanisms outside this delivery slice`. Disposition: **pending**. Reason: This slice does not port the donor's per-operation milestone toast tracker, Windows taskbar COM ordering or terminal OSC progress presenter. Existing native notifications remain, but complete progress-notification/OS presentation parity is pending.
@@ -2785,7 +2785,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `729b980122ce5e3b3024544c9229d52ce03647bf195d62958fa388304d44fbe8`.
 
 - Target: `libraries/BoardCore/src/ApiPolicy.h:8 [UTF8-LF sha256=806b2ce3e22c73586fb6050aa051ed2acde41dffd8aaefdfc6384dfc7de2d058; anchor=inline bool numberedRoute]`.
-- Target: `firmware/esp/src/WebAccess.h:36 [UTF8-LF sha256=8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04; anchor=ApiPolicy::numberedRoute]`.
+- Target: `firmware/esp/src/WebAccess.h:37 [UTF8-LF sha256=a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b; anchor=ApiPolicy::numberedRoute]`.
 - Retained: Actual TestVersionedCoreAPIRoutesAreRejected test cases adapted into the C++ helper exercised by ESP async middleware; generalized to all numbered API roots and pre-auth rejection.
 - Omitted/replaced code: `TestCanonicalRESTRouteInventory, TestRESTAppActionCannotInjectCoordinatorNavigationMetadata, typed app launch/action outcome lifecycle`. Disposition: **pending**. Reason: These exercise the full PCController Go host coordinator, not the ESP handlers. Applicable generic typed action/outcome/auth ownership and full real multiplexer route inventory still need explicit Board contracts and tests. The narrower source/wire tests here do not claim end-to-end async server acceptance.
 - Test-code evidence: `tests/protocol_test.cpp:93 [UTF8-LF sha256=b3ae3673e4953e4b44251d2b17482e08c27c9ed6664db283fc74d03943033d04; anchor=Actual donor TestVersionedCoreAPIRoutesAreRejected cases]`.
@@ -2911,7 +2911,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `mobile/lib/main.dart:219 [UTF8-LF sha256=c35a41a6de7dd5685423d55d3ce10144ee7e0df36f928a977382f9dbc2a3c142; anchor=api.onPeerChanged = ()]`.
 - Target: `mobile/lib/bridge.dart:373 [UTF8-LF sha256=37c2cd6227d115a846df9690eb1e0b46ed7bebbcb5869798cab9ddf9c7617b01; anchor=watchdog = Timer.periodic]`.
 - Target: `libraries/BoardCore/src/PeerFence.h:31 [UTF8-LF sha256=9f1ab63252bd881d2fc786e230a18db331e66708a1bd3ccd0f096d2d2b5d49d5; anchor=inline bool accepts(]`.
-- Target: `firmware/esp/src/WebAccess.h:97 [UTF8-LF sha256=8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04; anchor=bool peerAllowed(]`.
+- Target: `firmware/esp/src/WebAccess.h:98 [UTF8-LF sha256=a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b; anchor=bool peerAllowed(]`.
 - Target: `firmware/esp/application.ino:2090 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=bool authenticate()]`.
 - Target: `assets/web/peer-http.js:90 [UTF8-LF sha256=4528b33962292a86c7f033a3452fc9d65fa9aa5006cf0476e94624efa189ede8; anchor=function assertOwner(peer)]`.
 - Target: `desktop/src/peer_http.rs:590 [UTF8-LF sha256=f691e0b13981c8720a86a6752858ab427a3c2536506299ea1ed0345e53604048; anchor=pub fn admit(]`.
@@ -3230,7 +3230,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 
 - Target: `web/modules/components.js:73 [UTF8-LF sha256=200e38d3a70594f6f2463b03bc74df53cc10e17e8d2264c7851c200d9beff7d4; anchor=function decorateControl(]`.
 - Target: `web/modules/components.js:90 [UTF8-LF sha256=200e38d3a70594f6f2463b03bc74df53cc10e17e8d2264c7851c200d9beff7d4; anchor=function setControlText(]`.
-- Target: `assets/web/localization.js:43 [UTF8-LF sha256=1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0; anchor=function renderUiText(]`.
+- Target: `assets/web/localization.js:43 [UTF8-LF sha256=dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526; anchor=function renderUiText(]`.
 - Retained: The Web owner fully read all 992 lines of the actual C:/Users/David/AppData/Local/Programs/PCController/source/PCController/Tools/Controller/web/src/components.tsx at the matching inventory revision. Adapt Button/Icon's separate decorative glyph and visible label, explicit SVG dimensions/currentColor stroke, meaningful accessible names and disabled behavior into existing DOM controls. decorateControl is idempotent and preserves existing action handlers and localizer-owned text nodes; setControlText/renderUiText update labels without destroying glyphs or leaving stale accessible names. Cell/box controls and peer-provided labels are not guessed into generic action icons.
 - Retained: Dependency styling was reviewed only at donor styles.css lines 379-415 and 625-632, SHA256 6dee0982d74816eeae95efbeeaea25326272f231906e1771a5ba4266a81b7efa7d. Stable borders, min-width/flex containment and optical SVG alignment informed the current button slots. This does not certify the rest of that CSS source as read or imported.
 - Omitted/replaced code: `React component runtime and typed component props`. Disposition: **replaced**. Reason: The single canonical embedded Web application already owns DOM handlers and localization; retain those owners rather than adding a second React runtime and duplicate state.
@@ -3282,7 +3282,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 - Target: `mobile/lib/main.dart:1053 [UTF8-LF sha256=c35a41a6de7dd5685423d55d3ce10144ee7e0df36f928a977382f9dbc2a3c142; anchor=Future<bool> _command]`.
 - Target: `libraries/BoardCore/src/DeviceContext.h:25 [UTF8-LF sha256=ffb056c1b8451a60c233b8a0501bdab3bac09bf370a6322ea2d2cb7a8fde6ea1; anchor=inline uint16_t features(]`.
 - Target: `firmware/esp/application.ino:2484 [UTF8-LF sha256=cbbc8d5f490d7d50b66d3f1a70311ac7d3f660e100d9a62734a3057350422c76; anchor=if(BoardCore::Context::pixelEvents(available))]`.
-- Target: `firmware/esp/src/WebUi.h:2603 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function peerAvailability(]`.
+- Target: `firmware/esp/src/WebUi.h:2603 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function peerAvailability(]`.
 - Retained: Actual connected AND have_status AND advertised-capability conjunction adapted to selected-peer fresh manifests. No feature inference from hostname, pixel count, catalog, defaults or online alone.
 - Retained: Reread the complete unchanged availability donor and tests for the table live-preview regression. Shared Context::pixelEvents now requires actual Network plus Leds service availability for both compiled roles, without requiring AVR acknowledgement. The same predicate owns feature advertisement, subscription admission and publication; no-driver and network-disabled builds cannot advertise or start pixel events. Existing authorized-listener-only latest-frame coalescing and backpressure remain unchanged. Both role host fixtures and source integration guards passed; live device subscription and optical acceptance remain separate.
 - Retained: Reread the complete unchanged donor and actual Flutter peer parser/menu/tab consumers for missing Pixel corrections: the known-feature allowlist now retains the explicit pixel-corrections advertisement. Unsupported or mismatched-owner manifests still cannot expose it; existing linked Diagnostics/Corrections tabs are reused rather than duplicated. Actual overflow navigation fixtures assert supported/unsupported visibility and zero board writes.
@@ -3317,7 +3317,7 @@ Verdict: **equivalent-behavior**. Revision: `b0111ae0c80dc34149ea1044de7dd548892
 
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `7a3e955ddc771cf27f9e545c11ea992a1342a7ed5eaeba9d9a5b95d00dacd2bc`.
 
-- Target: `firmware/esp/src/WebUi.h:2564 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function workspaceSettingsRecord]`.
+- Target: `firmware/esp/src/WebUi.h:2564 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function workspaceSettingsRecord]`.
 - Retained: Completely read actual allowlisted normalized local-preferences and unavailable-storage behavior; adapt bounds/type validation and storage-disabled retention to passive board/application Web workspaces.
 - Omitted/replaced code: `Full donor quick-header action/catalog UI`. Disposition: **pending**. Reason: This reuses normalization/persistence, not every quick-header control; individual capability-gated donor controls need separate mapping.
 - Test-code evidence: `tests/web_workspace_test.mjs:115 [UTF8-LF sha256=cb685f0d9b493fac86def25af1099a24503d79a8ebcbe5aceeb62b4b1586d6f7; anchor=Disabled browser storage still retains this session workspace]`.
@@ -3341,7 +3341,7 @@ Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. O
 Verdict: **parity-gap**. Revision: `b0111ae0c80dc34149ea1044de7dd5488920301b`. Original-byte SHA-256: `f600267bf09d925eaf9e5cc3d752574a0a3fbc46350782c614440300c08799e4`.
 
 - Target: `assets/web/frame-stream.js:9 [UTF8-LF sha256=3d0ab90616b173570e5618be76aded339754caa92961868a1d9b43a02e3c6d90; anchor=function createFrameStream]`.
-- Target: `firmware/esp/src/WebUi.h:3885 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function readStreamPolicy]`.
+- Target: `firmware/esp/src/WebUi.h:3885 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function readStreamPolicy]`.
 - Retained: Full source read through EOF. Actual injected clock, generation admission, one scheduled callback, cancellation and disposal structure adapted to the mechanically embedded latest-frame Web stream.
 - Retained: Stale callbacks check generation before clearing the timer handle, strengthening the donor against disarming a replacement owner. Observed board/boot and exact socket ownership replace build/name-only identity for this bounded slice.
 - Omitted/replaced code: `pendingStatus history queue and applyStatusFrameBatch ordered metrics/error reducer`. Disposition: **pending**. Reason: All status arrivals are useful for telemetry/history, but stale LED actuations must not be replayed. This latest-only send scheduler does not implement the donor telemetry reducer; retain it as separate useful work.
@@ -3424,7 +3424,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `f0e89e0de18e5d705401d56a1a9bb86ab58b97785ed47a29b21c47315c3d8187`.
 
-- Target: `.github/workflows/build.yml:2 [UTF8-LF sha256=1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438; anchor=name: "🚀 Build · Test · Release"]`.
+- Target: `.github/workflows/build.yml:2 [UTF8-LF sha256=582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515; anchor=name: "🚀 Build · Test · Release"]`.
 - Target: `tools/build-desktop.ps1:49 [UTF8-LF sha256=71f727cb5a48e9651c2cf1e14ffb8225bdb9703b196947383d1ac269a3c363f2; anchor=--test-threads=1]`.
 - Target: `tools/ci-checks.mjs:283 [UTF8-LF sha256=be44b46ceb2de4cf3bae90fb1b760019f8e0f9f9e0c8098f092c848ba11e07d1; anchor=export function runChecks]`.
 - Target: `tools/prepare-release.mjs:19 [UTF8-LF sha256=fe51f95a40972b4ab8e004730f0849ccaf8d0010ce0a701318ee02fd0ebbecee; anchor=export function firmwareManifest]`.
@@ -3837,7 +3837,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 - Target: `desktop/src/ui/preferences.rs:273 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=fn board_controls(]`.
 - Target: `mobile/lib/api.dart:2169 [UTF8-LF sha256=03b9f28a43ce440a47820c8d651cdf1a0bfe9afb65e4500ff36491a35b91281c; anchor=Future<BoardSound> boardSound(]`.
 - Target: `mobile/lib/board_sound_preferences.dart:10 [UTF8-LF sha256=b646f6ef3cea8a9b0c31a7103996e0900b6a24f6167ae74f1f3650b735ab0bbc; anchor=class BoardSoundPreferences]`.
-- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function boardSoundTransaction(]`.
+- Target: `firmware/esp/src/WebUi.h:3642 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function boardSoundTransaction(]`.
 - Retained: Reread all 1280 lines through EOF. Prior authoritative overview/capability/front-panel adaptation remains; shared dropdown dependency is now imported, but full typed board settings and ACK consumers remain pending.
 - Retained: Numeric display controls are independent of Text; peer title follows acknowledged name and lost capabilities cancel Table work.
 - Retained: Reread complete donor source through EOF. Adapt MCU-owned persistent Silent bit independent of host/Windows notification audio, capability-acknowledged controls, explicit unknown/pending/verified states and full-record preservation. Native Preferences Board page uses existing PCController GET/SET/GET with real AVR ACK and persistent readback over the selected fenced HTTP or USB owner only; Web and Flutter Preferences use the same living contract. No unsupported buzzer is invented, no automatic uncertain mutation replay, and unchanged persisted flags skip EEPROM writes.
@@ -3927,7 +3927,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 - Target: `desktop/src/ui/preferences.rs:375 [UTF8-LF sha256=0f20bfa47ce16b11640aa9f2769021fd0384a6d240db632f8a6c33ba83a56861; anchor=let action_height = super::control_density::height(ui).max(dialog::ACTION_HEIGHT);]`.
 - Target: `desktop/src/ui/cell_table.rs:725 [UTF8-LF sha256=dec8eaea1f8838aa6dce663481149fa4b349767fc36e0e730e55abcc0570fee5; anchor=fn manager_selector(]`.
-- Target: `firmware/esp/src/WebUi.h:202 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=/* Fixed manager slots:]`.
+- Target: `firmware/esp/src/WebUi.h:202 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=/* Fixed manager slots:]`.
 - Target: `desktop/src/ui/effect_controls.rs:66 [UTF8-LF sha256=da148d2876de05674cc876ed167df5518bb294698090ec5d3fd5a6ad39587dfc; anchor=pub fn mode_picker(]`.
 - Target: `desktop/src/ui/panel_details.rs:176 [UTF8-LF sha256=cbae080998d4d897884373cb7dc833e64531f2f72ec8dea03521c8d7cf9220c1; anchor=pub fn correction_rules(]`.
 - Target: `desktop/src/ui/panel_details.rs:363 [UTF8-LF sha256=cbae080998d4d897884373cb7dc833e64531f2f72ec8dea03521c8d7cf9220c1; anchor=pub fn network(]`.
@@ -4171,7 +4171,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 - Target: `desktop/src/ui/shell.rs:1653 [UTF8-LF sha256=c451f0cb25d3a5fdeb2a93b1b8d5f63e3c9b71ad5923018e09748fa1368e295f; anchor=let firmware_progress = self.firmware_observation().filter(|p| p.active);]`.
 - Target: `desktop/src/ui/connection_controls.rs:90 [UTF8-LF sha256=02bbb46d280c606868f0f18220cb092c0dca2e07f9b06aa31bee1e4f4625ec65; anchor=pub fn draw(]`.
 - Target: `docs/CONNECTION-CONTROLS.md:1 [UTF8-LF sha256=d5c9b33a02322d704210ce82d3ee15ec0745bc955cc7c1ac3492d7e51967b605; anchor=# Front-panel transport dropdowns]`.
-- Target: `firmware/esp/src/WebUi.h:2640 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function statusRgbOutput]`.
+- Target: `firmware/esp/src/WebUi.h:2640 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function statusRgbOutput]`.
 - Target: `desktop/src/status_rgb.rs:46 [UTF8-LF sha256=3dbe61cf121e44b14fe047427fbe9d0b8e60735baa445ad3116310560631965e; anchor=pub fn retain(]`.
 - Target: `mobile/lib/status_rgb.dart:52 [UTF8-LF sha256=260bf123d5d1119c0109d1fb91cbfa5d21207dda3a27f15d9878fbc527fc21d4; anchor=class StatusRgbPreview]`.
 - Retained: Current complete source read through EOF independently by the status/front-panel and network/UI agents; selected target changes reviewed again during evidence integration. Actual per-item hide context menus, persistent visibility choices, bar-level restore menu and small truncating message labels remain adapted. Transport controls remain usable offline without claiming hardware readiness.
@@ -4230,7 +4230,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 - Target: `mobile/lib/output_panel.dart:27 [UTF8-LF sha256=a113397252576d754bdbee657a17d6e2b5f3e0900a5ef1a9d57c37bec1646e41; anchor=class OutputPanel]`.
 - Target: `assets/web/feature-workspaces.js:108 [UTF8-LF sha256=9f3c15aada84a55d0ba96623552a6adac3a9292c838fd7dfee271e4e74824a34; anchor=function diagnosticWorkspace(value)]`.
-- Target: `web/index.html:2563 [UTF8-LF sha256=a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a; anchor=function workspaceDiagnosticDraft()]`.
+- Target: `web/index.html:2563 [UTF8-LF sha256=d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e; anchor=function workspaceDiagnosticDraft()]`.
 - Target: `mobile/test/output_panel_test.dart:411 [UTF8-LF sha256=406402df207e8678c75fe4dc87165ad6adce12bcbd5a8f2bffbe43dcb9e1eb61; anchor=Output order is bounded, durable and independent of table selection]`.
 - Target: `mobile/lib/table_workspace.dart:13 [UTF8-LF sha256=3a7a983e9d53229c3e8c61e0287778e50174e8d7a0343c8a7b4f3c53e63b325f; anchor=class TableWorkspace]`.
 - Target: `mobile/lib/main.dart:898 [UTF8-LF sha256=c35a41a6de7dd5685423d55d3ce10144ee7e0df36f928a977382f9dbc2a3c142; anchor=Future<void> _saveWorkspaces()]`.
@@ -4334,7 +4334,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `fffcefba10a216c37df44f986f064987a74e686eafc2cf1425d64f6220992e0c`.
 
-- Target: `firmware/esp/src/WebUi.h:2549 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function createWorkspaceStorage]`.
+- Target: `firmware/esp/src/WebUi.h:2549 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function createWorkspaceStorage]`.
 - Target: `assets/web/device-settings.js:93 [UTF8-LF sha256=1bf28f2ba053a151325dc823df58f2bab03d87b41aae63fc9e22ca7e53be98c5; anchor=function settingsObserve]`.
 - Target: `assets/web/workspace-studio.js:9 [UTF8-LF sha256=5210b4d776cbe46223827651d92d86f254c173986746768b89fee3f2bf756fdc; anchor=function studioRoute(]`.
 - Retained: Completely reread matching actual donor. Import/adapt readStoredJson/persistJson pending-map/timer/pagehide and per-surface scroll patterns into immutable board_id+application.id workspace storage. Selection/find/focus, presentation/panels, public drafts, settings navigation and scroll restore passively; equal writes skip, blocked storage retains in-memory state, and changed fresh settings keep their conflict baseline.
@@ -4354,7 +4354,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 - Target: `assets/themes/appearance.js:4 [UTF8-LF sha256=62a7ebba994ad44f4e2d647bb97684aac9b563104f3f707b43573289e514ecdd; anchor=export function mergeAppearance]`.
 - Target: `tools/generate-web-appearance.mjs:33 [UTF8-LF sha256=e57a615bf5134b718d6df7b644e56faced0c0ef73e8662cf8cb06c05e23e59b4; anchor=replaceBlock('// BEGIN SHARED APPEARANCE']`.
-- Target: `firmware/esp/src/WebUi.h:10 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=// BEGIN SHARED APPEARANCE]`.
+- Target: `firmware/esp/src/WebUi.h:10 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=// BEGIN SHARED APPEARANCE]`.
 - Retained: Fully reread current source through EOF. The five previously adapted helpers remain in the target: mergeAppearance, resolvedAccent, resolvedAppearanceTheme, accentForeground and paletteName. Existing theme/palette/accent host resolution and luminance semantics remain; newer animation/density/font preference fields and font CSS helpers are explicitly pending, not claimed imported.
 - Retained: Generated into the shipped WebUi.h with the shared palette asset; --check rejects stale embedding. Browser preferences dialog validates theme/palette/accent, protects drafts, handles storage failure and cross-tab/System events without device writes or repetitive identical storage writes.
 - Retained: 2026-11-05 integration rereview: New extra_compact sizing, safe custom-font CSS, persisted host-font names and workspace/grouped-navigation merge fields are useful gaps, not part of the current embedded appearance module. Preserve all former host/offline/cancel semantics and finish shared appearance transport in issue3.
@@ -4410,7 +4410,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `ed527ea04c4dc8e9f51e755c0dc92b8cd9a71a414b2fbcfbaba96e97cd7916a7`.
 
 - Target: `web/modules/components.js:99 [UTF8-LF sha256=200e38d3a70594f6f2463b03bc74df53cc10e17e8d2264c7851c200d9beff7d4; anchor=const controlIcons=]`.
-- Target: `assets/web/localization.js:43 [UTF8-LF sha256=1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0; anchor=function renderUiText(]`.
+- Target: `assets/web/localization.js:43 [UTF8-LF sha256=dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526; anchor=function renderUiText(]`.
 - Retained: Read the actual complete canonical Pealayer field-label component. Its explicit field-to-icon dictionary, decorative aria-hidden glyph and separate translated copy inform the controller's explicit action/control icon dictionaries and stable label hydration. Unknown peer-provided text is not classified by translated spelling; SVG remains independent of the localizer's owned label. This is a focused icon/caption adaptation, not a claim that all designer fields exist in Board.
 - Omitted/replaced code: `Media/timeline-specific field dictionary entries`. Disposition: **not-applicable**. Reason: Only actual controller actions receive mappings; unrelated media designer labels are not fabricated.
 - Omitted/replaced code: `Complete generic field-label coverage across all controller settings`. Disposition: **pending**. Reason: This pass binds current action/control icon and caption consumers. Full settings-field inventory and installed translated field layout remain additional work.
@@ -4445,9 +4445,9 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 - Target: `tools/generate-branding.mjs:3 [UTF8-LF sha256=b81cb79f0d0bc08c78c3c1ba0ead43598f49440e4edb42c4ed3d481158126ecd; anchor=Board embeds it for the standalone ESP surface]`.
 - Target: `mobile/lib/header_controls.dart:17 [UTF8-LF sha256=bab943a02655f62ba29e0f3c9407f06621cadac9776e2bfe4fcad45e9aa19c82; anchor=class HeaderLayout]`.
 - Target: `mobile/lib/main.dart:768 [UTF8-LF sha256=c35a41a6de7dd5685423d55d3ce10144ee7e0df36f928a977382f9dbc2a3c142; anchor=Future<void> _openConnection()]`.
-- Target: `firmware/esp/src/WebUi.h:423 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=<!-- BEGIN SHARED BRAND HEADER -->]`.
+- Target: `firmware/esp/src/WebUi.h:423 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=<!-- BEGIN SHARED BRAND HEADER -->]`.
 - Target: `docs/BRANDING-PARITY.md:81 [UTF8-LF sha256=767b33cf37921bc67ccc9fcde9a9642dab227f84dbdbcf249bd98f0d29f38ca6; anchor=## Explicit unfinished useful code and reasons]`.
-- Target: `firmware/esp/src/WebUi.h:3152 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function renderApplicationIdentity]`.
+- Target: `firmware/esp/src/WebUi.h:3152 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function renderApplicationIdentity]`.
 - Target: `assets/web/device-settings.js:120 [UTF8-LF sha256=1bf28f2ba053a151325dc823df58f2bab03d87b41aae63fc9e22ca7e53be98c5; anchor=function settingsCanClose()]`.
 - Target: `docs/INTERFACE-CONTRACT.md:8 [UTF8-LF sha256=7b599b4d23f7d39966aa4523efee047cadf742e754115a1efc08b49733d973ca; anchor=## One catalog, distinct transport and platform adapters]`.
 - Retained: Actual resolved-artwork img/alt binding adapted to standalone header/login, replacing diamond and font fallback.
@@ -4474,7 +4474,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 - Target: `assets/web/feature-workspaces.js:301 [UTF8-LF sha256=9f3c15aada84a55d0ba96623552a6adac3a9292c838fd7dfee271e4e74824a34; anchor=function stepped(]`.
 - Target: `assets/web/command-transport.js:63 [UTF8-LF sha256=bedfbec2392f5da1044ee45ed9516a66d89658c995b02fe7cdf61c9e9a369f1a; anchor=if(path==='/api/led/diagnostic')]`.
 - Target: `assets/web/studio.css:122 [UTF8-LF sha256=4d87d4cc97b3a53b2144912cd0c123ebc21b9b7677bdb02e6901a6c695e36e22; anchor=.studio .mapping-pixel>.mapping-dot]`.
-- Target: `assets/web/controller-copy.json:300 [UTF8-LF sha256=4747155643acf7a6f6204a496d15e11c2905afaaa452522c93505290cb11a845; anchor=Rule preview]`.
+- Target: `assets/web/controller-copy.json:300 [UTF8-LF sha256=c63b2d1dd0a22c8c036574655fd4fca1596bc727b024d7f149cc6bc01b5f055b; anchor=Rule preview]`.
 - Retained: Correction-editor owner read the complete donor. Adapted bounded +/- stepping, disabled endpoint controls, named numeric fields and typed-value validation into the existing Flutter theme; no additional styling framework or duplicate settings owner.
 - Retained: Per-group pixel sizing additionally adapts the bounded +/- stepper, local numeric draft and explicit commit to the existing DOM Web controls. Physical address ranges preview cumulative counts without writing the board; save uses revisioned ownership and exact readback. The complete donor was reread for this addition.
 - Retained: Reread the complete donor for Web correction per-row pixel and signed-offset steppers. Adapt bounded one-pixel +/- and disabled endpoints, input labels and local-only draft edits using existing shared icon buttons, with fixed square geometry. Approximate rule labels reuse the actual Flutter pixelCorrectionSources/pixelCorrectionAddress projection, respecting preceding enabled rules, current physical spans and logical permutation; stale/missing layouts fail closed.
@@ -4501,7 +4501,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `10b2c97e2b85d1f5390790992b53a8250dc49847ce0c4b1679f5928e30b9fe5a`.
 
 - Target: `assets/web/application-utilities.js:37 [UTF8-LF sha256=0615a645a594c0d47a7099facbc1f05b71ec4e0867fee2b44e2c5c52c46321b8; anchor=function setControlCaption(]`.
-- Target: `web/index.html:3348 [UTF8-LF sha256=a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a; anchor=function renderAssignmentTools(]`.
+- Target: `web/index.html:3348 [UTF8-LF sha256=d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e; anchor=function renderAssignmentTools(]`.
 - Retained: The Web owner fully read the actual canonical Pealayer component. Preserve its authoritative-snapshot action meaning, disabled unknown/unavailable state and matching icon/label/accessibility rather than optimistic click-state toggling. Existing cell ACK/capability gates remain authoritative; state-caption refresh uses the existing semantic state model and stable label slot. Selection by lost/won identity remains correct even when a user changes the configured RGB color.
 - Retained: Only canonical Pealayer web_ui/src/styles.css lines 77-102 and 521-552 were inspected as styling dependencies, SHA256 2d08f0129a28e29b55a137c708b9296d5282bd0aaffb6c2fdba6b9d5cf16462d. Fixed borders, optical glyph alignment and restrained tonal states were adapted; the whole stylesheet is not certified read.
 - Omitted/replaced code: `Play/Pause media command and React/Ant component runtime`. Disposition: **not-applicable**. Reason: The board application has no media player; only authoritative state and visual/action identity are adapted into its existing DOM model.
@@ -4518,8 +4518,8 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 - Target: `mobile/lib/device_settings.dart:413 [UTF8-LF sha256=f70b1bce6cf4ad699c2c7fcce55e73789cf2f0eaeaf2a09160333255944ca8bd; anchor=class DeviceSettingsSession]`.
 - Target: `mobile/lib/led_backend_control.dart:9 [UTF8-LF sha256=3fb2881d7d7faab04ed53b6aa81eb01f290c0a64d783c9193b6f8367784717fa; anchor=class LedBackendControl]`.
 - Target: `mobile/lib/led_backend.dart:5 [UTF8-LF sha256=ccea33fd885d514027e622061bf55daf4d0c3564f977529b9956c6df42d57491; anchor=class LedBackendState]`.
-- Target: `web/index.html:2715 [UTF8-LF sha256=a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a; anchor=function renderLedBackendControl(anchor){]`.
-- Target: `web/index.html:2686 [UTF8-LF sha256=a76f02e54a699ee44415cdf491f41468da13270229b74dd291d0db7a83badb9a; anchor=function waitForLedBackend(]`.
+- Target: `web/index.html:2715 [UTF8-LF sha256=d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e; anchor=function renderLedBackendControl(anchor){]`.
+- Target: `web/index.html:2686 [UTF8-LF sha256=d8db5664f9e2950bcc347a40bc6db771015106ac211f29408322cf5c6b34052e; anchor=function waitForLedBackend(]`.
 - Retained: Actual contract-driven sections/selected-section navigation, grouped labeled typed controls, contextual options, retained draft on section changes, descriptions, load/save status and reload adapted to Flutter DeviceSettingsPage using the existing shared Board catalog. Tablet uses a searchable navigation rail; phone uses wrapping section chips. Actual Phosphor repertoire supplies verified icon codepoints.
 - Retained: Actual valueAtPath/updatePaths structured settings ownership adapted to separate public drafts and secret actions. DeviceSettingsSession uses the fully read canonical Board native/Web validation, observe/conflict and positive acknowledgment/exact public readback workflow rather than generic optimistic UI success. In-memory secrets never enter saved client preferences; one POST body per explicit operation, no mutation replay.
 - Retained: Runtime LED transmitter checkpoint reread all563 donor lines and verified SHA30a63cc1. Adapt actual contract-derived select options, field-scoped saving state and external-observation refresh to Flutter LedBackendControl/LedBackendState and the single canonical Web selector. Only the intersection of advertised compiled choices is offered; selection reflects actual driver telemetry and renderer mode stays independent. Replace updatePaths optimistic save with one correlated mutation and same-peer requested/active/readiness/error/persistence observation. WebSocket events settle the result; configured bounded HTTP fallback reads never replay the mutation. This is a scoped mechanism adaptation, not a direct TSX component import or full PreferencesTab parity.
@@ -4570,9 +4570,9 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `8982e88003f1609b17ab30d2d3d0e47372981bee4d1a531efee66b304c919a88`.
 
-- Target: `assets/web/localization.js:19 [UTF8-LF sha256=1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0; anchor=function uiTr(text,values)]`.
+- Target: `assets/web/localization.js:19 [UTF8-LF sha256=dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526; anchor=function uiTr(text,values)]`.
 - Target: `tools/generate-font-assets.mjs:62 [UTF8-LF sha256=f868ceb5210e4352a3c841236945d718cc9412de0db3c744271a9e8a7609264b; anchor=const dictionary={}]`.
-- Target: `firmware/esp/src/WebUi.h:819 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=// BEGIN SHARED LOCALIZATION]`.
+- Target: `firmware/esp/src/WebUi.h:819 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=// BEGIN SHARED LOCALIZATION]`.
 - Retained: Fully reread all 630 current donor lines through EOF. Actual fa-dictionary fallback semantics remain reused for application copy, rather than translating arbitrary runtime data. Applicable native dictionary subset generates into the canonical Web module and actual firmware HTML; the new generic hardware/status/font/control vocabulary is useful pending consumer work, not an automatic dictionary import.
 - Retained: Added system/explicit language and Auto/LTR/RTL preferences, owned-template text/placeholder/accessibility snapshots, per-browser low-write persistence, shared font route and immutable peer-name boundary.
 - Retained: Persian Web regression slice: controller captions now include preferences, network/cloud/access/firmware and cell dialogs; capability mode labels participate in dictionary generation. Live telemetry and dynamic accessibility labels refresh in the selected language, real addresses release stale caption ownership, option values remain protocol-stable, and Persian text omits Latin letter spacing. Read-only actual HTML browser inspection verified mobile-width preferences/settings and reversible persistent locale switching; this is not live board acceptance.
@@ -4620,7 +4620,7 @@ Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. O
 Verdict: **parity-gap**. Revision: `9dfc54d3b45f911cd94a08688c742efab760b0dd`. Original-byte SHA-256: `d6ee8217c05e96be2e20f9a40ab4c46249d57f58871c661a31c33e2310a92f0e`.
 
 - Target: `tools/generate-branding.mjs:19 [UTF8-LF sha256=b81cb79f0d0bc08c78c3c1ba0ead43598f49440e4edb42c4ed3d481158126ecd; anchor='FAVICON':]`.
-- Target: `firmware/esp/src/WebUi.h:161 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=<!-- BEGIN SHARED BRAND FAVICON -->]`.
+- Target: `firmware/esp/src/WebUi.h:161 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=<!-- BEGIN SHARED BRAND FAVICON -->]`.
 - Target: `docs/BRANDING-PARITY.md:81 [UTF8-LF sha256=767b33cf37921bc67ccc9fcde9a9642dab227f84dbdbcf249bd98f0d29f38ca6; anchor=## Explicit unfinished useful code and reasons]`.
 - Retained: Same resolved artwork binds favicon/touch/header before login; ESP embeds data instead of requesting a protected host filesystem icon.
 - Retained: Current 383-line donor was completely reread. Existing favicon/header/touch artwork mapping remains valid; this is not browser-platform parity.
@@ -4986,7 +4986,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `49d608184ca52242cc845026d05384081669eec57007733f43ede09539c79cb6`.
 
-- Target: `.github/workflows/build.yml:108 [UTF8-LF sha256=1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438; anchor=name: "🔧 ESP32-S3 + AVR"]`.
+- Target: `.github/workflows/build.yml:108 [UTF8-LF sha256=582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515; anchor=name: "🔧 ESP32-S3 + AVR"]`.
 - Target: `tools/firmware-report.mjs:70 [UTF8-LF sha256=f7d8967c591404561e27d14c08439e5364d76523c044be5871da0edd57b3c876; anchor=export function artifactMarkdown]`.
 - Retained: Adapt actual artifact size/checksum/download summary and staged build workflow mechanisms into existing Pealayer-derived build.yml plus firmware-report.mjs. Retain separate matched firmware outputs and draft-release provenance; no external progress image or rewritten timestamp header.
 - Omitted/replaced code: `Unconditional latest-success/first-binary auto-flash and donor-specific test/product packaging`. Disposition: **replaced**. Reason: Use exact successful main source/run/artifact identity and existing Board jobs. Automatic writes require an explicitly authorized runner/environment and repository opt-in.
@@ -4999,7 +4999,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `06b31df1731e5ab45fb0f1c714f95c46470cf1006f6c50150dc9a461d95a52d0`.
 
-- Target: `.github/workflows/build.yml:76 [UTF8-LF sha256=1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438; anchor=name: "🧰 Scripts · ${{ matrix.os }}"]`.
+- Target: `.github/workflows/build.yml:76 [UTF8-LF sha256=582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515; anchor=name: "🧰 Scripts · ${{ matrix.os }}"]`.
 - Target: `.github/actionlint.yaml:3 [UTF8-LF sha256=763269ed1504d4d9f9af3a66d11b9a0c8d08976eaa54b98268e0df473383cf46; anchor=board-deploy]`.
 - Retained: Adapt actual tooling verification intent into Windows/Linux/macOS fixture/plan matrix before product jobs. Use one Node/PowerShell owner with explicit Windows-only utility boundaries; no donor-client build/test execution is falsely certified.
 - Omitted/replaced code: `Unconditional latest-success/first-binary auto-flash and donor-specific test/product packaging`. Disposition: **replaced**. Reason: Use exact successful main source/run/artifact identity and existing Board jobs. Automatic writes require an explicitly authorized runner/environment and repository opt-in.
@@ -5138,7 +5138,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `773bfaf35ae5099f4676653fbf0ed326b508e1107828ac72337e0b0f2db8a93b`.
 
 - Target: `libraries/BoardCore/src/DiagnosticText.h:11 [UTF8-LF sha256=70fc9b47f889046b09b97e70bc07c24e5a9c3e7b1fc4e3c0e4626c03ce63afb5; anchor=inline bool encodeHex(]`.
-- Target: `firmware/esp/src/WebAccess.h:300 [UTF8-LF sha256=8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04; anchor=BoardCore::DiagnosticText::encodeHex(bytes]`.
+- Target: `firmware/esp/src/WebAccess.h:318 [UTF8-LF sha256=a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b; anchor=BoardCore::DiagnosticText::encodeHex(bytes]`.
 - Target: `firmware/esp/src/MaintenanceRoutes.h:197 [UTF8-LF sha256=3c681b5bbe6f73ad31cb068fc1c3dc691ade596c676dbf9863c0c90e2aecd4dd; anchor=e[F("uptime_text")]=uptimeText]`.
 - Target: `docs/PU850-PARITY.md:307 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: foundation slice, 2026-10-19]`.
 - Retained: Actual convertToHexString/getFormattedUptime/humanReadableBytes loops/decomposition/scaling imported as fixed-buffer DiagnosticText and invoked by live session, /random and telemetry owners.
@@ -5162,7 +5162,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `a2361ded706871a3f67f25ef572cb73cdf025e98c838185fb1346f589f4b4f72`.
 
 - Target: `build.cmd:3 [UTF8-LF sha256=61cce5987055a0d0f14ea533390a97a76762c6acb4f848d2800a29ed8ac6484c; anchor=board.cmd]`.
-- Target: `tools/board.mjs:37 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export function legacyBuildArguments]`.
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
 - Target: `board.cmd:8 [UTF8-LF sha256=729a27f6e988a5ae74a86f15b10f325fff6ad6d06cc04ccb7e8a1ba0a4e973f7; anchor=tools\board.mjs]`.
 - Retained: Retain actual PU argument/help/preflight/build-stage semantics behind a small Windows launcher. Firmware mode/target validation and diagnostics now share tools/board.mjs with Bash instead of maintaining a second compiler implementation.
@@ -5177,7 +5177,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `56af585e0239c59a74c5ba580b00195c2131f96cdf88394e8c93e3824d4d48f8`.
 
 - Target: `build.sh:5 [UTF8-LF sha256=f1c7a9b46b3b30e541a6bad4ab3287ece3f86c8724878bb591bee990c20647f2; anchor=board.sh]`.
-- Target: `tools/board.mjs:37 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export function legacyBuildArguments]`.
+- Target: `tools/board.mjs:37 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export function legacyBuildArguments]`.
 - Target: `board.sh:8 [UTF8-LF sha256=0c89b7b983ae66d71a40eb01aa6dd88ba04587b05cacd68b88e487c443c93b6e; anchor=exec node tools/board.mjs]`.
 - Target: `tools/resource-report.mjs:55 [UTF8-LF sha256=6dc89b85a8f6d47189d488d17c3814d985b9b828d4019531dc4e327b0deab780; anchor=export function collectBuild]`.
 - Retained: Retain PU mode/target preflight and explicit build stages through the same portable dispatcher and guarded compiler wrapper. Artifact size/hash and optional gzip reporting live in firmware-report.mjs instead of shell parsing.
@@ -5330,10 +5330,10 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **scoped-improvement**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `7009bb58fb5bc686476c6a533284f2e62564442e35c4621922c19f145ce4c491`.
 
-- Target: `firmware/esp/src/WebAccess.h:31 [UTF8-LF sha256=8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04; anchor=class WebAccess]`.
+- Target: `firmware/esp/src/WebAccess.h:32 [UTF8-LF sha256=a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b; anchor=class WebAccess]`.
 - Target: `firmware/esp/src/AccessConfig.cpp:67 [UTF8-LF sha256=53ca4e04d73b940ea364d7c58fade821ca432742bfebfd8c71833a23ea38ce0c; anchor=bool AccessConfig::configure(]`.
 - Target: `desktop/src/ui/connection_controls.rs:213 [UTF8-LF sha256=02bbb46d280c606868f0f18220cb092c0dca2e07f9b06aa31bee1e4f4625ec65; anchor=if authentication == Some(true)]`.
-- Target: `firmware/esp/src/WebUi.h:3726 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function presentDeviceAccess(info)]`.
+- Target: `firmware/esp/src/WebUi.h:3726 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function presentDeviceAccess(info)]`.
 - Retained: Complete exact donor source read and live SHA-256 matched the inventoried revision. Retained middleware authorization, public login, credential validation and cookie/session admission concepts in the actual shared WebAccess implementation. Added saved explicit authentication opt-in, default-off Web/native behavior, verified atomic storage migration, bounded session/WS ownership, rate limiting, origin and peer/boot fencing.
 - Omitted/replaced code: `complexAuth hardcoded user/password; doLogin password/token response and diagnostic dump; /pass PU access-level commands`. Disposition: **replaced**. Reason: Factory authentication is not an opt-in. Password/token dumps disclose secrets, and the PU access-level business commands do not describe this LED board. Use explicit saved access settings and non-disclosing session routes instead.
 - Omitted/replaced code: `Duplicated run implementation, placeholder AuthenticationHandler/getAuthToken/session access-level skeleton and role=staff sample`. Disposition: **replaced**. Reason: The donor skeleton has unresolved identifiers and no complete role-based authorization contract. Imported the applicable route/session behavior into compiling middleware rather than enabling an incomplete authorization example. No implemented Board role support is claimed.
@@ -5347,10 +5347,10 @@ Verdict: **scoped-improvement**. Revision: `431104072952f694a35b3a83c19f13fbb098
 
 Verdict: **scoped-improvement**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `d63933cf51fb09ef2ce09052fd616b8d62ca422d36c713d7705b9fb8717f287e`.
 
-- Target: `firmware/esp/src/WebAccess.h:31 [UTF8-LF sha256=8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04; anchor=class WebAccess]`.
+- Target: `firmware/esp/src/WebAccess.h:32 [UTF8-LF sha256=a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b; anchor=class WebAccess]`.
 - Target: `firmware/esp/src/AccessConfig.cpp:67 [UTF8-LF sha256=53ca4e04d73b940ea364d7c58fade821ca432742bfebfd8c71833a23ea38ce0c; anchor=bool AccessConfig::configure(]`.
 - Target: `desktop/src/ui/connection_controls.rs:213 [UTF8-LF sha256=02bbb46d280c606868f0f18220cb092c0dca2e07f9b06aa31bee1e4f4625ec65; anchor=if authentication == Some(true)]`.
-- Target: `firmware/esp/src/WebUi.h:3726 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function presentDeviceAccess(info)]`.
+- Target: `firmware/esp/src/WebUi.h:3726 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function presentDeviceAccess(info)]`.
 - Retained: Complete exact donor source read and live SHA-256 matched the inventoried revision. Retained middleware authorization, public login, credential validation and cookie/session admission concepts in the actual shared WebAccess implementation. Added saved explicit authentication opt-in, default-off Web/native behavior, verified atomic storage migration, bounded session/WS ownership, rate limiting, origin and peer/boot fencing.
 - Omitted/replaced code: `complexAuth hardcoded user/password; doLogin password/token response and diagnostic dump; /pass PU access-level commands`. Disposition: **replaced**. Reason: Factory authentication is not an opt-in. Password/token dumps disclose secrets, and the PU access-level business commands do not describe this LED board. Use explicit saved access settings and non-disclosing session routes instead.
 - Omitted/replaced code: `Duplicated run implementation, placeholder AuthenticationHandler/getAuthToken/session access-level skeleton and role=staff sample`. Disposition: **replaced**. Reason: The donor skeleton has unresolved identifiers and no complete role-based authorization contract. Imported the applicable route/session behavior into compiling middleware rather than enabling an incomplete authorization example. No implemented Board role support is claimed.
@@ -5909,7 +5909,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `54df8b54e56a589f85b981f15996813e447fc14245ea8048c5f87cfd1f3fdf51`.
 
 - Target: `tools/firmware-dependencies.json:2 [UTF8-LF sha256=e40f6d00c9df22e1e6d8471539fd30c56af7ea4992015f665d12d71a47558327; anchor="platforms"]`.
-- Target: `tools/build-firmware.ps1:230 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
+- Target: `tools/build-firmware.ps1:232 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=esp32:esp32:esp32s3:CDCOnBoot]`.
 - Retained: Read complete donor board profile/platform/library locks. Retain exact ESP8266 core/ArduinoJson/ESP Async TCP pins where applicable, preserve existing reviewed Board dependency pins, and keep actual S3/AVR FQBN/flags in the canonical wrapper.
 - Omitted/replaced code: `PU-specific board/profile and separate dependency/config write paths`. Disposition: **replaced**. Reason: Reuse applicable exact versions/official registries in one reviewed pin owner. Preserve operator config and Board hardware flags; no silent downgrade, duplicate Arduino_JSON API, unsupported library additions or automatic SDK initialization.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -5962,7 +5962,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `441ecba0c01223a1b91679cb531fccb37bb339b1938f196524489afdc53fa5b2`.
 
 - Target: `tools/script-runtime.ps1:12 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Invoke-BoardNative]`.
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export const commands]`.
 - Target: `tools/build-all.ps1:6 [UTF8-LF sha256=273a637c6bc169a1762cb53c19a4403280dd83c8f5a2213658fe758c391cf997; anchor=$taskSelected=[Collections.Generic.HashSet[string]]]`.
 - Retained: Import actual case-insensitive HashSet selection, Write-Step, Assert-Executable, Invoke-Native, scoped working directory and elapsed result. Typed hashtable splatting selects Firmware/Desktop/Mobile, defaults to plans and stops on failure.
 - Omitted/replaced code: `Forced cleans/no-cache recompiles, PU profile/name, timestamp/personal build headers and audible failure side effects`. Disposition: **replaced**. Reason: Use existing controller board/link flags and generated-file checks, stable warm output/cache paths and quiet explicit actions. Do not wear SSDs, alter identity or start devices as an implicit build action.
@@ -6082,7 +6082,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c1f4bc597c546c6003edc4075e77681c9dac51ab500e9e71bdefdb50c7e6cc74`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Main every help/selftest/upload/download/watch/cancel/exception/finally branch plus FirstEnvironment
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6117,7 +6117,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `270b70fc066996277eeedcd5bb7a4f9eb2fc8278027a1711c4d615a921ea68ac`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Every SDK/output/target-framework/using/nullability/identity/version/warning/debug/determinism field
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6127,7 +6127,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `34506a7f51ff0c6bd62509b9322a8f6178971ba2e67b3953829ae9835f600977`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: Complete format/VS/project/GUID/Debug/Release/AnyCPU and solution properties
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6152,7 +6152,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `dd61d42256dfa14782a6495794508fe240c7c57135316c4fa6332fbf0168234e`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:196 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: C# manifest and deflate slice, 2026-10-19]`.
 - Retained: Entire file/sections read through EOF: All enums/records/options/defaults/parse branches, URL/header/time/value validators, help/derived URL and ParseResult factories
 - Retained: Exact function dispositions are in the C# manifest/deflate slice of docs/PU850-PARITY.md.
@@ -6341,7 +6341,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c6d5b649d1ff9ceb7469a7dad0f1020e6fb0e085fed9b94dda438660f5c451b6`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: enableVirtualTerminal/isCharacterDevice call
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6351,7 +6351,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `fb558b089a87dd62ba560db249402d424428c45f50c1286c656de4b8f8a9b440`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: VT flag/kernel32 procedures; complete enableVirtualTerminal GetConsoleMode/SetConsoleMode flow
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6362,7 +6362,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c33bfe1e8ebfabbf03db06a96ced7e08045599cbc1bda7592b04cdd5a3942fc7`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6392,7 +6392,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `0a7dadd87990be9f31ff22f3c056e96f8210540cd2bf1c637c84bbc756f63ed8`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: module path and go1.22; no third-party dependencies
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6402,7 +6402,7 @@ Verdict: **equivalent-behavior**. Revision: `431104072952f694a35b3a83c19f13fbb09
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `c3efa93383cc376123f500e279bc16686d611229141157162e750b44813cf79e`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests/all HTTP branches
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6414,7 +6414,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `d44049897ca5c86fb3748c42f1871a9f066ae2f665951393b2502250249f7229`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Target: `tools/update-firmware.mjs:216 [UTF8-LF sha256=7289f871a85e7f61bbdbb3770af70b289fb4533131c6c2fcf11001519a6face2; anchor=export async function updateFirmware(]`.
 - Target: `tools/peer-identity.mjs:58 [UTF8-LF sha256=ff07ac092123584dce2731effb1fdbc17d50821775b4ae754d61ec71e301c4cf; anchor=export function boardPeer(]`.
@@ -6467,7 +6467,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `ed25ba3b659d148914bc58ef87cf5fa5d63cb68966ce26b3d40108965888fd91`.
 
-- Target: `tools/board.mjs:64 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export async function main(]`.
+- Target: `tools/board.mjs:64 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export async function main(]`.
 - Target: `docs/PU850-PARITY.md:244 [UTF8-LF sha256=9fc323cddec48e326baa31618ac28e0b3f46aa2c10361b04c13ddb41d80e3384; anchor=## Exhaustive continuation: editor and Go client slice, 2026-10-19]`.
 - Retained: Complete EOF read: all nine tests plus writeWatchBuild/rewriteWatchBuild and each file/sentinel branch
 - Retained: Exact function-by-function adaptations, safety defects and remaining contracts are recorded in the editor/Go slice of docs/PU850-PARITY.md.
@@ -6507,7 +6507,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `8d20a728050e85d69d3291c04beb0002056384782a795dc954b4fe8fe3355237`.
 
 - Target: `tools/script-console.mjs:14 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export function createLogger]`.
-- Target: `tools/board.mjs:70 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=Node.js20.19]`.
+- Target: `tools/board.mjs:70 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=Node.js20.19]`.
 - Retained: Read exact chalk/chokidar/readdirp locked graph. Shared console implements required logger/color/terminal sanitation with Node standard libraries; no new node_modules or lockfile is needed for currently implemented one-shot commands.
 - Omitted/replaced code: `New chalk/chokidar/readdirp npm installation for one-shot tools`. Disposition: **replaced**. Reason: Currently required console/argv behavior uses Node standard libraries and no file watcher is advertised. Preserve zero additional npm tree; advanced watcher parity remains explicit.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -6520,7 +6520,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `60754d1116254eeac6b10e626c2e2b4506e60ad3ecd0296ce59645d63858e540`.
 
 - Target: `tools/script-console.mjs:5 [UTF8-LF sha256=66176f0f0786a73bc3af410071d9a387f989d3b126c6c10c28cfc5aa384447ba; anchor=export const EXIT]`.
-- Target: `.github/workflows/build.yml:92 [UTF8-LF sha256=1ea0f843196f8067b251ee7f7d1d5229ed29071f4a735bc57874a27b8d0ab438; anchor=node tests/script_tooling_test.mjs]`.
+- Target: `.github/workflows/build.yml:92 [UTF8-LF sha256=582acfd187a26cc374190cd37b93a92ade4026e3b121a16b14ec7b0dad202515; anchor=node tests/script_tooling_test.mjs]`.
 - Retained: Retain explicit Node20.19 minimum and direct Node entrypoints, tests and help without an additional npm install. Shared logger/CLI use Node standard libraries; unavailable watch mode is recorded as a gap.
 - Omitted/replaced code: `New chalk/chokidar/readdirp npm installation for one-shot tools`. Disposition: **replaced**. Reason: Currently required console/argv behavior uses Node standard libraries and no file watcher is advertised. Preserve zero additional npm tree; advanced watcher parity remains explicit.
 - Test-code evidence: `tests/script_tooling_test.mjs:141 [UTF8-LF sha256=ea10e8cae0269844142f5e182dadbcbb03a87b9f82453288b27e31ee799f8842; anchor=Script tooling:]`.
@@ -6532,7 +6532,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. Original-byte SHA-256: `02d192de780df4199c722c8b314aabdb68a67f1a4cf8790f83f687f5e3ae7985`.
 
-- Target: `tools/board.mjs:10 [UTF8-LF sha256=7118b07bfe865ec4865ddd0f374801b3eea8265a5d363bef864473a8b2bc4b7c; anchor=export const commands]`.
+- Target: `tools/board.mjs:10 [UTF8-LF sha256=df43e1a0dcbcd9e00c8186d906b3a5f9ee4011ac695741e7e63753134d2406bb; anchor=export const commands]`.
 - Target: `tools/script-runtime.ps1:8 [UTF8-LF sha256=fa25ce8b7e5a37fcfe01aa00ed5b4345fbc2e96863c5c8691f5ac698c1e8a073; anchor=function Assert-BoardExecutable]`.
 - Retained: Map actual uploader/build/CLI usage to the shared Board command reference and tools. Clearly separate raw S3/JSON verification from ASA gzip/ok!, plans from execution and current one-shot support from pending advanced transfer modes.
 - Omitted/replaced code: `ASA gzip/two-record manifest, legacy plain-info fallback and exact ok! reply; verification bypass`. Disposition: **replaced**. Reason: Current Board S3 uses raw application validation and structured JSON/update endpoints with board/boot fences. Mandatory auth-off/new-boot/full-SHA checks must not be weakened to preserve an incompatible donor wire protocol.
@@ -6616,7 +6616,7 @@ Verdict: **parity-gap**. Revision: `431104072952f694a35b3a83c19f13fbb098ca5b`. O
 
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `fa26772dc3f07e02815543e65fe5d90de6415c5b0803aa0e4416aeb8a63b0b31`.
 
-- Target: `tools/build-firmware.ps1:210 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor=MiniCore:avr:328:bootloader=uart0]`.
+- Target: `tools/build-firmware.ps1:212 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor=MiniCore:avr:328:bootloader=uart0]`.
 - Retained: Read the complete donor profile. External 16 MHz operation, UART bootloader, EEPROM retention and 2.7 V brownout protection remain explicit in the canonical AVR build owner.
 - Omitted/replaced code: `MightyCore ATmega32 board/pinout`. Disposition: **replaced**. Reason: The fitted controller is ATmega328P. MiniCore modelP is the reviewed target; copying this editor profile would compile for the wrong MCU and memory/pin map.
 - Omitted/replaced code: `fixed COM1 and USBasp programmer`. Disposition: **replaced**. Reason: COM1 is commonly the ASUS built-in port. Backup-first deployment inventories and pins the newly enumerated device/programmer instead of risking a stale fixed target.
@@ -6629,7 +6629,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot`. Original-byte SHA-256: `ca7d6699a966afa9e1132a4a83359978fa9ace81d2bee295662fa5ba0bd8ca53`.
 
 - Target: `.vscode/settings.json:5 [UTF8-LF sha256=2373a0d9d9a7af54872b0ae854ccf1ff95116ef8f80aebfad513fe3031914d5f; anchor="*.ino": "cpp"]`.
-- Target: `tools/build-firmware.ps1:267 [UTF8-LF sha256=0e73d71a896eefa03251f2445fdfef9d846103bef00cb433bf083aafe1642898; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
+- Target: `tools/build-firmware.ps1:275 [UTF8-LF sha256=de181719004a985c63efcc30b306294fa1834ee17fd840c924c061b51847e593; anchor='compile', '--jobs', "$Jobs", '--fqbn']`.
 - Retained: Read all 536 donor lines through EOF. Arduino/AVR C++ source association and target compile-profile intent are retained by portable workspace associations and the actual arduino-cli invocation.
 - Omitted/replaced code: `absolute Arduino15 compiler/core/include paths and tool version`. Disposition: **replaced**. Reason: Generated per-user paths become stale when packages move. The wrapper resolves the installed toolchain and selected FQBN at build time.
 - Omitted/replaced code: `ATmega32/USBCON and hundreds of copied compiler predefined macros`. Disposition: **replaced**. Reason: The selected compiler must define its real ATmega328P ABI and capabilities; a committed ATmega32 snapshot would make IntelliSense contradict the production build.
@@ -7083,7 +7083,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot-no-git`. Origin
 
 - Target: `assets/themes/browser-appearance.js:89 [UTF8-LF sha256=679124fba48fbd27589aef091d94c1803855f24ef2df40983b0cd42590d3fa97; anchor=function applyPrepaintLocale()]`.
 - Target: `tools/generate-web-appearance.mjs:35 [UTF8-LF sha256=e57a615bf5134b718d6df7b644e56faced0c0ef73e8662cf8cb06c05e23e59b4; anchor=replaceBlock('// BEGIN BROWSER CONTROLLER']`.
-- Target: `firmware/esp/src/WebUi.h:9 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=<script data-board-presentation>]`.
+- Target: `firmware/esp/src/WebUi.h:9 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=<script data-board-presentation>]`.
 - Retained: Actual safe validated storage read, requested/OS theme resolution, root color-scheme and chrome metadata, locale/direction and resolved-locale pre-paint behavior are adapted into the single head bootstrap. It runs without dialog/body nodes, requests, preference writes or application/peer title mutation; generator checks canonical equality.
 - Omitted/replaced code: `Separate same-origin /theme-init.js, duplicated theme resolver, lamp colors and rayanlamp.web.locale auto/language-list some(fa) selection`. Disposition: **replaced**. Reason: Inline canonical bootstrap shares the existing Pealayer helpers and palette once, before CSS, saving an ESP endpoint and extra request. Existing Board locale keys use system/en/fa, primary browser language and explicit Auto/LTR/RTL override, consistent with current runtime resolver. Supporting a secondary Persian language must not unexpectedly override an English primary choice. Existing dark/Studio defaults are retained rather than silently changing user appearance.
 - Test-code evidence: `tests/rayanlamp_theme_test.mjs:55 [UTF8-LF sha256=4780a4f9c47b3e6262d89f563206e5ef93e2984029512ad2864f309cfb7eb315; anchor=Pre-paint survives blocked storage]`.
@@ -7109,7 +7109,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `1b201ac38c3ca4f45dea639d198204f294c83f7e07fb511be99b3d54154fc741`.
 
 - Target: `assets/web/realtime-retry.js:6 [UTF8-LF sha256=0c5b5c2a205e984b36667d96c3e2fbb6df2ed157d0800264285e9afd58da588a; anchor=function createRealtimeRetry]`.
-- Target: `firmware/esp/src/WebUi.h:3729 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=async function refreshAuthenticated(options={})]`.
+- Target: `firmware/esp/src/WebUi.h:3729 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=async function refreshAuthenticated(options={})]`.
 - Target: `assets/web/peer-http.js:51 [UTF8-LF sha256=4528b33962292a86c7f033a3452fc9d65fa9aa5006cf0476e94624efa189ede8; anchor=function createPeerHttp(]`.
 - Target: `assets/web/basic-cells.js:3 [UTF8-LF sha256=70cae124779d79b1cc395a8ef726e78720937e05305ab1e2974070769563b6e4; anchor=function createBasicCells(]`.
 - Target: `assets/web/basic.html:15 [UTF8-LF sha256=1de8d3103ea10eced8b1ee99038e7ae85347f584fb6bd2636f11f7838bf1a10c; anchor={{PEER_HTTP}}]`.
@@ -7143,7 +7143,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot-no-git`. Origin
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `5584e97f745eadd5fa52dd1cbec91813dd4f0638da0ca4cf7ca986658f730165`.
 
 - Target: `assets/web/browser-console.js:77 [UTF8-LF sha256=e81643f08f9d8d74b23b37da2ecd857d49c081f4ecbb3a0ac78a8751dad48052; anchor=class StyledBrowserConsole]`.
-- Target: `firmware/esp/src/WebUi.h:3759 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function connectWs()]`.
+- Target: `firmware/esp/src/WebUi.h:3759 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function connectWs()]`.
 - Retained: Actual five-level styled sink/startup, operational event vocabulary, allowlisted metadata, recursive sanitizer, safe Error-code projection and keyed quiet-window deduplication imported into canonical browser module. Real HTTP and WebSocket lifecycle consumers execute it; routine successful polling, telemetry and binary frames stay quiet.
 - Retained: Actual URL/Bearer/JWT/query, single-line/control-character protection, depth/array/object bounds and cycle handling retained; no interception, secret/raw-response trace or persistent writes.
 - Omitted/replaced code: `Lamp-only lamp.state/lamp.command vocabulary and RAYAN LAMP startup brand`. Disposition: **replaced**. Reason: Board uses device.event/device.command and its controller identity, not another device's lamp protocol. Generic operational semantics are retained.
@@ -7173,7 +7173,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `81a5d6f6d1d77bc6466a6ee98770d4f248a7b195078ed029f1c39bd8f1724b36`.
 
 - Target: `assets/web/toasts.js:5 [UTF8-LF sha256=79a3a409fc047b51890532bb01ad55566225ffaa1d81b1b3d159d91cb0182bcc; anchor=function createToastController]`.
-- Target: `firmware/esp/src/WebUi.h:3736 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function report(e,tone)]`.
+- Target: `firmware/esp/src/WebUi.h:3736 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function report(e,tone)]`.
 - Retained: Actual ToastRegion polite/nonatomic live region, per-ID status rows, tone icon selection, title/message and localized dismiss button adapted to shipped DOM queue. All real Web reports and saved-identity notices use this queue outside authenticated workspace.
 - Retained: Status SVG geometry and keyed store lifetimes imported from actual dependencies; bounded timers, hover/focus holds, safe text nodes, keyboard dismissal and teardown added without storage or network writes.
 - Omitted/replaced code: `Preact signal-driven JSX/ToastRegion and Icon framework dependency`. Disposition: **replaced**. Reason: ESP embeds classic scripts and existing DOM controls. Actual row, live-region, keyed queue and SVG semantics are adapted without a second UI framework; store/Icon get separate full-read comparisons with remaining generic contracts.
@@ -7197,7 +7197,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `f2ab880c8676f63d1bed9ea548a4680625a5b707f5f8aab12d8e8fda93d9c531`.
 
 - Target: `assets/web/rayanlamp.js:79 [UTF8-LF sha256=273b0548df3d4dce7b2d05c8f966a20a8ca6ad1b7f7bc1d5758fbd8d57ee59e0; anchor=function subscribeLocalePreferences]`.
-- Target: `assets/web/localization.js:70 [UTF8-LF sha256=1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0; anchor=subscribeLocalePreferences(value=>]`.
+- Target: `assets/web/localization.js:70 [UTF8-LF sha256=dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526; anchor=subscribeLocalePreferences(value=>]`.
 - Retained: Actual validated local-event/BroadcastChannel announcement, subscription and teardown adapted to client language/direction. Adds storage fallback, blocked-channel containment, no identical writes and no receiver rebroadcast. Board drafts/secrets remain separate.
 - Omitted/replaced code: `ConnectionMode auto/relay/direct, static export defaults, normalizeLampBaseURL and lampURL preference`. Disposition: **pending**. Reason: Lamp transport/endpoints differ from Board authenticated board/USB contracts. The event mechanism is imported; real endpoint/relay selection requires full direct-protocol/security review, not a cosmetic mode switch.
 - Omitted/replaced code: `Unconditional save/broadcast persistence`. Disposition: **replaced**. Reason: Board low-write policy skips identical values and receivers never rebroadcast.
@@ -7219,7 +7219,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot-no-git`. Origin
 Verdict: **scoped-improvement**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `26b14208309628ea7eca9a05eb0f7e0d8206f2b59cd0c6a226e2389d7fde89a1`.
 
 - Target: `assets/web/rayanlamp.js:15 [UTF8-LF sha256=273b0548df3d4dce7b2d05c8f966a20a8ca6ad1b7f7bc1d5758fbd8d57ee59e0; anchor=class WebHaptics]`.
-- Target: `firmware/esp/src/WebUi.h:443 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=id="uiHaptics"]`.
+- Target: `firmware/esp/src/WebUi.h:443 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=id="uiHaptics"]`.
 - Retained: Actual pulse constants, bounded audio cues, optional vibration API, fail-closed visibility/reduced-motion conditions, copied pattern arrays and host-error containment adapted into embedded JavaScript. Opt-in Touch feedback defaults off, disabled when unsupported; only explicit command HTTP results trigger it, never polling/telemetry/frames.
 - Omitted/replaced code: `TypeScript interfaces/private/type annotations`. Disposition: **replaced**. Reason: ESP serves dependency-free JavaScript. Actual runtime bodies are retained; explicit own-property cue validation replaces a compile-time-only guarantee.
 - Test-code evidence: `tests/rayanlamp_reuse_test.mjs:24 [UTF8-LF sha256=8745184873e805c0ff70f2b1c1f3710704006ffdc0a76ff5625c3d62e996bd73; anchor=h.trigger('arbitrary raw frame')]`.
@@ -7241,8 +7241,8 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 
 Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `9a4843ade326c1ee323c3f60d6b0d6ac41cab9d2dcd50affed276fdd8096ff0a`.
 
-- Target: `assets/web/localization.js:66 [UTF8-LF sha256=1e14522ab5554c70e7ba3c4a6bdd390c32ef032c4ea776c4a0b785d47f9fa2d0; anchor=function startUiLocaleController()]`.
-- Target: `firmware/esp/src/WebUi.h:3176 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function renderSelectionSummary()]`.
+- Target: `assets/web/localization.js:66 [UTF8-LF sha256=dcd7a4adcf6279eade5a4608eaee2312bb2f87940091f37bdb5e7379739c2526; anchor=function startUiLocaleController()]`.
+- Target: `firmware/esp/src/WebUi.h:3176 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function renderSelectionSummary()]`.
 - Retained: Actual normalization/detection, t placeholder fallback, visual digits, Intl.NumberFormat and languagechange lifecycle adapted into the real embedded localization module. Selection counts and batch readback messages are real consumers. Restart ownership, idempotent cleanup, missing/inherited placeholder handling, blocked storage and no OS-triggered preference writes are added.
 - Retained: Dynamic network/cloud labels and panel menus retranslate reversibly without replacing board identity, hostnames, mapping IDs, protocol strings or unsaved secrets.
 - Retained: Actual BidiLtr bdi/dir=ltr isolation and formatDateTime Persian/Gregorian calendar rules now serve the real hostname/URL summary and observed NTP time. TextContent-only rendering never parses peer HTML or rewrites protocol values.
@@ -7287,7 +7287,7 @@ Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte S
 Verdict: **parity-gap**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `bd849cbef1ee67ac97cca9e0c6e00ed69acf725d805ad986ae58f11513546d73`.
 
 - Target: `assets/web/realtime-retry.js:6 [UTF8-LF sha256=0c5b5c2a205e984b36667d96c3e2fbb6df2ed157d0800264285e9afd58da588a; anchor=function createRealtimeRetry]`.
-- Target: `firmware/esp/src/WebUi.h:3759 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=function connectWs()]`.
+- Target: `firmware/esp/src/WebUi.h:3759 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=function connectWs()]`.
 - Retained: Actual scheduleReconnect 500 ms exponential base, 10-second cap and 0.8..1.2 jitter, prepareReconnect-before-open, reset-on-open and stop cleanup adapted to actual Board WebSocket/status GET consumers.
 - Retained: Added one pending owner, bounded exponent, late timer/promise generation checks, login/pause/pagehide cancellation and constructor-failure recovery; no device command is replayed.
 - Omitted/replaced code: `start/electLeader/acquireLeadership/releaseLeadership and BroadcastChannel/Web Locks fallback lease election/heartbeats/watchdogs/connectionSyncNames`. Disposition: **pending**. Reason: Generic per-origin leadership is useful but not imported. Board supports independent authenticated streaming clients; a shared socket requires validated command/stream ownership and follower readback. Compare full client/contracts/store dependencies and port actual multi-tab/takeover tests before enabling.
@@ -7313,7 +7313,7 @@ Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot-no-git`. Origin
 Verdict: **equivalent-behavior**. Revision: `filesystem-snapshot-no-git`. Original-byte SHA-256: `b4a927e80577f163257b62a28b6df2148d10ee506f2cdeeb51e6b1666b9ce54e`.
 
 - Target: `assets/themes/browser-appearance.js:60 [UTF8-LF sha256=679124fba48fbd27589aef091d94c1803855f24ef2df40983b0cd42590d3fa97; anchor=function startBrowserAppearanceController()]`.
-- Target: `firmware/esp/src/WebUi.h:9 [UTF8-LF sha256=73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031; anchor=<script data-board-presentation>]`.
+- Target: `firmware/esp/src/WebUi.h:9 [UTF8-LF sha256=0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a; anchor=<script data-board-presentation>]`.
 - Retained: Actual startWebThemeController detach/restart ownership, idempotent stop, captured listener cleanup, System-only OS reconciliation, safe stored selection and browser color-scheme/theme-color metadata adapted into startBrowserAppearanceController/applyBrowserAppearance. Used by actual pre-paint embedded Web UI, with storage-event reset handling and no hardware writes.
 - Retained: Pealayer appearance helpers and four shared palettes remain the only color engine; requested theme and resolved theme are distinct root metadata. Existing form persistence skips identical writes and retains session selection on storage failure.
 - Omitted/replaced code: `Preact signal state, RayanLamp storage key/default System, root.dataset.theme as requested mode, fixed lamp theme colors and applyWebTheme persistence entrypoint`. Disposition: **replaced**. Reason: Dependency-free ESP HTML uses existing browserAppearance state and board-appearance object with explicit Board dark/Studio defaults. Existing resolved root.dataset.theme is preserved for CSS; themePreference and resolvedTheme retain both states. Shared palette canvas drives browser chrome, not lamp colors. Existing form is the persistence owner; rendering and OS events never rewrite preferences.

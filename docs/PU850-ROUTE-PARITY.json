@@ -56,7 +56,7 @@
       "target": "firmware/esp/src/WebUi.h",
       "anchor": "Verified remote update",
       "reason": "Commented donor HTML placeholder replaced by real firmware settings; no second OTA engine.",
-      "target_sha256_utf8_lf": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+      "target_sha256_utf8_lf": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
       "target_line": 441
     },
     {
@@ -452,8 +452,8 @@
       "target": "firmware/esp/src/WebAccess.h",
       "anchor": "server.on(\"/login\"",
       "reason": "Commented donor stub replaced by existing authenticated expiring cookie/session login with same-origin validation.",
-      "target_sha256_utf8_lf": "8f195fa4f1b52cc364cb36f2f37adb30dc8a3ac342c5a257022f8e2bea3f5d04",
-      "target_line": 217
+      "target_sha256_utf8_lf": "a257602af64452c9e5c91d0504d6bf265757bbeba0aa68354dc3b68ad977569b",
+      "target_line": 225
     },
     {
       "source": "pu850-esp.ino",
@@ -620,7 +620,7 @@
       "target": "firmware/esp/src/WebUi.h",
       "anchor": "Verified remote update",
       "reason": "Real control workspace rather than donor static placeholder; access gate and actual peer state retained. Optional DHCP/static editor preserves stored station credentials and RGB preview requires fresh actual output, not a synthetic animation.",
-      "target_sha256_utf8_lf": "73b94489eeb8006e6f470571b10928ec4b9f7d7662a1c615a8a0de0f93ae3031",
+      "target_sha256_utf8_lf": "0ec94c417ca93bc560b69b1ad37c4a2ec900b2176631900db1a5ea997a40549a",
       "target_line": 441
     }
   ]

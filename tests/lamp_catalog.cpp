@@ -5,6 +5,12 @@ int main() {
     using namespace LampCatalog;
     auto r=defaults();
     assert(valid(r));
+    assert(!setBody(r,0,"plum") && !setBody(r,count,"red"));
+    assert(setBody(r,0,"red") && valid(r) && !strcmp(finishes[r.body[0]],"red"));
+    assert(r.body[1]==0);
+    r.body[1]=255;
+    assert(!valid(r));
+    r.body[1]=0;
     assert(r.lamps[0].enabled && r.lamps[0].pin==5 && r.revision==0);
     for (unsigned i=1;i<count;++i) {
         assert(!r.lamps[i].enabled);

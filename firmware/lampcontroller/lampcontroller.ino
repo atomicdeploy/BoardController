@@ -42,6 +42,7 @@ String lampSerial;
 
 // The original sketch keeps local sources outside Arduino's src directory.
 #include "LampAccess.h"
+String lampInformation(const String& clientAddress);
 #include "LocalLib/Shell.cpp"
 #include "LocalLib/Telnet.cpp"
 #include "LocalLib/AsyncWebServer.cpp"
@@ -429,6 +430,9 @@ void WiFi_Setup() {
 	}
 
 	if (stationEnabled) {
+        const auto& ip=LampAccess::ipv4;
+        if(ip.address)WiFi.config(IPAddress(ip.address),IPAddress(ip.gateway),IPAddress(ip.mask),IPAddress(ip.dns));
+        else WiFi.config(0U,0U,0U);
 		WiFi.begin(flashSettings.sta_ssid, flashSettings.sta_password);
 	} else {
 		WiFi.disconnect(true);
@@ -685,6 +689,51 @@ void registerNetworkRoutes() {
     server->addHandler(new LampRoutes(entries));
 }
 
+String lampInformation(const String& clientAddress) {
+    return "product: " FW_PRODUCT_ID "\n"
+        "product name: " FW_PRODUCT_NAME "\n"
+        "model: " FW_PRODUCT_MODEL_NAME "\n"
+        "serial: " + getDeviceSerialNumber() + "\n" +
+        "hostname: " + String(WiFi.hostname()) + "\n" +
+        "lamp: " + String(relayState == HIGH ? "ON" : "OFF") + "\n" +
+        "wifi version: " + String(ESP.getFullVersion()) +
+            "/WebServer:" ASYNCWEBSERVER_VERSION + "\n" +
+        "esp chip id: " + String(ESP.getChipId(), HEX) + "\n" +
+        "flash chip id: " + String(ESP.getFlashChipId(), HEX) + "\n" +
+        "firmware hash: " + String(ESP.getSketchMD5()) +
+            (firmwareIsValid ? "" : " (CORRUPTED!)") + "\n" +
+        "st mac: " + WiFi.macAddress() + "\n" +
+        "ap mac: " + WiFi.softAPmacAddress() + "\n" +
+        "client ip: " + clientAddress + "\n" +
+        "flash size: " + humanReadableBytes(ESP.getFlashChipSize()) +
+            (ESP.getFlashChipSize() == ESP.getFlashChipRealSize()
+                ? ""
+                : " (real: " +
+                    humanReadableBytes(ESP.getFlashChipRealSize()) +
+                    ")") +
+            "\n" +
+        "program usage: " +
+            String(
+                (ESP.getSketchSize() * 100) /
+                (ESP.getSketchSize() + ESP.getFreeSketchSpace())
+            ) +
+            "%\n" +
+        "settings hash: " + String(flashSettings.crc32, HEX) +
+            (settingsError == 0
+                ? ""
+                : ", status: " + String(settingsError)) +
+            "\n" +
+        "heap free: " + String(ESP.getFreeHeap()) + "\n" +
+        "heap largest block: " +
+            String(ESP.getMaxFreeBlockSize()) + "\n" +
+        "heap fragmentation: " +
+            String(ESP.getHeapFragmentation()) + "%\n" +
+        "reset reason: " + ESP.getResetReason() + "\n" +
+        "reset info: " + ESP.getResetInfo() + "\n" +
+        "build: " __DATE__ " " __TIME__ "\n" +
+        "uptime: " + getFormattedUptime(millis() / 1000) + "\n";
+}
+
 void registerDiagnosticRoutes() {
     static const LampRoutes::Entry entries[] = {
         {"/update/info", HTTP_GET,
@@ -723,50 +772,7 @@ void registerDiagnosticRoutes() {
 
         {"/info", HTTP_GET,
             [](AsyncWebServerRequest *request) {
-                LampApi::diagnostic(request,
-                    "product: " FW_PRODUCT_ID "\n"
-                    "product name: " FW_PRODUCT_NAME "\n"
-                    "model: " FW_PRODUCT_MODEL_NAME "\n"
-                    "serial: " + getDeviceSerialNumber() + "\n" +
-                    "hostname: " + String(WiFi.hostname()) + "\n" +
-                    "lamp: " + String(relayState == HIGH ? "ON" : "OFF") + "\n" +
-                    "wifi version: " + String(ESP.getFullVersion()) +
-                        "/WebServer:" ASYNCWEBSERVER_VERSION + "\n" +
-                    "esp chip id: " + String(ESP.getChipId(), HEX) + "\n" +
-                    "flash chip id: " + String(ESP.getFlashChipId(), HEX) + "\n" +
-                    "firmware hash: " + String(ESP.getSketchMD5()) +
-                        (firmwareIsValid ? "" : " (CORRUPTED!)") + "\n" +
-                    "st mac: " + WiFi.macAddress() + "\n" +
-                    "ap mac: " + WiFi.softAPmacAddress() + "\n" +
-                    "client ip: " + request->client()->remoteIP().toString() + "\n" +
-                    "flash size: " + humanReadableBytes(ESP.getFlashChipSize()) +
-                        (ESP.getFlashChipSize() == ESP.getFlashChipRealSize()
-                            ? ""
-                            : " (real: " +
-                                humanReadableBytes(ESP.getFlashChipRealSize()) +
-                                ")") +
-                        "\n" +
-                    "program usage: " +
-                        String(
-                            (ESP.getSketchSize() * 100) /
-                            (ESP.getSketchSize() + ESP.getFreeSketchSpace())
-                        ) +
-                        "%\n" +
-                    "settings hash: " + String(flashSettings.crc32, HEX) +
-                        (settingsError == 0
-                            ? ""
-                            : ", status: " + String(settingsError)) +
-                        "\n" +
-                    "heap free: " + String(ESP.getFreeHeap()) + "\n" +
-                    "heap largest block: " +
-                        String(ESP.getMaxFreeBlockSize()) + "\n" +
-                    "heap fragmentation: " +
-                        String(ESP.getHeapFragmentation()) + "%\n" +
-                    "reset reason: " + ESP.getResetReason() + "\n" +
-                    "reset info: " + ESP.getResetInfo() + "\n" +
-                    "build: " __DATE__ " " __TIME__ "\n" +
-                    "uptime: " + getFormattedUptime(millis() / 1000) + "\n"
-                );
+                LampApi::diagnostic(request,lampInformation(request->client()->remoteIP().toString()));
             }},
     };
     server->addHandler(new LampRoutes(entries));
@@ -786,6 +792,7 @@ void setup() {
 	firmwareIsValid = ESP.checkFlashCRC();
 	Settings_Begin();
 	Settings_Read();
+    LampAccess::begin();
 
 	wifi_set_event_handler_cb(wifi_handle_event_cb);
 	WiFi_Setup();
@@ -819,8 +826,9 @@ void setup() {
 		"/",
 		HTTP_GET,
 		[](AsyncWebServerRequest *request) {
-            const auto view=LampApi::format(request,LampFormat::Text,true);
+            const auto view=LampFormat::root(request->header("Accept").c_str(),request->header("User-Agent").c_str());
             if (view==LampFormat::Html && LampWeb::serve(request)) return;
+            if ((LampAccess::scope()&BoardCore::HttpCredentials::Read) && !LampAccess::allowed(request)){request->send(401);return;}
             if (view==LampFormat::Json) {sendLampList(request);return;}
             if (view!=LampFormat::Text) {request->send(406);return;}
 			request->send(

@@ -66,7 +66,10 @@ struct Fields {
     JsonDocument doc;
     bool json;
     explicit Fields(Request* request):r(request),json(r->contentType()=="application/json"){}
-    bool parse(std::initializer_list<const char*> keys) {
+    bool has(const char* key) const {
+        return json ? !doc[key].isNull() : r->hasParam(key,true);
+    }
+    bool parse(std::initializer_list<const char*> keys,const char* optional=nullptr) {
         if (!supported(r)) return false;
         if (!FirmwareTransferHasAuthorization(r)) {error(r,401,"Unauthorized");return false;}
         if (r->contentLength()>maxBody) {error(r,413,"body too large");return false;}
@@ -77,7 +80,7 @@ struct Fields {
             const char* text=static_cast<const char*>(r->_tempObject);
             if (!text || r->params() || strlen(text)!=r->contentLength() ||
                 deserializeJson(doc,text,DeserializationOption::NestingLimit(1)) ||
-                !doc.is<JsonObject>() || doc.size()!=keys.size()) return invalid();
+                !doc.is<JsonObject>() || doc.size()!=keys.size()+size_t(optional && has(optional))) return invalid();
             // The schema is a flat object. Reject duplicate members and trailing data,
             // including trailing objects that a streaming JSON reader would ignore.
             bool quoted=false,escaped=false,done=false;
@@ -93,8 +96,13 @@ struct Fields {
                     if (*p=='\'' || *p=='/') return invalid();
                 }
             }
-            if (!done || members!=keys.size()) return invalid();
-        } else if (r->params()!=keys.size()) return invalid();
+            if (!done || members!=doc.size()) return invalid();
+        } else if (r->params()!=keys.size()+size_t(optional && has(optional))) return invalid();
+        if (optional && has(optional)) {
+            if (json && !doc[optional].is<const char*>()) return invalid();
+            const auto length=json ? doc[optional].as<JsonString>().size() : r->arg(optional).length();
+            if (!length || length!=strlen(get(optional).c_str())) return invalid();
+        }
         for (auto key:keys) {
             if (json) {
                 auto value=doc[key];

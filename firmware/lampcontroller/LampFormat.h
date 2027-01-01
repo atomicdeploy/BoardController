@@ -74,4 +74,20 @@ inline Type choose(const char* header,Type fallback,bool page=false) {
     }
     return prefs[winner].quality>0 ? winner : Unsupported;
 }
+
+#ifdef _WIN32
+// MinGW does not provide the libc case-insensitive substring search.
+inline const char* strcasestr(const char* text,const char* term) {
+    const size_t n=strlen(term);
+    for (;*text;++text) if (!strncasecmp(text,term,n)) return text;
+    return n ? nullptr : text;
+}
+#endif
+inline Type root(const char* accept,const char* agent) {
+    const bool browser=agent && (!strncmp(agent,"Mozilla/",8) || !strncmp(agent,"Opera/",6));
+    const auto type=choose(accept,browser?Html:Text,true);
+    if(type==Html && !browser && (!accept || !strcasestr(accept,"text/html")))
+        return choose(accept,Text,false);
+    return type;
+}
 }

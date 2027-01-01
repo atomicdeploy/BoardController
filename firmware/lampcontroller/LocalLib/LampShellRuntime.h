@@ -96,7 +96,7 @@ const char *const themes[]={"default","cyan","violet","red","onedark"};
 const View::Theme colors[]={View::Default, View::Cyan, View::Violet, View::Red, View::OneDark};
 const char *const renderers[]={"ansi","ascii","plain"};
 const char *const layouts[]={"horizontal","vertical"};
-const char *const commands[]={"get","set","lamp","lamps","art","status","beep","buzzer","help",
+const char *const commands[]={"get","set","lamp","lamps","art","info","status","beep","buzzer","help",
     "tui","edit","controls","view","theme","layout","history","clear","cls","upper","noupper",
     "echo","hex","exit","save","restore","connect","reboot"};
 const char *const fields[]={"Lamp","Hostname","WiFi_Mode","Station_SSID","AP_SSID",
@@ -147,7 +147,7 @@ inline bool operate(ShellSession &s,uint8_t id,const char *action,uint32_t revis
 }
 inline bool editChannel(ShellSession &s,uint8_t id,uint32_t revision,const char *key,const char *value) {
     if (!s.local() || lampShellBusy() || !*value || revision!=lampCatalogRevision()) return false;
-    for (const char *field : {"name","pin","enabled","active_low"}) {
+    for (const char *field : {"name","pin","enabled","active_low","body_color"}) {
         if (!eq(key,field)) continue;
         if (eq(key,"enabled") || eq(key,"active_low")) {
             int v=parseBit(value);
@@ -165,10 +165,10 @@ inline void help(ShellSession &s) {
         "  tui / edit / controls    Tab pages, Enter edit, F2 dialog, Esc back\r\n"
         "  view ansi|ascii|plain    layout horizontal|vertical\r\n"
         "  theme default|cyan|violet|red|onedark\r\n"
-        "  history  clear  echo  hex  upper  noupper  exit\r\n");
+        "  info  history  clear  echo  hex  upper  noupper  exit\r\n");
     if (s.local()) LAMP_SHELL_TEXT(s,
         "  lamp ID on|off|toggle  |  buzzer on|off\r\n"
-        "  lamp ID name|pin|enabled|active_low VALUE\r\n"
+        "  lamp ID name|pin|enabled|active_low|body_color VALUE\r\n"
         "  get/set Hostname WiFi_Mode Station_SSID AP_SSID\r\n"
         "  set Station_Password or AP_Password then type at the masked prompt\r\n"
         "  save  restore  connect  reboot\r\n");

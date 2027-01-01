@@ -31,7 +31,7 @@ inline bool acceptsGzip(const char* header) {
 }
 
 inline bool serve(AsyncWebServerRequest* request) {
-    if (LampFormat::choose(request->header("Accept").c_str(),LampFormat::Text,true)!=LampFormat::Html)
+    if (LampFormat::root(request->header("Accept").c_str(),request->header("User-Agent").c_str())!=LampFormat::Html)
         return false;
     if (!acceptsGzip(request->header("Accept-Encoding").c_str())) {
         request->send(406,"text/plain","Use gzip for HTML or request text/plain");
@@ -40,7 +40,7 @@ inline bool serve(AsyncWebServerRequest* request) {
     auto* response=request->beginResponse(200,"text/html; charset=utf-8",payload,sizeof(payload));
     if (!response) {request->send(503); return true;}
     response->addHeader("Content-Encoding","gzip");
-    response->addHeader("Vary","Accept, Accept-Encoding");
+    response->addHeader("Vary","Accept, Accept-Encoding, User-Agent");
     response->addHeader("Cache-Control","no-store");
     response->addHeader("Referrer-Policy","no-referrer");
     response->addHeader("X-Content-Type-Options","nosniff");

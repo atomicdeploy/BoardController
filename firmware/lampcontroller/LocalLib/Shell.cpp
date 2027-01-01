@@ -205,6 +205,12 @@ static void lampShellArt(ShellSession &s) {
 }
 
 static void lampShellLegacy(ShellSession &s, const char *command, char *args) {
+    if (!strcasecmp(command,"info") || !strcasecmp(command,"/info")) {
+        String report=lampInformation(s.local()?F("UART"):F("Telnet"));
+        report.replace("\n","\r\n");
+        String_NewLine_ToShell(s,report.c_str());
+        return;
+    }
     if (!strcasecmp(command,"get")) {
         const uint8_t id = getDeviceParameterIdByName(args);
         if (id >= numParameters || !DeviceParameters[id].get) {

@@ -2,6 +2,13 @@
 #include "../firmware/lampcontroller/LampFormat.h"
 using namespace LampFormat;
 int main() {
+    assert(root(nullptr,"curl/8")==Text);
+    assert(root("*/*","curl/8")==Text);
+    assert(root("TEXT/HTML","curl/8")==Html);
+    assert(root("*/*","Mozilla/5.0")==Html);
+    assert(root("text/html;q=0,*/*","Mozilla/5.0")!=Html);
+    assert(root("application/json","Mozilla/5.0")==Json);
+    assert(root("text/plain","Mozilla/5.0")==Text);
     assert(choose(nullptr,Text)==Text);
     assert(choose("*/*",Json)==Json);
     assert(choose("application/json",Text)==Json);

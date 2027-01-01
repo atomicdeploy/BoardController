@@ -32,7 +32,7 @@ img{display:block;width:100%;margin:auto}
 <p>One physical lamp, two interfaces. Both sides use the same synthetic lamp state, viewport and theme. The settings views on the right replace controls that the previous dashboard lacked.</p>
 <div id="states" aria-label="State"></div>
 <main>
- <figure><figcaption id="before"></figcaption><img id="old" alt="Previous four-slot controller"></figure>
+ <figure><figcaption id="before"></figcaption><img id="old" alt="Previous lamp controller"></figure>
  <figure><figcaption id="after"></figcaption><img id="fresh"></figure>
 </main>
 <p id="source"></p>
@@ -48,7 +48,7 @@ function paint(){
   choose('view',group);
   choose('states',index);
   document.querySelector('main').className=phone?'phone':'';
-  $('before').textContent='Before · Main lamp '+(frame.old?'off':'on');
+  $('before').textContent='Before · '+frame.caption;
   $('after').textContent='After · '+frame.caption;
   $('old').src=old[frame.old];
   $('fresh').src=frame.src;

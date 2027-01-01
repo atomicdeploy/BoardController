@@ -6,6 +6,9 @@ using namespace LampAccess;
 static uint32_t applyAt=0, trialAt=0, rebootAt=0;
 static LampSettings* pending=nullptr;
 static bool scanRequested=false;
+static bool addressTrial=false;
+static IPv4 previousIP;
+static bool discoveryEvent=false,scanEvent=false;
 static int scanState=-2;
 static uint32_t scanAt=0;
 struct Discovery {
@@ -47,6 +50,34 @@ inline bool passOK(const String& p,bool ap) {
     if(p.length()==64 && !ap) return strspn(p.c_str(),"0123456789abcdefABCDEF")==64;
     return p.length()>=8 && p.length()<=63;
 }
+inline void tcp(Request* r){
+    if(!postFields(r,{"dhcp","address","gateway","mask","dns"}) ||
+       (r->arg("dhcp")!="0" && r->arg("dhcp")!="1")){
+        LampApi::error(r,400,"invalid TCP/IP fields");return;
+    }
+    if(pending || rebootAt || Update.isRunning() || AsyncOTA.rebootRequired() ||
+        !(flashSettings.net_flags&1)){LampApi::error(r,409,"client unavailable");return;}
+    IPv4 next;
+    if(r->arg("dhcp")=="0"){
+        IPAddress ip,gw,mask,dns;
+        if(!ip.fromString(r->arg("address")) || !gw.fromString(r->arg("gateway")) ||
+           !mask.fromString(r->arg("mask")) || !dns.fromString(r->arg("dns")) ||
+           !ip.isSet() || !gw.isSet() || !dns.isSet() || ip==gw ||
+           !ip[0] || ip[0]>=224 || ip[0]==127){
+            LampApi::error(r,400,"check IPv4 addresses");return;
+        }
+        next.address=ip;next.gateway=gw;next.mask=mask;next.dns=dns;
+        uint32_t host=~ntohl(next.mask);
+        if(!next.mask || host<3 || (host&(host+1)) || ((next.address^next.gateway)&next.mask) ||
+           !(next.address&~next.mask) || (next.address|next.mask)==0xffffffffUL){
+            LampApi::error(r,400,"check subnet and gateway");return;
+        }
+    }
+    pending=new(std::nothrow)LampSettings(flashSettings);
+    if(!pending){r->send(503);return;}
+    previousIP=ipv4;ipv4=next;addressTrial=true;networkTrial=true;applyAt=millis();
+    r->send(200,"application/json",F("{\"applying\":true}"));
+}
 inline void network(Request* r) {
     if(!postFields(r,{"hostname","mode","ssid","password","ap_ssid","ap_password","forget_sta","forget_ap"})){
         LampApi::error(r,400,"invalid network fields");return;
@@ -79,7 +110,9 @@ inline void settings(Request* r) {
     d["ssid"]=flashSettings.sta_ssid;
     d["ap_ssid"]=flashSettings.ap_ssid;
     d["mode"]=int(flashSettings.net_flags&3);
-    d["dhcp"]=bool(flashSettings.net_flags&4);
+    d["dhcp"]=!ipv4.address;
+    d["mask"]=WiFi.subnetMask().toString();
+    d["dns"]=WiFi.dnsIP().toString();
     d["address"]=WiFi.localIP().toString();
     d["gateway"]=WiFi.gatewayIP().toString();
     d["ap_address"]=WiFi.softAPIP().toString();
@@ -110,7 +143,8 @@ inline void scan(Request* r) {
             if(!discovery)discovery=new(std::nothrow) Discovery;
             if(!discovery){r->send(503);return;}
             if(!discovery->running)discovery->start();
-        } else if(!scanRequested && scanState!=-1)scanRequested=true;
+            discoveryEvent=discovery->running;
+        } else if(!scanRequested && scanState!=-1)scanRequested=scanEvent=true;
     }
     JsonDocument d;
     auto list=d["items"].to<JsonArray>();
@@ -129,7 +163,7 @@ inline void scan(Request* r) {
         }
     }
     json(r,d);
-    if(!lan && !scanRequested && scanState>=0) {WiFi.scanDelete();scanState=-2;}
+    // Keep results briefly so every connected tab can read the same scan.
 }
 inline void action(Request* r) {
     if(!postFields(r,{"action","value"})){LampApi::error(r,400,"invalid action");return;}
@@ -137,7 +171,13 @@ inline void action(Request* r) {
         LampApi::error(r,409,"configuration busy");return;
     }
     const String cmd=r->arg("action"),value=r->arg("value");
-    if(cmd=="telnet" || (LAMP_MQTT_ENABLED && cmd=="mqtt")) {
+    if(cmd=="sound") {
+        if(!buzzerEnabled()){LampApi::error(r,409,"enable the buzzer first");return;}
+        if(value=="beep")playBeeps(1);
+        else if(value=="up" || value=="down" || value=="startup")
+            lampCue.queue(value=="up"?LampCue::Kind::On:value=="down"?LampCue::Kind::Off:LampCue::Kind::Startup,millis());
+        else {LampApi::error(r,400,"unknown sound");return;}
+    } else if(cmd=="telnet" || (LAMP_MQTT_ENABLED && cmd=="mqtt")) {
         if(value!="1" && value!="0"){LampApi::error(r,400,"invalid switch");return;}
         auto c=directory.cfg;
         uint8_t& flag=cmd=="telnet" ? c.telnet:c.mqtt;
@@ -152,6 +192,7 @@ inline void action(Request* r) {
     else if(cmd=="save"){if(!Settings_Write()){r->send(503);return;}}
     else {LampApi::error(r,400,"unknown action");return;}
     Lamps::dirty=true;
+    ws.textAll("event:settings");
     r->send(200,"application/json",F("{\"ok\":true}"));
 }
 inline void install() {
@@ -160,6 +201,7 @@ inline void install() {
         {"/api/settings", HTTP_GET,settings},
         {"/api/settings", HTTP_POST,action},
         {"/api/network", HTTP_POST,network},
+        {"/api/network/tcp",HTTP_POST,tcp},
         {"/api/network/scan", HTTP_GET|HTTP_POST,scan},
         {"/api/network/discover", HTTP_GET|HTTP_POST,scan},
     };
@@ -175,8 +217,10 @@ inline void service() {
         scanRequested=false;scanAt=now;
     } else if(scanState==-1) scanState=WiFi.scanComplete();
     else if(scanState>=0 && now-scanAt>20000){WiFi.scanDelete();scanState=-2;}
+    if(scanEvent && !scanRequested && scanState!=-1){scanEvent=false;ws.textAll("event:scan");}
     if(discovery) {
         discovery->poll();
+        if(discoveryEvent && !discovery->running){discoveryEvent=false;ws.textAll("event:discover");}
         if(now-discovery->started>20000){delete discovery;discovery=nullptr;}
     }
     if(pending && !trialAt && now-applyAt>1000) {
@@ -188,7 +232,15 @@ inline void service() {
         bool ready=station ? WiFi.status()==WL_CONNECTED && WiFi.SSID()==flashSettings.sta_ssid :
                             WiFi.softAPIP().isSet();
         if(now-trialAt>35000 || (ready && now-trialAt>3000)) {
-            if (!ready || !Settings_Write()){flashSettings=*pending;WiFi_Setup();}
+            if(addressTrial) {
+                networkTrial=false;
+                auto cfg=directory.cfg;
+                if(!ready || (ipv4.address && uint32_t(WiFi.localIP())!=ipv4.address) || !save(cfg)){
+                    ipv4=previousIP;flashSettings=*pending;WiFi_Setup();
+                }
+                addressTrial=false;
+            } else if (!ready || !Settings_Write()){flashSettings=*pending;WiFi_Setup();}
+            ws.textAll("event:network");
             delete pending;pending=nullptr;trialAt=0;networkTrial=false;Lamps::dirty=true;
         }
     }

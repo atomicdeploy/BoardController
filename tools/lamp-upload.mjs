@@ -105,7 +105,7 @@ async function inspect(address,chip,key) {
     channels.lamps.every((ch,i)=>ch.id===i+1 && typeof ch.enabled==='boolean' && ch.state==='OFF') &&
     channels.lamps[0].enabled,'Verify all channels and switch them off before updating');
   const heap=/^heap free: (\d+)/mi.exec(report);
-  return {...info,channels,settings:field(report,'settings hash'),lowHeap:!!heap && Number(heap[1])<8192};
+  return {...info,channels,settings:field(report,'settings hash'),lowHeap:!!heap && Number(heap[1])<12288};
 }
 export async function upload(image,proof,view){
   check(/^[a-f\d]{1,8}$/i.test(proof.chip) && /^[a-f\d]{32}$/.test(proof.before),'Missing target chip or expected MD5');
@@ -143,8 +143,8 @@ export async function upload(image,proof,view){
   check(before.free>=image.bytes.length+8192,'Insufficient current OTA space');
   await call(address,'/firmware/download',{key,method:'HEAD'});
   view.step('Preflight','Identity, backup, free space and access confirmed','92');
-  // The first one-slot build can have less than two flash sectors of heap
-  // free. Leave the second socket closed and recheck relay state over HTTP.
+  // Reserve three sectors of heap for the update buffer, network receive
+  // window and discovery. Recheck the relay over HTTP on smaller boards.
   const ws=before.lowHeap?null:new WebSocket('ws://'+address+'/ws',access?{headers:{Authorization:'Bearer '+access}}:[]);
   let submitted=false;
   try {

@@ -1,0 +1,20 @@
+<svg class="lamp desk" viewBox="0 0 360 326" aria-hidden="true">
+<defs>
+ <linearGradient id="alloy" x2="1" y2="1"><stop stop-color="#8edfff"/><stop offset=".44" stop-color="#347df4"/><stop offset=".83" stop-color="#244ab7"/><stop offset="1" stop-color="#1b317c"/></linearGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#f8fff8" stop-opacity=".85"/><stop offset="1" stop-color="#8ae7ff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#eafffb"/><stop offset="1" stop-color="#7edaff" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="176" cy="292" rx="128" ry="15" fill="#10233f" opacity=".14"/>
+<g class="light"><path d="M88 115l90 41 32 132H2z" fill="url(#beam)"/><ellipse cx="109" cy="282" rx="106" ry="19" fill="url(#pool)"/></g>
+<path d="M220 271l62-143-101-51M202 271l61-136-90-40" fill="none" data-metal="" stroke="#324d8c" stroke-width="10" stroke-linejoin="round"/>
+<path d="M220 271l62-143-101-51M202 271l61-136-90-40" fill="none" stroke="#95cdfc" stroke-width="3"/>
+<g fill="url(#alloy)" data-metal="" stroke="#5174bb" stroke-width="2">
+<circle cx="272" cy="131" r="20"/><circle cx="272" cy="131" r="8" fill="#ecfaff"/>
+<rect x="190" y="243" width="38" height="37" rx="12"/><path d="M136 283q0-15 30-17h92q28 0 28 17v6H136Z"/>
+<g transform="rotate(25 148 105)"><rect x="131" y="28" width="34" height="49" rx="12"/>
+<circle cx="148" cy="136" r="20" fill="#d0edfa"/><circle class="light" cx="148" cy="136" r="20" fill="#fffce1"/>
+<path d="M85 135l27-60q6-15 26-15h20q20 0 26 15l27 60z"/>
+<path d="M117 103l12-25" stroke="#c7fcff" stroke-width="7" stroke-linecap="round"/>
+<rect x="80" y="130" width="136" height="10" rx="5" fill="#52bcff"/></g></g>
+<rect x="246" y="261" width="15" height="5" rx="2" fill="#32d696"/>
+</svg>
