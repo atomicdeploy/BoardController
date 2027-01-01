@@ -1,6 +1,7 @@
 #pragma once
 #include "AccessConfig.h"
 #include <ApiPolicy.h>
+#include <HttpCredentials.h>
 #include <PeerFence.h>
 #include <DiagnosticText.h>
 #include <ESPAsyncWebServer.h>
@@ -108,6 +109,13 @@ class WebAccess {
     BoardAccessDetail::Guard lock(mutex_);
     if (!accessConfig.ready()) return false;
     if (!accessConfig.enabled()) return true;
+    using namespace BoardCore::HttpCredentials;
+    const auto path=request->url();
+    // Only known reads are eligible for anonymous viewing. Unknown routes,
+    // admin operations, upgrades and sockets remain authenticated.
+    const bool read = request->method()==HTTP_GET &&
+        (path=="/api/status" || path=="/info" || path=="/api/state" || path=="/api/info");
+    if (read && !required(true,BOARD_AUTH_SCOPE,Read)) return true;
     if (basic_.allowed(request)) return true;
     const String token = cookieToken(request);
     return sessions_.validate(token.c_str(), millis());
@@ -127,8 +135,8 @@ class WebAccess {
   }
   bool bindSocket(uint32_t id, AsyncWebServerRequest *request, const String &address = String()) {
     if (!id || !request || !sameOrigin(request) || !versionAllowed(request)) return false;
-    const String token = cookieToken(request);
     BoardAccessDetail::Guard lock(mutex_);
+    const String token = cookieToken(request);
     if (!accessConfig.ready()) return false;
     const bool open = !accessConfig.enabled();
     const bool basic = basic_.allowed(request);
@@ -225,7 +233,11 @@ class WebAccess {
       char token[33]{}; String error;
       const int status = createSession(request, token, error);
       if (status != 200) { request->send(status, "text/plain", error); return; }
-      auto response = request->beginResponse(200, "application/json", "{\"authenticated\":true}");
+      String body=F("{\"authenticated\":true");
+      const auto* client=request->getHeader("X-Board-Client");
+      if(client && client->value()=="machine")body+=String(F(",\"token\":\""))+token+"\"";
+      body+="}";
+      auto response = request->beginResponse(200, "application/json", body);
       response->addHeader("Set-Cookie", String(F("BoardSession=")) + token + F("; Path=/; HttpOnly; SameSite=Strict; Max-Age=1800"));
       response->addHeader("Cache-Control", "no-store"); request->send(response);
     });
@@ -290,7 +302,13 @@ class WebAccess {
     if (failures_ >= 5 && static_cast<uint32_t>(now - failedAt_) < 15000UL) {
       error = F("Too many login attempts; retry in 15 seconds"); return 429;
     }
-    if (!accessConfig.verify(request->arg("username").c_str(), request->arg("password").c_str())) {
+    const String current=cookieToken(request);
+    if(current.length()){
+      current.toCharArray(token,sizeof(token));
+      return 200;
+    }
+    if (!basic_.allowed(request) &&
+        !accessConfig.verify(request->arg("username").c_str(), request->arg("password").c_str())) {
       if (static_cast<uint32_t>(now - failedAt_) >= 15000UL) failures_ = 0;
       ++failures_; failedAt_ = now; error = F("Incorrect username or password"); return 401;
     }
@@ -303,17 +321,16 @@ class WebAccess {
     if (!sessions_.add(token, now)) { error = F("Session limit reached; sign out another client"); return 503; }
     return 200;
   }
-  static String cookieToken(AsyncWebServerRequest *request) {
-    if (!request->hasHeader("Cookie")) return String();
-    String cookies = request->getHeader("Cookie")->value();
-    while (cookies.length()) {
-      const int separator = cookies.indexOf(';');
-      String item = separator < 0 ? cookies : cookies.substring(0, separator); item.trim();
-      if (item.startsWith(F("BoardSession="))) return item.substring(13);
-      if (separator < 0) break;
-      cookies.remove(0, separator + 1);
-    }
-    return String();
+  // Caller holds mutex_. All HTTP and socket paths share this resolver.
+  String cookieToken(AsyncWebServerRequest *request) {
+    String result;
+    BoardCore::HttpCredentials::token([&](const char* name) {
+      auto* h=request->getHeader(name);return h?h->value():String();
+    },[&](const char* value) {
+      if(!sessions_.validate(value,millis()))return false;
+      result=value;return true;
+    });
+    return result;
   }
   AsyncAuthenticationMiddleware basic_;
   std::function<String(const String&)> peerInfoDecorator_;

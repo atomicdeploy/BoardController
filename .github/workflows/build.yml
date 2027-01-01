@@ -116,6 +116,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          submodules: true
       - uses: arduino/setup-arduino-cli@81d310742121c928ea9c8bbd407b4217b432ae02 # v2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -129,8 +130,11 @@ jobs:
           # Fail host-contract setup before spending time on SDK compilation.
           bash tools/test-protocol.sh
           bash tools/test-pc-flags.sh
-          # ESP8266 source/tooling is retained, but its full image currently
-          # exceeds physical RAM/flash budgets and is not a release target.
+          # Only the standalone lamp fits the ESP8266 release profile. The
+          # combined AVR/LED controller remains on its separate targets.
+          python3 -B tests/lamp_suite.py --arduino-json "$HOME/Arduino/libraries/ArduinoJson/src"
+          pwsh -NoProfile -File tools/build-firmware.ps1 -Target esp8266 -GameMode lampcontroller -LanOnly -Jobs 2
+          node tools/lamp-report.mjs
           # Board-owned key games need both ends compiled, not only host fixtures.
           # Subsequent table builds restore the canonical release artifacts.
           pwsh -NoProfile -File tools/build-firmware.ps1 -Target avr -GameMode first-wins -LinkMode buffered -AvrRadio -Jobs 2
@@ -171,6 +175,16 @@ jobs:
             args+=(--baseline build/resource-baseline/resource-report.json)
           fi
           node tools/resource-report.mjs --write "${args[@]}"
+      - name: Publish standalone LAN firmware and verification manifest
+        id: lamp_firmware
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: BoardController-lampcontroller-esp8266-lan
+          path: |
+            build/lampcontroller/lampcontroller.ino.bin.gz
+            build/lampcontroller/lampcontroller.ino.bin.gz.md5
+          if-no-files-found: error
+          retention-days: 7
       - name: Publish resource report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -347,24 +361,39 @@ jobs:
           RELEASE: ${{ needs.release.result }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          stage() {
+            local mark
+            case "$2" in
+              success) mark="✅" ;;
+              skipped) mark="⏭" ;;
+              cancelled) mark="⏹" ;;
+              *) mark="❌" ;;
+            esac
+            printf '| %s | %s %s | %s |\n' "$1" "$mark" "$2" "$3"
+          }
           {
-            echo '# BoardController build verification'; echo
-            echo '| Stage | Result |'; echo '|---|---|'
-            echo "| Workflow syntax | $LINT |"
-            echo "| Windows / Linux / macOS script plans | $TOOLING |"
-            echo "| Interface / donor contracts | $QUALITY |"
-            echo "| ESP32-S3 + AVR (three AVR link profiles) | $FIRMWARE |"
-            echo "| Windows | $WINDOWS |"
-            echo "| Android preview | $ANDROID |"
-            echo "| Draft release | $RELEASE |"
-            echo; echo '> CI does not prove physical operation or deployment.'
+            echo '# BoardController · Build verification'
+            echo
+            echo "[Run #$GITHUB_RUN_NUMBER · attempt $GITHUB_RUN_ATTEMPT]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Commit ${GITHUB_SHA:0:10}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+            echo
+            echo '| Stage | Result | Coverage |'
+            echo '|---|---|---|'
+            stage 'Workflow syntax' "$LINT" 'Actions and shell validation'
+            stage 'Build scripts' "$TOOLING" 'Windows, Linux and macOS'
+            stage 'Contracts' "$QUALITY" 'Protocol, routes, source evidence and governance'
+            stage 'Firmware' "$FIRMWARE" 'ESP8266 lampcontroller, ESP32-S3 and three AVR link profiles'
+            stage 'Windows' "$WINDOWS" 'Desktop tests and package'
+            stage 'Android' "$ANDROID" 'Preview build'
+            stage 'Release' "$RELEASE" 'Attested draft on eligible tags'
+            echo
+            echo '> Firmware job summaries include size budgets, OTA space and checksums. Physical operation and deployment require device checks.'
           } >> "$GITHUB_STEP_SUMMARY"
           # Adapt Pealayer's real run-artifact summary; enumerate every page.
           {
-            echo; echo '## Run artifacts'; echo
+            echo; echo '## 📦 Run artifacts'; echo
             echo '| Artifact | Bytes | Expires |'; echo '|---|---:|---|'
           } >> "$GITHUB_STEP_SUMMARY"
-          if artifact_rows=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | "| \(.name) | \(.size_in_bytes) | \(.expires_at) |"'); then
+          if artifact_rows=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | "| [\(.name | gsub("[^a-zA-Z0-9._-]"; "_"))]('"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"'/artifacts/\(.id)) | \(.size_in_bytes) | \(.expires_at) |"'); then
             if [[ -n "$artifact_rows" ]]; then printf '%s\n' "$artifact_rows" >> "$GITHUB_STEP_SUMMARY"; else
               echo '| None produced by this run | — | — |' >> "$GITHUB_STEP_SUMMARY"
             fi

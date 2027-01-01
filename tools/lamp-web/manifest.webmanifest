@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Rayan Lamp",
+  "short_name": "Rayan Lamp",
+  "description": "Light and sound controls for Rayan Lamp",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10131a",
+  "theme_color": "#1b1f29",
+  "icons": [
+    {"src":"/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}
+  ]
+}

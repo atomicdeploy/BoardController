@@ -5,7 +5,14 @@ param(
     [string] $DeviceName,
     [ValidateRange(1, 32)] [int] $Jobs = [Math]::Min(32, [Environment]::ProcessorCount),
     [ValidateSet('both', 'avr', 'esp8266', 'esp32s3')] [string] $Target = 'both',
-    [ValidateSet('table-selection','first-wins')] [string] $GameMode = 'table-selection',
+    [ValidateSet('table-selection','first-wins','lampcontroller')] [string] $GameMode = 'table-selection',
+    [switch] $LanOnly,
+    [switch] $NoMqttVerify,
+    [ValidateSet('off','optional','on')] [string] $AuthMode = 'optional',
+    [ValidateSet('cookie','memory','session','local')] [string] $TokenStorage = 'local',
+    [ValidateSet('desk_lamp','generic_lamp')] [string] $Artwork = 'generic_lamp',
+    [ValidateSet('read','write','both')] [string] $AuthScope = 'both',
+    [ValidateRange(1,4)] [int] $Slots = 4,
     [ValidateRange(1, 511)] [int] $InitialKeyMask = 511,
     [ValidateSet('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle')]
     [string[]] $KeyMiniGames = @('press-to-win','illuminated','color-match','simon','memory-pairs','clear-all','color-order','switch-pattern','reaction-chase','mine-field','toggle'),
@@ -50,6 +57,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$lampMode = $GameMode -eq 'lampcontroller'
+if (($LanOnly -or $NoMqttVerify) -and !$lampMode) { throw 'Lamp switches require lampcontroller.' }
+if ($LanOnly -and $NoMqttVerify) { throw 'LAN-only builds omit the native MQTT client.' }
+if ($NoMqttVerify) { Write-Warning 'INSECURE MQTT: no server certificate verification. Use an isolated test broker only.' }
+if ($lampMode -and ($Target -ne 'esp8266' -or $DeviceName -or $LinkMode -eq 'buffered')) {
+    throw 'lampcontroller requires the standalone ESP8266 and its saved network identity.'
+}
 & node (Join-Path $PSScriptRoot '../interfaces/controller-wire/consumer.mjs') --board --check | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw 'Canonical opcode bindings are stale.' }
 if($PSBoundParameters.ContainsKey('KeyMiniGames') -and ($Target -ne 'esp32s3' -or $GameMode -ne 'first-wins')){throw 'Key mini-game inclusion flags require the ESP32-S3 keycontroller role.'}
@@ -182,6 +196,7 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         # candidate path. Outputs differ; the existing warm compiler cache does not.
         $output=Join-Path $build ("esp32s3-buffered-$S3HostTransport")
     }
+    if ($lampMode) { $output = Join-Path $build 'lampcontroller' }
     $flags = if ($board -eq 'avr') { $extraFlags } else { $espFlags }
     if($board -eq 'avr') {
         # compiler.cpp.extra_flags replaces MiniCore's selected LTO menu value.
@@ -218,7 +233,21 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
     } else {
         if ($projectRoot -match '\s') { throw 'Shared-source include root requires a whitespace-free checkout path.' }
         $flags += " -I$($projectRoot.Replace('\','/'))"
-        'esp8266:esp8266:nodemcuv2:eesz=4M2M'
+        if ($lampMode) {
+            $flags = "-I$($projectRoot.Replace('\','/')) -DBOARD_LAMP_STANDALONE=1 -DASYNC_RESPONCE_BUFF_SIZE=CONFIG_LWIP_TCP_MSS"
+            $authIndex = @('off','optional','on').IndexOf($AuthMode.ToLowerInvariant())
+            $storageIndex = @('cookie','memory','session','local').IndexOf($TokenStorage.ToLowerInvariant())
+            $desk = [int]($Artwork -eq 'desk_lamp')
+            $flags += " -DBOARD_DESK_LAMP=$desk"
+            $flags += " -DBOARD_AUTH_MODE=$authIndex -DBOARD_TOKEN_STORAGE=$storageIndex -DBOARD_OUTPUT_SLOTS=$Slots"
+            if ($LanOnly) { $flags += ' -DBOARD_LAN_ONLY=1' }
+            if ($NoMqttVerify) { $flags += ' -DBOARD_INSECURE_MQTT_NO_VERIFY=1' }
+            'esp8266:esp8266:generic:xtal=80,vt=flash,exception=disabled,stacksmash=disabled,ssl=all,mmu=4816H,non32xfer=fast,ResetMethod=nodemcu,CrystalFreq=26,FlashFreq=40,FlashMode=qio,eesz=1M64,led=2,sdk=nonosdk_190703,ip=lm2f,dbg=Disabled,lvl=None____,wipe=none,baud=115200'
+        } else { 'esp8266:esp8266:nodemcuv2:eesz=4M2M' }
+    }
+    if ($Target -in @('esp8266','esp32s3')) {
+        $scopeIndex = @('','read','write','both').IndexOf($AuthScope.ToLowerInvariant())
+        $flags += " -DBOARD_AUTH_SCOPE=$scopeIndex"
     }
     # FQBN properties participate in every SDK/library compile. Keep incompatible
     # S3 hardware/USB profiles in separate warm caches so a 4 MB recovery build
@@ -226,6 +255,7 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
     $cacheKey = if ($board -eq 'esp32s3') {
         "esp32s3$suffix-f${S3FlashMB}m-psram-$S3Psram-host-$S3HostTransport$(if($S3Ethernet){'-eth'}else{'-wifi'})"
     } else { "$board$suffix" }
+    if ($lampMode) { $cacheKey = 'lampcontroller' }
     $cache = Join-Path $build "cache/$cacheKey"
     # Retain a pre-existing canonical warm cache when its hardware identity
     # matches exactly. Introducing profile keys must not copy or discard it.
@@ -241,10 +271,30 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
             }
         }
     }
+    $sketch = if ($lampMode) { 'lampcontroller' } else { $board }
     $arguments = @('compile', '--jobs', "$Jobs", '--fqbn', $fqbn,
         '--libraries', $libraries, '--build-property', "compiler.cpp.extra_flags=$flags",
         '--build-path', $cache, '--output-dir', $output,
-        (Join-Path $projectRoot "firmware/$board"))
+        (Join-Path $projectRoot "firmware/$sketch"))
+    if ($lampMode) {
+        $module = 'external/ESPAsyncWebServer'
+        $serverLibrary = Join-Path $projectRoot $module
+        if (!$Plan) {
+            if (!(Test-Path -LiteralPath (Join-Path $serverLibrary '.git'))) {
+                & git -C $projectRoot submodule update --init --depth 1 -- $module
+                if ($LASTEXITCODE) { throw 'Cannot initialize the ESPAsyncWebServer submodule.' }
+            }
+            & git -C $projectRoot diff --quiet --ignore-submodules=none -- $module
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $serverLibrary 'src/AsyncUpnpMethods.h'))) {
+                throw 'Check the ESPAsyncWebServer submodule for local changes and the pinned commit.'
+            }
+        }
+        $arguments += @('--library', $serverLibrary)
+        # Reserve 16 KiB for the redundant catalog without changing the radio,
+        # EEPROM or program addresses. The SDK updater uses _FS_start as its end.
+        $arguments += @('--build-property', 'compiler.c.elf.extra_flags=-Wl,--defsym,_FS_start=0x402f7000,--defsym,_SPIFFS_start=0x402f7000')
+        $arguments += @('--build-property', 'build.spiffs_start=0xF7000')
+    }
     if ($board -eq 'esp32s3') {
         # Arduino's initial sketch dependency scan also uses the C recipe.
         $arguments += @('--build-property', "compiler.c.extra_flags=$flags")
@@ -301,8 +351,15 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
     }
     if ($VerboseBuild) { $arguments += '--verbose' }
     if ($Plan) {
-        [pscustomobject]@{ Board=$board; Executable=$cli; Arguments=$arguments; LedBackendProfile=$ledProfile }
+        [pscustomobject]@{ Board=$board; Role=$GameMode; Executable=$cli; Arguments=$arguments; LedBackendProfile=$ledProfile }
         continue
+    }
+    if ($lampMode) {
+        # A failed compile must not leave the last package available as this one.
+        foreach ($name in 'lampcontroller.ino.bin.gz.md5','lampcontroller.ino.bin.gz','resource-build.json') {
+            $stale = Join-Path $output $name
+            if (Test-Path -LiteralPath $stale -PathType Leaf) { Remove-Item -LiteralPath $stale }
+        }
     }
     $ledProfileLease = $null
     try {
@@ -317,8 +374,15 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
                 [IO.File]::WriteAllText($ledProfile.Path, $ledProfile.Content, [Text.UTF8Encoding]::new($false))
             }
         }
-        Write-BoardStep "Firmware $board · $LinkMode · reusable cache (CLI may invalidate source/options); no automatic flash"
-        Invoke-BoardNative -WorkingDirectory $projectRoot -FilePath $cli -Arguments $arguments
+        if ($lampMode) {
+            $policy = if ($LanOnly) { 'LAN ONLY' } elseif ($NoMqttVerify) { 'INSECURE MQTT TEST' } else { 'VERIFIED TLS POLICY' }
+            Invoke-BoardNative -WorkingDirectory $projectRoot -FilePath 'node' -Arguments (@(
+                (Join-Path $PSScriptRoot 'lamp-build.mjs'),$policy,$cache,$cli
+            )+$arguments)
+        } else {
+            Write-BoardStep "Firmware $board · $GameMode · $LinkMode · reusable cache (CLI may invalidate source/options); no automatic flash"
+            Invoke-BoardNative -WorkingDirectory $projectRoot -FilePath $cli -Arguments $arguments
+        }
         # Preserve only public numeric feature flags, never arbitrary compiler
         # defines (which may contain names, paths or credentials).
         $resourceFlags = [ordered]@{}
@@ -332,6 +396,10 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
         }
     } finally {
         if ($ledProfileLease) { $ledProfileLease.Dispose() }
+        if ($lampMode) {
+            $stagedSecret = Join-Path $cache 'sketch/~secrets.h'
+            if (Test-Path -LiteralPath $stagedSecret) { Remove-Item -LiteralPath $stagedSecret -Force }
+        }
     }
     if ($board -eq 'avr') {
         & node (Join-Path $PSScriptRoot 'prepare-avr-image.mjs') $avrOutput $cache
@@ -341,10 +409,17 @@ foreach ($board in @('avr', 'esp8266', 'esp32s3')) {
             throw 'Merged AVR application plus Urboot image is not exactly 32768 bytes'
         }
     }
-    $resourceArtifact = if ($board -eq 'avr') { Join-Path $output 'avr.ino.with_bootloader.bin' } else { Join-Path $output "$board.ino.bin" }
+    $resourceArtifact = if ($board -eq 'avr') { Join-Path $output 'avr.ino.with_bootloader.bin' } else { Join-Path $output "$sketch.ino.bin" }
     $resourceVersion = [regex]::Match([IO.File]::ReadAllText((Join-Path $projectRoot 'libraries/BoardCore/src/BuildInfo.h')), 'kVersion\[\] = "([^"]+)"').Groups[1].Value
     $resourceMetadata = [ordered]@{ fqbn=$fqbn; version=$resourceVersion; numeric_feature_flags=$resourceFlags;
         artifact_sha256=(Get-FileHash -LiteralPath $resourceArtifact -Algorithm SHA256).Hash.ToLowerInvariant() }
+    if ($lampMode) {
+        $resourceMetadata.role = $GameMode
+        $bridge = Join-Path $build 'lampcontroller-lan/lampcontroller.ino.bin.gz'
+        $resourceMetadata.lan_only = [bool]$LanOnly
+        $resourceMetadata.verify_mqtt = !$NoMqttVerify
+        & (Join-Path $PSScriptRoot 'package-lamp.ps1') -Image $resourceArtifact -Bridge $bridge -LanOnly:$LanOnly
+    }
     $resourceMetadataPath = Join-Path $output 'resource-build.json'
     $resourceText = ($resourceMetadata | ConvertTo-Json -Depth 4) + "`n"
     if (-not (Test-Path -LiteralPath $resourceMetadataPath) -or [IO.File]::ReadAllText($resourceMetadataPath) -cne $resourceText) {
