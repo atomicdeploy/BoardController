@@ -1,5 +1,5 @@
 // PU850 multipart wire format and single-attempt OTA, with live device events.
-import {readFileSync,statSync} from 'node:fs';
+import {readFileSync,openSync,closeSync,readSync,fstatSync} from 'node:fs';
 import {basename,resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {lookup} from 'node:dns/promises';
@@ -13,10 +13,24 @@ import {lampConsole,flashEvent} from './lamp-console.mjs';
 const host='rayanlamp.local';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 function check(ok,message){if(!ok)throw Error(message);}
+function boundedFile(path,maximum){
+  const fd=openSync(path,'r');
+  try{
+    const stat=fstatSync(fd);
+    check(stat.isFile() && stat.size<=maximum,'Invalid artifact length');
+    const data=Buffer.alloc(stat.size);
+    let offset=0;
+    while(offset<data.length){
+      const size=readSync(fd,data,offset,data.length-offset,null);
+      check(size>0,'Incomplete artifact');offset+=size;
+    }
+    check(!readSync(fd,Buffer.alloc(1),0,1,null),'Artifact changed during read');
+    return data;
+  }finally{closeSync(fd)}
+}
 export function readPackage(file){
-  check(statSync(file).size<=1048576 && statSync(file+'.md5').size<65536,'Invalid artifact length');
-  const bytes=readFileSync(file);
-  const meta=validateFirmwareManifest(bytes,readFileSync(file+'.md5','utf8'),basename(file),{maximum:1048576});
+  const bytes=boundedFile(file,1048576);
+  const meta=validateFirmwareManifest(bytes,boundedFile(file+'.md5',65535).toString('utf8'),basename(file),{maximum:1048576});
   const raw=gunzipSync(bytes,{maxOutputLength:1048576});
   check(raw[0]===0xe9 && raw[2]===0 && raw[3]===0x20 && raw.length>=4096,'Expected a 1 MiB QIO ESP8266 image');
   const mode=raw.includes('lampcontroller')?'lampcontroller':'rayanlamp';

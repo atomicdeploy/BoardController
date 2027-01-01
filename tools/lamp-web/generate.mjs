@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { portableGzip } from '../portable-gzip.mjs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -25,8 +25,8 @@ export function page() {
 
 export function policy(html) {
   const digest = s => "'sha256-" + createHash('sha256').update(s).digest('base64') + "'";
-  const scripts = [...html.matchAll(/<script>([\s\S]+?)<\/script>/g)].map(m => digest(m[1]));
-  const style = digest(html.match(/<style>([\s\S]+?)<\/style>/)[1]);
+  const scripts = [...html.matchAll(/<script>([\s\S]+?)<\/script>/gi)].map(m => digest(m[1]));
+  const style = digest(html.match(/<style>([\s\S]+?)<\/style>/i)[1]);
   return "default-src 'none'; script-src " + scripts.join(' ') + "; style-src " + style +
     "; img-src 'self' data:; connect-src 'self' ws: wss:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 }
@@ -70,13 +70,17 @@ function assets(html) {
   }
   return code+'inline bool serve(AsyncWebServerRequest *r){\n    const String& path=r->url();\n'+routes.join('\n')+'\n    return false;\n}\n}\n';
 }
+function generatedText(path){
+  try{return readFileSync(path,'utf8').replace(/\r\n/g,'\n')}
+  catch(e){if(e.code==='ENOENT')return '';throw e}
+}
 export function generate(check=false) {
   const html = page();
-  const old = existsSync(output) ? readFileSync(output,'utf8').replace(/\r\n/g,'\n') : '';
+  const old = generatedText(output);
   const bytes = portableGzip(Buffer.from(html));
   const next = header(bytes,html);
   const extra=assets(html);
-  if (!existsSync(resources)||readFileSync(resources,'utf8').replace(/\r\n/g,'\n')!==extra){
+  if (generatedText(resources)!==extra){
     if(check)throw Error('Regenerate LampResources.h with node tools/lamp-web/generate.mjs');
     writeFileSync(resources,extra);
   }
